@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.lfantstudio.satzbaugyors'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.lfantstudio.satzbaugyors'
+        minSdk 24
+        targetSdk 36
+        versionCode 4
+        versionName '0.4'
+    }
+    // fix aláíró kulcs: így az új verzió a régi fölé telepíthető (nem kell törölni)
+    signingConfigs { debug { storeFile file('sg-debug.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' } }
+    buildTypes {
+        debug { signingConfig signingConfigs.debug }
+        release { minifyEnabled false }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation 'com.google.mlkit:translate:17.0.3'   // Google offline fordító (a nyelvi csomag egyszer letöltődik, utána internet nélkül is megy)
+}

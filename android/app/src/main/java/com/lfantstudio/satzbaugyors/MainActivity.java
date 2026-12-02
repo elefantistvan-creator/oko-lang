@@ -1,0 +1,137 @@
+package com.lfantstudio.satzbaugyors;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import com.google.mlkit.common.model.DownloadConditions;
+import com.google.mlkit.nl.translate.TranslateLanguage;
+import com.google.mlkit.nl.translate.Translation;
+import com.google.mlkit.nl.translate.Translator;
+import com.google.mlkit.nl.translate.TranslatorOptions;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.Locale;
+
+/**
+ * A Satzbau tanuló rész: a weboldal (GitHub Pages) saját ablakban.
+ * Az "OkoApp" híd adja a felolvasást (a telefon TTS-e), az offline fordítót és a Gyors fordító előzményeit.
+ */
+public class MainActivity extends Activity {
+    static final String URL = "https://elefantistvan-creator.github.io/oko-lang/?app=1";
+    WebView web;
+    TextToSpeech tts;
+    boolean ttsOk;
+    Translator huDe, deHu;
+    String seqId;   // a futó felolvasás-sorozat visszahívása
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        web = new WebView(this);
+        web.setBackgroundColor(0xFF16202C);
+        setContentView(web);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);          // a haladás (localStorage) itt marad meg
+        s.setDatabaseEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        web.setWebViewClient(new WebViewClient());
+        web.setWebChromeClient(new WebChromeClient());
+        web.addJavascriptInterface(new Bridge(), "OkoApp");
+
+        huDe = Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(TranslateLanguage.HUNGARIAN).setTargetLanguage(TranslateLanguage.GERMAN).build());
+        deHu = Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(TranslateLanguage.GERMAN).setTargetLanguage(TranslateLanguage.HUNGARIAN).build());
+
+        tts = new TextToSpeech(this, st -> {
+            ttsOk = (st == TextToSpeech.SUCCESS);
+            if (ttsOk) {
+                tts.setLanguage(Locale.GERMAN);
+                tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                    @Override public void onStart(String id) {}
+                    @Override public void onDone(String id) { if (id.startsWith("last:")) finishSeq(true); }
+                    @Override public void onError(String id) { if (id.startsWith("last:")) finishSeq(false); }
+                });
+            }
+        });
+
+        if (b != null) web.restoreState(b); else web.loadUrl(URL);
+    }
+
+    @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
+
+    @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+
+    @Override protected void onResume() {
+        super.onResume();
+        // visszatéréskor (pl. a Gyors fordítóból) frissül a Fordító fül, hogy az új mondatok bekerüljenek
+        web.evaluateJavascript("try{ if(window.S && S.tab==='f' && typeof home==='function') home(); }catch(e){}", null);
+    }
+
+    @Override protected void onDestroy() {
+        if (tts != null) tts.shutdown();
+        huDe.close(); deHu.close();
+        web.destroy();
+        super.onDestroy();
+    }
+
+    void callback(String id, boolean ok, String data) {
+        String js = "window.__oko && window.__oko(" + JSONObject.quote(id) + "," + ok + "," + JSONObject.quote(data == null ? "" : data) + ")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
+    }
+    void finishSeq(boolean ok) { String id = seqId; seqId = null; if (id != null) callback(id, ok, ""); }
+
+    class Bridge {
+        @JavascriptInterface public void speak(String text, double rate, double pitch) {
+            if (!ttsOk || text == null) return;
+            tts.setSpeechRate((float) rate); tts.setPitch((float) pitch);
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "one");
+        }
+
+        @JavascriptInterface public void speakSeq(String json, String id) {
+            if (!ttsOk) { callback(id, false, ""); return; }
+            try {
+                JSONArray a = new JSONArray(json);
+                finishSeq(false);
+                seqId = id;
+                tts.stop();
+                for (int i = 0; i < a.length(); i++) {
+                    JSONObject o = a.getJSONObject(i);
+                    // a sebesség/hangmagasság mondatonként: a szereplők hangja különbözik
+                    tts.setSpeechRate((float) o.optDouble("r", 0.85)); tts.setPitch((float) o.optDouble("p", 1));
+                    String uid = (i == a.length() - 1 ? "last:" : "p:") + i;
+                    tts.speak(o.optString("t"), i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, uid);
+                }
+                if (a.length() == 0) finishSeq(true);
+            } catch (Exception e) { callback(id, false, ""); }
+        }
+
+        @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); finishSeq(false); }
+
+        @JavascriptInterface public void translate(String text, String from, String to, String id) {
+            Translator tr = "hu".equals(from) ? huDe : deHu;
+            tr.downloadModelIfNeeded(new DownloadConditions.Builder().build())
+                .addOnSuccessListener(x -> tr.translate(text)
+                    .addOnSuccessListener(t -> callback(id, true, t))
+                    .addOnFailureListener(e -> callback(id, false, "translate")))
+                .addOnFailureListener(e -> callback(id, false, "model"));
+        }
+
+        /** A Gyors fordító előzményei (a weboldal átveszi őket a Fordító listába). */
+        @JavascriptInterface public String quickList() {
+            return getSharedPreferences("sg", MODE_PRIVATE).getString("hist", "[]");
+        }
+
+        @JavascriptInterface public void openQuick() {
+            runOnUiThread(() -> startActivity(new Intent(MainActivity.this, QuickActivity.class)));
+        }
+    }
+}
