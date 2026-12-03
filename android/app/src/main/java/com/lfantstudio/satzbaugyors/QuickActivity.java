@@ -52,7 +52,8 @@ public class QuickActivity extends Activity {
     static final int REQ_MIC = 7;
     static final int BG = 0xFF0E1420, CARD = 0xFF182033, TXT = 0xFFE9EDF3, MUT = 0xFF9AA6B8, ACC = 0xFF4EA1FF, GOLD = 0xFFFFD166;
 
-    boolean huToDe = true;                 // irány: magyar -> német (vagy fordítva)
+    boolean huToDe = true;                 // irány: a tanuló nyelve -> német (vagy fordítva); a név maradt a régi
+    String L;                              // a tanuló nyelve (hu, ro …) – Lang.get
     Translator trHuDe, trDeHu;
     boolean readyHuDe, readyDeHu;
     SpeechRecognizer sr;
@@ -75,11 +76,12 @@ public class QuickActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
         else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         prefs = getSharedPreferences("sg", MODE_PRIVATE);
+        L = Lang.get(this);
         huToDe = prefs.getBoolean("huToDe", true);
         slow = prefs.getBoolean("slow", false);
         buildUi();
-        trHuDe = Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(TranslateLanguage.HUNGARIAN).setTargetLanguage(TranslateLanguage.GERMAN).build());
-        trDeHu = Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(TranslateLanguage.GERMAN).setTargetLanguage(TranslateLanguage.HUNGARIAN).build());
+        trHuDe = Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(Lang.mlkit(L)).setTargetLanguage(TranslateLanguage.GERMAN).build());
+        trDeHu = Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(TranslateLanguage.GERMAN).setTargetLanguage(Lang.mlkit(L)).build());
         downloadModels();
         tts = new TextToSpeech(this, st -> ttsOk = (st == TextToSpeech.SUCCESS));
         if (getIntent().getBooleanExtra(EXTRA_LISTEN, false)) input.post(this::startListening);
@@ -91,7 +93,7 @@ public class QuickActivity extends Activity {
         if (i.getBooleanExtra(EXTRA_LISTEN, false)) startListening();
     }
 
-    @Override protected void onResume() { super.onResume(); refreshLockState(); }
+    @Override protected void onResume() { super.onResume(); if (!Lang.get(this).equals(L)) { recreate(); return; } refreshLockState(); }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) refreshLockState(); }
 
     @Override protected void onDestroy() {
@@ -126,7 +128,7 @@ public class QuickActivity extends Activity {
         sv.addView(root);
 
         LinearLayout top = new LinearLayout(this); top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = new TextView(this); title.setText("Gyors fordító"); title.setTextColor(TXT); title.setTextSize(20); title.setTypeface(Typeface.DEFAULT_BOLD);
+        TextView title = new TextView(this); title.setText(Lang.tx(L, "title")); title.setTextColor(TXT); title.setTextSize(20); title.setTypeface(Typeface.DEFAULT_BOLD);
         top.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
         dirBtn = new TextView(this); dirBtn.setTextColor(TXT); dirBtn.setTextSize(16); dirBtn.setTypeface(Typeface.DEFAULT_BOLD);
         dirBtn.setPadding(dp(14), dp(8), dp(14), dp(8)); dirBtn.setBackground(round(CARD, 20, 0x553A4A66));
@@ -146,9 +148,9 @@ public class QuickActivity extends Activity {
         root.addView(input, lp);
 
         LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER);
-        micBtn = btn("🎤  Mondd", ACC, 0xFFFFFFFF); micBtn.setTextSize(20);
+        micBtn = btn(Lang.tx(L, "say"), ACC, 0xFFFFFFFF); micBtn.setTextSize(20);
         micBtn.setOnClickListener(v -> { if (listening) stopListening(); else startListening(); });
-        Button go = btn("Fordít", CARD, TXT);
+        Button go = btn(Lang.tx(L, "go"), CARD, TXT);
         go.setOnClickListener(v -> translate());
         LinearLayout.LayoutParams a = new LinearLayout.LayoutParams(0, dp(64), 2); a.rightMargin = dp(10);
         row.addView(micBtn, a);
@@ -163,8 +165,8 @@ public class QuickActivity extends Activity {
         root.addView(result, lp);
 
         LinearLayout row2 = new LinearLayout(this); row2.setGravity(Gravity.END);
-        Button say = btn("🔊 Felolvas", CARD, TXT); say.setOnClickListener(v -> speak(lastResult, lastDir));
-        Button cp = btn("📋 Másol", CARD, TXT); cp.setOnClickListener(v -> copy(lastResult));
+        Button say = btn(Lang.tx(L, "read"), CARD, TXT); say.setOnClickListener(v -> speak(lastResult, lastDir));
+        Button cp = btn(Lang.tx(L, "copy"), CARD, TXT); cp.setOnClickListener(v -> copy(lastResult));
         Button sl = btn(slow ? "🐢" : "🐇", CARD, TXT);
         sl.setOnClickListener(v -> { slow = !slow; prefs.edit().putBoolean("slow", slow).apply(); sl.setText(slow ? "🐢" : "🐇"); speak(lastResult, lastDir); });
         LinearLayout.LayoutParams c = new LinearLayout.LayoutParams(-2, -2); c.rightMargin = dp(8);
@@ -176,12 +178,12 @@ public class QuickActivity extends Activity {
         lp = new LinearLayout.LayoutParams(-1, -2); lp.topMargin = dp(10);
         root.addView(status, lp);
 
-        histTitle = new TextView(this); histTitle.setText("Előzmények"); histTitle.setTextColor(TXT); histTitle.setTextSize(17); histTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        histTitle = new TextView(this); histTitle.setText(Lang.tx(L, "hist")); histTitle.setTextColor(TXT); histTitle.setTextSize(17); histTitle.setTypeface(Typeface.DEFAULT_BOLD);
         lp = new LinearLayout.LayoutParams(-1, -2); lp.topMargin = dp(24);
         root.addView(histTitle, lp);
         histBox = new LinearLayout(this); histBox.setOrientation(LinearLayout.VERTICAL);
         root.addView(histBox);
-        openApp = btn("🧩 Gyakorlás a Satzbau-ban", CARD, TXT);
+        openApp = btn(Lang.tx(L, "practice"), CARD, TXT);
         openApp.setOnClickListener(v -> { startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish(); });
         lp = new LinearLayout.LayoutParams(-1, -2); lp.topMargin = dp(16);
         root.addView(openApp, lp);
@@ -191,8 +193,8 @@ public class QuickActivity extends Activity {
     }
 
     void showDir() {
-        dirBtn.setText(huToDe ? "HU → DE" : "DE → HU");
-        input.setHint(huToDe ? "Mondd vagy írd magyarul…" : "Sag es auf Deutsch…");
+        dirBtn.setText(huToDe ? Lang.upper(L) + " → DE" : "DE → " + Lang.upper(L));
+        input.setHint(huToDe ? Lang.tx(L, "hint") : "Sag es auf Deutsch…");
     }
 
     void refreshLockState() {
@@ -206,68 +208,68 @@ public class QuickActivity extends Activity {
     // ---------- fordító modellek ----------
     void downloadModels() {
         DownloadConditions dc = new DownloadConditions.Builder().build();
-        if (!readyHuDe || !readyDeHu) status.setText("Fordító előkészítése… (első indításkor letölti a nyelvi csomagot, kb. 30 MB)");
+        if (!readyHuDe || !readyDeHu) status.setText(Lang.tx(L, "prep"));
         trHuDe.downloadModelIfNeeded(dc).addOnSuccessListener(x -> { readyHuDe = true; modelsReadyMsg(); })
-            .addOnFailureListener(e -> status.setText("A fordító csomag nem töltődött le. Internet kell az első indításhoz."));
+            .addOnFailureListener(e -> status.setText(Lang.tx(L, "prepFail")));
         trDeHu.downloadModelIfNeeded(dc).addOnSuccessListener(x -> { readyDeHu = true; modelsReadyMsg(); })
             .addOnFailureListener(e -> {});
     }
-    void modelsReadyMsg() { if (readyHuDe && readyDeHu && !listening) status.setText("Kész. Mostantól internet nélkül is fordít."); }
+    void modelsReadyMsg() { if (readyHuDe && readyDeHu && !listening) status.setText(Lang.tx(L, "ready")); }
 
     void translate() {
         String s = input.getText().toString().trim();
         if (s.isEmpty()) return;
         Translator tr = huToDe ? trHuDe : trDeHu;
         boolean dir = huToDe;
-        status.setText("Fordítás…");
+        status.setText(Lang.tx(L, "working"));
         tr.translate(s).addOnSuccessListener(t -> {
             lastResult = t; lastDir = dir; result.setText(t); status.setText("");   // NEM olvassa fel magától: csak a 🔊 gombra
             addHistory(s, t, dir);
-        }).addOnFailureListener(e -> status.setText("Nem sikerült. Első használatkor internet kell a nyelvi csomaghoz."));
+        }).addOnFailureListener(e -> status.setText(Lang.tx(L, "fail")));
     }
 
     // ---------- beszéd ----------
     void startListening() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            if (isLocked()) status.setText("A mikrofonhoz egyszer engedély kell: oldd fel a telefont, és nyisd meg az appot.");
+            if (isLocked()) status.setText(Lang.tx(L, "micLocked"));
             else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
             return;
         }
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) { status.setText("A telefonon nincs beszédfelismerő. Írd be a szöveget."); return; }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { status.setText(Lang.tx(L, "noRecog")); return; }
         if (tts != null) tts.stop();
         if (sr == null) { sr = SpeechRecognizer.createSpeechRecognizer(this); sr.setRecognitionListener(listener); }
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        String lang = huToDe ? "hu-HU" : "de-DE";
+        String lang = huToDe ? Lang.speech(L) : "de-DE";
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
         input.setText("");
-        listening = true; micBtn.setText("⏹  Figyelek…"); status.setText(huToDe ? "Mondd magyarul…" : "Sag es auf Deutsch…");
+        listening = true; micBtn.setText(Lang.tx(L, "listening")); status.setText(huToDe ? Lang.tx(L, "speakNow") : "Sag es auf Deutsch…");
         sr.startListening(i);
     }
     void stopListening() { if (sr != null) sr.stopListening(); }
-    void doneListening() { listening = false; micBtn.setText("🎤  Mondd"); }
+    void doneListening() { listening = false; micBtn.setText(Lang.tx(L, "say")); }
 
     final RecognitionListener listener = new RecognitionListener() {
         @Override public void onReadyForSpeech(Bundle p) {}
         @Override public void onBeginningOfSpeech() {}
         @Override public void onRmsChanged(float v) {}
         @Override public void onBufferReceived(byte[] b) {}
-        @Override public void onEndOfSpeech() { status.setText("Feldolgozás…"); }
+        @Override public void onEndOfSpeech() { status.setText(Lang.tx(L, "processing")); }
         @Override public void onError(int e) {
             doneListening();
-            status.setText(e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "Nem értettem. Nyomd meg újra a 🎤 gombot."
-                : e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT ? "A beszédfelismeréshez most internet kell."
-                : e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "Nincs mikrofon engedély."
-                : "A beszédfelismerés hibát jelzett (" + e + "). Próbáld újra.");
+            status.setText(e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? Lang.tx(L, "noMatch")
+                : e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT ? Lang.tx(L, "needNet")
+                : e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? Lang.tx(L, "noPerm")
+                : String.format(Lang.tx(L, "recogErr"), e));
         }
         @Override public void onResults(Bundle r) {
             doneListening();
             ArrayList<String> m = r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
             if (m != null && !m.isEmpty()) { input.setText(m.get(0)); translate(); }
-            else status.setText("Nem értettem. Nyomd meg újra a 🎤 gombot.");
+            else status.setText(Lang.tx(L, "noMatch"));
         }
         @Override public void onPartialResults(Bundle r) {
             ArrayList<String> m = r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
@@ -279,12 +281,12 @@ public class QuickActivity extends Activity {
     @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
         if (code == REQ_MIC && res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) startListening();
-        else if (code == REQ_MIC) status.setText("Mikrofon nélkül csak gépelni lehet.");
+        else if (code == REQ_MIC) status.setText(Lang.tx(L, "typeOnly"));
     }
 
     void speak(String t, boolean german) {
         if (!ttsOk || t == null || t.isEmpty()) return;
-        tts.setLanguage(german ? Locale.GERMAN : new Locale("hu", "HU"));
+        tts.setLanguage(german ? Locale.GERMAN : Lang.locale(L));
         tts.setSpeechRate(slow ? 0.6f : 0.9f);   // saját tempó: a telefon alapbeállítása túl gyors volt
         tts.setPitch(1.0f);
         tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "sg");
@@ -293,7 +295,7 @@ public class QuickActivity extends Activity {
     void copy(String t) {
         if (t == null || t.isEmpty()) return;
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-        if (cm != null) { cm.setPrimaryClip(ClipData.newPlainText("Satzbau", t)); Toast.makeText(this, "Kimásolva", Toast.LENGTH_SHORT).show(); }
+        if (cm != null) { cm.setPrimaryClip(ClipData.newPlainText("Satzbau", t)); Toast.makeText(this, Lang.tx(L, "copied"), Toast.LENGTH_SHORT).show(); }
     }
 
     // ---------- előzmények (csak feloldott telefonon látszik) ----------
@@ -304,7 +306,7 @@ public class QuickActivity extends Activity {
         try {
             JSONArray h = history();
             if (h.length() > 0 && h.getJSONObject(h.length() - 1).optString("s").equalsIgnoreCase(src)) return;
-            JSONObject o = new JSONObject(); o.put("s", src); o.put("t", dst); o.put("d", dir); o.put("at", System.currentTimeMillis());
+            JSONObject o = new JSONObject(); o.put("s", src); o.put("t", dst); o.put("d", dir); o.put("l", L); o.put("at", System.currentTimeMillis());
             h.put(o);
             while (h.length() > 200) h.remove(0);
             prefs.edit().putString("hist", h.toString()).apply();
@@ -313,9 +315,10 @@ public class QuickActivity extends Activity {
     }
     void drawHistory() {
         histBox.removeAllViews();
-        JSONArray h = history();
+        JSONArray all = history(), h = new JSONArray();
+        for (int i = 0; i < all.length(); i++) { JSONObject o = all.optJSONObject(i); if (o != null && o.optString("l", "hu").equals(L)) h.put(o); }   // csak a mostani nyelv mondatai
         if (h.length() == 0) {
-            TextView e = new TextView(this); e.setText("Még nincs fordítás."); e.setTextColor(MUT); e.setTextSize(14);
+            TextView e = new TextView(this); e.setText(Lang.tx(L, "empty")); e.setTextColor(MUT); e.setTextSize(14);
             histBox.addView(e); return;
         }
         for (int i = h.length() - 1, n = 0; i >= 0 && n < 50; i--, n++) {
@@ -330,7 +333,7 @@ public class QuickActivity extends Activity {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.topMargin = dp(8);
             histBox.addView(v, lp);
         }
-        TextView tip = new TextView(this); tip.setText("Koppintás: előhozza (🔊 gombbal felolvasható) · Hosszan nyomva: másolás (magyar = német)"); tip.setTextColor(MUT); tip.setTextSize(13);
+        TextView tip = new TextView(this); tip.setText(String.format(Lang.tx(L, "histTip"), Lang.tx(L, "langName"))); tip.setTextColor(MUT); tip.setTextSize(13);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.topMargin = dp(8);
         histBox.addView(tip, lp);
     }

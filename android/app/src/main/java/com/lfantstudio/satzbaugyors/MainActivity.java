@@ -31,7 +31,7 @@ public class MainActivity extends Activity {
     WebView web;
     TextToSpeech tts;
     boolean ttsOk;
-    Translator huDe, deHu;
+    final java.util.Map<String, Translator> trs = new java.util.HashMap<>();   // "hu>de", "de>ro" … igény szerint
     String seqId;   // a futó felolvasás-sorozat visszahívása
 
     @Override protected void onCreate(Bundle b) {
@@ -48,8 +48,6 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(), "OkoApp");
 
-        huDe = Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(TranslateLanguage.HUNGARIAN).setTargetLanguage(TranslateLanguage.GERMAN).build());
-        deHu = Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(TranslateLanguage.GERMAN).setTargetLanguage(TranslateLanguage.HUNGARIAN).build());
 
         tts = new TextToSpeech(this, st -> {
             ttsOk = (st == TextToSpeech.SUCCESS);
@@ -78,7 +76,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         if (tts != null) tts.shutdown();
-        huDe.close(); deHu.close();
+        for (Translator t : trs.values()) t.close();
         web.destroy();
         super.onDestroy();
     }
@@ -117,9 +115,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); finishSeq(false); }
 
         @JavascriptInterface public void translate(String text, String from, String to, String id) {
-            Translator tr = "hu".equals(from) ? huDe : deHu;
+            String key = from + ">" + to;
+            Translator tr = trs.get(key);
+            if (tr == null) { tr = Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(Lang.mlkit(from)).setTargetLanguage(Lang.mlkit(to)).build()); trs.put(key, tr); }
+            final Translator t0 = tr;
             tr.downloadModelIfNeeded(new DownloadConditions.Builder().build())
-                .addOnSuccessListener(x -> tr.translate(text)
+                .addOnSuccessListener(x -> t0.translate(text)
                     .addOnSuccessListener(t -> callback(id, true, t))
                     .addOnFailureListener(e -> callback(id, false, "translate")))
                 .addOnFailureListener(e -> callback(id, false, "model"));
@@ -129,6 +130,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String quickList() {
             return getSharedPreferences("sg", MODE_PRIVATE).getString("hist", "[]");
         }
+
+        /** A weboldal nyelvválasztása: a Gyors fordító is ezt a nyelvet használja. */
+        @JavascriptInterface public void setLang(String code) { Lang.set(MainActivity.this, code); }
 
         @JavascriptInterface public void openQuick() {
             runOnUiThread(() -> startActivity(new Intent(MainActivity.this, QuickActivity.class)));
