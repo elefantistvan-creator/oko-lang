@@ -1053,7 +1053,7 @@ function reveal(t, k, w){
   if(d) AD.record({ k:`w${t.id}-${k}`, ty:'look', ok:null, su:null, ms:0, n:1, g:AD.tagsWord(k, isPart(k)) });
   save();
   app.querySelectorAll(`.w[data-k="${k}"]`).forEach(x=>x.classList.add('got'));
-  rWords.textContent = `Szavaim (${Object.keys(r.words).length})`;
+  rWords.textContent = `${T('Szavaim')} (${Object.keys(r.words).length})`;
   say(w.textContent);
   const old = document.querySelector('.sheet'); if(old) old.remove();
   const sh = document.createElement('div'); sh.className = 'sheet';
