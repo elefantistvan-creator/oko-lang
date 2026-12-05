@@ -57,7 +57,14 @@ main{padding:14px 16px 40px;max-width:640px;margin:0 auto}
 .errlist div{background:var(--card);border-radius:10px;padding:8px 12px;margin:6px 0;font-size:15px}
 
 .tabs{display:flex;gap:5px;padding:10px 10px 0;max-width:640px;margin:0 auto}
-.tabs button{flex:1;min-width:0;padding:8px 2px;font-size:13px}
+.tabs button{flex:1;min-width:0;padding:8px 1px;font-size:12px}
+.tabs button.prem::after{content:' ⭐';font-size:10px}
+.onbg{position:fixed;inset:0;z-index:-1;display:flex;opacity:.16;pointer-events:none}.onbg i{flex:1;display:block;transform:skewX(-8deg) scale(1.2)}
+.onb{max-width:420px;margin:0 auto;padding-top:10px}.onb .inp{width:100%;font-size:20px;text-align:center}
+.pair{display:flex;justify-content:center;align-items:center;gap:14px;font-size:24px;margin:14px 0 18px}.pair span{color:var(--mut)}
+.scale{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}.scale button{font-size:20px;padding:12px 0}
+.meter{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}.meter .bar{grid-column:1/-1;margin:0}
+.mark{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 12px}.mark button{padding:5px 9px;font-size:15px}.mark button.on{background:#3d3416;border-color:var(--warn)}
 .tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 .rtext{font-size:26px;line-height:1.7;margin:8px 0 20px}
 .rtext p{margin:0 0 18px}
@@ -88,6 +95,7 @@ button.ghost{background:transparent;border-color:transparent;color:var(--mut);te
 .card .ic{font-size:30px;width:40px;text-align:center}.card .nm{flex:1}.card .nm b{display:block}.card .nm span{color:var(--mut);font-size:14px}
 .card.off{opacity:.5;border-color:var(--line);background:var(--card)}
 .cl{display:block;font-size:14px;color:var(--mut);margin-top:6px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.g3 .c{text-align:center;padding:10px 4px;border-radius:12px}.g3 .c b{display:block;font-size:22px}
 .g4{display:grid;grid-template-columns:70px 1fr 1fr;gap:6px;margin:8px 0 6px;font-size:14px}
 .g4 .h{color:var(--mut);display:flex;align-items:center;justify-content:center;text-align:center}
 .g4 .c{border-radius:10px;padding:10px 6px;text-align:center}
@@ -112,7 +120,7 @@ button.ghost{background:transparent;border-color:transparent;color:var(--mut);te
 </head>
 <body>
 <header><h1>🇦🇹 Satzbau</h1><button id="setBtn" aria-label="Beállítások" data-ia>⚙️</button></header>
-<nav class="tabs"><button data-t="m" data-i>🧩 Mondatok</button><button data-t="r" data-i>📖 Olvasó</button><button data-t="f" data-i>🌍 Fordító</button><button data-t="t" data-i>🎯 Téma</button><button data-t="p" data-i>📊 Saját</button></nav>
+<nav class="tabs"><button data-t="g" data-i>🧩 Gyakorló</button><button data-t="r" data-i>📖 Olvasó</button><button data-t="f" data-i>🌍 Fordító</button><button data-t="t" data-i>🎯 Téma</button><button data-t="m" data-i>🗂 Privát</button><button data-t="p" data-i>📊 Saját</button></nav>
 <main id="app"></main>
 <script src="i18n.js"></script>
 <script src="i18n.ro.js"></script>
@@ -122,6 +130,7 @@ button.ghost{background:transparent;border-color:transparent;color:var(--mut);te
 <script src="reader.ro.js"></script>
 <script src="adapt.js"></script>
 <script src="mascot.js"></script>
+<script src="gyakorlo.js"></script>
 <script>
 'use strict';
 const HOUR = 3600e3;
@@ -351,7 +360,7 @@ function homeM(){
   const tr = trainPool(), sw = tr.filter(x=>AD.cls(AD.last(x.k))==='SW').length;
   app.innerHTML = mascot() + `
     <div class="card ${tr.length?'':'off'}" id="train"><div class="ic">🎯</div>
-      <div class="nm"><b>${T('Edzés')}</b><span>${tr.length ? T('{n} mondat a gyenge pontjaidból', {n:Math.min(10,tr.length)}) + (sw ? ' · ' + T('{n} tévhit elöl', {n:sw}) : '') : T('Előbb tanulj meg egy leckét')}</span></div>
+      <div class="nm"><b>${T('Edzés')}</b><span>${tr.length ? T('{n} mondat a gyenge pontjaidból', {n:Math.min(10,tr.length)}) + (sw ? ' · ' + T('{n} hibás elöl', {n:sw}) : '') : T('Előbb tanulj meg egy leckét')}</span></div>
       <span class="chip ${tr.length?'go':''}">${T('Indít')}</span></div>
     <div class="top"><span>${T('Kész')}: ${doneN} / ${LESSONS.length}</span>
       <span class="lvl">${T('Szint')} <button data-l="1" class="${S.level===1?'on':''}">1</button><button data-l="2" class="${S.level===2?'on':''}">2</button></span></div>
@@ -396,7 +405,7 @@ const CLS_TXT = {
   SRs: ['ok',  T('Hibátlan'), T('Kicsit lassabb volt a szokásosnál – még visszajön.')],
   UR:  ['ok',  T('Jó!'), T('Nem voltál biztos benne – visszajön, hogy megerősödjön.')],
   UW:  ['bad', T('Nem jó'), T('Jól érezted, hogy bizonytalan.')],
-  SW:  ['bad', T('Biztos voltál benne, de nem jó'), T('Ez tévhit – a javításnál ez kerül előre.')],
+  SW:  ['bad', T('Nem jó'), T('Ez előre kerül gyakorlásra.')],
   DK:  ['warn',T('Semmi gond'), T('Itt a helyes mondat:')]
 };
 // kabala reakciója a négy mezőre
@@ -410,7 +419,7 @@ function ask(o){
     <div class="qhead"><span id="qm"></span><div class="pics">${pics(de,l)}</div></div><div class="hu">${hu}</div>
     <div class="answer" id="ans"></div><div class="pool" id="pool"></div>
     <div id="fb"></div>
-    <div class="row" id="btns"><button class="pri" id="bSure" disabled>✔ ${T('Biztos')}</button><button class="mid" id="bUns" disabled>🤔 ${T('Nem vagyok biztos')}</button></div>
+    <div class="row" id="btns"><button class="pri" id="bSure" disabled>${T('Tovább')}</button></div>
     <p class="center" id="dkRow"><button id="clr">${T('Törlés')}</button> <button class="ghost" id="bDk">${T('Nem tudom')}</button></p>
     <p class="center"><button id="quit" style="margin-top:12px">${T('Kilépés')}</button></p>`;
   const t0 = performance.now();
@@ -420,7 +429,7 @@ function ask(o){
     $('pool').innerHTML = tiles.map(t=>`<span class="tile ${picked.includes(t)?'used':''}" data-id="${t.id}">${t.t}</span>`).join('');
     $('ans').querySelectorAll('.tile').forEach(e=>e.onclick=()=>{ picked.splice(+e.dataset.i,1); draw(); });
     $('pool').querySelectorAll('.tile').forEach(e=>e.onclick=()=>{ const t=tiles.find(x=>x.id==+e.dataset.id); if(!picked.includes(t)){ picked.push(t); draw(); } });
-    $('bSure').disabled = $('bUns').disabled = !picked.length;
+    $('bSure').disabled = !picked.length;
   };
   draw();
   $('clr').onclick = ()=>{ picked=[]; draw(); };
@@ -456,9 +465,16 @@ function ask(o){
     $('snd').onclick = ()=>say(de);
     $('flg').onclick = ()=>{ AD.flag(k, `${hu} → ${de}`); save(); $('flg').textContent='🚩 '+T('Jelezve'); $('flg').disabled=true; };
     $('nx').onclick = ()=>o.onDone(res);
+    // Gyakorló: ismeretlen szó megjelölése – az lesz a következő tanulandó
+    if(o.onMark){
+      const row = document.createElement('div'); row.className = 'mark';
+      row.innerHTML = `<span class="mut" style="width:100%;text-align:center;font-size:14px">${T('Ismeretlen szó? Koppints rá:')}</span>` +
+        tokens(de).filter(t=>/[A-Za-zÄÖÜäöüß]/.test(t) && lc(t)!==lc(l.verb) && !(l.forms||[]).includes(lc(t)))   /* a tanult szó alakjai nem jelölhetők */.map(t=>`<button data-w="${esc(t)}">${esc(t)}</button>`).join('');
+      $('btns').before(row);
+      row.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ if(b.classList.contains('on')) return; if(o.onMark(b.dataset.w)){ b.classList.add('on'); b.textContent = '🔖 ' + b.dataset.w; } });
+    }
   };
-  $('bSure').onclick = ()=>answer(true);
-  $('bUns').onclick = ()=>answer(false);
+  $('bSure').onclick = ()=>answer(true);   // egy gomb: a magabiztosság-kérdés kivéve (2026-12-05)
   $('bDk').onclick = ()=>answer(null);
 }
 
@@ -559,7 +575,7 @@ function train(onlyKeys){
 // Csak a tudásszintet méri. Leckénként 1 jelen idejű mondat; ha arra nem „Nem tudom” jött, egy második (múlt / helyhatározó).
 function placement(){
   app.innerHTML = `<div class="big"><span class="mslot" data-size="110" data-mood="wave"></span></div><h2 class="center">${T('Szintfelmérő')}</h2>
-    <div class="tip">${T('Ez nem vizsga. Nincs pont, nincs piros, és közben nem mutatja, mi lett jó vagy rossz. Csak megnézi, mit tudsz már – hogy ne azzal teljen az időd, amit tudsz.')}<br><br>${T('Ha nem tudod, nyomd a <b>Nem tudom</b>-ot – az is pontos válasz. Ha tippelsz, a <b>Nem vagyok biztos</b>-t.')}</div>
+    <div class="tip">${T('Ez nem vizsga. Nincs pont, nincs piros, és közben nem mutatja, mi lett jó vagy rossz. Csak megnézi, mit tudsz már – hogy ne azzal teljen az időd, amit tudsz.')}<br><br>${T('Ha nem tudod, nyomd a <b>Nem tudom</b>-ot – az is pontos válasz.')}</div>
     <p class="center mut">${T('10–20 mondat, kb. 5–8 perc.')}</p>
     <div class="row"><button class="pri" id="go">${T('Kezdjük')}</button><button id="later">${T('Most nem')}</button></div>`;
   $('later').onclick = ()=>{ S.placed = 'skip'; save(); home(); };
@@ -593,7 +609,7 @@ function placement(){
           const st = S.lessons[l.id].st;
           if(st==='locked' || st==='new') S.lessons[l.id] = { st:'t1', at:0, fast:true };
         }
-        else if(p.includes('SW')){ ic='🔴'; tx=T('volt benne tévhit – ez jön előre'); }
+        else if(p.includes('SW')){ ic='🔴'; tx=T('volt benne hiba – ez jön előre'); }
         else if(p.includes('DK') || p.includes('UW')){ ic='⚪'; tx=T('még új'); }
         else { ic='🟡'; tx=T('részben megy'); }
       }
@@ -603,7 +619,7 @@ function placement(){
     LESSONS.forEach(l=>{ const r=S.lessons[l.id]; if(r.st==='new' && !r.fast && !l.s.some((x,i)=>AD.hist(sKey(l,i)).some(e=>e.ty==='sent'))) S.lessons[l.id] = { st:'locked', at:0 }; });
     save(); unlock();
     app.innerHTML = `<div class="big"><span class="mslot" data-size="110" data-mood="wave"></span></div><h2 class="center">${T('Kész, köszönöm')}</h2>
-      <p class="center mut">${T('A leckék nyitási sorrendjét ez alapján rakom össze: ahol biztos voltál, de nem stimmelt, az jön elsőként.')}</p>
+      <p class="center mut">${T('A leckék nyitási sorrendjét ez alapján rakom össze: ahol hibáztál, az jön elsőként.')}</p>
       <div class="sec">${rows}</div><p class="center"><button class="pri" id="hm">${T('Leckék')}</button></p>`;
     $('hm').onclick = home;
   }
@@ -615,7 +631,7 @@ function mascot(){
   const open = LESSONS.find(l=>{ const s=statusOf(l); return s.can && s.mode==='test'; });
   const waits = LESSONS.map(l=>S.lessons[l.id]).filter(r=>['t1','t2'].includes(r.st) && !r.fast).map(r=>r.at+gap()-Date.now()).filter(x=>x>0);
   let m;
-  if(sw) m = T('{n} tévhit vár javításra – az Edzés ezekkel kezd.', {n:sw});
+  if(sw) m = T('{n} hibás mondat vár javításra – az Edzés ezekkel kezd.', {n:sw});
   else if(open) m = T('Nyitva van: <b>{v}</b> – {s}.', {v:open.verb, s:statusOf(open).chip.toLowerCase()});
   else if(!today) m = T('Ma még nem gyakoroltunk.');
   else if(waits.length) m = T('Ma {n} válasz. Következő teszt {t} múlva.', {n:today, t:fmtWait(Math.min(...waits))});
@@ -624,12 +640,11 @@ function mascot(){
 }
 
 // ---------- 📊 Saját statisztika (csak a saját eredményeid) ----------
+// jó / nem jó / nem tudom (a régi „nem biztos” válaszok is ide számítanak bele)
 function gridHtml(o){
-  return `<div class="g4">
-    <div></div><div class="h">✔ ${T('jó')}</div><div class="h">✘ ${T('rossz')}</div>
-    <div class="h">${T('Biztos')}</div><div class="c c-sr"><b>${o.SR}</b>${T('tudod')}</div><div class="c c-sw"><b>${o.SW}</b>${T('tévhit – elsőként javítandó')}</div>
-    <div class="h">${T('Nem biztos')}</div><div class="c c-ur"><b>${o.UR}</b>${T('tudod, csak nem hiszed')}</div><div class="c c-uw"><b>${o.UW}</b>${T('tudod, hogy nem tudod')}</div>
-  </div><p class="center mut" style="margin:4px 0 0">${T('Nem tudom')}: ${o.DK}</p>`;
+  return `<div class="g3">
+    <div class="c c-sr"><b>${(o.SR||0)+(o.UR||0)}</b>✔ ${T('jó')}</div><div class="c c-sw"><b>${(o.SW||0)+(o.UW||0)}</b>✘ ${T('nem jó')}</div><div class="c c-uw"><b>${o.DK||0}</b>${T('Nem tudom')}</div>
+  </div>`;
 }
 function homeP(){
   const week = Date.now()-7*864e5;
@@ -645,10 +660,10 @@ function homeP(){
   const words = Object.values(S.reader||{}).reduce((a,r)=>a+Object.values(r.words).filter(w=>w.n>=5).length,0);
   const fl = S.flags||[];
   app.innerHTML = mascot() + `
-    <div class="sec"><h3>${T('Négy mező – utolsó 7 nap')}</h3>${gridHtml(gw)}
-      <p class="mut center" style="font-size:14px;margin:6px 0 0">${T('Összesen: {n} válasz · {sw} tévhit · {s} lassú-jó', {n:ga.n, sw:ga.SW, s:ga.slow})}</p></div>
+    <div class="sec"><h3>${T('Utolsó 7 nap')}</h3>${gridHtml(gw)}
+      <p class="mut center" style="font-size:14px;margin:6px 0 0">${T('Összesen: {n} válasz · {sw} hibás · {s} lassú-jó', {n:ga.n, sw:(ga.SW||0)+(ga.UW||0), s:ga.slow})}</p></div>
     <div class="sec"><h3>${T('Javítandó elsőként')} (${swK.length})</h3>
-      ${swK.length ? swList.map(x=>`<div class="li">${x}</div>`).join('') + (swK.some(k=>k[0]==='s')?`<p class="center"><button class="pri" id="fix">${T('Javítás most')}</button></p>`:'') : '<p class="mut">'+T('Nincs tévhit.')+' 👍</p>'}</div>
+      ${swK.length ? swList.map(x=>`<div class="li">${x}</div>`).join('') + (swK.some(k=>k[0]==='s')?`<p class="center"><button class="pri" id="fix">${T('Javítás most')}</button></p>`:'') : '<p class="mut">'+T('Nincs hibás mondat.')+' 👍</p>'}</div>
     <div class="sec"><h3>${T('Gyenge pontok (témák)')}</h3>
       ${weak.length ? weak.map(x=>`<div class="tagrow"><span>${tagName(x.t)}</span><div class="tb"><i style="width:${x.w}%"></i></div><b>${x.w}%</b></div>`).join('') : '<p class="mut">'+T('Még kevés az adat.')+'</p>'}
       <p class="mut" style="font-size:13px;margin:8px 0 0">${T('Ezekből készül majd az élő szöveg is (AI kulcs kell hozzá).')}</p></div>
@@ -939,6 +954,8 @@ async function tPractice(t){
 function settings(){
   app.innerHTML = `<h2>${T('Beállítások')}</h2><div class="set">
     <p>🌐 ${T('Nyelv')}: ${LANGS.map(l=>`<button data-lang="${l}" class="${l===LANG?'pri':''}">${{hu:'Magyar',ro:'Română'}[l]}</button>`).join(' ')}</p>
+    <label><input type="checkbox" id="prem" ${S.premium?'checked':''}> ⭐ ${T('Prémium mód (teszt)')}</label>
+    <p class="mut">${S.profile ? T('Név: {n} · szint: {l}/10', {n:esc(S.profile.name), l:S.profile.level==null?'?':S.profile.level}) : ''} <button id="reOnb">${T('Név és szint újra')}</button></p>
     <label><input type="checkbox" id="q" ${S.quick?'checked':''}> ⚡ ${T('Próba mód (12 óra helyett 1 perc a tesztek között)')}</label>
     <p class="mut">${T('A próba mód csak a kipróbáláshoz kell. Tanuláshoz kapcsold ki.')}</p>
     <p><button id="pl">🐘 ${T('Szintfelmérő újra')}</button></p>
@@ -948,6 +965,8 @@ function settings(){
     <p class="mut">${T('Hang')}: ${NATIVE ? T('a telefon felolvasója (app)') : (voice?voice.name+' ('+voice.lang+')':T('nincs német hang a telefonon')) + ' · ' + T('német hangok a telefonon') + ': '+deVoices.length}</p>
     <p><button class="pri" id="bk">${T('Vissza')}</button></p></div>`;
   $('q').onchange = ()=>{ S.quick = $('q').checked; save(); };
+  $('prem').onchange = ()=>{ S.premium = $('prem').checked; save(); };
+  $('reOnb').onclick = ()=>{ S.onb = { step:1, name:S.profile && S.profile.name }; delete S.profile; delete S.g; save(); home(); };
   app.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ if(b.dataset.lang!==LANG) setLang(b.dataset.lang); });
   $('pl').onclick = placement;
   // haladás átvitele (pl. a claude.ai-os változatból az appba): egy szövegként másolható/beilleszthető
@@ -976,7 +995,7 @@ function textOpen(t){ const i = TEXTS.indexOf(t); return i===0 || textDone(TEXTS
 function remaining(t){ return Object.values(R()[t.id].words).filter(w=>w.n<5); }
 function textDone(t){ return R()[t.id].read && remaining(t).length===0; }
 const keyOf = w => w.toLowerCase().replace(/[^a-zäöüß]/g,'');
-const esc = s => s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));   // idézőjel is: attribútumba is kerül (név, szavak)
 
 function homeR(){
   R(); save();
@@ -1094,7 +1113,7 @@ function drill(t){
       <div class="dots">${'●'.repeat(item.n)}${'○'.repeat(5-item.n)}</div>
       <input class="inp" id="huIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${T('magyarul…')}">
       <div id="fb"></div>
-      <div class="row" id="btns"><button class="pri" id="bSure">✔ ${T('Biztos')}</button><button class="mid" id="bUns">🤔 ${T('Nem vagyok biztos')}</button></div>
+      <div class="row" id="btns"><button class="pri" id="bSure">${T('Tovább')}</button></div>
       <p class="center" id="dkRow"><button id="snd">🔊</button> <button class="ghost" id="bDk">${T('Nem tudom')}</button></p>
       <p class="center"><button id="quit" style="margin-top:12px">${T('Vissza a szöveghez')}</button></p>`;
     $('huIn').focus();
@@ -1110,7 +1129,7 @@ function drill(t){
       mq.react(ok && item.n+1>=5 ? 'happy' : MOOD_OF[c], 2600);
       item.n = ok ? item.n+1 : 0; save();
       const [fc, head, sub] = { SR:['ok',T('Jó')], SRs:['ok',T('Jó')], UR:['ok',T('Jó!'),T('Nem voltál biztos – visszajön még.')],
-        UW:['bad',T('Nem jó – a számláló nulláról indul')], SW:['bad',T('Biztos voltál benne, de nem jó'),T('Tévhit – ez a szó gyakrabban jön, a számláló nulláról indul.')],
+        UW:['bad',T('Nem jó – a számláló nulláról indul')], SW:['bad',T('Nem jó – a számláló nulláról indul'),T('Ez a szó gyakrabban jön.')],
         DK:['warn',T('Semmi gond – a számláló nulláról indul')] }[c];
       $('fb').className = 'fb ' + fc;
       $('fb').innerHTML = `<b>${ok && item.n>=5 ? T('Megvan, kiesett a listából') : head}</b>${sub && !(ok&&item.n>=5)?`<span class="cl">${sub}</span>`:''}<span class="c">${esc(item.w)} = ${esc(d[0][0])}${d[1]?' ('+esc(d[1])+')':''}${NOTES[k]?`<br><small style="color:#9fc8ff">💡 ${esc(NOTES[k])}</small>`:''}${STEIR[k]?`<br><small style="color:var(--warn)">steirisch: ${esc(STEIR[k])}</small>`:''}</span>`;
@@ -1122,18 +1141,23 @@ function drill(t){
       $('nx').onclick = next; $('nx').focus();
     };
     $('bSure').onclick = ()=>check(true);
-    $('bUns').onclick = ()=>check(false);
     $('bDk').onclick = ()=>check(null);
   }
   next();
 }
 
+const PREMIUM_TABS = { t:'🎯 Téma', m:'🗂 Privát' };
 function home(){
-  if(!S.tab) S.tab = 'm';
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.t===S.tab));
-  // első indításkor automatikus szintfelmérő (kihagyható; a ⚙️-ben bármikor újra)
-  if(!S.placed && S.tab==='m'){ placement(); return; }   // csak a Mondatok fülön; az Olvasó és a Saját mindig szabad
-  S.tab==='r' ? homeR() : S.tab==='p' ? homeP() : S.tab==='f' ? homeF() : S.tab==='t' ? homeT() : homeM();
+  // első belépés: név → nyelv → szint (0–10)
+  if(!S.profile || S.onb){ onboard(); return; }
+  // „Nem tudom” után: a szintfelmérő eredményéből lesz a 0–10
+  if(S.profile.level == null && S.placed){ S.profile.level = levelFromPlacement(); delete S.g; save(); S.tab = 'g'; }
+  if(!S.tab) S.tab = 'g';
+  document.querySelectorAll('.tabs button').forEach(b=>{ b.classList.toggle('on', b.dataset.t===S.tab); b.classList.toggle('prem', !S.premium && !!PREMIUM_TABS[b.dataset.t]); });
+  if(!S.premium && PREMIUM_TABS[S.tab]){ premiumLock(T(PREMIUM_TABS[S.tab])); return; }
+  // a Privát fülön első alkalommal a régi szintfelmérő (kihagyható)
+  if(!S.placed && S.tab==='m'){ placement(); return; }
+  S.tab==='g' ? homeG() : S.tab==='r' ? homeR() : S.tab==='p' ? homeP() : S.tab==='f' ? homeF() : S.tab==='t' ? homeT() : homeM();
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.t; save(); home(); });
 
