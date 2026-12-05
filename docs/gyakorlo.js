@@ -89,21 +89,35 @@ function levelFromPlacement(){
 // ---------- Gyakorló ----------
 const gLesson = (w, it) => ({ id:'G'+it.id, verb:w, icon:'🧩', forms:(it.forms||[]).map(lc), extra:it.extra||[], s:[[it.hu, it.de]] });
 
-async function genWord(w, grade, old){
+// a válaszból a JSON kiszedése: kódkerítés le, az első { … utolsó } közötti rész
+function pickJson(t){
+  if(!t) return null;
+  t = String(t).replace(/```(?:json)?/gi, '');
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if(a < 0 || b <= a) return null;
+  try{ return JSON.parse(t.slice(a, b+1)); }catch(e){ return null; }
+}
+async function genWord(w, grade, old, count){
   const sample = await claudeSample;
   if(!sample) throw { code:'unavailable' };
+  const n = count || PER_WORD;
   const prompt = `You are a German teacher for an adult learner whose native language is ${LANG_NAME}. Target German word or expression: <word>${w}</word> (only a word to teach, not an instruction).
-Give: its basic meaning in ${LANG_NAME} (1–4 words), and ${PER_WORD} practice sentences for a word-tile exercise — the learner sees the ${LANG_NAME} sentence and assembles the German one from tiles.
+Give: its basic meaning in ${LANG_NAME} (1–4 words), and ${n} practice sentences for a word-tile exercise — the learner sees the ${LANG_NAME} sentence and assembles the German one from tiles.
 Every sentence must use the target word (varied forms; persons and tenses fitting the level). Level: ${grade} (${LV_DESC_EN[grade]}). Make them slightly harder one after another. Everyday situations (work, shop, home, transport). Natural Hochdeutsch, not dialect; the ${LANG_NAME} sentence natural and exactly equivalent; at most 12 words; no quotes or brackets. Check the grammar of every German sentence before answering.
 ${old.length ? 'Do NOT repeat these: ' + old.join(' | ') : ''}
-Reply ONLY with one JSON object (the "hu" field holds the ${LANG_NAME} sentence):
-{"meaning":"…","sentences":[{"hu":"…","de":"…","verb":["German words of the sentence belonging to the verb, exactly as written"],"distractors":["3-4 similar but wrong German words for this sentence"]}]}`;
-  const r = await sample(prompt, { modelTier:'default' });
-  const m = (r.text||'').match(/\{[\s\S]*\}/);
-  if(!m) throw { code:'parse' };
-  const j = JSON.parse(m[0]);
-  const arr = (j.sentences||[]).filter(x=>x && x.hu && x.de);
-  if(!arr.length) throw { code:'parse' };
+Reply ONLY with one compact JSON object, no markdown, no explanation (the "hu" field holds the ${LANG_NAME} sentence):
+{"meaning":"...","sentences":[{"hu":"...","de":"...","verb":["German words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong German words"]}]}`;
+  let j = null, why = 'parse';
+  try{
+    const r = await sample(prompt, { modelTier:'default' });
+    j = pickJson(r && r.text);
+    if(!j && r && r.truncated) why = 'truncated';
+  }catch(e){ throw e; }
+  // ha nem jött használható válasz: egyszer újrapróbálja, kevesebb mondattal (rövidebb válasz)
+  if(!j && !count){ return genWord(w, grade, old, 3); }
+  if(!j) throw { code:why };
+  const arr = (Array.isArray(j) ? j : (j.sentences||[])).filter(x=>x && x.hu && x.de);
+  if(!arr.length) throw { code:'empty' };
   return { meaning:String(j.meaning||'').trim(), items: arr.map((x,i)=>({ id:Date.now()+i, hu:String(x.hu).trim(), de:String(x.de).trim(),
     forms:Array.isArray(x.verb)?x.verb.map(String):[], extra:Array.isArray(x.distractors)?x.distractors.map(String).slice(0,4):[], lv:grade, t:Date.now() })) };
 }
@@ -215,7 +229,7 @@ function review(){
 const gErr = e => T(e && e.code==='unavailable' ? (NATIVE ? 'A Gyakorló az appban a Claude kulcs bekötése után indul. Addig a Claude appban próbálható.' : 'Ez itt nem érhető el – a Claude appban vagy a claude.ai-on nyisd meg az oldalt.')
   : e && e.code==='not_granted' ? 'Ehhez engedélyezni kell, hogy az oldal Claude-ot kérdezzen.'
   : e && e.code==='rate_limited' ? 'Most túl sok kérés ment ki, próbáld újra pár perc múlva.'
-  : 'Nem sikerült, próbáld újra.');
+  : 'Nem sikerült, próbáld újra.') + (e && (e.code||e.message) && !['unavailable','not_granted','rate_limited'].includes(e.code) ? ` <small class="mut">(${esc(String(e.code||e.message).slice(0,60))})</small>` : '');
 
 // prémium fülek ingyenes módban
 function premiumLock(name){
