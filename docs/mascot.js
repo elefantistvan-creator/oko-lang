@@ -1,236 +1,215 @@
-// Arcocska – emoji-szerű kis fej, alatta külön lebegő kis kéz. Önálló, bármelyik projektbe átvihető.
-// Használat:  const m = Mascot(hostElem, { size:64, mood:'idle', style:'line' });   // style:'line' = csak vonalak
-//             m.react('happy')  // 2,2 mp-ig, aztán vissza az alaphangulatba
-//             m.set('think')    // tartós alaphangulat
-// Hangulatok: idle · happy · good · oops · meh · sad · dk · think · wave · nod · point
-// Élő (folyamatos) állapotok: focus · worry · panic · hope · bored   ·   m.watch(x,y) = ezt nézze (pl. a labdát)
-// A szeme követi az ujjat / egeret, magától pislog, néha körbenéz; a kéz finoman lebeg.
+// Oko – sötét fagolyó világító, képernyőszerű szemekkel, mellette két kis lebegő gömbkéz (nincsenek hozzánőve).
+// NÉZ: nem szemgolyóval, hanem FEJMOZGÁSSAL – az arca (szemek + szemöldök) a gömbön a célpont felé fordul,
+// a fénypötty a helyén marad, így a golyó elfordulni látszik; a szem csak minimálisan mozdul fel/le.
+// Lassan lebeg, pislog. Kifejezés (érzés) csúszkákkal, minden simítva változik:
+//   open     szemnyitottság (0 csukott … 1 normál … 1.4 tágra nyílt)
+//   smile    mosolygó szem (0 … 1 = félhold „^” szem)
+//   tilt     ferdeség (−1 dühös: belső sarok le … +1 szomorú: belső sarok fel)
+//   pupil    szem szélessége (0.5 … 1.5)
+//   browY    szemöldök (−1 lent … +1 fent)
+//   browTilt szemöldök dőlése (−1 belül le, dühös … +1 belül fel, aggódó)
+//   squeeze  kezek összehúzása (0 … 1)
+//
+// Használat:  const o = Oko(hostElem, { size: 60 });        // size = a gömb sugara px-ben
+//             o.setExpr({ open:1.2, smile:0.4 })            // amit nem adsz meg, alapértékre áll
+//             o.update({ cx, floor, target:{x,y} })         // minden képkockán; cx, floor a host szülőjében (px), target képernyő-koordináta
 'use strict';
 (function(){
-  const C = { face:'#ffcf3f', edge:'#f0a91c', line:'#b67a0c', cheek:'#ff8f7a', ink:'#3a2410', tongue:'#e8566a' };
-  const EYES = [[44,50],[76,50]];
-  const all = new Set();
-  let px = null, py = null;
-
-  const css = document.createElement('style');
-  css.textContent = `
-  .msc{display:inline-block;line-height:0;flex:none;vertical-align:middle}
-  .msc svg{overflow:visible;display:block;width:100%;height:100%}
-  .msc .hf{transform-box:view-box;transform-origin:60px 100px}
-  .msc .hn{transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
-  .msc .fl{animation:mscF 2.6s ease-in-out infinite}
-  .msc.a-bounce .hf{animation:mscB .55s ease}
-  .msc.a-nod .hf{animation:mscN .6s ease}
-  .msc.a-shake .hf{animation:mscS .45s ease}
-  .msc.a-tilt .hf{animation:mscT 1s ease}
-  .msc.a-wave .hw{animation:mscW .9s ease}
-  .msc.a-pop .hw{animation:mscP .5s ease}
-  .msc .hw{transform-box:fill-box;transform-origin:50% 100%}
-  .msc .lid{transition:height .12s ease}
-  .msc .low{transition:height .12s ease,y .12s ease}
-  .msc .brow{transition:transform .2s ease}
-  .msc .pu{transition:transform .08s linear}
-  @keyframes mscF{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-  @keyframes mscB{0%,100%{transform:translateY(0)}35%{transform:translateY(-8px) scale(1.03)}65%{transform:translateY(2px)}}
-  @keyframes mscN{0%,100%{transform:rotate(0)}30%{transform:translateY(4px) rotate(3deg)}70%{transform:rotate(-1deg)}}
-  @keyframes mscS{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
-  @keyframes mscT{0%,100%{transform:rotate(0)}40%,70%{transform:rotate(-9deg)}}
-  @keyframes mscW{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(-24deg)}40%,80%{transform:rotate(20deg)}}
-  @keyframes mscP{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
-  @media (prefers-reduced-motion:reduce){.msc *{animation:none!important;transition:none!important}}`;
-  document.head.appendChild(css);
-
-  // kézformák (a kéz saját 0,0 pontja a csukló közepe, felfelé néz); HG = a kéz színátmenete
-  const P = `fill="url(#HG)" stroke="${C.line}" stroke-width="2" stroke-linejoin="round"`;
-  const HANDS = {
-    open: `
-      <rect x="-15" y="-31" width="7" height="17" rx="3.5" ${P} transform="rotate(-14 -11 -16)"/>
-      <rect x="-7.5" y="-36" width="7" height="22" rx="3.5" ${P}/>
-      <rect x="0.5" y="-35" width="7" height="21" rx="3.5" ${P}/>
-      <rect x="8" y="-30" width="6.5" height="17" rx="3.25" ${P} transform="rotate(10 11 -16)"/>
-      <rect x="-15" y="-20" width="30" height="22" rx="10" ${P}/>
-      <rect x="-21" y="-17" width="7.5" height="16" rx="3.75" ${P} transform="rotate(-48 -17 -6)"/>`,
-    thumb: `
-      <rect x="-9" y="-19" width="25" height="21" rx="8" ${P}/>
-      <circle cx="12" cy="-15" r="4.6" ${P}/><circle cx="12" cy="-7" r="4.6" ${P}/><circle cx="12" cy="0" r="4.2" ${P}/>
-      <rect x="-15" y="-37" width="9.5" height="24" rx="4.75" ${P} transform="rotate(-14 -10 -16)"/>
-      <path d="M-6 -12 h14 M-6 -5 h14" stroke="${C.line}" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>`,
-    point: `
-      <rect x="-14" y="-17" width="26" height="19" rx="8" ${P}/>
-      <circle cx="-9" cy="-17" r="4.4" ${P}/><circle cx="-1" cy="-18" r="4.4" ${P}/>
-      <rect x="4" y="-42" width="7.5" height="29" rx="3.75" ${P} transform="rotate(8 8 -14)"/>
-      <rect x="-18" y="-9" width="15" height="7.5" rx="3.75" ${P} transform="rotate(-20 -10 -5)"/>`
-  };
-
-  // szájak: [d, kitöltött-e]
-  const MOUTH = {
-    smile: ['M46 76 Q60 87 74 76', 0],
-    grin:  ['M42 72 Q60 98 78 72 Q60 78 42 72 Z', 1],
-    o:     ['M60 72 a6 8 0 1 0 0.1 0 Z', 1],
-    flat:  ['M50 79 Q60 81 70 79', 0],
-    wavy:  ['M46 80 q3.5 -4 7 0 t7 0 t7 0 t7 0', 0],
-    frown: ['M48 83 Q60 74 72 83', 0],
-    side:  ['M54 80 Q63 79 70 74', 0],
-    open:  ['M48 74 Q60 90 72 74 Q60 78 48 74 Z', 1]
-  };
-
-  // lid = felső szemhéj (0 = tágra nyílt) · low = alsó szemhéj (mosolygó szem) · brow = [fel/le, dőlés]
-  // mouth · hand = kézforma · hp = kéz helye · hr = kéz dőlése · look = kötött nézés · anim · pr = pupilla
-  const MOODS = {
-    idle:  { lid:3, low:0, brow:[0,0],   mouth:'smile', hand:'open',  hp:[60,148], hr:0 },
-    happy: { lid:2, low:9, brow:[-4,0],  mouth:'grin',  hand:'thumb', hp:[90,146], hr:8,  anim:'bounce' },
-    good:  { lid:2, low:6, brow:[-2,0],  mouth:'smile', hand:'thumb', hp:[88,148], hr:6,  anim:'nod' },
-    oops:  { lid:0, low:0, brow:[-7,12], mouth:'o',     hand:'open',  hp:[30,140], hr:-18, anim:'shake', pr:4 },
-    meh:   { lid:6, low:0, brow:[1,-10], mouth:'wavy',  hand:'open',  hp:[60,150], hr:0,  anim:'nod' },
-    sad:   { lid:7, low:0, brow:[2,-14], mouth:'frown', hand:'open',  hp:[60,152], hr:0,  anim:'tilt' },
-    dk:    { lid:4, low:3, brow:[-1,-6], mouth:'flat',  hand:'open',  hp:[92,142], hr:10, anim:'wave' },
-    think: { lid:5, low:0, brow:[-2,9],  mouth:'side',  hand:'point', hp:[84,128], hr:-25, look:[-0.7,-0.8] },
-    wave:  { lid:2, low:5, brow:[-2,0],  mouth:'smile', hand:'open',  hp:[94,140], hr:10, anim:'wave' },
-    nod:   { lid:3, low:2, brow:[0,0],   mouth:'smile', hand:'open',  hp:[60,148], hr:0,  anim:'nod' },
-    point: { lid:2, low:3, brow:[-2,0],  mouth:'smile', hand:'point', hp:[94,144], hr:35, anim:'pop' },
-    // folyamatos (élő) állapotok – nincs mozdulat, hogy képkockánként váltva se rángasson
-    focus: { lid:2, low:0, brow:[-1,0],  mouth:'flat',  hand:'open',  hp:[60,148], hr:0 },
-    worry: { lid:0, low:0, brow:[-3,-12],mouth:'wavy',  hand:'point', hp:[66,124], hr:-8 },
-    panic: { lid:0, low:0, brow:[-7,-15],mouth:'o',     hand:'open',  hp:[28,132], hr:-22, pr:4 },
-    hope:  { lid:0, low:2, brow:[-6,0],  mouth:'open',  hand:'thumb', hp:[94,140], hr:-6 },
-    bored: { lid:8, low:0, brow:[2,0],   mouth:'flat',  hand:'open',  hp:[60,152], hr:0 }
-  };
-
+  const NS = 'http://www.w3.org/2000/svg', EC = '#8ff2da';
+  const clamp = (v,a,b) => v<a?a:v>b?b:v;
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for(const k in attrs) e.setAttribute(k, attrs[k]); if(parent) parent.appendChild(e); return e; };
+  const DEF = { open:1, smile:0, tilt:0, pupil:1, browY:0, browTilt:0, squeeze:0 };
   let uid = 0;
-  function svg(id, line){
-    if(line) return svgLine(id);
-    const eye = ([x,y],i) => `
-      <clipPath id="ec${id}${i}"><ellipse cx="${x}" cy="${y}" rx="9" ry="12"/></clipPath>
-      <ellipse cx="${x}" cy="${y}" rx="9" ry="12" fill="#fff"/>
-      <g class="pu"><ellipse cx="${x}" cy="${y+1}" rx="5.6" ry="6.6" fill="${C.ink}" class="pc"/><circle cx="${x+2}" cy="${y-2}" r="2" fill="#fff"/></g>
-      <g clip-path="url(#ec${id}${i})">
-        <rect class="lid" x="${x-10}" y="${y-13}" width="20" height="3" fill="url(#FG${id})"/>
-        <rect class="low" x="${x-10}" y="${y+13}" width="20" height="0" fill="url(#FG${id})"/></g>
-      <path class="brow" d="M${x-7} ${y-19} Q${x} ${y-23} ${x+7} ${y-19}" stroke="${C.ink}" stroke-width="3" fill="none" stroke-linecap="round" style="transform-box:view-box;transform-origin:${x}px ${y-20}px"/>`;
-    return `<svg viewBox="0 0 120 170">
-      <defs>
-        <radialGradient id="FG${id}" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#ffe27a"/><stop offset=".6" stop-color="${C.face}"/><stop offset="1" stop-color="${C.edge}"/></radialGradient>
-        <radialGradient id="HG${id}" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="${C.face}"/></radialGradient>
-      </defs>
-      <ellipse cx="60" cy="163" rx="22" ry="3.5" fill="#000" opacity=".18"/>
-      <g class="hf">
-        <circle cx="60" cy="58" r="46" fill="url(#FG${id})" stroke="${C.line}" stroke-width="2"/>
-        <ellipse cx="36" cy="26" rx="10" ry="4.5" fill="#fff" opacity=".35" transform="rotate(-35 36 26)"/>
-        <ellipse cx="30" cy="72" rx="7" ry="4.5" fill="${C.cheek}" opacity=".45"/><ellipse cx="90" cy="72" rx="7" ry="4.5" fill="${C.cheek}" opacity=".45"/>
-        ${EYES.map(eye).join('')}
-        <path class="mo" d="" stroke="${C.ink}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path class="tg" d="M52 83 Q60 91 68 83 Q60 80 52 83 Z" fill="${C.tongue}" style="display:none"/>
-      </g>
-      <g class="hn" style="transform:translate(60px,148px)"><g class="fl"><g class="hw"></g></g></g>
-    </svg>`;
-  }
 
-  // VONALAS stílus: nincs kitöltött fej, csak vonalak (fehér, enyhe árnyékkal – sötét és zöld háttéren is látszik)
-  const LC = '#ffffff';
-  function svgLine(id){
-    const eye = ([x,y],i) => `
-      <clipPath id="ec${id}${i}"><ellipse class="eyc" cx="${x}" cy="${y}" rx="9" ry="12"/></clipPath>
-      <ellipse class="eyo" cx="${x}" cy="${y}" rx="9" ry="12" fill="none" stroke="${LC}" stroke-width="2.6"/>
-      <g clip-path="url(#ec${id}${i})"><g class="pu"><ellipse cx="${x}" cy="${y+1}" rx="4.6" ry="5.4" fill="${LC}" class="pc"/></g></g>
-      <path class="brow" d="M${x-7} ${y-19} Q${x} ${y-23} ${x+7} ${y-19}" stroke="${LC}" stroke-width="3" fill="none" stroke-linecap="round" style="transform-box:view-box;transform-origin:${x}px ${y-20}px"/>`;
-    return `<svg viewBox="0 0 120 170">
-      <defs><filter id="OL${id}" x="-20%" y="-20%" width="140%" height="140%">
-        <feMorphology in="SourceAlpha" operator="erode" radius="2.3" result="e"/>
-        <feComposite in="SourceGraphic" in2="e" operator="out"/></filter></defs>
-      <g class="hf">
-        <circle cx="60" cy="58" r="46" fill="none" stroke="${LC}" stroke-width="2.2" opacity=".85"/>
-        ${EYES.map(eye).join('')}
-        <path class="mo" d="" stroke="${LC}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path class="tg" d="" style="display:none"/>
-      </g>
-      <g class="hn" style="transform:translate(60px,148px)"><g class="fl"><g class="hw" filter="url(#OL${id})"></g></g></g>
-    </svg>`;
-  }
+  function Oko(host, o={}){
+    const id = ++uid, R = o.size || 60;
+    const W = Math.ceil(R*4), H = Math.ceil(R*2.75), cx = W/2, cy = R*1.2;
+    const shadowY = cy + R*1.32;
+    host.style.position = 'absolute'; host.style.width = W+'px'; host.style.height = H+'px'; host.style.pointerEvents = 'none';
 
-  function Mascot(host, o={}){
-    const id = ++uid;
-    const wrap = document.createElement('span');
-    wrap.className = 'msc';
-    const size = o.size || 64;
-    wrap.style.width = size+'px'; wrap.style.height = Math.round(size*170/120)+'px';
-    const line = o.style === 'line';
-    if(line) wrap.style.filter = 'drop-shadow(0 1px 1.5px rgba(0,0,0,.65))';
-    wrap.innerHTML = svg(id, line);
-    host.appendChild(wrap);
-    const q = s => wrap.querySelectorAll(s), one = s => wrap.querySelector(s);
-    let mood = 'idle', base = o.mood || 'idle', backT = null, glance = null, handNow = '', tgt = null;
+    const svg = el('svg', { width:W, height:H, viewBox:`0 0 ${W} ${H}`, style:'overflow:visible;display:block', 'aria-hidden':'true' }, host);
+    const defs = el('defs', {}, svg);
+    const rg = el('radialGradient', { id:`oB${id}`, cx:'38%', cy:'32%', r:'72%' }, defs);
+    [['0','#5c4b3c'],['.55','#3a2e25'],['1','#221a14']].forEach(([of,c])=>el('stop', { offset:of, 'stop-color':c }, rg));
+    const hg = el('radialGradient', { id:`oH${id}`, cx:'38%', cy:'30%', r:'75%' }, defs);
+    [['0','#5c4b3c'],['1','#2a2019']].forEach(([of,c])=>el('stop', { offset:of, 'stop-color':c }, hg));
+    const gl = el('filter', { id:`oG${id}`, x:'-60%', y:'-60%', width:'220%', height:'220%' }, defs);
+    el('feGaussianBlur', { in:'SourceGraphic', stdDeviation:Math.max(1.2, R*0.05), result:'b' }, gl);
+    const fm = el('feMerge', {}, gl); el('feMergeNode', { in:'b' }, fm); el('feMergeNode', { in:'SourceGraphic' }, fm);
+    const cp = el('clipPath', { id:`oC${id}` }, defs); el('circle', { cx:0, cy:0, r:R*0.97 }, cp);
 
-    function apply(name){
-      const m = MOODS[name] || MOODS.idle; mood = name;
-      q('.lid').forEach(r=>r.setAttribute('height', m.lid));
-      if(line){ const ry = Math.max(1.6, 12 - m.lid*1.05 - m.low*0.8); q('.eyo,.eyc').forEach(e=>e.setAttribute('ry', ry)); }
-      q('.low').forEach((r,i)=>{ r.setAttribute('y', EYES[i][1]+13-m.low); r.setAttribute('height', m.low); });
-      q('.brow').forEach((b,i)=>{ b.style.transform = `translateY(${m.brow[0]}px) rotate(${i===0?m.brow[1]:-m.brow[1]}deg)`; });
-      q('.pc').forEach(c=>{ const r = m.pr||5.6; c.setAttribute('rx', r); c.setAttribute('ry', r*1.18); });
-      const [d, filled] = MOUTH[m.mouth];
-      const mo = one('.mo'); mo.setAttribute('d', d); mo.setAttribute('fill', filled && !line ? C.ink : 'none');
-      one('.tg').style.display = m.mouth==='grin' && !line ? '' : 'none';
-      if(m.hand !== handNow){
-        let h = HANDS[m.hand].replace(/url\(#HG\)/g, `url(#HG${id})`);
-        if(line) h = h.replace(/fill="url\(#HG\d+\)"/g, `fill="${LC}"`).replace(/stroke="[^"]*"/g, 'stroke="none"').replace(/<path[^>]*\/>/g, '');   // vonalasnál: kitöltött forma, a szűrő csak a körvonalát hagyja meg
-        one('.hw').innerHTML = h; handNow = m.hand;
-      }
-      one('.hn').style.transform = `translate(${m.hp[0]}px,${m.hp[1]}px) rotate(${m.hr}deg)`;
-      wrap.className = 'msc';
-      if(m.anim){ void wrap.offsetWidth; wrap.classList.add('a-'+m.anim); }
-      track();
+    const shadow = el('ellipse', { cx, cy:shadowY, rx:R*0.78, ry:R*0.12, fill:'#000', opacity:'.32' }, svg);
+    if(o.shadow === false) shadow.style.display = 'none';
+    const bodyG = el('g', {}, svg);                          // lebegés + billenés
+    el('circle', { cx:0, cy:0, r:R, fill:`url(#oB${id})` }, bodyG);
+    if(o.rim) el('circle', { cx:0, cy:0, r:R - 0.5, fill:'none', stroke:'#cfe9ff', 'stroke-width':1, opacity:'.28' }, bodyG);   // halvány perem sötét háttér elé
+    const grain = el('g', { 'clip-path':`url(#oC${id})`, stroke:'#6b5847', 'stroke-width':Math.max(1, R*0.03), fill:'none', opacity:'.45' }, bodyG);
+    el('path', { d:`M${-R*1.1} ${-R*0.2} Q0 ${-R*0.4} ${R*1.1} ${-R*0.12}` }, grain);
+    el('path', { d:`M${-R*1.1} ${R*0.38} Q0 ${R*0.22} ${R*1.1} ${R*0.46}` }, grain);
+    el('ellipse', { cx:-R*0.32, cy:-R*0.5, rx:R*0.3, ry:R*0.16, fill:'#fff', opacity:'.12', transform:'rotate(-18)' }, bodyG);
+    const face = el('g', {}, bodyG);
+    // lowfx: telefonbarát mód – elmosás-szűrő helyett olcsó „ragyogás” (széles, halvány szegély a szem mögött)
+    const fx = o.lowfx ? {} : { filter:`url(#oG${id})` };
+    const halos = o.lowfx ? [0,1].map(()=>el('path', { fill:'none', stroke:EC, 'stroke-width':Math.max(2, R*0.11), 'stroke-linejoin':'round', opacity:'.28' }, face)) : null;
+    const eyes = [el('path', { fill:EC, ...fx }, face), el('path', { fill:EC, ...fx }, face)];
+    const brows = [0,1].map(()=>el('path', { fill:'none', stroke:EC, 'stroke-width':Math.max(1.4, R*0.045), 'stroke-linecap':'round', opacity:'.9', ...fx }, face));
+    const hands = [-1,1].map(()=>{
+      const g = el('g', {}, svg);
+      el('circle', { cx:0, cy:0, r:R*0.2, fill:`url(#oH${id})` }, g);
+      if(o.rim) el('circle', { cx:0, cy:0, r:R*0.2 - 0.4, fill:'none', stroke:'#cfe9ff', 'stroke-width':0.8, opacity:'.28' }, g);
+      el('circle', { cx:-R*0.06, cy:-R*0.07, r:R*0.06, fill:'#fff', opacity:'.13' }, g);
+      return g;
+    });
+
+    // --- állapot ---
+    const E = { ...DEF }; let T = { ...DEF };
+    let tx = 0, ty = 0, ex = 0, ey = 0, last = 0, t0 = performance.now();
+    let blinkStart = -1, blinkDur = 120, nextBlink = 0;
+    let hopStart = -1, hopN = 0, hopDown = false;          // ugrás
+    let lastL = null, lastT = null, hostRect = null;        // elhelyezés gyorsítótár (nincs képkockánkénti layout-lekérdezés)
+    const hp = [null, null];                                  // kezek simított helye (lekésve követnek)
+
+    function eyePath(i, x, y, lid){
+      const w = R*0.145*E.pupil*(1 - 0.22*Math.abs(tx)), hgt = R*0.185;
+      const open = Math.max(0.05, E.open*lid);
+      const top = hgt*open, bot = Math.max(-top*0.5, hgt*open*(1 - 1.5*E.smile));
+      const inner = -E.tilt*hgt*0.55, outer = E.tilt*hgt*0.12;   // belső sarok a fej közepe felé
+      const yL = y + (i===0 ? outer : inner), yR = y + (i===0 ? inner : outer), k = 1.3;
+      return `M${x-w} ${yL} C${x-w} ${yL-top*k} ${x+w} ${yR-top*k} ${x+w} ${yR} C${x+w} ${yR+bot*k} ${x-w} ${yL+bot*k} ${x-w} ${yL} Z`;
     }
-    function blink(){
-      if(!wrap.isConnected) return;
-      if(line){
-        const es = q('.eyo,.eyc'), keep = [...es].map(e=>e.getAttribute('ry'));
-        es.forEach(e=>e.setAttribute('ry', 1.4));
-        setTimeout(()=>es.forEach((e,i)=>e.setAttribute('ry', keep[i])), 130);
-        setTimeout(blink, 2500 + Math.random()*3500); return;
+
+    function update(s){
+      const L = Math.round(s.cx - cx), Tp = Math.round(s.floor - shadowY);
+      if(L !== lastL || Tp !== lastT){ host.style.left = L+'px'; host.style.top = Tp+'px'; lastL = L; lastT = Tp; hostRect = null; }
+      const now = performance.now(), dt = last ? Math.min(100, now-last) : 16.7; last = now;
+      const a = 1 - Math.exp(-dt/140);
+      for(const k in DEF) E[k] += (T[k] - E[k]) * a;
+
+      // fej: a célpont felé fordul (lassabb), a szem kicsit előbb mozdul fel/le (gyorsabb)
+      let ox, oy;
+      if(s.origin){ ox = s.origin.x; oy = s.origin.y; }                       // a hívó adja: a gömb közepe a képernyőn
+      else { if(!hostRect) hostRect = host.getBoundingClientRect(); ox = hostRect.left + cx; oy = hostRect.top + cy; }
+      const vx = s.target.x - ox, vy = s.target.y - oy, d = Math.hypot(vx, vy) || 1, kk = Math.min(1, d/(R*4));
+      const wantX = clamp(vx/d*kk, -1, 1), wantY = clamp(vy/d*kk, -1, 1);
+      tx += (wantX - tx) * (1 - Math.exp(-dt/170));
+      ty += (wantY - ty) * (1 - Math.exp(-dt/170));
+      ey += (wantY - ey) * (1 - Math.exp(-dt/70));
+
+      // pislogás 2,4–5,8 mp-enként; tágra nyílt szemnél ritkábban, álmosnál gyakrabban és lassabban
+      const sleepy = clamp(1 - E.open, 0, 1);
+      if(!nextBlink) nextBlink = now + 1500;
+      if(blinkStart < 0 && now >= nextBlink){
+        blinkStart = now; blinkDur = 120 + 180*sleepy;
+        nextBlink = now + (2400 + Math.random()*3400) * (E.open > 1.1 ? 1.8 : 1) * (1 - 0.5*sleepy);
       }
-      const lids = q('.lid'), keep = [...lids].map(l=>l.getAttribute('height'));
-      lids.forEach(l=>l.setAttribute('height', 26));
-      setTimeout(()=>lids.forEach((l,i)=>l.setAttribute('height', keep[i])), 130);
-      setTimeout(blink, 2500 + Math.random()*3500);
-    }
-    function track(){
-      const m = MOODS[mood] || MOODS.idle;
-      const r = wrap.getBoundingClientRect(); if(!r.width) return;
-      q('.pu').forEach((p,i)=>{
-        let dx = 0, dy = 0;
-        if(m.look){ dx = m.look[0]; dy = m.look[1]; }
-        else if(glance){ dx = glance[0]; dy = glance[1]; }
-        else if(tgt || px!==null){
-          const qx = tgt ? tgt[0] : px, qy = tgt ? tgt[1] : py;
-          const ex = r.left + EYES[i][0]/120*r.width, ey = r.top + EYES[i][1]/170*r.height;
-          const vx = qx-ex, vy = qy-ey, dd = Math.hypot(vx,vy) || 1, k = Math.min(1, dd/70);
-          dx = vx/dd*k; dy = vy/dd*k;
+      let lid = 1;
+      if(blinkStart >= 0){ const p = (now-blinkStart)/blinkDur; if(p >= 1) blinkStart = -1; else lid = Math.max(0.05, p < 0.45 ? 1 - p/0.45 : (p-0.45)/0.55); }
+
+      // lebegés
+      const t = (now - t0)/1000, bob = Math.sin(t*1.6)*R*0.035;
+      // ugrás: hopN ugrás egymás után; down: a „talaj” lejjebb van, a csúcs a normál helyen (kevés hely fölötte)
+      let jy = 0, sq = 0;
+      if(hopStart >= 0){
+        const ph = (now - hopStart)/380;                       // egy ugrás 380 ms
+        if(ph >= hopN) hopStart = -1;
+        else {
+          const h = Math.abs(Math.sin(Math.PI*ph)), env = Math.min(1, ph/0.15, (hopN-ph)/0.15), A = R*0.75;
+          jy = hopDown ? A*(1-h)*env : -A*h;
+          sq = 0.13*(1-h)*env;                                  // földet éréskor lapul
         }
-        p.style.transform = `translate(${dx*3.4}px,${dy*4.6}px)`;
+      }
+      const by0 = cy + bob + jy;
+      bodyG.setAttribute('transform', `translate(${cx} ${by0}) rotate(${(tx*5).toFixed(2)}) scale(${(1+sq).toFixed(3)} ${(1-sq).toFixed(3)})`);
+      shadow.setAttribute('rx', R*0.78*(1 - bob/R*0.6)); shadow.setAttribute('opacity', (0.32 - bob/R*0.4).toFixed(3));
+      grain.setAttribute('transform', `translate(${(tx*R*0.16).toFixed(2)} ${(ty*R*0.06).toFixed(2)})`);
+
+      // arc a gömbön: fordul a célpont felé; a szem minimálisan fel/le
+      const fx = tx*R*0.34, fy = ty*R*0.17 + (ey - ty)*R*0.04 + ey*R*0.03;
+      const exs = [-R*0.3, R*0.3], eyY = -R*0.04;
+      for(let i=0;i<2;i++){
+        const x = fx + exs[i]*(1 - 0.18*Math.abs(tx)) + (i===0 ? -1 : 1)*0;
+        const ed = eyePath(i, x, fy + eyY, lid);
+        eyes[i].setAttribute('d', ed); if(halos) halos[i].setAttribute('d', ed);
+        const bw = R*0.15*E.pupil, by = fy + eyY - R*0.3 - E.browY*R*0.08;
+        brows[i].setAttribute('d', `M${x-bw} ${by} Q${x} ${by - R*0.05} ${x+bw} ${by}`);
+        const ang = (i===0 ? -1 : 1) * E.browTilt * 16;
+        brows[i].setAttribute('transform', `rotate(${ang.toFixed(1)} ${x} ${by})`);
+      }
+
+      // kezek: külön lebegnek, a fordulást kicsit követik; szorításnál közelebb és feljebb jönnek
+      // a kezek lekésve, rugósan követik a testet (ugrásnál, fordulásnál is)
+            hands.forEach((g,i)=>{
+        const side = i===0 ? -1 : 1;
+        const wx = cx + side*R*(1.45 - 0.22*E.squeeze) + tx*R*0.18;
+        const wy = by0 + R*0.35 - E.squeeze*R*0.12 + Math.sin(t*1.9 + i*1.7)*R*0.05;
+        if(!hp[i]) hp[i] = { x:wx, y:wy };
+        const a2 = 1 - Math.exp(-dt/(i===0 ? 150 : 190));          // a két kéz kicsit eltérő késéssel
+        hp[i].x += (wx - hp[i].x)*a2; hp[i].y += (wy - hp[i].y)*a2;
+        g.setAttribute('transform', `translate(${hp[i].x.toFixed(2)} ${hp[i].y.toFixed(2)})`);
       });
     }
-    function idleGlance(){
-      if(!wrap.isConnected) return;
-      if(mood==='idle' && !tgt && Math.random()<.5){ glance = [Math.random()*2-1, Math.random()*1.4-.7]; track(); setTimeout(()=>{ glance=null; track(); }, 900); }
-      setTimeout(idleGlance, 4000 + Math.random()*4000);
-    }
-    const api = {
-      el: wrap, track,
-      watch(x, y){ tgt = (x==null) ? null : [x, y]; track(); },   // képernyő-koordináta; null = vissza az ujjhoz
-      set(name){ base = name; clearTimeout(backT); apply(name); },
-      react(name, ms=2200){ clearTimeout(backT); apply(name); backT = setTimeout(()=>apply(base), ms); },
-      get mood(){ return mood; }
-    };
-    all.add(api);
-    apply(base);
-    setTimeout(blink, 1200 + Math.random()*2000);
-    setTimeout(idleGlance, 3000);
-    return api;
+    // center: a gömb közepe kerüljön ide (a host szülőjében, px) – lebegő elhelyezéshez árnyék nélkül
+    return { update, setExpr(x){ T = { ...DEF, ...(x||{}) }; }, DEF, floorFor(centerY){ return centerY - cy + shadowY; },
+      jump(n=2, opt={}){ hopStart = performance.now(); hopN = n; hopDown = !!opt.down; } };
   }
+  Oko.DEF = DEF;
+  window.Oko = Oko;
+})();
 
-  const move = (x,y) => { px = x; py = y; all.forEach(a=>{ if(!a.el.isConnected) all.delete(a); else a.track(); }); };
-  window.addEventListener('pointermove', e=>move(e.clientX, e.clientY), { passive:true });
-  window.addEventListener('pointerdown', e=>move(e.clientX, e.clientY), { passive:true });
-  Mascot.moods = Object.keys(MOODS);
+// ---------- Mascot: az app régi kabala-felülete, most Oko-val ----------
+// Mascot(host, {size}) → { react(mood, ms), set(mood), watch(x,y) } – a hívó oldalak változatlanok maradnak.
+(function(){
+  const MOODS = {
+    idle:  {},
+    happy: { open:1.2, smile:0.9, browY:0.35, browTilt:0.2, squeeze:1, hop:1 },
+    good:  { open:1.1, smile:0.6, browY:0.2 },
+    wave:  { open:1.1, smile:0.5, browY:0.3, hop:1 },
+    nod:   { smile:0.4 },
+    point: { open:1.1, browY:0.3 },
+    oops:  { open:1.4, tilt:0.4, browY:1, browTilt:0.4 },
+    meh:   { open:0.9, tilt:0.6, browTilt:0.6 },
+    sad:   { open:1.3, smile:0.9, tilt:1, browY:1, browTilt:0.9, squeeze:1 },
+    dk:    { open:0.95, browY:0.6, browTilt:0.5, squeeze:0.6 },
+    think: { open:0.8, browY:0.4, browTilt:-0.2, look:'up' }
+  };
+  const live = new Set();
+  let px = null, py = null, pAt = 0;
+  addEventListener('pointermove', e=>{ px = e.clientX; py = e.clientY; pAt = performance.now(); }, { passive:true });
+  addEventListener('pointerdown', e=>{ px = e.clientX; py = e.clientY; pAt = performance.now(); }, { passive:true });
+
+  function Mascot(host, o={}){
+    const size = o.size || 48, R = Math.max(10, Math.round(size*0.36));
+    const W = Math.ceil(R*4), H = Math.ceil(R*2.75);
+    host.innerHTML = '';
+    host.style.display = 'inline-block'; host.style.position = 'relative'; host.style.verticalAlign = 'middle';
+    host.style.width = W+'px'; host.style.height = H+'px'; host.style.flex = 'none';
+    const inner = document.createElement('div'); host.appendChild(inner);
+    const oko = Oko(inner, { size:R, rim:true, lowfx:true });
+    let base = o.mood || 'idle', backT = 0, look = null, glance = null, glanceUntil = 0;
+    const apply = name => { const m = MOODS[name] || {}; const { hop, look:lk, ...ex } = m; oko.setExpr(ex); look = lk || null; if(hop) oko.jump(hop); };
+    apply(base);
+    const me = {
+      tick(now){
+        if(!inner.isConnected){ live.delete(me); return; }
+        const r = inner.getBoundingClientRect(), ox = r.left + W/2, oy = r.top + R*1.2;
+        let target;
+        if(me.w) target = me.w;
+        else if(px !== null && now - pAt < 3000) target = { x:px, y:py };
+        else if(look === 'up') target = { x:ox + R*2, y:oy - R*4 };
+        else {
+          if(now > glanceUntil){ glance = Math.random() < 0.3 ? { x:ox + (Math.random()*2-1)*R*5, y:oy + (Math.random()*2-1)*R*3 } : null; glanceUntil = now + 2500 + Math.random()*3500; }
+          target = glance || { x:ox, y:oy };
+        }
+        oko.update({ cx:W/2, floor:oko.floorFor(R*1.2), target, origin:{ x:ox, y:oy } });
+      },
+      react(name, ms=2200){ clearTimeout(backT); apply(name); backT = setTimeout(()=>apply(base), ms); },
+      set(name){ base = name; apply(name); },
+      watch(x, y){ me.w = (x==null) ? null : { x, y }; }
+    };
+    live.add(me);
+    return me;
+  }
+  let lastT = 0;
+  (function loop(now){ if(now - lastT >= 33){ lastT = now; live.forEach(m=>m.tick(now)); } requestAnimationFrame(loop); })(0);
   window.Mascot = Mascot;
 })();

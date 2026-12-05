@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Satzbau</title>
+<title>Okoling</title>
 <style>
 :root{--bg:#16202c;--card:#1f2c3b;--line:#2d3e52;--tx:#e8eef5;--mut:#8ea2b8;--ok:#3fbf7f;--warn:#e8b730;--bad:#e5534b;--acc:#4ea1ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -119,7 +119,7 @@ button.ghost{background:transparent;border-color:transparent;color:var(--mut);te
 </style>
 </head>
 <body>
-<header><h1>🇦🇹 Satzbau</h1><button id="setBtn" aria-label="Beállítások" data-ia>⚙️</button></header>
+<header><h1>Okoling</h1><button id="setBtn" aria-label="Beállítások" data-ia>⚙️</button></header>
 <nav class="tabs"><button data-t="g" data-i>🧩 Gyakorló</button><button data-t="r" data-i>📖 Olvasó</button><button data-t="f" data-i>🌍 Fordító</button><button data-t="t" data-i>🎯 Téma</button><button data-t="m" data-i>🗂 Privát</button><button data-t="p" data-i>📊 Saját</button></nav>
 <main id="app"></main>
 <script src="i18n.js"></script>
@@ -587,7 +587,7 @@ function placement(){
       if(li >= LESSONS.length) return finish(res);
       const l = LESSONS[li];
       const idx = step===0 ? rnd(0,4) : rnd(5,9);
-      ask({ l, idx, ty:'place', calm:true, head:'🐘 ' + T('Szintfelmérő'), progTxt:`${li+1} / ${LESSONS.length}`, prog:li/LESSONS.length,
+      ask({ l, idx, ty:'place', calm:true, head:T('Szintfelmérő'), progTxt:`${li+1} / ${LESSONS.length}`, prog:li/LESSONS.length,
         onQuit: ()=>box(T('Abbahagyod? A már megválaszoltak megmaradnak.'), ()=>finish(res)),
         onDone: r=>{
           (res[l.id] = res[l.id] || []).push(r.c);
@@ -625,7 +625,7 @@ function placement(){
   }
 }
 
-// ---------- 🐘 kabala: egy mondat arról, mi a legfontosabb most ----------
+// ---------- Oko: egy mondat arról, mi a legfontosabb most ----------
 function mascot(){
   const sw = AD.pendingSW().length, today = AD.todayCount();
   const open = LESSONS.find(l=>{ const s=statusOf(l); return s.can && s.mode==='test'; });
@@ -882,7 +882,7 @@ function tStart(t){
     const next = ()=>{
       if(i >= items.length) return finish();
       const it = items[i];
-      ask({ l:tLesson(it), idx:0, ty:'place', calm:true, head:'🐘 ' + T('Felmérés'), progTxt:`${i+1} / ${items.length}`, prog:i/items.length,
+      ask({ l:tLesson(it), idx:0, ty:'place', calm:true, head:T('Felmérés'), progTxt:`${i+1} / ${items.length}`, prog:i/items.length,
         onQuit: ()=>box(T('Abbahagyod? Az eddigiekből állítom be a szintet.'), finish),
         onDone: r=>{ (res[it.lv] = res[it.lv] || []).push(r.ok); i++; next(); } });
     };
@@ -958,7 +958,7 @@ function settings(){
     <p class="mut">${S.profile ? T('Név: {n} · szint: {l}/10', {n:esc(S.profile.name), l:S.profile.level==null?'?':S.profile.level}) : ''} <button id="reOnb">${T('Név és szint újra')}</button></p>
     <label><input type="checkbox" id="q" ${S.quick?'checked':''}> ⚡ ${T('Próba mód (12 óra helyett 1 perc a tesztek között)')}</label>
     <p class="mut">${T('A próba mód csak a kipróbáláshoz kell. Tanuláshoz kapcsold ki.')}</p>
-    <p><button id="pl">🐘 ${T('Szintfelmérő újra')}</button></p>
+    <p><button id="pl">${T('Szintfelmérő újra')}</button></p>
     <p><button id="ex">📤 ${T('Haladás mentése')}</button> <button id="im">📥 ${T('Haladás betöltése')}</button></p>
     <div id="exBox"></div>
     <p><button id="rs">${T('Haladás törlése')}</button></p>

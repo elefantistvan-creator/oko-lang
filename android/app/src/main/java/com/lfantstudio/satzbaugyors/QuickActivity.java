@@ -295,7 +295,7 @@ public class QuickActivity extends Activity {
     void copy(String t) {
         if (t == null || t.isEmpty()) return;
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-        if (cm != null) { cm.setPrimaryClip(ClipData.newPlainText("Satzbau", t)); Toast.makeText(this, Lang.tx(L, "copied"), Toast.LENGTH_SHORT).show(); }
+        if (cm != null) { cm.setPrimaryClip(ClipData.newPlainText("Okoling", t)); Toast.makeText(this, Lang.tx(L, "copied"), Toast.LENGTH_SHORT).show(); }
     }
 
     // ---------- előzmények (csak feloldott telefonon látszik) ----------
