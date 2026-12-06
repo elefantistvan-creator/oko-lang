@@ -28,6 +28,8 @@ import java.util.Calendar;
 final class Claude {
     static final String MODEL = "claude-haiku-5-5";
     static final int MAX_PER_DAY = 400;
+    // Haiku 5.5 ár (100 000 token alatti kérésekre): 0,10 $ / millió bemenet, 0,50 $ / millió kimenet
+    static final double PRICE_IN = 0.10 / 1e6, PRICE_OUT = 0.50 / 1e6;
 
     interface Done { void ok(String text); void fail(String code); }
 
@@ -44,6 +46,22 @@ final class Claude {
         s.edit().putString("apiDay", t).putInt("apiN", n + 1).apply();
         return true;
     }
+    /** Költség könyvelése a válasz „usage” mezőjéből: mai, összes, és az induló egyenleg óta. */
+    private static synchronized void book(Context c, int in, int out) {
+        double cost = in * PRICE_IN + out * PRICE_OUT;
+        SharedPreferences s = p(c); String t = today();
+        float day = t.equals(s.getString("cDayKey", "")) ? s.getFloat("cDay", 0f) : 0f;
+        s.edit().putString("cDayKey", t).putFloat("cDay", (float) (day + cost))
+            .putFloat("cTotal", (float) (s.getFloat("cTotal", 0f) + cost))
+            .putFloat("cSince", (float) (s.getFloat("cSince", 0f) + cost)).apply();
+    }
+    static double costToday(Context c) { SharedPreferences s = p(c); return today().equals(s.getString("cDayKey", "")) ? s.getFloat("cDay", 0f) : 0; }
+    static double costTotal(Context c) { return p(c).getFloat("cTotal", 0f); }
+    /** Becsült egyenleg: a megadott induló összeg mínusz az azóta elköltött. */
+    static double balance(Context c) { SharedPreferences s = p(c); return s.getFloat("bal", 5f) - s.getFloat("cSince", 0f); }
+    static double balanceStart(Context c) { return p(c).getFloat("bal", 5f); }
+    static void setBalance(Context c, double v) { p(c).edit().putFloat("bal", (float) v).putFloat("cSince", 0f).apply(); }
+
     static int usedToday(Context c) { SharedPreferences s = p(c); return today().equals(s.getString("apiDay", "")) ? s.getInt("apiN", 0) : 0; }
 
     /** Háttérszálon kérdez; a válasz a hívó szálán NEM garantált – a hívó tegye UI-szálra, ha kell. */
@@ -73,7 +91,10 @@ final class Claude {
                 if (code == 401 || code == 403) { done.fail("auth"); return; }
                 if (code == 429) { done.fail("rate_limited"); return; }
                 if (code >= 400) { done.fail(resp.contains("credit") ? "credit" : "http" + code); return; }
-                JSONArray content = new JSONObject(resp).getJSONArray("content");
+                JSONObject jr = new JSONObject(resp);
+                JSONObject u = jr.optJSONObject("usage");
+                if (u != null) book(c, u.optInt("input_tokens", 0), u.optInt("output_tokens", 0));
+                JSONArray content = jr.getJSONArray("content");
                 StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < content.length(); i++) {
                     JSONObject b = content.getJSONObject(i);

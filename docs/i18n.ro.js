@@ -34,6 +34,8 @@ I18N.ro = {
 'A Claude kulcs nem jó vagy le lett tiltva – ⚙️ Beállítások → 🔑 Claude kulcs.':'Cheia Claude nu e bună sau a fost dezactivată – ⚙️ Setări → 🔑 Cheie Claude.',
 'Nincs internet.':'Nu există internet.', 'Claude kulcs':'Cheie Claude', 'beállítva':'setată', 'nincs':'lipsește',
 'ma {n} / {m} hívás':'azi {n} / {m} apeluri', 'Csere':'Schimbă', 'Megadás':'Introdu',
+'Költség':'Cost', 'ma':'azi', 'összesen':'total', 'Egyenleg':'Sold', 'maradt a(z) {s}-ból':'rămas din {s}', 'Feltöltöttem':'Am reîncărcat',
+'Becslés a válaszok tokenszámából; a pontos egyenleg a console.anthropic.com oldalon.':'Estimare din numărul de tokeni ai răspunsurilor; soldul exact e pe console.anthropic.com.',
 'Mégse':'Anulează', 'Igen':'Da', 'Rendben':'Bine',
 'szabályos múlt':'trecut regulat', 'rendhagyó múlt':'trecut neregulat', 'múlt':'trecut',
 '{h} ó {m} p':'{h} h {m} min', '{m} p':'{m} min',

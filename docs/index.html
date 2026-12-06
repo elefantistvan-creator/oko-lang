@@ -965,7 +965,11 @@ function settings(){
   app.innerHTML = `<h2>${T('Beállítások')}</h2><div class="set">
     <p>🌐 ${T('Nyelv')}: ${LANGS.map(l=>`<button data-lang="${l}" class="${l===LANG?'pri':''}">${{hu:'Magyar',ro:'Română'}[l]}</button>`).join(' ')}</p>
     <label><input type="checkbox" id="prem" ${S.premium?'checked':''}> ⭐ ${T('Prémium mód (teszt)')}</label>
-    ${NATIVE && NATIVE.claudeInfo ? (()=>{ let i={}; try{ i=JSON.parse(NATIVE.claudeInfo()); }catch(e){} return `<p>🔑 ${T('Claude kulcs')}: <b>${i.has ? T('beállítva') : T('nincs')}</b>${i.has?` · ${T('ma {n} / {m} hívás', {n:i.used, m:i.max})}`:''} <button id="keyBtn">${i.has ? T('Csere') : T('Megadás')}</button></p>`; })() : ''}
+    ${NATIVE && NATIVE.claudeInfo ? (()=>{ let i={}; try{ i=JSON.parse(NATIVE.claudeInfo()); }catch(e){} const usd = v => (typeof v==='number' ? (v < 0.01 && v > 0 ? v.toFixed(4) : v.toFixed(2)) : '–') + ' $';
+      return `<p>🔑 ${T('Claude kulcs')}: <b>${i.has ? T('beállítva') : T('nincs')}</b>${i.has?` · ${T('ma {n} / {m} hívás', {n:i.used, m:i.max})}`:''} <button id="keyBtn">${i.has ? T('Csere') : T('Megadás')}</button></p>`
+        + (i.has && typeof i.total === 'number' ? `<p>💵 ${T('Költség')}: ${T('ma')} ~${usd(i.today)} · ${T('összesen')} ~${usd(i.total)}</p>
+        <p>💰 ${T('Egyenleg')}: ~<b>${usd(i.bal)}</b> ${T('maradt a(z) {s}-ból', {s:usd(i.start)})} · <input id="balIn" type="number" step="0.5" min="0" value="${i.start}" style="width:80px"> $ <button id="balBtn">${T('Feltöltöttem')}</button></p>
+        <p class="mut" style="font-size:13px">${T('Becslés a válaszok tokenszámából; a pontos egyenleg a console.anthropic.com oldalon.')}</p>` : ''); })() : ''}
     <p class="mut">${S.profile ? T('Név: {n} · szint: {l}/10', {n:esc(S.profile.name), l:S.profile.level==null?'?':S.profile.level}) : ''} <button id="reOnb">${T('Név és szint újra')}</button></p>
     <label><input type="checkbox" id="q" ${S.quick?'checked':''}> ⚡ ${T('Próba mód (12 óra helyett 1 perc a tesztek között)')}</label>
     <p class="mut">${T('A próba mód csak a kipróbáláshoz kell. Tanuláshoz kapcsold ki.')}</p>
@@ -977,6 +981,7 @@ function settings(){
     <p><button class="pri" id="bk">${T('Vissza')}</button></p></div>`;
   $('q').onchange = ()=>{ S.quick = $('q').checked; save(); };
   $('prem').onchange = ()=>{ S.premium = $('prem').checked; save(); };
+  if($('balBtn')) $('balBtn').onclick = ()=>{ const v = $('balIn').value; if(v !== '' && NATIVE.setBalance){ NATIVE.setBalance(String(v)); settings(); } };
   if($('keyBtn')) $('keyBtn').onclick = ()=>nativeCall('openKeyDialog').then(()=>settings(), ()=>settings());
   $('reOnb').onclick = ()=>{ S.onb = { step:1, name:S.profile && S.profile.name }; delete S.profile; delete S.g; save(); home(); };
   app.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ if(b.dataset.lang!==LANG) setLang(b.dataset.lang); });

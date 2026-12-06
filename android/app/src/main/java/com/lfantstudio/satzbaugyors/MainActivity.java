@@ -133,8 +133,14 @@ public class MainActivity extends Activity {
 
         /** Claude: van-e kulcs, mennyi ment el ma (a kulcsot magát sosem adja ki). */
         @JavascriptInterface public String claudeInfo() {
-            try { return new JSONObject().put("has", Claude.hasKey(MainActivity.this)).put("used", Claude.usedToday(MainActivity.this)).put("max", Claude.MAX_PER_DAY).toString(); }
+            try { return new JSONObject().put("has", Claude.hasKey(MainActivity.this)).put("used", Claude.usedToday(MainActivity.this)).put("max", Claude.MAX_PER_DAY)
+                    .put("today", Claude.costToday(MainActivity.this)).put("total", Claude.costTotal(MainActivity.this))
+                    .put("bal", Claude.balance(MainActivity.this)).put("start", Claude.balanceStart(MainActivity.this)).toString(); }
             catch (Exception e) { return "{}"; }
+        }
+        /** Induló egyenleg (dollár) – innen számolja a becsült maradékot. */
+        @JavascriptInterface public void setBalance(String v) {
+            try { Claude.setBalance(MainActivity.this, Double.parseDouble(v.replace(',', '.'))); } catch (Exception e) {}
         }
         /** Saját ablak a kulcs beírásához – a kulcs nem megy át a weboldalon. */
         @JavascriptInterface public void openKeyDialog(String id) {
