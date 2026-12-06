@@ -131,6 +131,23 @@ public class MainActivity extends Activity {
             return getSharedPreferences("sg", MODE_PRIVATE).getString("hist", "[]");
         }
 
+        /** Claude: van-e kulcs, mennyi ment el ma (a kulcsot magát sosem adja ki). */
+        @JavascriptInterface public String claudeInfo() {
+            try { return new JSONObject().put("has", Claude.hasKey(MainActivity.this)).put("used", Claude.usedToday(MainActivity.this)).put("max", Claude.MAX_PER_DAY).toString(); }
+            catch (Exception e) { return "{}"; }
+        }
+        /** Saját ablak a kulcs beírásához – a kulcs nem megy át a weboldalon. */
+        @JavascriptInterface public void openKeyDialog(String id) {
+            runOnUiThread(() -> Claude.keyDialog(MainActivity.this, () -> callback(id, true, Claude.hasKey(MainActivity.this) ? "1" : "0")));
+        }
+        /** A weboldal kérdése a Claude-hoz (Gyakorló, Téma, Fordító fül). */
+        @JavascriptInterface public void claude(String prompt, int maxTokens, String id) {
+            Claude.ask(MainActivity.this, prompt, Math.max(100, Math.min(maxTokens, 2000)), new Claude.Done() {
+                public void ok(String t) { callback(id, true, t); }
+                public void fail(String code) { callback(id, false, code); }
+            });
+        }
+
         /** A weboldal nyelvválasztása: a Gyors fordító is ezt a nyelvet használja. */
         @JavascriptInterface public void setLang(String code) { Lang.set(MainActivity.this, code); }
 

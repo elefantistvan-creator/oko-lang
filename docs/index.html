@@ -679,6 +679,15 @@ function homeP(){
 // ---------- 🌍 Fordító: magyar mondat -> német (Claude fordítja), saját lista, gyakorlás ----------
 let claudeSample;   // Promise: a "sample" képesség (Claude kérdezése), vagy null ha itt nem elérhető
 try { claudeSample = window.claude && window.claude.use ? window.claude.use('sample') : Promise.resolve(null); } catch(e){ claudeSample = Promise.resolve(null); }
+// a telefonos appban: a Claude-ot az app kérdezi a saját kulcsával (a kulcs nem jön át ide), ugyanazzal a felülettel, mint a „sample”
+if(NATIVE && NATIVE.claude){
+  claudeSample = Promise.resolve(async (prompt, opts) => {
+    const info = (()=>{ try{ return JSON.parse(NATIVE.claudeInfo()); }catch(e){ return {}; } })();
+    if(!info.has) throw { code:'nokey' };
+    try{ return { text: await nativeCall('claude', String(prompt), 1500) }; }
+    catch(code){ throw { code: code === 'rate_limited' ? 'rate_limited' : String(code||'error') }; }
+  });
+}
 const fList = () => (S.fordito = S.fordito || []);
 const fLesson = it => ({ id:'T'+it.id, verb:T('saját'), icon:'📝', forms:(it.forms||[]).map(lc), extra:it.extra||[], s:[[it.hu, it.de]] });
 
@@ -748,7 +757,7 @@ function homeF(){
       say(it.de);
     }catch(e){
       go.disabled = false;
-      const msg = T(e && e.code==='native' ? 'A fordító csomag még nincs letöltve – nyisd meg egyszer a Gyors fordítót interneten.'
+      const msg = keyErr(e) ? T(keyErr(e)) : T(e && e.code==='native' ? 'A fordító csomag még nincs letöltve – nyisd meg egyszer a Gyors fordítót interneten.'
         : e && e.code==='unavailable' ? 'A fordítás itt nem érhető el – a Claude appban vagy a claude.ai-on nyisd meg az oldalt.'
         : e && e.code==='not_granted' ? 'A fordításhoz engedélyezni kell, hogy az oldal Claude-ot kérdezzen.'
         : e && e.code==='rate_limited' ? 'Most túl sok kérés ment ki, próbáld újra pár perc múlva.'
@@ -804,7 +813,8 @@ const tLesson = it => ({ id:'X'+it.id, verb:T('téma'), icon:'🎯', forms:(it.f
 const tFocus = t => t.kind==='topic' ? `Topic: ${t.name}. Every sentence should relate to this situation.`
   : t.kind==='verbs' ? `In every sentence the main verb should be one of these German verbs (in varied forms): ${t.name}. Everyday situations.`
   : `Every sentence should be in this German tense: ${t.name}. Everyday situations, varied verbs.`;
-const aiErr = e => T(e && e.code==='unavailable' ? (NATIVE ? 'A Téma fülhöz AI-kulcs kell – ez a listán van, később kapcsoljuk be.' : 'Ez itt nem érhető el – a Claude appban vagy a claude.ai-on nyisd meg az oldalt.')
+const keyErr = e => e && ({ nokey:'Ehhez Claude kulcs kell: ⚙️ Beállítások → 🔑 Claude kulcs.', limit:'Mára elfogyott a napi Claude-keret. Holnap újra megy.', credit:'Elfogyott a Claude-egyenleg – a console.anthropic.com oldalon lehet feltölteni.', auth:'A Claude kulcs nem jó vagy le lett tiltva – ⚙️ Beállítások → 🔑 Claude kulcs.', offline:'Nincs internet.' })[e.code];
+const aiErr = e => keyErr(e) ? T(keyErr(e)) : T(e && e.code==='unavailable' ? (NATIVE ? 'A Téma fülhöz AI-kulcs kell – ez a listán van, később kapcsoljuk be.' : 'Ez itt nem érhető el – a Claude appban vagy a claude.ai-on nyisd meg az oldalt.')
   : e && e.code==='not_granted' ? 'Ehhez engedélyezni kell, hogy az oldal Claude-ot kérdezzen.'
   : e && e.code==='rate_limited' ? 'Most túl sok kérés ment ki, próbáld újra pár perc múlva.'
   : 'Nem sikerült, próbáld újra.');
@@ -955,6 +965,7 @@ function settings(){
   app.innerHTML = `<h2>${T('Beállítások')}</h2><div class="set">
     <p>🌐 ${T('Nyelv')}: ${LANGS.map(l=>`<button data-lang="${l}" class="${l===LANG?'pri':''}">${{hu:'Magyar',ro:'Română'}[l]}</button>`).join(' ')}</p>
     <label><input type="checkbox" id="prem" ${S.premium?'checked':''}> ⭐ ${T('Prémium mód (teszt)')}</label>
+    ${NATIVE && NATIVE.claudeInfo ? (()=>{ let i={}; try{ i=JSON.parse(NATIVE.claudeInfo()); }catch(e){} return `<p>🔑 ${T('Claude kulcs')}: <b>${i.has ? T('beállítva') : T('nincs')}</b>${i.has?` · ${T('ma {n} / {m} hívás', {n:i.used, m:i.max})}`:''} <button id="keyBtn">${i.has ? T('Csere') : T('Megadás')}</button></p>`; })() : ''}
     <p class="mut">${S.profile ? T('Név: {n} · szint: {l}/10', {n:esc(S.profile.name), l:S.profile.level==null?'?':S.profile.level}) : ''} <button id="reOnb">${T('Név és szint újra')}</button></p>
     <label><input type="checkbox" id="q" ${S.quick?'checked':''}> ⚡ ${T('Próba mód (12 óra helyett 1 perc a tesztek között)')}</label>
     <p class="mut">${T('A próba mód csak a kipróbáláshoz kell. Tanuláshoz kapcsold ki.')}</p>
@@ -966,6 +977,7 @@ function settings(){
     <p><button class="pri" id="bk">${T('Vissza')}</button></p></div>`;
   $('q').onchange = ()=>{ S.quick = $('q').checked; save(); };
   $('prem').onchange = ()=>{ S.premium = $('prem').checked; save(); };
+  if($('keyBtn')) $('keyBtn').onclick = ()=>nativeCall('openKeyDialog').then(()=>settings(), ()=>settings());
   $('reOnb').onclick = ()=>{ S.onb = { step:1, name:S.profile && S.profile.name }; delete S.profile; delete S.g; save(); home(); };
   app.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ if(b.dataset.lang!==LANG) setLang(b.dataset.lang); });
   $('pl').onclick = placement;

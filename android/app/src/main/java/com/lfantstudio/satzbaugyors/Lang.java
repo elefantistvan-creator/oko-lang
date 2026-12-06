@@ -86,6 +86,7 @@ final class Lang {
         t("empty", "Még nincs fordítás.", "Încă nicio traducere.");
         t("histTip", "Koppintás: előhozza (🔊 gombbal felolvasható) · Hosszan nyomva: másolás (%s = német)", "Atinge: îl readuce (se poate citi cu 🔊) · Apăsare lungă: copiere (%s = germană)");
         t("langName", "magyar", "română");
+        t("offlineNote", "Offline fordítás (gyengébb) – a Claude most nem volt elérhető.", "Traducere offline (mai slabă) – Claude nu a fost disponibil acum.");
     }
     static String tx(String code, String key) {
         String[] v = TX.get(key); if (v == null) return key;

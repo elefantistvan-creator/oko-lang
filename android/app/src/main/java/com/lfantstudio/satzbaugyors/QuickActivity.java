@@ -219,13 +219,32 @@ public class QuickActivity extends Activity {
     void translate() {
         String s = input.getText().toString().trim();
         if (s.isEmpty()) return;
-        Translator tr = huToDe ? trHuDe : trDeHu;
         boolean dir = huToDe;
         status.setText(Lang.tx(L, "working"));
-        tr.translate(s).addOnSuccessListener(t -> {
-            lastResult = t; lastDir = dir; result.setText(t); status.setText("");   // NEM olvassa fel magától: csak a 🔊 gombra
-            addHistory(s, t, dir);
-        }).addOnFailureListener(e -> status.setText(Lang.tx(L, "fail")));
+        if (Claude.hasKey(this)) {
+            // Claude: természetes, hétköznapi fordítás; németről a szöveg lehet félrehallott osztrák/stájer beszéd is
+            String name = "ro".equals(L) ? "Romanian" : "Hungarian";
+            String prompt = dir
+                ? "Translate this " + name + " sentence into natural, everyday standard German (Hochdeutsch) as people really say it at work or in daily life. Reply with ONLY the German translation, nothing else.\n<text>" + s + "</text>"
+                : "The following German text was captured by speech recognition and may be Austrian or Styrian dialect, possibly misheard. Work out what the speaker most likely meant and translate it into natural " + name + ". Reply with ONLY the " + name + " translation, nothing else. If something is really unclear, add one short note in brackets.\n<text>" + s + "</text>";
+            Claude.ask(this, prompt, 400, new Claude.Done() {
+                public void ok(String t) { runOnUiThread(() -> { String r = t.replaceAll("^\"|\"$", "").trim(); showResult(s, r, dir, false); }); }
+                public void fail(String code) { runOnUiThread(() -> translateOffline(s, dir, code)); }
+            });
+            return;
+        }
+        translateOffline(s, dir, null);
+    }
+    /** ML Kit (offline) – ha nincs kulcs, nincs internet, vagy a Claude hibát adott. */
+    void translateOffline(String s, boolean dir, String why) {
+        Translator tr = dir ? trHuDe : trDeHu;
+        tr.translate(s).addOnSuccessListener(t -> showResult(s, t, dir, why != null))
+          .addOnFailureListener(e -> status.setText(Lang.tx(L, "fail")));
+    }
+    void showResult(String s, String t, boolean dir, boolean offline) {
+        lastResult = t; lastDir = dir; result.setText(t);   // NEM olvassa fel magától: csak a 🔊 gombra
+        status.setText(offline ? Lang.tx(L, "offlineNote") : "");
+        addHistory(s, t, dir);
     }
 
     // ---------- beszéd ----------

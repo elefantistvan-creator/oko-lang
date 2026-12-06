@@ -226,7 +226,7 @@ function review(){
   next();
 }
 
-const gErr = e => T(e && e.code==='unavailable' ? (NATIVE ? 'A Gyakorló az appban a Claude kulcs bekötése után indul. Addig a Claude appban próbálható.' : 'Ez itt nem érhető el – a Claude appban vagy a claude.ai-on nyisd meg az oldalt.')
+const gErr = e => keyErr(e) ? T(keyErr(e)) : T(e && e.code==='unavailable' ? (NATIVE ? 'A Gyakorló az appban a Claude kulcs bekötése után indul. Addig a Claude appban próbálható.' : 'Ez itt nem érhető el – a Claude appban vagy a claude.ai-on nyisd meg az oldalt.')
   : e && e.code==='not_granted' ? 'Ehhez engedélyezni kell, hogy az oldal Claude-ot kérdezzen.'
   : e && e.code==='rate_limited' ? 'Most túl sok kérés ment ki, próbáld újra pár perc múlva.'
   : 'Nem sikerült, próbáld újra.') + (e && (e.code||e.message) && !['unavailable','not_granted','rate_limited'].includes(e.code) ? ` <small class="mut">(${esc(String(e.code||e.message).slice(0,60))})</small>` : '');
