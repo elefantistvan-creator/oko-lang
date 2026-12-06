@@ -13,6 +13,9 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.media.AudioManager;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -58,6 +61,12 @@ public class QuickActivity extends Activity {
     boolean readyHuDe, readyDeHu;
     SpeechRecognizer sr;
     boolean listening;
+    // folyamatos felvétel: a felismerő csendnél magától leáll – ilyenkor újraindítjuk, a szöveget gyűjtjük, amíg ⏹-t nem nyomnak
+    boolean wantListen;
+    final StringBuilder acc = new StringBuilder();
+    String partial = "";
+    final Handler ui = new Handler(Looper.getMainLooper());
+    boolean muted;
     TextToSpeech tts;
     boolean ttsOk;
     SharedPreferences prefs;
@@ -96,7 +105,9 @@ public class QuickActivity extends Activity {
     @Override protected void onResume() { super.onResume(); if (!Lang.get(this).equals(L)) { recreate(); return; } refreshLockState(); }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) refreshLockState(); }
 
+    @Override protected void onPause() { super.onPause(); if (listening) { wantListen = false; finishListening(); } mute(false); }
     @Override protected void onDestroy() {
+        mute(false);
         if (sr != null) sr.destroy();
         if (tts != null) tts.shutdown();
         trHuDe.close(); trDeHu.close();
@@ -149,6 +160,7 @@ public class QuickActivity extends Activity {
 
         LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER);
         micBtn = btn(Lang.tx(L, "say"), ACC, 0xFFFFFFFF); micBtn.setTextSize(20);
+        micBtn.setSoundEffectsEnabled(false);   // a gomb ne kattogjon
         micBtn.setOnClickListener(v -> { if (listening) stopListening(); else startListening(); });
         Button go = btn(Lang.tx(L, "go"), CARD, TXT);
         go.setOnClickListener(v -> translate());
@@ -257,6 +269,16 @@ public class QuickActivity extends Activity {
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { status.setText(Lang.tx(L, "noRecog")); return; }
         if (tts != null) tts.stop();
         if (sr == null) { sr = SpeechRecognizer.createSpeechRecognizer(this); sr.setRecognitionListener(listener); }
+        acc.setLength(0); partial = "";
+        input.setText("");
+        wantListen = true; listening = true;
+        micBtn.setText(Lang.tx(L, "listening")); status.setText(huToDe ? Lang.tx(L, "speakNow") : "Sag es auf Deutsch…");
+        mute(true);
+        begin();
+    }
+    /** Egy felismerési kör indítása (újraindításkor is). */
+    void begin() {
+        if (!wantListen || sr == null) return;
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         String lang = huToDe ? Lang.speech(L) : "de-DE";
@@ -264,11 +286,45 @@ public class QuickActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
-        input.setText("");
-        listening = true; micBtn.setText(Lang.tx(L, "listening")); status.setText(huToDe ? Lang.tx(L, "speakNow") : "Sag es auf Deutsch…");
-        sr.startListening(i);
+        // kérjük, hogy csendnél később álljon le (sok telefon figyelmen kívül hagyja – ezért van az újraindítás is)
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 6000L);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 6000L);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 15000L);
+        try { sr.startListening(i); } catch (Exception e) { ui.postDelayed(this::begin, 300); }
     }
-    void stopListening() { if (sr != null) sr.stopListening(); }
+    /** A felhasználó ⏹-t nyomott: az utolsó kör eredményét még megvárjuk, aztán fordít. */
+    void stopListening() {
+        wantListen = false;
+        if (sr != null) sr.stopListening();
+        ui.postDelayed(() -> { if (listening) finishListening(); }, 1500);   // ha nem jönne több válasz
+    }
+    void finishListening() {
+        if (!listening) return;
+        doneListening(); mute(false);
+        if (sr != null) sr.cancel();
+        String text = (acc.toString() + " " + partial).trim();
+        partial = "";
+        if (!text.isEmpty()) { input.setText(text); translate(); }
+        else status.setText(Lang.tx(L, "noMatch"));
+    }
+    void addChunk(String s) {
+        if (s == null || s.trim().isEmpty()) return;
+        if (acc.length() > 0) acc.append(' ');
+        acc.append(s.trim());
+        partial = "";
+        input.setText(acc.toString());
+    }
+    /** A felismerő induló/leálló sípolásának némítása (csak rendszer- és értesítéshang; a zene/videó hangja marad). */
+    void mute(boolean on) {
+        if (on == muted) return;
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            int dir = on ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE;
+            am.adjustStreamVolume(AudioManager.STREAM_SYSTEM, dir, 0);
+            am.adjustStreamVolume(AudioManager.STREAM_NOTIFICATION, dir, 0);
+            muted = on;
+        } catch (Exception e) { muted = false; }   // pl. „Ne zavarjanak” módban a rendszer nem engedi – ilyenkor marad a hang
+    }
     void doneListening() { listening = false; micBtn.setText(Lang.tx(L, "say")); }
 
     final RecognitionListener listener = new RecognitionListener() {
@@ -276,23 +332,34 @@ public class QuickActivity extends Activity {
         @Override public void onBeginningOfSpeech() {}
         @Override public void onRmsChanged(float v) {}
         @Override public void onBufferReceived(byte[] b) {}
-        @Override public void onEndOfSpeech() { status.setText(Lang.tx(L, "processing")); }
+        @Override public void onEndOfSpeech() {}
         @Override public void onError(int e) {
-            doneListening();
-            status.setText(e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? Lang.tx(L, "noMatch")
+            boolean quiet = e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT;
+            if (wantListen && (quiet || e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY)) {   // csak csend volt: megy tovább
+                if (!partial.isEmpty()) addChunk(partial);
+                ui.postDelayed(QuickActivity.this::begin, e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ? 400 : 120);
+                return;
+            }
+            if (!wantListen && listening) { finishListening(); return; }   // a ⏹ után érkező hiba: amit eddig hallott, azt fordítja
+            wantListen = false; doneListening(); mute(false);
+            if (acc.length() > 0) { input.setText(acc.toString()); translate(); return; }
+            status.setText(quiet ? Lang.tx(L, "noMatch")
                 : e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT ? Lang.tx(L, "needNet")
                 : e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? Lang.tx(L, "noPerm")
                 : String.format(Lang.tx(L, "recogErr"), e));
         }
         @Override public void onResults(Bundle r) {
-            doneListening();
             ArrayList<String> m = r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-            if (m != null && !m.isEmpty()) { input.setText(m.get(0)); translate(); }
-            else status.setText(Lang.tx(L, "noMatch"));
+            addChunk(m != null && !m.isEmpty() ? m.get(0) : partial);
+            if (wantListen) ui.postDelayed(QuickActivity.this::begin, 120);   // folytatja a felvételt
+            else finishListening();
         }
         @Override public void onPartialResults(Bundle r) {
             ArrayList<String> m = r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-            if (m != null && !m.isEmpty() && !m.get(0).isEmpty()) input.setText(m.get(0));
+            if (m != null && !m.isEmpty() && !m.get(0).isEmpty()) {
+                partial = m.get(0);
+                input.setText((acc.toString() + " " + partial).trim());
+            }
         }
         @Override public void onEvent(int t, Bundle p) {}
     };
