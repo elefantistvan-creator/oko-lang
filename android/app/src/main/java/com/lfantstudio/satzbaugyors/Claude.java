@@ -100,7 +100,9 @@ final class Claude {
                     JSONObject b = content.getJSONObject(i);
                     if ("text".equals(b.optString("type"))) sb.append(b.optString("text"));
                 }
-                done.ok(sb.toString().trim());
+                String out = sb.toString().trim();
+                if ("max_tokens".equals(jr.optString("stop_reason"))) out += " …";   // jelezze, ha a válasz a hosszkorlát miatt félbemaradt
+                done.ok(out);
             } catch (java.net.UnknownHostException | java.net.SocketTimeoutException e) {
                 done.fail("offline");
             } catch (Exception e) {

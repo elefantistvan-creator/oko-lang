@@ -237,9 +237,9 @@ public class QuickActivity extends Activity {
             // Claude: természetes, hétköznapi fordítás; németről a szöveg lehet félrehallott osztrák/stájer beszéd is
             String name = "ro".equals(L) ? "Romanian" : "Hungarian";
             String prompt = dir
-                ? "Translate this " + name + " sentence into natural, everyday standard German (Hochdeutsch) as people really say it at work or in daily life. Reply with ONLY the German translation, nothing else.\n<text>" + s + "</text>"
-                : "The following German text was captured by speech recognition and may be Austrian or Styrian dialect, possibly misheard. Work out what the speaker most likely meant and translate it into natural " + name + ". Reply with ONLY the " + name + " translation, nothing else. If something is really unclear, add one short note in brackets.\n<text>" + s + "</text>";
-            Claude.ask(this, prompt, 400, new Claude.Done() {
+                ? "Translate the following " + name + " text into natural, everyday standard German (Hochdeutsch), as people really say it at work or in daily life. Translate ALL of it, sentence by sentence, keeping its full length and meaning; do not summarize or shorten. Output ONLY the German translation: no explanation, no notes, no quotes, nothing in English.\n<text>" + s + "</text>"
+                : "The following German text comes from speech recognition: it has no punctuation, may contain misheard words, and may be Austrian or Styrian dialect. Translate ALL of it into natural " + name + ", sentence by sentence, keeping its full length; add sentence breaks where they belong; do not summarize, shorten or skip anything. Where a word is clearly misheard, use the most likely intended word. Output ONLY the " + name + " translation: no explanation, no notes about the text, no quotes, nothing in English.\n<text>" + s + "</text>";
+            Claude.ask(this, prompt, 1500, new Claude.Done() {
                 public void ok(String t) { runOnUiThread(() -> { String r = t.replaceAll("^\"|\"$", "").trim(); showResult(s, r, dir, false); }); }
                 public void fail(String code) { runOnUiThread(() -> translateOffline(s, dir, code)); }
             });
