@@ -62,7 +62,7 @@ main{padding:14px 16px 40px;max-width:640px;margin:0 auto}
 .onbg{position:fixed;inset:0;z-index:-1;display:flex;opacity:.16;pointer-events:none}.onbg i{flex:1;display:block;transform:skewX(-8deg) scale(1.2)}
 .onb{max-width:420px;margin:0 auto;padding-top:10px}.onb .inp{width:100%;font-size:20px;text-align:center}
 .pair{display:flex;justify-content:center;align-items:center;gap:14px;font-size:24px;margin:14px 0 18px}.pair span{color:var(--mut)}
-.scale{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}.scale button{font-size:20px;padding:12px 0}
+.scale{display:flex;gap:4px;margin-top:12px}.scale button{flex:1 1 0;min-width:0;font-size:17px;padding:12px 0}
 .meter{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}.meter .bar{grid-column:1/-1;margin:0}
 .mark{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 12px}.mark button{padding:5px 9px;font-size:15px}.mark button.on{background:#3d3416;border-color:var(--warn)}
 .tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
@@ -116,6 +116,42 @@ button.ghost{background:transparent;border-color:transparent;color:var(--mut);te
 .big .mslot{display:inline-block}
 .pct{text-align:center;margin:10px 0 4px}.pct b{font-size:34px;display:block;line-height:1.1}
 .pbar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 10px 0}.pbar i{display:block;height:100%;border-radius:6px;transition:width .5s ease}
+
+/* ---- kezdő: egy képernyő = egy feladat, egy szín, formás puzzle ---- */
+.kz{max-width:440px;margin:0 auto}
+.kzbar{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:4px}
+.kzbar button{padding:6px 12px;font-size:20px}
+.kzoko{min-width:60px}
+.kzgo{display:block;width:100%;max-width:320px;margin:18px auto 8px;font-size:22px;padding:16px}
+button.link{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:15px}
+.kzcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;text-align:center}
+.kzw{font-size:34px;font-weight:700;color:var(--acc)}.kzm{font-size:19px;color:var(--mut);margin-bottom:10px}
+.kzt{margin:6px auto 12px;border-collapse:collapse;font-size:19px}.kzt td{padding:4px 12px;text-align:left}
+.kzex{font-size:18px;margin-bottom:10px}
+.kzq{font-size:22px;text-align:center;margin:10px 0 22px}
+.kzvaz{display:flex;justify-content:center;margin-bottom:6px;flex-wrap:nowrap}
+.kzlab{display:flex;justify-content:center;gap:0;min-height:20px;margin-bottom:22px}.kzlab span{flex:0 0 33%;max-width:110px;text-align:center;font-size:13px;color:var(--mut)}
+.kztray{display:flex;justify-content:center;flex-wrap:wrap;gap:14px 26px;padding:6px 0 10px}
+.pz{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:54px;padding:0 18px;border:0;border-radius:10px;background:var(--acc);color:#08121f;font-weight:700;font-size:20px;margin:0}
+.pz.s-a::after,.pz.s-b::after{content:'';position:absolute;right:-11px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:inherit;z-index:3}
+.pz.s-b::before,.pz.s-c::before{content:'';position:absolute;left:-11px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--bg);z-index:2}
+.pz.slot{background:rgba(78,161,255,.16);color:transparent}.pz.slot.s-b::before,.pz.slot.s-c::before{background:var(--bg)}
+.pz.slot .tx.gh{color:rgba(78,161,255,.6)}
+.pz.slot::after{background:rgba(78,161,255,.42)}.pz.slot.on::after{background:var(--acc)}
+.pz.slot.on{background:var(--acc);color:#08121f}.pz.slot.on .tx{color:#08121f}
+.kzvaz .pz.s-b,.kzvaz .pz.s-c{padding-left:24px}
+.pz.wig{animation:wig .35s}@keyframes wig{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.pz.glow{animation:glow 1s}@keyframes glow{0%,100%{box-shadow:none}40%{box-shadow:0 0 0 4px #fff8,0 0 18px var(--acc)}}
+.kzok{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;margin-top:8px}
+.kzde{font-size:24px;font-weight:700;color:var(--acc)}.kzde button{font-size:18px;padding:4px 10px;margin-left:6px}
+.kzwm{font-size:15px;color:var(--mut);margin-top:6px}
+.kzsum{display:flex;gap:10px;justify-content:center;margin:14px 0}.kzsum div{flex:1;max-width:110px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.kzsum b{display:block;font-size:30px;color:var(--acc)}.kzsum span{font-size:13px;color:var(--mut)}
+.kzli{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:17px}.kzli:last-child{border:0}.kzli button{padding:4px 10px}
+.fw{display:inline-block;padding:3px 4px;margin:2px 1px;border-radius:6px;cursor:pointer;border-bottom:2px solid transparent}
+.fw.x{background:rgba(78,161,255,.22);border-bottom-color:var(--acc);text-decoration:line-through}
+.ftext{font-size:22px;line-height:1.6;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.qopt{display:block;width:100%;margin:8px 0;font-size:19px}
 </style>
 </head>
 <body>
@@ -131,6 +167,7 @@ button.ghost{background:transparent;border-color:transparent;color:var(--mut);te
 <script src="adapt.js"></script>
 <script src="mascot.js"></script>
 <script src="gyakorlo.js"></script>
+<script src="kezdo.js"></script>
 <script>
 'use strict';
 const HOUR = 3600e3;
@@ -1174,6 +1211,8 @@ function home(){
   if(!S.premium && PREMIUM_TABS[S.tab]){ premiumLock(T(PREMIUM_TABS[S.tab])); return; }
   // a Privát fülön első alkalommal a régi szintfelmérő (kihagyható)
   if(!S.placed && S.tab==='m'){ placement(); return; }
+  if(S.tab==='g' && kzActive()){ homeK(); return; }
+  document.querySelector('.tabs').style.display = '';
   S.tab==='g' ? homeG() : S.tab==='r' ? homeR() : S.tab==='p' ? homeP() : S.tab==='f' ? homeF() : S.tab==='t' ? homeT() : homeM();
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.t; save(); home(); });

@@ -1,0 +1,268 @@
+// Okoling – a 0-s kezdő első lépései (0–1. szint).
+// Előre megírt mondatok (nincs várakozás, nincs Claude-hívás), hibamentes tanulás:
+// előbb megmutatja, aztán fokozatosan eltűnik a súgás. A szavak formás puzzle-darabok:
+// a darab formája jelzi a helyét (az ige csak a 2. helyre illik). Alapból néma, hang csak a 🔊-ra.
+// A fő szkript (index.html) függvényeit használja: S, save, app, $, T, esc, say, home, LANG, Mascot.
+'use strict';
+
+const KZ_PRON = { hu:{ Ich:'én', Du:'te' }, ro:{ Ich:'eu', Du:'tu' } };
+const KZ_HOME = () => LANG === 'ro' ? 'aus Rumänien' : 'aus Ungarn';
+// szavak jelentése a buborékhoz / szólistához
+const KZ_WM = {
+  Ich:{ hu:'én', ro:'eu' }, Du:{ hu:'te', ro:'tu' },
+  bin:{ hu:'vagyok', ro:'sunt' }, bist:{ hu:'vagy', ro:'ești' }, 'müde':{ hu:'fáradt', ro:'obosit' }, hier:{ hu:'itt', ro:'aici' },
+  'heiße':{ hu:'a nevem', ro:'mă numesc' }, 'heißt':{ hu:'a neved', ro:'te numești' },
+  komme:{ hu:'jövök', ro:'vin' }, kommst:{ hu:'jössz', ro:'vii' }, 'aus Ungarn':{ hu:'Magyarországról', ro:'din Ungaria' }, 'aus Rumänien':{ hu:'Romániából', ro:'din România' },
+  heute:{ hu:'ma', ro:'azi' }, morgen:{ hu:'holnap', ro:'mâine' },
+  habe:{ hu:'van nekem', ro:'am' }, hast:{ hu:'van neked', ro:'ai' }, Hunger:{ hu:'éhség', ro:'foame' }, Zeit:{ hu:'idő', ro:'timp' }, Pause:{ hu:'szünet', ro:'pauză' }
+};
+// 4 legelső szó; szavanként 5 mondat ugyanarra a mintára: Ki? · IGE · többi
+const KZ = [
+  { id:'sein', show:'ich bin', m:{ hu:'vagyok', ro:'sunt' },
+    when:{ hu:'Ezzel mutatkozol be, és ezzel mondod, milyen vagy.', ro:'Cu asta te prezinți și spui cum ești.' },
+    forms:[['Ich','bin'],['Du','bist']],
+    s:[ ['Ich','bin','{N}', { hu:'{N} vagyok.', ro:'Sunt {N}.' }],
+        ['Ich','bin','müde', { hu:'Fáradt vagyok.', ro:'Sunt obosit.' }],
+        ['Du','bist','müde', { hu:'Fáradt vagy.', ro:'Ești obosit.' }],
+        ['Ich','bin','hier', { hu:'Itt vagyok.', ro:'Sunt aici.' }],
+        ['Du','bist','hier', { hu:'Itt vagy.', ro:'Ești aici.' }] ] },
+  { id:'heißen', show:'ich heiße', m:{ hu:'a nevem …', ro:'mă numesc …' },
+    when:{ hu:'Így mondod meg a neved.', ro:'Așa îți spui numele.' },
+    forms:[['Ich','heiße'],['Du','heißt']],
+    s:[ ['Ich','heiße','{N}', { hu:'A nevem {N}.', ro:'Mă numesc {N}.' }],
+        ['Du','heißt','Anna', { hu:'A neved Anna.', ro:'Te numești Anna.' }],
+        ['Du','heißt','Max', { hu:'A neved Max.', ro:'Te numești Max.' }],
+        ['Ich','heiße','{N}', { hu:'A nevem {N}.', ro:'Mă numesc {N}.' }],
+        ['Du','heißt','Tom', { hu:'A neved Tom.', ro:'Te numești Tom.' }] ] },
+  { id:'kommen', show:'ich komme', m:{ hu:'jövök', ro:'vin' },
+    when:{ hu:'Így mondod, honnan jössz, vagy hogy mikor érkezel.', ro:'Așa spui de unde vii sau când ajungi.' },
+    forms:[['Ich','komme'],['Du','kommst']],
+    s:[ ['Ich','komme','{HOME}', { hu:'{HOMEHU} jövök.', ro:'Vin {HOMERO}.' }],
+        ['Ich','komme','heute', { hu:'Ma jövök.', ro:'Vin azi.' }],
+        ['Du','kommst','heute', { hu:'Ma jössz.', ro:'Vii azi.' }],
+        ['Ich','komme','morgen', { hu:'Holnap jövök.', ro:'Vin mâine.' }],
+        ['Du','kommst','morgen', { hu:'Holnap jössz.', ro:'Vii mâine.' }] ] },
+  { id:'haben', show:'ich habe', m:{ hu:'van nekem', ro:'am' },
+    when:{ hu:'A németben éhséged és időd „van”: Ich habe Hunger = éhes vagyok.', ro:'În germană foamea și timpul le „ai”: Ich habe Hunger = mi-e foame.' },
+    forms:[['Ich','habe'],['Du','hast']],
+    s:[ ['Ich','habe','Hunger', { hu:'Éhes vagyok.', ro:'Mi-e foame.' }],
+        ['Du','hast','Hunger', { hu:'Éhes vagy.', ro:'Ți-e foame.' }],
+        ['Ich','habe','Zeit', { hu:'Van időm.', ro:'Am timp.' }],
+        ['Du','hast','Zeit', { hu:'Van időd.', ro:'Ai timp.' }],
+        ['Ich','habe','Pause', { hu:'Szünetem van.', ro:'Am pauză.' }] ] }
+];
+const KZ_STEPS = [1, 3, 7, 21];                          // ismétlés: ennyi nap múlva jön vissza egy szó
+const DAY = 86400000;
+const kzToday = () => { const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
+const kzL = () => (LANG === 'ro' ? 'ro' : 'hu');
+
+function K(){
+  if(!S.k) S.k = { w:{}, ex:{}, day:kzToday(), newToday:0, revToday:0 };
+  if(S.k.day !== kzToday()){ S.k.day = kzToday(); S.k.newToday = 0; S.k.revToday = 0; }
+  return S.k;
+}
+const kzActive = () => !!(S.profile && S.profile.level != null && S.profile.level <= 1 && !(S.k && S.k.grad));
+const kzDaily = () => S.premium ? 3 : 2;
+const kzNewLeft = () => Math.max(0, kzDaily() - K().newToday);
+const kzNextNew = () => KZ.filter(w => !K().w[w.id]);
+const kzDue = () => KZ.filter(w => K().w[w.id] && K().w[w.id].due <= Date.now());
+const kzKnown = () => { const k = K(); return Object.keys(k.w).length + Object.keys(k.ex).length; };
+const kzTabs = show => { const t = document.querySelector('.tabs'); if(t) t.style.display = show ? '' : 'none'; };
+
+// a mondat darabjai a tanuló nevével / országával
+function kzSent(s){
+  const name = (S.profile && S.profile.name) || 'Anna', home = KZ_HOME();
+  const fill = x => x.replace('{N}', name).replace('{HOME}', home);
+  const nat = s[3][kzL()].replace('{N}', name).replace('{HOMEHU}', LANG === 'ro' ? 'Romániából' : 'Magyarországról').replace('{HOMERO}', LANG === 'ro' ? 'din România' : 'din Ungaria');
+  return { p:[fill(s[0]), fill(s[1]), fill(s[2])], nat };
+}
+const kzMeaning = w => KZ_WM[w] ? KZ_WM[w][kzL()] : null;
+
+// ---------- kezdőképernyő: egy nagy gomb ----------
+function homeK(){
+  kzTabs(false);
+  const k = K(), name = S.profile ? esc(S.profile.name) : '';
+  const left = Math.min(kzNewLeft(), kzNextNew().length), due = kzDue(), n = kzKnown();
+  if(!kzNextNew().length && !due.length){
+    app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="kMenu">☰</button></div>
+      <div class="big"><span class="mslot" data-size="110" data-mood="happy"></span></div>
+      <h2 class="center">${T('Az első lépések megvannak!')}</h2>
+      <p class="center mut">${T('Innen a Gyakorló folytatja, ugyanígy, szavanként.')}</p>
+      <button class="pri kzgo" id="kGrad">${T('Tovább')}</button>
+      <p class="center"><button class="link" id="kList">${T('{n} szót tudsz már', {n})}</button></p></div>`;
+    $('kGrad').onclick = ()=>{ k.grad = true; S.profile.level = Math.max(S.profile.level || 0, 2); delete S.g; save(); kzTabs(true); home(); };
+  } else {
+    const todo = left || due.length;
+    app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="kMenu">☰</button></div>
+      <div class="big"><span class="mslot" data-size="110" data-mood="wave"></span></div>
+      <h2 class="center">${todo ? T('Szia, {n}!', {n:name}) : T('Mára megvan, {n}!', {n:name})}</h2>
+      ${todo ? `<button class="pri kzgo" id="kGo">${T('Folytatás')}</button>`
+             : `<p class="center mut">${T('Holnap jön a következő szó. Ismételni bármikor lehet.')}</p>${n ? `<button class="kzgo" id="kRev">${T('Ismétlés')}</button>` : ''}`}
+      <p class="center"${n?'':' style="display:none"'}><button class="link" id="kList">${T('{n} szót tudsz már', {n})}</button></p></div>`;
+    if($('kGo')) $('kGo').onclick = kzSession;
+    if($('kRev')) $('kRev').onclick = ()=>kzPractice(()=>homeK());
+  }
+  $('kMenu').onclick = ()=>{ const t = document.querySelector('.tabs'); kzTabs(t && t.style.display === 'none'); };
+  $('kList').onclick = kzList;
+}
+
+// ---------- egy ülés: előbb az esedékes ismétlések, aztán az új szavak ----------
+function kzSession(){
+  const tasks = [ ...kzDue().map(w=>({ ty:'rev', w })), ...kzNextNew().slice(0, kzNewLeft()).map(w=>({ ty:'new', w })) ];
+  const run = ()=>{
+    const t = tasks.shift();
+    if(!t) return kzEnd();
+    if(t.ty === 'rev') kzReview(t.w, run);
+    else kzIntro(t.w, ()=>kzWord(t.w, run));
+  };
+  run();
+}
+
+// ---------- bemutató kártya ----------
+function kzIntro(w, next){
+  kzTabs(false);
+  const L = kzL(), ex = kzSent(w.s[0]);
+  app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="kBack">←</button><span class="mut">${T('Új szó')}</span><span></span></div>
+    <div class="kzcard">
+      <div class="big"><span class="mslot" data-size="70" data-mood="happy"></span></div>
+      <div class="kzw">${esc(w.show)}</div><div class="kzm">${esc(w.m[L])}</div>
+      <table class="kzt">${w.forms.map(([p,f])=>`<tr><td>${esc(KZ_PRON[L][p])}</td><td><b>${esc(p.toLowerCase())} ${esc(f)}</b></td><td class="mut">${esc(kzMeaning(f)||'')}</td></tr>`).join('')}</table>
+      <div class="kzex"><b>${esc(ex.p.join(' '))}.</b><br><span class="mut">${esc(ex.nat)}</span></div>
+      <div class="tip">💬 ${esc(w.when[L])}</div>
+    </div>
+    <div class="row"><button id="kSnd" aria-label="${T('Felolvasás')}">🔊</button><button class="pri" id="kStart">${T('Kezdjük')}</button></div></div>`;
+  $('kBack').onclick = homeK;
+  $('kSnd').onclick = ()=>say(w.forms.map(([p,f])=>p+' '+f).join('. ') + '. ' + ex.p.join(' '));
+  $('kStart').onclick = next;
+}
+
+// ---------- egy szó: 5 mondat, fokozatosan kevesebb súgással ----------
+function kzWord(w, next){
+  let r = 0, firstOk = 0;
+  const go = ()=>{
+    if(r >= w.s.length) return wordDone();
+    kzRound(w, r, false, ok=>{ if(ok) firstOk++; r++; go(); });
+  };
+  const wordDone = ()=>{
+    const k = K();
+    if(!k.w[w.id]){ k.w[w.id] = { at:Date.now(), step:0, due:Date.now() + KZ_STEPS[0]*DAY }; k.newToday++; }
+    save();
+    app.innerHTML = `<div class="kz"><div class="big"><span class="mslot" data-size="110" data-mood="happy"></span></div>
+      <h2 class="center">${esc(w.show)} ✓</h2><p class="center mut">${T('Ez már a tiéd.')} ${T('{n} szót tudsz már', {n:kzKnown()})}</p>
+      <button class="pri kzgo" id="kNx">${T('Tovább')}</button></div>`;
+    $('kNx').onclick = next;
+  };
+  go();
+}
+
+// ismétlés: esedékes szó 2 mondata, súgás nélkül
+function kzReview(w, next){
+  const pick = w.s.slice().sort(()=>Math.random()-0.5).slice(0, 2);
+  let i = 0, allOk = true;
+  const go = ()=>{
+    if(i >= pick.length){
+      const k = K(), rec = k.w[w.id];
+      if(allOk) rec.step = Math.min(rec.step + 1, KZ_STEPS.length - 1);
+      rec.due = Date.now() + KZ_STEPS[rec.step]*DAY; k.revToday++; save();
+      return next();
+    }
+    kzRound(w, w.s.indexOf(pick[i]), true, ok=>{ if(!ok) allOk = false; i++; go(); });
+  };
+  go();
+}
+
+// szabad gyakorlás a tanult szavakból (5 mondat)
+function kzPractice(after){
+  const learned = KZ.filter(w => K().w[w.id]);
+  if(!learned.length) return after();
+  const items = learned.flatMap(w => w.s.map((_,i)=>({ w, i }))).sort(()=>Math.random()-0.5).slice(0, 5);
+  const go = ()=>{ const x = items.shift(); if(!x) return after(); kzRound(x.w, x.i, true, ()=>{ K().revToday++; save(); go(); }); };
+  go();
+}
+
+// ---------- egy mondat: formás puzzle ----------
+// darabformák: a = Ki? (jobbra fül), b = IGE (balra bemélyedés + jobbra fül), c = többi (balra bemélyedés)
+const KZ_SHAPE = ['a', 'b', 'c'];
+function kzRound(w, idx, review, done){
+  kzTabs(false);
+  const sObj = kzSent(w.s[idx]), parts = sObj.p;
+  const ghost = review ? [] : idx === 0 ? [0,1,2] : idx === 1 ? [1] : [];
+  // 4. mondattól (és ismétlésnél) a „többi” helyre két egyforma formájú darab közül kell választani a jelentés alapján
+  let alt = null;
+  if(review || idx >= 3){
+    const others = w.s.map(x=>kzSent(x).p[2]).filter(x => x !== parts[2]);
+    if(others.length) alt = others[Math.floor(Math.random()*others.length)];
+  }
+  const pieces = parts.map((t,i)=>({ t, k:String(i), sh:KZ_SHAPE[i] }));
+  if(alt) pieces.push({ t:alt, k:'x', sh:'c' });
+  pieces.sort(()=>Math.random()-0.5);
+  let filled = 0, mistakes = 0;
+  app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="kBack">←</button><span class="mut">${esc(w.show)}</span><span id="kOko" class="kzoko"></span></div>
+    <div class="kzq">${esc(sObj.nat)}</div>
+    <div class="kzvaz">${parts.map((t,i)=>`<span class="pz s-${KZ_SHAPE[i]} slot" data-i="${i}"><span class="tx${ghost.includes(i)?' gh':''}">${esc(t)}</span></span>`).join('')}</div>
+    <div class="kzlab">${!review && idx < 2 ? `<span>${T('Ki?')}</span><span>${T('IGE')}</span><span>${T('többi')}</span>` : ''}</div>
+    <div class="kztray" id="kTray">${pieces.map(p=>`<button class="pz s-${p.sh}" data-k="${p.k}">${esc(p.t)}</button>`).join('')}</div>
+    <div id="kFb"></div></div>`;
+  const oko = Mascot($('kOko'), { size:56 });
+  $('kBack').onclick = homeK;
+  app.querySelectorAll('#kTray .pz').forEach(b=>b.onclick = ()=>{
+    if(b.dataset.k === String(filled)){
+      const slot = app.querySelector(`.slot[data-i="${filled}"]`);
+      slot.classList.add('on'); slot.querySelector('.tx').classList.remove('gh');
+      b.remove(); filled++; oko.react('nod', 600);
+      if(filled === 3) finish();
+    } else {
+      // hibamentes: nem büntet, csak megmozdul, és a jó darab felvillan
+      mistakes++; oko.react('point', 900);
+      b.classList.remove('wig'); void b.offsetWidth; b.classList.add('wig');
+      const good = app.querySelector(`#kTray .pz[data-k="${filled}"]`);
+      if(good){ good.classList.remove('glow'); void good.offsetWidth; good.classList.add('glow'); }
+    }
+  });
+  const finish = ()=>{
+    oko.react('happy', 2000);
+    const k = K();
+    parts.forEach((t,i)=>{ if(i === 2 && KZ_WM[t]) k.ex[t] = 1; });     // új „többi” szavak (müde, hier, heute…) a szólistába
+    save();
+    const tray = $('kTray'); if(tray) tray.style.display = 'none';
+    const de = parts.join(' ') + '.';
+    const wm = parts.map(t=>{ const m = kzMeaning(t); return m ? `<b>${esc(t)}</b> = ${esc(m)}` : `<b>${esc(t)}</b>`; }).join(' · ');
+    $('kFb').innerHTML = `<div class="kzok"><div class="kzde">${esc(de)} <button id="kS2" aria-label="${T('Felolvasás')}">🔊</button></div><div class="kzwm">${wm}</div></div>
+      <button class="pri kzgo" id="kNx">${T('Tovább')}</button>`;
+    $('kS2').onclick = ()=>say(de);
+    $('kNx').onclick = ()=>done(mistakes === 0);
+  };
+}
+
+// ---------- ülés vége, Befejeztem, napi összegzés ----------
+function kzEnd(){
+  const n = kzKnown();
+  app.innerHTML = `<div class="kz"><div class="big"><span class="mslot" data-size="110" data-mood="happy"></span></div>
+    <h2 class="center">${T('Mára ennyi!')}</h2><p class="center mut">${T('Ismételni bármikor lehet.')}</p>
+    <div class="row"><button id="kMore"${n?'':' disabled'}>${T('Még ismétlek')}</button><button class="pri" id="kFin">${T('Befejeztem')}</button></div></div>`;
+  $('kMore').onclick = ()=>kzPractice(kzEnd);
+  $('kFin').onclick = kzSummary;
+}
+// (ide jön majd az ingyenes változatban a napi egy reklám, a Befejeztem gomb után)
+function kzSummary(){
+  const k = K();
+  app.innerHTML = `<div class="kz"><div class="big"><span class="mslot" data-size="110" data-mood="wave"></span></div>
+    <h2 class="center">${T('A mai napod')}</h2>
+    <div class="kzsum"><div><b>${k.newToday}</b><span>${T('új szó')}</span></div><div><b>${k.revToday}</b><span>${T('ismétlés')}</span></div><div><b>${kzKnown()}</b><span>${T('szó a tiéd')}</span></div></div>
+    <button class="pri kzgo" id="kOk">${T('Rendben')}</button></div>`;
+  $('kOk').onclick = homeK;
+}
+
+// ---------- saját szólista (ingyenes) ----------
+function kzList(){
+  kzTabs(false);
+  const k = K(), L = kzL();
+  const main = KZ.filter(w => k.w[w.id]);
+  const ex = Object.keys(k.ex);
+  app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="kBack">←</button><span class="mut">${T('Tanult szavak')}</span><span></span></div>
+    <div class="sec">${!main.length && !ex.length ? '<p class="mut">'+T('Még üres.')+'</p>' : ''}
+      ${main.map(w=>`<div class="kzli"><span><b>${esc(w.show)}</b> – ${esc(w.m[L])}</span><button data-say="${esc(w.show)}">🔊</button></div>`).join('')}
+      ${ex.map(t=>`<div class="kzli"><span><b>${esc(t)}</b> – ${esc(kzMeaning(t)||'')}</span><button data-say="${esc(t)}">🔊</button></div>`).join('')}</div></div>`;
+  $('kBack').onclick = homeK;
+  app.querySelectorAll('[data-say]').forEach(b=>b.onclick = ()=>say(b.dataset.say));
+}

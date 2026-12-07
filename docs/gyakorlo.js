@@ -25,7 +25,8 @@ const startGrade = lv => lv<=2 ? 'A1' : lv<=5 ? 'A2' : lv<=8 ? 'B1' : 'B2';
 function G(){
   if(!S.g){
     const lv = S.profile && S.profile.level != null ? S.profile.level : 3;
-    S.g = { words:{}, queue:PACKS.slice(startPack(lv)).flat(), grade:startGrade(lv), day:today(), newToday:0 };
+    const known = (S.k && S.k.w) || {};                 // a kezdő részben már megtanult szavak nem jönnek újra
+    S.g = { words:{}, queue:PACKS.slice(startPack(lv)).flat().filter(w => !known[w]), grade:startGrade(lv), day:today(), newToday:0 };
   }
   if(S.g.day !== today()){ S.g.day = today(); S.g.newToday = 0; }
   return S.g;
@@ -76,8 +77,65 @@ function onboard(){
       if(+b.dataset.v <= 2) S.placed = true;     // kezdőnek nincs szintfelmérő
       done();
     });
-    $('oDk').onclick = ()=>{ S.profile = { name:P.name, level:null, at:Date.now() }; save(); document.querySelector('.tabs').style.display = ''; delete S.onb; save(); S.tab = 'm'; placement(); };
+    $('oDk').onclick = ()=>{ P.step = 4; P.fm = { t:0, unk:[], known:[] }; save(); onboard(); };
+    return;
   }
+  if(P.step === 4) return felmeres(P, done);
+}
+
+// ---------- szintfelmérés: szövegek, az ismeretlen szavakra kell koppintani; az eredményt nem mutatjuk ----------
+const FM_TEXTS = [
+  'Hallo! Ich bin Anna. Ich komme aus Wien. Ich habe heute Zeit.',
+  'Gestern habe ich lange gearbeitet. Morgen muss ich früh aufstehen, weil der Chef die Plemmer braucht. Die Kollegen sind nett.',
+  'Obwohl die Verhandlungen schwierig waren, einigten sich beide Seiten auf einen Kompromiss, der die Arbeitsbedingungen langfristig verbessern soll.'
+];
+const FM_NAMES = { Anna:1, Wien:1 };
+const FM_FAKE = 'Plemmer';                               // kitalált szó: aki „ismeri”, túlbecsüli magát
+const FM_CHK = {
+  Zeit:{ hu:'idő', ro:'timp' }, komme:{ hu:'jövök', ro:'vin' }, heute:{ hu:'ma', ro:'azi' },
+  gearbeitet:{ hu:'dolgozott', ro:'a lucrat' }, 'früh':{ hu:'korán', ro:'devreme' }, nett:{ hu:'kedves', ro:'drăguț' },
+  Kollegen:{ hu:'kollégák', ro:'colegi' }, braucht:{ hu:'szüksége van rá', ro:'are nevoie' },
+  schwierig:{ hu:'nehéz', ro:'dificil' }, verbessern:{ hu:'javítani', ro:'a îmbunătăți' }, Seiten:{ hu:'oldalak', ro:'părți' }, langfristig:{ hu:'hosszú távon', ro:'pe termen lung' }
+};
+const fmClean = w => w.replace(/[.,!?;:]/g, '');
+function felmeres(P, done){
+  const F = P.fm, L = LANG === 'ro' ? 'ro' : 'hu';
+  const finish = lv => {
+    // ellenőrzés: kitalált szó + 2 gyors kérdés az ismertnek jelölt szavakból
+    let pen = F.fake ? 1 : 0;
+    const cand = F.known.filter(w => FM_CHK[w]).sort(()=>Math.random()-0.5).slice(0, 2);
+    const ask = ()=>{
+      if(!cand.length){ S.profile = { name:P.name, level:Math.max(0, Math.min(10, lv - pen)), at:Date.now() }; S.placed = true; done(); return; }
+      const w = cand.shift(), right = FM_CHK[w][L];
+      const wrong = Object.values(FM_CHK).map(x=>x[L]).filter(x => x !== right).sort(()=>Math.random()-0.5).slice(0, 2);
+      const opts = [right, ...wrong].sort(()=>Math.random()-0.5);
+      app.innerHTML = onbBg() + `<div class="onb"><div class="big"><span class="mslot" data-size="70" data-mood="think"></span></div>
+        <p class="center">${T('Mit jelent?')}</p><div class="wordq">${esc(w)}</div>
+        ${opts.map(o=>`<button class="qopt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+      app.querySelectorAll('[data-o]').forEach(b=>b.onclick = ()=>{ if(b.dataset.o !== right) pen++; ask(); });
+    };
+    ask();
+  };
+  const txt = FM_TEXTS[F.t], words = txt.split(' ');
+  app.innerHTML = onbBg() + `<div class="onb"><div class="big"><span class="mslot" data-size="70" data-mood="think"></span></div>
+    <p class="center">${T('Koppints azokra a szavakra, amiket <b>nem</b> ismersz.')}</p>
+    <p class="center mut" style="font-size:14px">${T('Légy őszinte: ebből mérjük fel, honnan kezdjünk. Nincs pont, nincs jegy.')}</p>
+    <div class="ftext">${words.map((w,i)=>FM_NAMES[fmClean(w)] ? esc(w) : `<span class="fw" data-i="${i}">${esc(w)}</span>`).join(' ')}</div>
+    <div class="row"><button class="pri" id="fOk">${T('Kész')}</button>${F.t === 0 ? `<button class="ghost" id="fNone">${T('Semmit nem ismerek')}</button>` : ''}</div></div>`;
+  app.querySelectorAll('.fw').forEach(s=>s.onclick = ()=>s.classList.toggle('x'));
+  if($('fNone')) $('fNone').onclick = ()=>{ S.profile = { name:P.name, level:0, at:Date.now() }; S.placed = true; done(); };
+  $('fOk').onclick = ()=>{
+    const all = [...app.querySelectorAll('.fw')].map(s=>({ w:fmClean(s.textContent), x:s.classList.contains('x') }));
+    const uniq = {}; all.forEach(o=>{ if(!(o.w in uniq) || o.x) uniq[o.w] = o.x; });
+    if(FM_FAKE in uniq){ F.fake = !uniq[FM_FAKE]; delete uniq[FM_FAKE]; }
+    const ws = Object.keys(uniq), u = ws.filter(w=>uniq[w]).length / Math.max(1, ws.length);
+    F.known.push(...ws.filter(w=>!uniq[w]));
+    save();
+    if(F.t === 0){ if(u >= 0.6) return finish(0); if(u >= 0.3) return finish(1); }
+    else if(F.t === 1){ if(u >= 0.5) return finish(2); if(u >= 0.25) return finish(3); if(u >= 0.1) return finish(4); }
+    else { return finish(u >= 0.5 ? 5 : u >= 0.3 ? 6 : u >= 0.15 ? 7 : u >= 0.05 ? 8 : 9); }
+    F.t++; save(); felmeres(P, done);
+  };
 }
 // a „Nem tudom” után a szintfelmérő eredményéből lesz 0–10
 function levelFromPlacement(){
