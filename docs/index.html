@@ -57,7 +57,7 @@ main{padding:14px 16px 40px;max-width:640px;margin:0 auto}
 .errlist div{background:var(--card);border-radius:10px;padding:8px 12px;margin:6px 0;font-size:15px}
 
 .tabs{display:flex;gap:5px;padding:10px 10px 0;max-width:640px;margin:0 auto}
-.tabs button{flex:1;min-width:0;padding:8px 1px;font-size:12px}
+.tabs button{flex:1;min-width:0;padding:8px 1px;font-size:11px;overflow-wrap:anywhere;hyphens:auto;line-height:1.2}
 .tabs button.prem::after{content:' ⭐';font-size:10px}
 .onbg{position:fixed;inset:0;z-index:-1;display:flex;opacity:.16;pointer-events:none}.onbg i{flex:1;display:block;transform:skewX(-8deg) scale(1.2)}
 .onb{max-width:420px;margin:0 auto;padding-top:10px}.onb .inp{width:100%;font-size:20px;text-align:center}
@@ -122,6 +122,11 @@ button.ghost{background:transparent;border-color:transparent;color:var(--mut);te
 .kzbar{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:4px}
 .kzbar button{padding:6px 12px;font-size:20px}
 .kzoko{min-width:60px}
+.nyrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;margin:6px 0;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.nyrow .mut{font-size:13px;white-space:nowrap}.nyown{display:block;margin:8px auto 0}
+.nyx{font-size:17px;line-height:1.5;margin:6px 0 14px}.nyf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 16px}
+.nyc{padding:6px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:16px}.nyc b{color:var(--acc)}.nyc.lbl{color:var(--mut);font-style:italic}
+.nysep{width:10px}.nyex{display:flex;flex-direction:column;gap:12px;margin-bottom:10px}.nyexr{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:17px}
 .kzgo{display:block;width:100%;max-width:320px;margin:18px auto 8px;font-size:22px;padding:16px}
 button.link{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:15px}
 .kzcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;text-align:center}
@@ -177,7 +182,7 @@ button.link{background:none;border:0;color:var(--mut);text-decoration:underline;
 </head>
 <body>
 <header><h1>Okoling</h1><button id="setBtn" aria-label="Beállítások" data-ia>⚙️</button></header>
-<nav class="tabs"><button data-t="g" data-i>🧩 Gyakorló</button><button data-t="r" data-i>📖 Olvasó</button><button data-t="f" data-i>🌍 Fordító</button><button data-t="t" data-i>🎯 Téma</button><button data-t="m" data-i>🗂 Privát</button><button data-t="p" data-i>📊 Saját</button></nav>
+<nav class="tabs"><button data-t="g" data-i>🧩 Gyakorló</button><button data-t="n" data-i>📐 Nyelvtan</button><button data-t="r" data-i>📖 Olvasó</button><button data-t="f" data-i>🌍 Fordító</button><button data-t="t" data-i>🎯 Téma</button><button data-t="m" data-i>🗂 Privát</button><button data-t="p" data-i>📊 Saját</button></nav>
 <main id="app"></main>
 <script src="i18n.js"></script>
 <script src="i18n.ro.js"></script>
@@ -188,6 +193,7 @@ button.link{background:none;border:0;color:var(--mut);text-decoration:underline;
 <script src="adapt.js"></script>
 <script src="mascot.js"></script>
 <script src="words.js"></script>
+<script src="nyelvtan.js"></script>
 <script src="gyakorlo.js"></script>
 <script src="kezdo.js"></script>
 <script>
@@ -501,6 +507,7 @@ function ask(o){
     const ms = Math.round(performance.now()-t0);
     let ok = null, g = { res:[], warns:0, errors:0 };
     if(su !== null){ g = grade(picked.map(t=>t.t), de); ok = g.errors===0; }
+    if(ok === false && o.clean && typeof nyRecord === 'function') nyRecord(picked.map(t=>t.t), de, hu, l);
     const e = AD.record({ k, ty:o.ty, ok, su, ms, n:tokens(de).length, g:AD.tagsSent(de,l) });
     const c = AD.cls(e); save();
     const res = { ok: ok===true, c, warn: g.warns>0 };
@@ -1263,7 +1270,7 @@ function home(){
   app.classList.remove('clean');
   if(S.tab==='g' && kzActive()){ homeK(); return; }
   document.querySelector('.tabs').style.display = '';
-  S.tab==='g' ? homeG() : S.tab==='r' ? homeR() : S.tab==='p' ? homeP() : S.tab==='f' ? homeF() : S.tab==='t' ? homeT() : homeM();
+  S.tab==='g' ? homeG() : S.tab==='n' ? homeN() : S.tab==='r' ? homeR() : S.tab==='p' ? homeP() : S.tab==='f' ? homeF() : S.tab==='t' ? homeT() : homeM();
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.t; save(); home(); });
 
