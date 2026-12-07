@@ -113,13 +113,19 @@ function kzSession(){
     const t = tasks.shift();
     if(!t) return kzEnd();
     if(t.ty === 'rev') kzReview(t.w, run);
-    else kzIntro(t.w, ()=>kzWord(t.w, run));
+    else kzIntro(t.w, ()=>kzWord(t.w, run), ()=>{
+      // ismeri: bekerül a tanult szavak közé, de nem számít új szónak; helyette jöhet a következő
+      K().w[t.w.id] = { at:Date.now(), step:1, due:Date.now() + KZ_STEPS[1]*DAY, known:true }; save();
+      const more = kzNextNew().find(x => !tasks.some(tt => tt.w === x));
+      if(more) tasks.push({ ty:'new', w:more });
+      run();
+    });
   };
   run();
 }
 
 // ---------- bemutató kártya ----------
-function kzIntro(w, next){
+function kzIntro(w, next, known){
   kzTabs(false);
   const L = kzL(), ex = kzSent(w.s[0]);
   app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="kBack">←</button><span class="mut">${T('Új szó')}</span><span></span></div>
@@ -130,10 +136,11 @@ function kzIntro(w, next){
       <div class="kzex"><b>${esc(ex.p.join(' '))}.</b><br><span class="mut">${esc(ex.nat)}</span></div>
       <div class="tip">💬 ${esc(w.when[L])}</div>
     </div>
-    <div class="row"><button id="kSnd" aria-label="${T('Felolvasás')}">🔊</button><button class="pri" id="kStart">${T('Kezdjük')}</button></div></div>`;
+    <div class="row"><button id="kSnd" aria-label="${T('Felolvasás')}">🔊</button>${known ? `<button class="ghost" id="kKnown">${T('Ismerem a szót')}</button>` : ''}<button class="pri" id="kStart">${T('Kezdjük')}</button></div></div>`;
   $('kBack').onclick = homeK;
   $('kSnd').onclick = ()=>say(w.forms.map(([p,f])=>p+' '+f).join('. ') + '. ' + ex.p.join(' '));
   $('kStart').onclick = next;
+  if(known) $('kKnown').onclick = known;
 }
 
 // ---------- egy szó: 5 mondat, fokozatosan kevesebb súgással ----------
@@ -261,7 +268,7 @@ function kzList(){
   const ex = Object.keys(k.ex);
   app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="kBack">←</button><span class="mut">${T('Tanult szavak')}</span><span></span></div>
     <div class="sec">${!main.length && !ex.length ? '<p class="mut">'+T('Még üres.')+'</p>' : ''}
-      ${main.map(w=>`<div class="kzli"><span><b>${esc(w.show)}</b> – ${esc(w.m[L])}</span><button data-say="${esc(w.show)}">🔊</button></div>`).join('')}
+      ${main.map(w=>`<div class="kzli"><span><b>${esc(w.show)}</b> – ${esc(w.m[L])}${k.w[w.id].known ? ' <span class="mut">('+T('ismert')+')</span>' : ''}</span><button data-say="${esc(w.show)}">🔊</button></div>`).join('')}
       ${ex.map(t=>`<div class="kzli"><span><b>${esc(t)}</b> – ${esc(kzMeaning(t)||'')}</span><button data-say="${esc(t)}">🔊</button></div>`).join('')}</div></div>`;
   $('kBack').onclick = homeK;
   app.querySelectorAll('[data-say]').forEach(b=>b.onclick = ()=>say(b.dataset.say));

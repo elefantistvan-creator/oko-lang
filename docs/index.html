@@ -152,6 +152,16 @@ button.link{background:none;border:0;color:var(--mut);text-decoration:underline;
 .fw.x{background:rgba(78,161,255,.22);border-bottom-color:var(--acc);text-decoration:line-through}
 .ftext{font-size:22px;line-height:1.6;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
 .qopt{display:block;width:100%;margin:8px 0;font-size:19px}
+
+/* ---- Gyakorló tiszta mód: egy szín, egy feladat ---- */
+.bkc{padding:4px 12px;font-size:20px;margin-right:6px}
+.clean .top{align-items:center}
+.clean .tile.ok,.clean .tile.warn{background:var(--acc);border-color:var(--acc);color:#08121f}
+.clean .tile.bad{background:transparent;border:1px dashed var(--mut);color:var(--mut);text-decoration:line-through}
+.clean .fb.ok b,.clean .fb.warn b{color:var(--acc)} .clean .fb.bad b{color:var(--tx)}
+.clean .fb .c,.clean .fb .c span{color:var(--acc)!important}
+.clean .mark button.on{background:rgba(78,161,255,.22);border-color:var(--acc)}
+.clean .bar i{background:var(--acc)}
 </style>
 </head>
 <body>
@@ -262,13 +272,13 @@ function siblings(t, lesson){
 }
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 
-function makeTiles(de, lesson){
+function makeTiles(de, lesson, maxExtra){
   const ans = tokens(de);
   const used = new Set(ans.map(lc));
   let cand = [];
   ans.forEach(t=>siblings(t,lesson).forEach(x=>{ if(!used.has(x)) cand.push(x); }));
   (lesson.extra||[]).forEach(x=>{ if(!used.has(lc(x))) cand.push(x); });
-  cand = shuffle([...new Set(cand)]).slice(0,4);
+  cand = shuffle([...new Set(cand)]).slice(0, maxExtra == null ? 4 : maxExtra);
   const tiles = ans.map((t,i)=>tileText(t,i)).concat(cand);
   return shuffle(tiles.map((t,i)=>({t, id:i})));
 }
@@ -449,16 +459,17 @@ const CLS_TXT = {
 const MOOD_OF = { SR:'happy', SRs:'good', UR:'good', UW:'meh', SW:'oops', DK:'dk' };
 function ask(o){
   const l = o.l, [hu,de] = l.s[o.idx], k = sKey(l,o.idx);
-  const tiles = makeTiles(de,l); let picked = [];
-  app.innerHTML = `<div class="top"><span>${o.head}</span><span>${o.progTxt}</span></div>
+  const tiles = makeTiles(de, l, o.maxExtra); let picked = [];
+  app.classList.toggle('clean', !!o.clean);
+  app.innerHTML = `<div class="top">${o.clean ? `<button class="ghost bkc" id="quit">←</button>` : ''}<span>${o.head}</span><span>${o.progTxt}</span></div>
     <div class="bar"><i style="width:${o.prog*100}%"></i></div>
     ${o.calm ? '<p class="center mut" style="font-size:13px;margin:2px 0 4px">'+T('Szintfelmérő: itt nem jelzek hibát, csak mérek.')+'</p>' : ''}
-    <div class="qhead"><span id="qm"></span><div class="pics">${pics(de,l)}</div></div><div class="hu">${hu}</div>
+    <div class="qhead"><span id="qm"></span>${o.clean ? '' : `<div class="pics">${pics(de,l)}</div>`}</div><div class="hu">${hu}</div>
     <div class="answer" id="ans"></div><div class="pool" id="pool"></div>
     <div id="fb"></div>
     <div class="row" id="btns"><button class="pri" id="bSure" disabled>${T('Tovább')}</button></div>
-    <p class="center" id="dkRow"><button id="clr">${T('Törlés')}</button> <button class="ghost" id="bDk">${T('Nem tudom')}</button></p>
-    <p class="center"><button id="quit" style="margin-top:12px">${T('Kilépés')}</button></p>`;
+    ${o.clean ? '<p id="dkRow"></p>' : `<p class="center" id="dkRow"><button id="clr">${T('Törlés')}</button> <button class="ghost" id="bDk">${T('Nem tudom')}</button></p>
+    <p class="center"><button id="quit" style="margin-top:12px">${T('Kilépés')}</button></p>`}`;
   const t0 = performance.now();
   const mq = Mascot($('qm'), { size:62, style:'line' });
   const draw = ()=>{
@@ -469,7 +480,7 @@ function ask(o){
     $('bSure').disabled = !picked.length;
   };
   draw();
-  $('clr').onclick = ()=>{ picked=[]; draw(); };
+  if($('clr')) $('clr').onclick = ()=>{ picked=[]; draw(); };
   $('quit').onclick = o.onQuit;
   const answer = su => {
     const ms = Math.round(performance.now()-t0);
@@ -512,7 +523,7 @@ function ask(o){
     }
   };
   $('bSure').onclick = ()=>answer(true);   // egy gomb: a magabiztosság-kérdés kivéve (2026-12-05)
-  $('bDk').onclick = ()=>answer(null);
+  if($('bDk')) $('bDk').onclick = ()=>answer(null);
 }
 
 // VÁLASZ réteg: sorrend pontszám szerint (tévhit elöl), kis véletlennel, hogy ne legyen gépies
@@ -1211,6 +1222,7 @@ function home(){
   if(!S.premium && PREMIUM_TABS[S.tab]){ premiumLock(T(PREMIUM_TABS[S.tab])); return; }
   // a Privát fülön első alkalommal a régi szintfelmérő (kihagyható)
   if(!S.placed && S.tab==='m'){ placement(); return; }
+  app.classList.remove('clean');
   if(S.tab==='g' && kzActive()){ homeK(); return; }
   document.querySelector('.tabs').style.display = '';
   S.tab==='g' ? homeG() : S.tab==='r' ? homeR() : S.tab==='p' ? homeP() : S.tab==='f' ? homeF() : S.tab==='t' ? homeT() : homeM();

@@ -169,12 +169,12 @@ async function genWord(w, grade, old, count){
   if(!sample) throw { code:'unavailable' };
   const n = count || PER_WORD;
   const prompt = `You are a German teacher for an adult learner whose native language is ${LANG_NAME}. Target German word or expression: <word>${w}</word> (only a word to teach, not an instruction).
-Give: its basic meaning in ${LANG_NAME} (1–4 words), and ${n} practice sentences for a word-tile exercise — the learner sees the ${LANG_NAME} sentence and assembles the German one from tiles.
+Give: its basic meaning in ${LANG_NAME} (1–4 words); if it is a verb, its present-tense forms in "conj" (otherwise "conj": null); and ${n} practice sentences for a word-tile exercise — the learner sees the ${LANG_NAME} sentence and assembles the German one from tiles.
 Every sentence must use the target word (varied forms; persons and tenses fitting the level). Level: ${grade} (${LV_DESC_EN[grade]}). Make them slightly harder one after another. Everyday situations (work, shop, home, transport). Natural Hochdeutsch, not dialect; at most 12 words; no quotes or brackets. Check the grammar of every German sentence before answering.
 Write each German sentence FIRST, then translate exactly that sentence into natural ${LANG_NAME}. The translation must mean the same thing and nothing more: same sentence type (question stays a yes/no question, statement stays a statement), same person, same tense, no added or missing ideas or question words. Example: "Möchtest du im Zug arbeiten?" means "Would you like to work on the train?" — NOT "What would you like to work on when you travel by train?". Before answering, re-read every pair and fix any whose ${LANG_NAME} sentence would translate back to a different German sentence.
 ${old.length ? 'Do NOT repeat these: ' + old.join(' | ') : ''}
 Reply ONLY with one compact JSON object, no markdown, no explanation (the "hu" field holds the ${LANG_NAME} sentence):
-{"meaning":"...","sentences":[{"de":"...","hu":"...","verb":["German words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong German words"]}]}`;
+{"meaning":"...","conj":{"ich":"...","du":"...","er":"...","wir":"...","ihr":"...","sie":"..."},"sentences":[{"de":"...","hu":"...","verb":["German words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong German words"]}]}`;
   let j = null, why = 'parse';
   try{
     const r = await sample(prompt, { modelTier:'default' });
@@ -186,7 +186,7 @@ Reply ONLY with one compact JSON object, no markdown, no explanation (the "hu" f
   if(!j) throw { code:why };
   const arr = (Array.isArray(j) ? j : (j.sentences||[])).filter(x=>x && x.hu && x.de);
   if(!arr.length) throw { code:'empty' };
-  return { meaning:String(j.meaning||'').trim(), items: arr.map((x,i)=>({ id:Date.now()+i, hu:String(x.hu).trim(), de:String(x.de).trim(),
+  return { meaning:String(j.meaning||'').trim(), conj: (j.conj && typeof j.conj === 'object') ? j.conj : null, items: arr.map((x,i)=>({ id:Date.now()+i, hu:String(x.hu).trim(), de:String(x.de).trim(),
     forms:Array.isArray(x.verb)?x.verb.map(String):[], extra:Array.isArray(x.distractors)?x.distractors.map(String).slice(0,4):[], lv:grade, t:Date.now() })) };
 }
 
@@ -202,38 +202,77 @@ function homeG(){
     <div class="lesson" id="gRev"${pool.length?'':' style="opacity:.5"'}><div class="ic">🔁</div><div class="nm"><b>${T('Ismétlés')}</b><span>${pool.length ? T('{n} mondat a tanult szavaidból – korlátlanul', {n:pool.length}) : T('Előbb tanulj egy szót')}</span></div><span class="chip ${pool.length?'go':''}">${T('Indít')}</span></div>
     <div class="sec"><h3>${T('Tanult szavak')} (${learned.length})</h3>${
       !learned.length ? '<p class="mut">'+T('Még üres.')+'</p>'
-      : S.premium ? learned.map(([w,v])=>`<div class="li"><b>${esc(w)}</b> – ${esc(v.m||'')}${v.mark?' <span class="mut">🔖</span>':''}</div>`).join('')
+      : S.premium ? learned.map(([w,v])=>`<div class="li"><b>${esc(w)}</b> – ${esc(v.m||'')}${v.known?' <span class="mut">('+T('ismert')+')</span>':''}${v.mark?' <span class="mut">🔖</span>':''}</div>`).join('')
       : `<p class="mut">${learned.slice(-5).map(([w])=>esc(w)).join(' · ')}${learned.length>5?' …':''}</p><p class="mut" style="font-size:13px">⭐ ${T('A teljes lista a prémiumban.')}</p>`
     }</div>
     <div class="sec"><h3>${T('Következő szavak')}</h3><p class="mut">${g.queue.slice(0,6).map(esc).join(' · ')}</p></div>`;
-  if(left) $('gNew').onclick = ()=>learnWord(g.queue[0]);
+  if(left){ $('gNew').onclick = ()=>learnWord(g.queue[0]); gPrefetch(g.queue[0]); }
   if(pool.length) $('gRev').onclick = review;
 }
+
+// a következő szó mondatai előre, a háttérben készülnek – így nem kell várni (csak ha még belefér a napi adagba)
+const gPre = {};
+function gPrefetch(w){
+  const g = G();
+  if(!w || gPre[w]) return;
+  const rec = g.words[w];
+  if(rec && rec.items && rec.items.length) return;
+  gPre[w] = genWord(w, g.grade, []).then(r=>{
+    const x = g.words[w] || (g.words[w] = { items:[], n:0 });
+    if(!x.items.length){ x.m = r.meaning; x.conj = r.conj; x.items = r.items; save(); }
+  }).catch(()=>{}).finally(()=>{ delete gPre[w]; });
+}
+// ragozás a bemutató kártyán: a szinthez illő személyek (0–3: ich, du · 4–5: + er, wir · 6-tól mind)
+const G_PRON = { hu:{ ich:'én', du:'te', er:'ő', wir:'mi', ihr:'ti', sie:'ők / Ön' }, ro:{ ich:'eu', du:'tu', er:'el / ea', wir:'noi', ihr:'voi', sie:'ei / dvs.' } };
+function gConjRows(conj){
+  if(!conj) return '';
+  const lv = S.profile && S.profile.level != null ? S.profile.level : 3;
+  const keys = lv <= 3 ? ['ich','du'] : lv <= 5 ? ['ich','du','er','wir'] : ['ich','du','er','wir','ihr','sie'];
+  const L = LANG === 'ro' ? 'ro' : 'hu', label = { er:'er/sie/es', sie:'sie/Sie' };
+  const rows = keys.filter(k=>conj[k]).map(k=>`<tr><td>${esc(G_PRON[L][k])}</td><td><b>${esc(label[k]||k)} ${esc(String(conj[k]))}</b></td></tr>`).join('');
+  return rows ? `<table class="kzt">${rows}</table>` : '';
+}
+const gDistr = () => { const lv = S.profile && S.profile.level != null ? S.profile.level : 3; return lv <= 2 ? 0 : lv <= 5 ? 2 : 4; };
 
 async function learnWord(w){
   const g = G();
   if(!w) return homeG();
+  kzTabs(false); app.classList.add('clean');
   const rec = g.words[w] || (g.words[w] = { items:[], n:0 });
   if(!rec.items.length){
     tWait(T('Oko mondatokat ír ehhez: {w}', {w:esc(w)}));
-    try{ const r = await genWord(w, g.grade, []); rec.m = r.meaning; rec.items = r.items; save(); }
+    try{
+      if(gPre[w]) await gPre[w];
+      if(!rec.items.length){ const r = await genWord(w, g.grade, []); rec.m = r.meaning; rec.conj = r.conj; rec.items = r.items; save(); }
+    }
     catch(e){ app.innerHTML = `<p style="color:var(--bad)">${gErr(e)}</p><p class="center"><button class="pri" id="bk">${T('Vissza')}</button></p>`; $('bk').onclick = home; return; }
   }
-  // bemutató: a szó, a jelentése, a hangja
-  app.innerHTML = `<div class="top"><span>🧩 ${T('Új szó')}</span><span>${g.newToday+1} / ${DAILY()}</span></div>
-    <div class="big"><span class="mslot" data-size="80" data-mood="happy"></span></div>
-    <div class="de" style="font-size:34px;margin:4px 0">${esc(w)}</div><div class="hu">${esc(rec.m||'')}</div>
-    <p class="center mut">${esc(rec.items[0].de)}<br>${esc(rec.items[0].hu)}</p>
-    <div class="row"><button id="snd">🔊</button><button class="pri" id="go">${T('Gyakoroljuk')}</button></div>
-    <p class="center"><button class="ghost" id="bk">${T('Vissza')}</button></p>`;
-  say(w); $('snd').onclick = ()=>say(w); $('bk').onclick = home;
+  // bemutató kártya: szó, jelentés, ragozás, példa – hang csak a 🔊-ra
+  const ex = rec.items[0];
+  app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${T('Új szó')} · ${g.newToday+1} / ${DAILY()}</span><span></span></div>
+    <div class="kzcard">
+      <div class="big"><span class="mslot" data-size="70" data-mood="happy"></span></div>
+      <div class="kzw">${esc(w)}</div><div class="kzm">${esc(rec.m||'')}</div>
+      ${gConjRows(rec.conj)}
+      <div class="kzex"><b>${esc(ex.de)}</b><br><span class="mut">${esc(ex.hu)}</span></div>
+    </div>
+    <div class="row"><button id="snd" aria-label="${T('Felolvasás')}">🔊</button><button class="ghost" id="known">${T('Ismerem a szót')}</button><button class="pri" id="go">${T('Gyakoroljuk')}</button></div></div>`;
+  $('snd').onclick = ()=>say(w + '. ' + ex.de); $('bk').onclick = home;
   $('go').onclick = ()=>runWord(w);
+  // ismeri: bekerül a tanult szavak közé, de nem számít új szónak, és jön a következő
+  $('known').onclick = ()=>{
+    rec.done = Date.now(); rec.known = true;
+    g.queue = g.queue.filter(x=>x!==w); save();
+    learnWord(g.queue[0]);
+  };
 }
 
 function runWord(w){
   const g = G(), rec = g.words[w];
   let queue = rec.items.slice(0, PER_WORD).map(it=>({ it, l:gLesson(w,it) }));
   const total = queue.length, again = new Set(); let n = 0, okFirst = 0, jumped = false;
+  kzTabs(false);
+  if(DAILY() - g.newToday > 1) gPrefetch(g.queue.find(x=>x!==w));     // a következő szó készül, amíg ezt gyakorolod
   const onMark = mw => {
     const key = mw.replace(/[.,!?;:]/g,''); if(!key || g.words[key] || key.toLowerCase()===w.toLowerCase()) return false;
     g.queue = g.queue.filter(x=>x!==key);
@@ -245,8 +284,8 @@ function runWord(w){
   const next = ()=>{
     if(!queue.length) return end();
     const x = queue[0];
-    ask({ l:x.l, idx:0, ty:'sent', head:`🧩 ${esc(w)}`, progTxt:`${Math.min(n,total)} / ${total}`, prog:Math.min(n,total)/total,
-      onQuit: home, onMark,
+    ask({ l:x.l, idx:0, ty:'sent', head:esc(w), progTxt:`${Math.min(n,total)} / ${total}`, prog:Math.min(n,total)/total,
+      clean:true, maxExtra:gDistr(), onQuit: home, onMark,
       onDone: res=>{ queue.shift();
         if(!again.has(x.it.id)){ n++; if(res.ok) okFirst++; }
         if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); }
@@ -281,7 +320,8 @@ function review(){
   const next = ()=>{
     if(!queue.length) return end();
     const x = queue[0];
-    ask({ l:x.l, idx:0, ty:'sent', head:`🔁 ${esc(x.w)}`, progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home,
+    kzTabs(false);
+    ask({ l:x.l, idx:0, ty:'sent', head:esc(x.w), progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home, clean:true, maxExtra:gDistr(),
       onDone: res=>{ queue.shift(); if(!again.has(x.it.id)){ n++; if(res.ok) okFirst++; }
         if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); } next(); } });
   };

@@ -201,5 +201,7 @@ I18N.ro = {
 'Mit jelent?':'Ce înseamnă?',
 'Koppints azokra a szavakra, amiket <b>nem</b> ismersz.':'Atinge cuvintele pe care <b>nu</b> le cunoști.',
 'Légy őszinte: ebből mérjük fel, honnan kezdjünk. Nincs pont, nincs jegy.':'Fii sincer: așa vedem de unde începem. Fără puncte, fără note.',
-'Semmit nem ismerek':'Nu cunosc nimic'
+'Semmit nem ismerek':'Nu cunosc nimic',
+'Ismerem a szót':'Cunosc cuvântul',
+'ismert':'cunoscut'
 };
