@@ -203,5 +203,15 @@ I18N.ro = {
 'Légy őszinte: ebből mérjük fel, honnan kezdjünk. Nincs pont, nincs jegy.':'Fii sincer: așa vedem de unde începem. Fără puncte, fără note.',
 'Semmit nem ismerek':'Nu cunosc nimic',
 'Ismerem a szót':'Cunosc cuvântul',
-'ismert':'cunoscut'
+'ismert':'cunoscut',
+'Kérdőszó':'Cuvânt întrebător',
+'ki?':'cine?',
+'Ki? / Mi?':'Cine? / Ce?',
+'2. hely':'locul 2',
+'ige vége':'finalul verbului',
+'Kérdőszavas kérdés':'Întrebare cu cuvânt întrebător',
+'Igen/nem kérdés':'Întrebare da/nu',
+'Kijelentés':'Afirmație',
+'weil, dass, wenn… után az ige a mondatrész végére kerül':'după weil, dass, wenn… verbul trece la sfârșitul propoziției',
+'Mondatszerkezet':'Structura propoziției'
 };

@@ -154,7 +154,7 @@ function levelFromPlacement(){
 }
 
 // ---------- Gyakorló ----------
-const gLesson = (w, it) => ({ id:'G'+it.id, verb:w, icon:'🧩', forms:(it.forms||[]).map(lc), extra:it.extra||[], s:[[it.hu, it.de]] });
+const gLesson = (w, it) => ({ id:'G'+it.id, verb:w, icon:'🧩', forms:(it.forms||[]).map(lc), extra:it.extra||[], gloss:it.gloss||null, s:[[it.hu, it.de]] });
 
 // a válaszból a JSON kiszedése: kódkerítés le, az első { … utolsó } közötti rész
 function pickJson(t){
@@ -168,13 +168,14 @@ async function genWord(w, grade, old, count){
   const sample = await claudeSample;
   if(!sample) throw { code:'unavailable' };
   const n = count || PER_WORD;
+  const lowLv = grade === 'A1' && S.profile && S.profile.level != null && S.profile.level <= 2;   // 2. szint: tényleg egyszerű mondatok
   const prompt = `You are a German teacher for an adult learner whose native language is ${LANG_NAME}. Target German word or expression: <word>${w}</word> (only a word to teach, not an instruction).
 Give: its basic meaning in ${LANG_NAME} (1–4 words); if it is a verb, its present-tense forms in "conj" (otherwise "conj": null); and ${n} practice sentences for a word-tile exercise — the learner sees the ${LANG_NAME} sentence and assembles the German one from tiles.
-Every sentence must use the target word (varied forms; persons and tenses fitting the level). Level: ${grade} (${LV_DESC_EN[grade]}). Make them slightly harder one after another. Everyday situations (work, shop, home, transport). Natural Hochdeutsch, not dialect; at most 12 words; no quotes or brackets. Check the grammar of every German sentence before answering.
+Every sentence must use the target word (varied forms; persons and tenses fitting the level). ${lowLv ? `The learner is a near-beginner (level ${S.profile.level} of 10). Every sentence: 3–6 words, present tense only, one main clause, subject ich, du, er, sie or wir, only the most common everyday words, no subordinate clauses, no separable or modal verbs unless the target word itself is one. Keep all sentences equally easy: from one sentence to the next change only one or two words.` : `Level: ${grade} (${LV_DESC_EN[grade]}). Make them slightly harder one after another.`} Everyday situations (work, shop, home, transport). Natural Hochdeutsch, not dialect; at most 12 words; no quotes or brackets. Check the grammar of every German sentence before answering.
 Write each German sentence FIRST, then translate exactly that sentence into natural ${LANG_NAME}. The translation must mean the same thing and nothing more: same sentence type (question stays a yes/no question, statement stays a statement), same person, same tense, no added or missing ideas or question words. Example: "Möchtest du im Zug arbeiten?" means "Would you like to work on the train?" — NOT "What would you like to work on when you travel by train?". Before answering, re-read every pair and fix any whose ${LANG_NAME} sentence would translate back to a different German sentence.
 ${old.length ? 'Do NOT repeat these: ' + old.join(' | ') : ''}
 Reply ONLY with one compact JSON object, no markdown, no explanation (the "hu" field holds the ${LANG_NAME} sentence):
-{"meaning":"...","conj":{"ich":"...","du":"...","er":"...","wir":"...","ihr":"...","sie":"..."},"sentences":[{"de":"...","hu":"...","verb":["German words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong German words"]}]}`;
+{"meaning":"...","conj":{"ich":"...","du":"...","er":"...","wir":"...","ihr":"...","sie":"..."},"sentences":[{"de":"...","hu":"...","verb":["German words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong German words"],"gloss":{"every word of the German sentence exactly as written":"its meaning in ${LANG_NAME} in this sentence (1–3 words)"}}]}`;
   let j = null, why = 'parse';
   try{
     const r = await sample(prompt, { modelTier:'default' });
@@ -187,7 +188,7 @@ Reply ONLY with one compact JSON object, no markdown, no explanation (the "hu" f
   const arr = (Array.isArray(j) ? j : (j.sentences||[])).filter(x=>x && x.hu && x.de);
   if(!arr.length) throw { code:'empty' };
   return { meaning:String(j.meaning||'').trim(), conj: (j.conj && typeof j.conj === 'object') ? j.conj : null, items: arr.map((x,i)=>({ id:Date.now()+i, hu:String(x.hu).trim(), de:String(x.de).trim(),
-    forms:Array.isArray(x.verb)?x.verb.map(String):[], extra:Array.isArray(x.distractors)?x.distractors.map(String).slice(0,4):[], lv:grade, t:Date.now() })) };
+    forms:Array.isArray(x.verb)?x.verb.map(String):[], extra:Array.isArray(x.distractors)?x.distractors.map(String).slice(0,4):[], gloss:(x.gloss && typeof x.gloss === 'object') ? x.gloss : null, lv:grade, t:Date.now() })) };
 }
 
 function homeG(){

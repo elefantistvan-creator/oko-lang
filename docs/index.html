@@ -161,6 +161,17 @@ button.link{background:none;border:0;color:var(--mut);text-decoration:underline;
 .clean .fb .c,.clean .fb .c span{color:var(--ok)!important}
 .clean .mark button.on{background:rgba(78,161,255,.22);border-color:var(--acc)}
 .clean .bar i{background:var(--acc)}
+
+/* mondatszerkezeti segédlet */
+.sh{margin:2px auto 10px;text-align:center}
+.shn{font-size:12px;color:var(--mut);margin-bottom:4px}
+.shp{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.shp span{border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:14px;color:var(--mut)}
+.shp span.v{border-color:var(--acc);color:var(--acc);font-weight:700}.shp small{font-weight:400;opacity:.8}
+.shs{font-size:12px;color:var(--mut);margin-top:4px}
+.shq{padding:2px 12px;font-size:18px}
+.clean .tile.vb{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.gloss{text-align:center;min-height:22px;margin:-6px 0 10px;font-size:16px}.gloss b{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -460,10 +471,12 @@ function ask(o){
   const l = o.l, [hu,de] = l.s[o.idx], k = sKey(l,o.idx);
   const tiles = makeTiles(de, l, o.maxExtra); let picked = [];
   app.classList.toggle('clean', !!o.clean);
+  const helpAlways = !!o.clean && (S.profile && S.profile.level != null ? S.profile.level : 3) <= 4;
   app.innerHTML = `<div class="top">${o.clean ? `<button class="ghost bkc" id="quit">←</button>` : ''}<span>${o.head}</span><span>${o.progTxt}</span></div>
     <div class="bar"><i style="width:${o.prog*100}%"></i></div>
     ${o.calm ? '<p class="center mut" style="font-size:13px;margin:2px 0 4px">'+T('Szintfelmérő: itt nem jelzek hibát, csak mérek.')+'</p>' : ''}
-    <div class="qhead"><span id="qm"></span>${o.clean ? '' : `<div class="pics">${pics(de,l)}</div>`}</div><div class="hu">${hu}</div>
+    <div class="qhead"><span id="qm"></span>${o.clean ? (helpAlways ? '' : `<button class="ghost shq" id="shq" aria-label="${T('Mondatszerkezet')}">?</button>`) : `<div class="pics">${pics(de,l)}</div>`}</div><div class="hu">${hu}</div>
+    ${o.clean ? `<div id="shBox"${helpAlways ? '' : ' style="display:none"'}>${satzHelp(de, l.forms)}</div>` : ''}
     <div class="answer" id="ans"></div><div class="pool" id="pool"></div>
     <div id="fb"></div>
     <div class="row" id="btns"><button class="pri" id="bSure" disabled>${T('Tovább')}</button></div>
@@ -473,12 +486,13 @@ function ask(o){
   const mq = Mascot($('qm'), { size:62, style:'line' });
   const draw = ()=>{
     $('ans').innerHTML = picked.map((t,i)=>`<span class="tile" data-i="${i}">${t.t}</span>`).join('');
-    $('pool').innerHTML = tiles.map(t=>`<span class="tile ${picked.includes(t)?'used':''}" data-id="${t.id}">${t.t}</span>`).join('');
+    $('pool').innerHTML = tiles.map(t=>`<span class="tile ${picked.includes(t)?'used':''}${helpAlways && l.forms.includes(lc(strip(t.t))) ? ' vb' : ''}" data-id="${t.id}">${t.t}</span>`).join('');
     $('ans').querySelectorAll('.tile').forEach(e=>e.onclick=()=>{ picked.splice(+e.dataset.i,1); draw(); });
     $('pool').querySelectorAll('.tile').forEach(e=>e.onclick=()=>{ const t=tiles.find(x=>x.id==+e.dataset.id); if(!picked.includes(t)){ picked.push(t); draw(); } });
     $('bSure').disabled = !picked.length;
   };
   draw();
+  if($('shq')) $('shq').onclick = ()=>{ const b = $('shBox'); b.style.display = b.style.display === 'none' ? '' : 'none'; };
   if($('clr')) $('clr').onclick = ()=>{ picked=[]; draw(); };
   $('quit').onclick = o.onQuit;
   const answer = su => {
@@ -502,6 +516,7 @@ function ask(o){
       return;
     }
     mq.react(MOOD_OF[c], 2600);
+    if(!ok && $('shBox')) $('shBox').style.display = '';
     if(su !== null) $('ans').innerHTML = picked.map((t,i)=>`<span class="tile ${g.res[i]}">${t.t}</span>`).join('');
     $('pool').innerHTML = ''; $('dkRow').innerHTML = '';
     const [fc, head, sub] = CLS_TXT[c];
@@ -518,11 +533,33 @@ function ask(o){
       row.innerHTML = `<span class="mut" style="width:100%;text-align:center;font-size:14px">${T('Ismeretlen szó? Koppints rá:')}</span>` +
         tokens(de).filter(t=>/[A-Za-zÄÖÜäöüß]/.test(t) && lc(t)!==lc(l.verb) && !(l.forms||[]).includes(lc(t)))   /* a tanult szó alakjai nem jelölhetők */.map(t=>`<button data-w="${esc(t)}">${esc(t)}</button>`).join('');
       $('btns').before(row);
-      row.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ if(b.classList.contains('on')) return; if(o.onMark(b.dataset.w)){ b.classList.add('on'); b.textContent = '🔖 ' + b.dataset.w; } });
+      const gl = document.createElement('div'); gl.className = 'gloss'; row.after(gl);
+      const glossOf = w => { if(!l.gloss) return ''; const k = Object.keys(l.gloss).find(x => lc(strip(x)) === lc(strip(w))); return k ? String(l.gloss[k]) : ''; };
+      row.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{
+        const m = glossOf(b.dataset.w);                      // jelentés koppintásra (a mondattal együtt generálva, nem kerül külön tokenbe)
+        gl.innerHTML = m ? `<b>${esc(b.dataset.w)}</b> = ${esc(m)}` : '';
+        if(b.classList.contains('on')) return; if(o.onMark(b.dataset.w)){ b.classList.add('on'); b.textContent = '🔖 ' + b.dataset.w; } });
     }
   };
   $('bSure').onclick = ()=>answer(true);   // egy gomb: a magabiztosság-kérdés kivéve (2026-12-05)
   if($('bDk')) $('bDk').onclick = ()=>answer(null);
+}
+
+
+// ---------- mondatszerkezeti segédlet: hol van a mondatban az ige (a német szórend pár fix mintán múlik) ----------
+const W_WORDS = ['wer','was','wo','wann','wie','warum','wohin','woher','wieso','weshalb','wem','wen','welche','welcher','welches','welchen','welchem'];
+const SUB_WORDS = ['weil','dass','wenn','ob','obwohl','als','damit','bevor','nachdem'];
+function satzHelp(de, forms){
+  const toks = tokens(de).filter(Boolean), first = lc(toks[0] || '');
+  const q = /\?\s*$/.test(de), end = (forms||[]).length > 1, sub = toks.some(t=>SUB_WORDS.includes(lc(t)));
+  const V = t => `<span class="v">${t}</span>`, P = t => `<span>${t}</span>`;
+  let parts;
+  if(q && W_WORDS.includes(first)) parts = [P(T('Kérdőszó')), V(T('IGE')), P(T('ki?')), P(T('többi'))];
+  else if(q) parts = [V(T('IGE')), P(T('ki?')), P(T('többi'))];
+  else parts = [P(T('Ki? / Mi?')), V(T('IGE') + ' <small>' + T('2. hely') + '</small>'), P(T('többi'))];
+  if(end) parts.push(V(T('ige vége')));
+  const name = q && W_WORDS.includes(first) ? T('Kérdőszavas kérdés') : q ? T('Igen/nem kérdés') : T('Kijelentés');
+  return `<div class="sh"><div class="shn">${name}</div><div class="shp">${parts.join('')}</div>${sub ? `<div class="shs">${T('weil, dass, wenn… után az ige a mondatrész végére kerül')}</div>` : ''}</div>`;
 }
 
 // VÁLASZ réteg: sorrend pontszám szerint (tévhit elöl), kis véletlennel, hogy ne legyen gépies
