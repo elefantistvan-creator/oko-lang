@@ -85,25 +85,32 @@ function onboard(){
 
 // ---------- szintfelmérés: szövegek, az ismeretlen szavakra kell koppintani; az eredményt nem mutatjuk ----------
 const FM_TEXTS = [
-  'Hallo! Ich bin Anna. Ich komme aus Wien. Ich habe heute Zeit.',
-  'Gestern habe ich lange gearbeitet. Morgen muss ich früh aufstehen, weil der Chef die Plemmer braucht. Die Kollegen sind nett.',
-  'Obwohl die Verhandlungen schwierig waren, einigten sich beide Seiten auf einen Kompromiss, der die Arbeitsbedingungen langfristig verbessern soll.'
+  // 1. – 0–1. szint: bemutatkozás, munka, napirend, csak jelen idő
+  'Hallo! Ich bin Anna. Ich komme aus Wien. Ich arbeite hier in der Küche. Heute habe ich Zeit. Ich trinke Kaffee und esse Brot. Mein Chef ist nett. Wir haben um zehn Uhr Pause. Am Abend gehe ich nach Hause.',
+  // 2. – 3–4. szint: múlt idő, elváló igék, weil/dass, módbeli igék
+  'Gestern habe ich lange gearbeitet, weil zwei Kollegen krank waren. Am Morgen musste ich früh aufstehen und den Bus nehmen. In der Küche habe ich die Teller abgewaschen und den Boden geputzt. Der Chef hat gesagt, dass ich am Wochenende frei habe. Danach bin ich müde nach Hause gefahren und habe noch die Plemmer eingekauft.',
+  // 3. – kb. 6. szint: mellékmondatok, feltételes mód, szenvedő szerkezet
+  'Seit ich in Österreich lebe, versuche ich, mich im Alltag besser zu verständigen. Wenn ich mehr Zeit hätte, würde ich abends einen Sprachkurs besuchen. Bei der letzten Besprechung wurde über neue Arbeitszeiten diskutiert, die ab nächstem Monat gelten und auch die Strolpe betreffen sollen. Obwohl ich nicht alles verstanden habe, konnte ich meine Meinung äußern.',
+  // 4. – kb. 8. szint: hivatalos, sűrű, elvont
+  'Angesichts der steigenden Energiekosten erwägt die Geschäftsführung, geplante Investitionen in effizientere Anlagen vorzuziehen. Sofern die Förderanträge rechtzeitig genehmigt werden, ließe sich die Umstellung bereits im kommenden Quartal umsetzen. Kritiker bemängeln jedoch, dass die langfristigen Auswirkungen auf die Beschäftigung bislang unzureichend berücksichtigt worden seien.'
 ];
-const FM_NAMES = { Anna:1, Wien:1 };
-const FM_FAKE = 'Plemmer';                               // kitalált szó: aki „ismeri”, túlbecsüli magát
+const FM_NAMES = { Anna:1, Wien:1, 'Österreich':1 };
+const FM_FAKES = { Plemmer:1, Strolpe:1 };              // kitalált szavak: aki „ismeri”, túlbecsüli magát
 const FM_CHK = {
-  Zeit:{ hu:'idő', ro:'timp' }, komme:{ hu:'jövök', ro:'vin' }, heute:{ hu:'ma', ro:'azi' },
-  gearbeitet:{ hu:'dolgozott', ro:'a lucrat' }, 'früh':{ hu:'korán', ro:'devreme' }, nett:{ hu:'kedves', ro:'drăguț' },
-  Kollegen:{ hu:'kollégák', ro:'colegi' }, braucht:{ hu:'szüksége van rá', ro:'are nevoie' },
-  schwierig:{ hu:'nehéz', ro:'dificil' }, verbessern:{ hu:'javítani', ro:'a îmbunătăți' }, Seiten:{ hu:'oldalak', ro:'părți' }, langfristig:{ hu:'hosszú távon', ro:'pe termen lung' }
+  arbeite:{ hu:'dolgozom', ro:'lucrez' }, trinke:{ hu:'iszom', ro:'beau' }, Pause:{ hu:'szünet', ro:'pauză' }, Abend:{ hu:'este', ro:'seară' }, Zeit:{ hu:'idő', ro:'timp' },
+  krank:{ hu:'beteg', ro:'bolnav' }, aufstehen:{ hu:'felkelni', ro:'a se trezi' }, abgewaschen:{ hu:'elmosogatta', ro:'a spălat (vasele)' }, geputzt:{ hu:'kitakarította', ro:'a curățat' }, gefahren:{ hu:'utazott (járművel)', ro:'a mers (cu vehiculul)' },
+  'verständigen':{ hu:'megértetni magát', ro:'a se face înțeles' }, besuchen:{ hu:'járni (pl. tanfolyamra)', ro:'a frecventa' }, Besprechung:{ hu:'megbeszélés', ro:'ședință' }, gelten:{ hu:'érvényes lenni', ro:'a fi valabil' }, 'äußern':{ hu:'kifejezni', ro:'a exprima' },
+  'erwägt':{ hu:'fontolgatja', ro:'ia în considerare' }, 'Geschäftsführung':{ hu:'ügyvezetés', ro:'conducerea firmei' }, genehmigt:{ hu:'jóváhagyva', ro:'aprobat' }, umsetzen:{ hu:'megvalósítani', ro:'a pune în practică' },
+  'bemängeln':{ hu:'kifogásolják', ro:'critică' }, Auswirkungen:{ hu:'hatások', ro:'efecte' }, unzureichend:{ hu:'elégtelenül', ro:'insuficient' }
 };
 const fmClean = w => w.replace(/[.,!?;:]/g, '');
 function felmeres(P, done){
   const F = P.fm, L = LANG === 'ro' ? 'ro' : 'hu';
   const finish = lv => {
     // ellenőrzés: kitalált szó + 2 gyors kérdés az ismertnek jelölt szavakból
-    let pen = F.fake ? 1 : 0;
-    const cand = F.known.filter(w => FM_CHK[w]).sort(()=>Math.random()-0.5).slice(0, 2);
+    let pen = F.fakes || 0;
+    // a legnehezebb elért szöveg ismertnek jelölt szavaiból kérdezünk (az árul el a legtöbbet)
+    const cand = F.known.filter(([w]) => FM_CHK[w]).sort((a,b)=> b[1]-a[1] || Math.random()-0.5).slice(0, 2).map(([w])=>w);
     const ask = ()=>{
       if(!cand.length){ S.profile = { name:P.name, level:Math.max(0, Math.min(10, lv - pen)), at:Date.now() }; S.placed = true; done(); return; }
       const w = cand.shift(), right = FM_CHK[w][L];
@@ -127,13 +134,15 @@ function felmeres(P, done){
   $('fOk').onclick = ()=>{
     const all = [...app.querySelectorAll('.fw')].map(s=>({ w:fmClean(s.textContent), x:s.classList.contains('x') }));
     const uniq = {}; all.forEach(o=>{ if(!(o.w in uniq) || o.x) uniq[o.w] = o.x; });
-    if(FM_FAKE in uniq){ F.fake = !uniq[FM_FAKE]; delete uniq[FM_FAKE]; }
+    Object.keys(FM_FAKES).forEach(f=>{ if(f in uniq){ if(!uniq[f]) F.fakes = (F.fakes || 0) + 1; delete uniq[f]; } });
     const ws = Object.keys(uniq), u = ws.filter(w=>uniq[w]).length / Math.max(1, ws.length);
-    F.known.push(...ws.filter(w=>!uniq[w]));
+    F.known.push(...ws.filter(w=>!uniq[w]).map(w=>[w, F.t]));
     save();
-    if(F.t === 0){ if(u >= 0.6) return finish(0); if(u >= 0.3) return finish(1); }
-    else if(F.t === 1){ if(u >= 0.5) return finish(2); if(u >= 0.25) return finish(3); if(u >= 0.1) return finish(4); }
-    else { return finish(u >= 0.5 ? 5 : u >= 0.3 ? 6 : u >= 0.15 ? 7 : u >= 0.05 ? 8 : 9); }
+    // szigorúbb küszöbök: már kevés ismeretlen szó is megállít
+    if(F.t === 0){ if(u >= 0.5) return finish(0); if(u >= 0.2) return finish(1); }
+    else if(F.t === 1){ if(u >= 0.35) return finish(2); if(u >= 0.15) return finish(3); if(u >= 0.06) return finish(4); }
+    else if(F.t === 2){ if(u >= 0.25) return finish(5); if(u >= 0.1) return finish(6); }
+    else { return finish(u >= 0.3 ? 7 : u >= 0.1 ? 8 : 9); }
     F.t++; save(); felmeres(P, done);
   };
 }
