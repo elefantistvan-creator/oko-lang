@@ -22,3 +22,12 @@ const WORDS = (()=>{ const seen = new Set(), out = [];
 function wKey(w){ return String(w).replace(/^(der|die|das)\s+/i,'').replace(/[.,!?;:]/g,'').trim().toLowerCase(); }
 // a besorolt szinthez a kezdőpont a listában: az alacsonyabb sávok gyakori szavait feltehetően ismeri
 function wordStart(lv){ return [0,0,60,150,260,400,560,760,980,1200,1450][Math.max(0,Math.min(10,lv))]; }
+// tanulónként más sorrend: a szint első 40 szava teljesen megkeverve, utána 10-es csoportokon belül keverve
+// (a gyakori szavak elöl maradnak, de mindenkinek más szóval indul, és senki nem hagy ki szót)
+function wordQueue(lv, skip){
+  const mix = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const rest = WORDS.slice(wordStart(lv)).filter(w => !skip(w));
+  let out = mix(rest.slice(0, 40));
+  for(let i = 40; i < rest.length; i += 10) out = out.concat(mix(rest.slice(i, i + 10)));
+  return out;
+}

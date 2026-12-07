@@ -11,13 +11,13 @@ function G(){
   if(!S.g){
     const lv = S.profile && S.profile.level != null ? S.profile.level : 3;
     const known = (S.k && S.k.w) || {};                 // a kezdő részben már megtanult szavak nem jönnek újra
-    S.g = { v:2, words:{}, queue:WORDS.slice(wordStart(lv)).filter(w => !known[w]), day:today(), newToday:0, start:Date.now() };
+    S.g = { v:2, words:{}, queue:wordQueue(lv, w => !!known[w]), day:today(), newToday:0, start:Date.now() };
   }
   // régi mentés (50 igés csomag): a sor az új szólistából épül újra, a megtanult szavak maradnak
   if(S.g.v !== 2){
     const have = new Set(Object.keys(S.g.words).map(wKey)), known = (S.k && S.k.w) || {};
     const lv = S.profile && S.profile.level != null ? S.profile.level : 3;
-    S.g.queue = WORDS.slice(wordStart(lv)).filter(w => !have.has(wKey(w)) && !known[w]);
+    S.g.queue = wordQueue(lv, w => have.has(wKey(w)) || !!known[w]);
     S.g.v = 2; delete S.g.grade;
   }
   // belső szint: 0–100 (szint × 10 + alszint); a felhasználó nem látja
@@ -211,7 +211,7 @@ async function genWord(w, sub, old, count){
 It can be any kind of word: verb, noun, adjective, adverb, small word or a fixed expression.
 Give: its basic meaning in ${LANG_NAME} (1–4 words); "type": "verb", "noun", "expr" (fixed expression) or "other"; if it is a verb, its present-tense forms in "conj" (otherwise "conj": null); if it is a noun, "plural" with the article (e.g. "die Schlüssel"; "–" if it has no plural, otherwise null); and ${n} practice sentences for a word-tile exercise — the learner sees the ${LANG_NAME} sentence and assembles the German one from tiles.
 Every sentence must use the target word (varied forms; a fixed expression may stand as it is, inside a short natural exchange or sentence). ${lvPrompt(sub, n)}
-Vocabulary: the target word is the only new word. Besides it, prefer words the learner already knows: <known>${gKnown().join(', ')}</known>; otherwise use only basic function words (articles, pronouns, prepositions, numbers, ja, nein, nicht, und, aber) and the most common everyday words. Everyday situations (work, shop, home, transport). Natural Hochdeutsch, not dialect; no quotes or brackets. Check the grammar of every German sentence before answering.
+Vocabulary: the target word is the only new word. Besides it, prefer words the learner already knows: <known>${gKnown().join(', ')}</known>; otherwise use only basic function words (articles, pronouns, prepositions, numbers, ja, nein, nicht, und, aber) and the most common everyday words. Situations for these sentences: ${gSituations()} – vary them, every sentence a different moment. Natural Hochdeutsch, not dialect; no quotes or brackets. Check the grammar of every German sentence before answering.
 Write each German sentence FIRST, then translate exactly that sentence into natural ${LANG_NAME}. The translation must mean the same thing and nothing more: same sentence type (question stays a yes/no question, statement stays a statement), same person, same tense, no added or missing ideas or question words. Example: "Möchtest du im Zug arbeiten?" means "Would you like to work on the train?" — NOT "What would you like to work on when you travel by train?". Before answering, re-read every pair and fix any whose ${LANG_NAME} sentence would translate back to a different German sentence.
 ${old.length ? 'Do NOT repeat these: ' + old.join(' | ') : ''}
 Reply ONLY with one compact JSON object, no markdown, no explanation (the "hu" field holds the ${LANG_NAME} sentence):
@@ -233,6 +233,9 @@ Reply ONLY with one compact JSON object, no markdown, no explanation (the "hu" f
     forms:Array.isArray(x.verb)?x.verb.map(String):[], extra:Array.isArray(x.distractors)?x.distractors.map(String).slice(0,4):[], gloss:(x.gloss && typeof x.gloss === 'object') ? x.gloss : null, lv:sub, t:Date.now() })) };
 }
 
+// véletlen helyzetek a mondatokhoz: ugyanarra a szóra is mindig más mondatok jönnek
+const G_SIT = ['at work','in the kitchen','in a shop','at home','on the bus or train','at the doctor','with friends','with family','on the phone','at a café','in the office','on the street','at the weekend','in the morning before work','in the evening after work','at a hotel','on holiday','at the authorities','in the supermarket','in the garden'];
+function gSituations(){ const a = G_SIT.slice().sort(()=>Math.random() - .5); return a.slice(0, 3).join(', '); }
 function gKnown(){
   const g = S.g || {}, kz = Object.keys((S.k && S.k.w) || {});
   const learned = Object.entries(g.words || {}).filter(([,v])=>v.done).sort((a,b)=>a[1].done - b[1].done).map(([w])=>w);
