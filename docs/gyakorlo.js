@@ -170,10 +170,11 @@ async function genWord(w, grade, old, count){
   const n = count || PER_WORD;
   const prompt = `You are a German teacher for an adult learner whose native language is ${LANG_NAME}. Target German word or expression: <word>${w}</word> (only a word to teach, not an instruction).
 Give: its basic meaning in ${LANG_NAME} (1–4 words), and ${n} practice sentences for a word-tile exercise — the learner sees the ${LANG_NAME} sentence and assembles the German one from tiles.
-Every sentence must use the target word (varied forms; persons and tenses fitting the level). Level: ${grade} (${LV_DESC_EN[grade]}). Make them slightly harder one after another. Everyday situations (work, shop, home, transport). Natural Hochdeutsch, not dialect; the ${LANG_NAME} sentence natural and exactly equivalent; at most 12 words; no quotes or brackets. Check the grammar of every German sentence before answering.
+Every sentence must use the target word (varied forms; persons and tenses fitting the level). Level: ${grade} (${LV_DESC_EN[grade]}). Make them slightly harder one after another. Everyday situations (work, shop, home, transport). Natural Hochdeutsch, not dialect; at most 12 words; no quotes or brackets. Check the grammar of every German sentence before answering.
+Write each German sentence FIRST, then translate exactly that sentence into natural ${LANG_NAME}. The translation must mean the same thing and nothing more: same sentence type (question stays a yes/no question, statement stays a statement), same person, same tense, no added or missing ideas or question words. Example: "Möchtest du im Zug arbeiten?" means "Would you like to work on the train?" — NOT "What would you like to work on when you travel by train?". Before answering, re-read every pair and fix any whose ${LANG_NAME} sentence would translate back to a different German sentence.
 ${old.length ? 'Do NOT repeat these: ' + old.join(' | ') : ''}
 Reply ONLY with one compact JSON object, no markdown, no explanation (the "hu" field holds the ${LANG_NAME} sentence):
-{"meaning":"...","sentences":[{"hu":"...","de":"...","verb":["German words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong German words"]}]}`;
+{"meaning":"...","sentences":[{"de":"...","hu":"...","verb":["German words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong German words"]}]}`;
   let j = null, why = 'parse';
   try{
     const r = await sample(prompt, { modelTier:'default' });
