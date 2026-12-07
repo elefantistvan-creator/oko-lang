@@ -156,10 +156,9 @@ button.link{background:none;border:0;color:var(--mut);text-decoration:underline;
 /* ---- Gyakorló tiszta mód: egy szín, egy feladat ---- */
 .bkc{padding:4px 12px;font-size:20px;margin-right:6px}
 .clean .top{align-items:center}
-.clean .tile.ok,.clean .tile.warn{background:var(--acc);border-color:var(--acc);color:#08121f}
-.clean .tile.bad{background:transparent;border:1px dashed var(--mut);color:var(--mut);text-decoration:line-through}
-.clean .fb.ok b,.clean .fb.warn b{color:var(--acc)} .clean .fb.bad b{color:var(--tx)}
-.clean .fb .c,.clean .fb .c span{color:var(--acc)!important}
+/* visszajelzés kivétel: hibás = piros, jó válasz = zöld */
+.clean .tile.bad{text-decoration:line-through}
+.clean .fb .c,.clean .fb .c span{color:var(--ok)!important}
 .clean .mark button.on{background:rgba(78,161,255,.22);border-color:var(--acc)}
 .clean .bar i{background:var(--acc)}
 </style>
