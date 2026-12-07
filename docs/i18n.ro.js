@@ -204,6 +204,7 @@ I18N.ro = {
 'Semmit nem ismerek':'Nu cunosc nimic',
 'Ismerem a szót':'Cunosc cuvântul',
 'ismert':'cunoscut',
+'többes szám':'plural',
 'Kérdőszó':'Cuvânt întrebător',
 'ki?':'cine?',
 'Ki? / Mi?':'Cine? / Ce?',
