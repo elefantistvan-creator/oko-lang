@@ -127,6 +127,10 @@ button.ghost{background:transparent;border-color:transparent;color:var(--mut);te
 .nyx{font-size:17px;line-height:1.5;margin:6px 0 14px}.nyf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 16px}
 .nyc{padding:6px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:16px}.nyc b{color:var(--acc)}.nyc.lbl{color:var(--mut);font-style:italic}
 .nysep{width:10px}.nyex{display:flex;flex-direction:column;gap:12px;margin-bottom:10px}.nyexr{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:17px}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.mt>div{display:flex;flex-direction:column;gap:10px}
+.mtb{padding:14px 8px;font-size:17px;min-height:54px;transition:background .2s,border-color .2s,opacity .3s}
+.mtb.sel{border-color:var(--acc);background:rgba(78,161,255,.15)}.mtb.ok{border-color:var(--ok);color:var(--ok);opacity:.45}
+.mtb.bad{border-color:var(--bad);background:rgba(229,83,75,.25)}
 .kzgo{display:block;width:100%;max-width:320px;margin:18px auto 8px;font-size:22px;padding:16px}
 button.link{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:15px}
 .kzcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;text-align:center}
@@ -540,7 +544,7 @@ function ask(o){
     if(o.onMark){
       const row = document.createElement('div'); row.className = 'mark';
       row.innerHTML = `<span class="mut" style="width:100%;text-align:center;font-size:14px">${T('Ismeretlen szó? Koppints rá:')}</span>` +
-        tokens(de).filter(t=>/[A-Za-zÄÖÜäöüß]/.test(t) && lc(t)!==lc(l.verb) && !(l.forms||[]).includes(lc(t)))   /* a tanult szó alakjai nem jelölhetők */.map(t=>`<button data-w="${esc(t)}">${esc(t)}</button>`).join('');
+        tokens(de).filter(t=>/[A-Za-zÄÖÜäöüß]/.test(t) && lc(t)!==lc(l.verb) && (o.markSkip ? !o.markSkip(t) : !(l.forms||[]).includes(lc(t))))   /* a tanult szó alakjai nem jelölhetők */.map(t=>`<button data-w="${esc(t)}">${esc(t)}</button>`).join('');
       $('btns').before(row);
       const gl = document.createElement('div'); gl.className = 'gloss'; row.after(gl);
       const glossOf = w => { if(!l.gloss) return ''; const k = Object.keys(l.gloss).find(x => lc(strip(x)) === lc(strip(w))); return k ? String(l.gloss[k]) : ''; };

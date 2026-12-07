@@ -207,6 +207,7 @@ I18N.ro = {
 'többes szám':'plural',
 '📐 Nyelvtan':'📐 Gramatică',
 'Saját hibáim':'Greșelile mele',
+'Párosítsd a szavakat':'Potrivește cuvintele',
 'Témák':'Teme',
 '{n}. szint':'nivelul {n}',
 '{n}× a héten':'de {n}× săptămâna asta',
