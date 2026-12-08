@@ -186,11 +186,12 @@ const MENU = [ ['g','🧩','Gyakorló'], ['d','📚','Szótár'], ['n','📐','N
 function homeMenu(){
   app.classList.remove('clean');
   const name = S.profile ? esc(S.profile.name) : '';
-  app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="wave"></span><span>${T('Szia, {n}!', {n:name})}</span></div>
+  app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="wave"></span><span id="mHi">${T('Szia, {n}!', {n:name})}</span></div>
     <button class="pri kzgo mgo" id="mGo">${T('Folytatás')}</button>
     <div class="mgrid">${MENU.map(([k,ic,lb])=>`<button class="mtile${!S.premium && PREMIUM_TABS[k] ? ' prem' : ''}" data-k="${k}"><span class="mic">${ic}</span><span>${T(lb)}</span></button>`).join('')}</div>`;
   $('mGo').onclick = menuGo;
   if(typeof okoVisit === 'function') okoVisit();
+  try{ const t = okoMenuLine(name); if(t) $('mHi').innerHTML = t; }catch(e){}   // Oko egy mondata rólad, belépésenként más
   // a következő szó mondatai már a menüben elkezdenek készülni, így a „Folytatás” után nem kell várni
   try{ if(!kzActive() && typeof gPrefetch === 'function'){ const g = G(); if(g.queue.length && !srsDue().length && DAILY() - g.newToday > 0) gPrefetch(g.queue[0]); } }catch(e){}
   app.querySelectorAll('.mtile').forEach(b=>b.onclick=()=>{ S.tab = b.dataset.k; save(); home(); });

@@ -158,3 +158,53 @@ function okoVisit(){
 }
 
 setTimeout(okoScan, 600);   // az első képernyő még ennek a fájlnak a betöltése előtt rajzolódott ki
+
+// ---------- menüoldal: Oko egy mondata rólad (tények, nem dicséret; belépésenként egy, mindig más) ----------
+function okoDay(){ const s = okoS(), d = dayN(); s.days = s.days || []; if(s.days[s.days.length-1] !== d){ s.days.push(d); s.days = s.days.slice(-60); save(); } }
+function okoStreak(){
+  const ds = (okoS().days || []), d = dayN(); let n = 0;
+  for(let i = ds.length - 1, want = ds[ds.length-1] === d ? d : d - 1; i >= 0 && ds[i] === want; i--, want--) n++;
+  return n;
+}
+// olyan mondat a már megtanult szavaid példáiból, aminek minden szavát ismered
+function okoCanSay(){
+  const g = S.g || { words:{} }, known = new Set();
+  dAll().forEach(x => wKey(x.de).split(/\s+/).forEach(k => known.add(k)));
+  Object.keys(D_SMALL).forEach(k => known.add(k));
+  Object.values(g.words || {}).filter(r => r.done).forEach(r => {
+    Object.values(r.conj || {}).join(' ').split(/\s+/).forEach(k => known.add(lc(k)));
+    if(r.pl) wKey(r.pl).split(/\s+/).forEach(k => known.add(k));
+  });
+  const c = [];
+  Object.values(g.words || {}).filter(r => r.done && !r.known).forEach(r => (r.items || []).forEach(it => {
+    const t = tokens(it.de).map(lc);
+    if(t.length >= 3 && t.length <= 8 && t.every(k => known.has(k))) c.push(it);
+  }));
+  return c.length ? c[Math.floor(Math.random() * c.length)] : null;
+}
+function okoMenuLine(name){
+  const s = okoS(), g = S.g || { words:{} }, now = Date.now(), d = dayN();
+  const learned = typeof dLearned === 'function' ? dLearned().length : 0;
+  const recs = Object.entries(g.words || {}).filter(([,r]) => r.done && !r.known);
+  const C = [];   // [kulcs, szöveg] – fontossági sorrendben
+  const say = learned >= 6 && okoCanSay();
+  if(say) C.push(['say', T('Ezt már el tudod mondani:') + ` <b>${esc(say.de)}</b> <span class="mut">(${esc(say.hu)})</span>`]);
+  const weak = recs.find(([,r]) => r.weak && now - r.weak < 2*86400000 && r.due <= d);
+  if(weak) C.push(['weak', T('Tegnap ez a szó nehezen ment: {w}. Ma visszajön, most könnyebb lesz.', { w:`<b>${esc(weak[0])}</b>` })]);
+  const left = 20 - learned % 20;
+  if(learned >= 4 && left <= 4) C.push(['book', T('Még {n} szó, és kész a következő könyved.', { n:left })]);
+  const st = okoStreak();
+  if(st >= 3) C.push(['streak', T('{n}. nap egymás után. Így ragad meg a legjobban.', { n:st })]);
+  const wk = recs.filter(([,r]) => now - r.done < 7*86400000).length;
+  if(wk >= 3) C.push(['week', T('Ezen a héten {n} új szót tanultál.', { n:wk })]);
+  if(learned) C.push(['total', T('Már {n} szót tanultál meg.', { n:learned })]);
+  // ami ma még nem volt, és nem ugyanaz, mint legutóbb
+  s.md = s.md || {};
+  if(s.mdDay !== d){ s.mdDay = d; s.md = {}; }
+  const pick = C.find(([k]) => !s.md[k] && k !== s.mLast) || C.find(([k]) => k !== s.mLast) || C[0];
+  const hi = s.hiDay !== d ? T('Szia, {n}!', { n:name }) + ' ' : '';
+  s.hiDay = d;
+  if(!pick){ save(); return hi ? hi.trim() : null; }
+  s.md[pick[0]] = 1; s.mLast = pick[0]; save();
+  return hi + pick[1];
+}

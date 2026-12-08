@@ -320,5 +320,11 @@ I18N.ro = {
 "A(z) {s} többese {p}: ékezetet is kap.":"Pluralul lui {s} e {p}: primește și umlaut.",
 "Elváló ige: a(z) „{p}” a mondat végére vándorol – ich {i} … {p}.":"Verb separabil: „{p}” pleacă la sfârșitul propoziției – ich {i} … {p}.",
 "Figyelj: du {d}, er {e} – itt a magánhangzó is megváltozik.":"Atenție: du {d}, er {e} – aici se schimbă și vocala.",
-"Oko csendben (nem szól közbe)":"Oko în liniște (nu intervine)"
+"Oko csendben (nem szól közbe)":"Oko în liniște (nu intervine)",
+"Ezt már el tudod mondani:":"Asta poți deja s-o spui:",
+"Tegnap ez a szó nehezen ment: {w}. Ma visszajön, most könnyebb lesz.":"Ieri cuvântul acesta a mers greu: {w}. Azi revine, acum va fi mai ușor.",
+"Még {n} szó, és kész a következő könyved.":"Încă {n} cuvinte și e gata următoarea ta carte.",
+"{n}. nap egymás után. Így ragad meg a legjobban.":"A {n}-a zi la rând. Așa se reține cel mai bine.",
+"Ezen a héten {n} új szót tanultál.":"Săptămâna asta ai învățat {n} cuvinte noi.",
+"Már {n} szót tanultál meg.":"Ai învățat deja {n} cuvinte."
 };

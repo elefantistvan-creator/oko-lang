@@ -70,7 +70,7 @@ function gRequeue(g, lv){
   g.queue = wordQueue(lv, w => have.has(wKey(w)) || !!kz[w] || dk.has(wKey(w)));
 }
 function lvRecord(ok, weight){
-  const g = G();
+  const g = G(); if(typeof okoDay === 'function') okoDay();
   g.win = (g.win || []).concat([[ok ? 0 : 1, weight || 1]]).slice(-30);
   // az első két hétben (felmérés után) ha az utolsó 10 mondatból legalább 5 rossz: 3 lépcsőt esik – a túl magas besorolás így pár nap alatt helyreáll
   const early = g.start && Date.now() - g.start < 14*86400000;
@@ -535,6 +535,7 @@ function srsDue(){
     .map(([w,v]) => { srsInit(v); return [w,v]; }).filter(([,v]) => v.due <= d).sort((a,b) => a[1].due - b[1].due);
 }
 function srsGrade(rec, ok){
+  if(typeof okoDay === 'function') okoDay();
   if(ok){ rec.st++; if(rec.st >= SRS_LAD.length){ if(!rec.sure && typeof okoLater === 'function') okoLater('sure'); rec.sure = Date.now(); } else rec.due = dayN() + SRS_LAD[rec.st]; }
   else { rec.st = 0; rec.due = dayN() + 1; rec.weak = Date.now(); }
 }
