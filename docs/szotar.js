@@ -10,6 +10,7 @@ function gSeen(list, marked, confirmed, target){
   list.forEach(({ t, m })=>{
     const k = wKey(t);
     if(!k || marked.has(t) || /^\d/.test(k) || learned.has(k) || k === wKey(target)) return;
+    m = m || dSmall(k);
     const e = g.kw[k] || (g.kw[k] = { w:t, m:m || '', n:0, s:'' });
     if(m && !e.m) e.m = m;
     if(e.s !== list.sig){ e.n++; e.s = list.sig; }      // ugyanaz a mondat kétszer (újrapróbálás) csak egyszer számít
@@ -20,6 +21,27 @@ function gSeen(list, marked, confirmed, target){
   if(known.size) g.queue = g.queue.filter(x => !known.has(wKey(x)));
   save();
 }
+
+// ---------- a leggyakoribb kis szavak előre beírt jelentése (ha a mondatgyártó kihagyja), token nélkül ----------
+// több jelentés vesszővel; [magyar, román]
+const D_SMALL = {
+ der:['a, az (hímnem)','-ul, cel (masculin)'], die:['a, az (nőnem, többes szám)','-a, cea (feminin, plural)'], das:['a, az (semleges); ez, az','-ul (neutru); acesta, asta'],
+ den:['a, az (tárgy, hímnem)','pe (masculin, acuzativ)'], dem:['a, az (-nak, -nek, -val)','(dativ) lui, cu'], des:['a … -é','al, a (genitiv)'],
+ ein:['egy','un, o'], eine:['egy','o, un'], einen:['egy (tárgy)','un (acuzativ)'], einem:['egy (-nak, -val)','unui, cu un'], einer:['egy (-nak, nőnem); egyik','unei; unul'],
+ kein:['nem, semmilyen','niciun'], keine:['nem, semmilyen, nincs','nicio, niciun'], keinen:['nem, semmilyen (tárgy)','niciun (acuzativ)'],
+ ich:['én','eu'], du:['te','tu'], er:['ő (férfi)','el'], sie:['ő (nő); ők; Ön','ea; ei; dumneavoastră'], es:['az, ő (semleges)','el, ea (neutru)'], wir:['mi','noi'], ihr:['ti; neki (nő); az ő…','voi; ei (dativ); ei (posesiv)'],
+ mich:['engem','pe mine, mă'], dich:['téged','pe tine, te'], mir:['nekem','mie, îmi'], dir:['neked','ție, îți'], ihm:['neki (férfi)','lui, îi'], ihn:['őt (férfi)','pe el, îl'], uns:['minket, nekünk','pe noi, nouă, ne'], euch:['titeket, nektek','pe voi, vouă, vă'], sich:['magát, magukat','se, sine'],
+ mein:['az én …-m','meu'], meine:['az én …-m','mea, mei'], dein:['a te …-d','tău'], deine:['a te …-d','ta, tăi'], sein:['lenni; az ő …-ja (férfi)','a fi; său'], seine:['az ő …-ja','sa, săi'], unser:['a mi …-nk','nostru'], euer:['a ti …-tok','vostru'],
+ bin:['vagyok','sunt (eu)'], bist:['vagy','ești'], ist:['van','este, e'], sind:['vagyunk, vannak','suntem, sunt'], seid:['vagytok','sunteți'], war:['volt','a fost, era'], waren:['voltak, voltunk','au fost, erau'],
+ habe:['van nekem','am'], hast:['van neked','ai'], hat:['van neki','are'], haben:['van nekünk/nekik; birtokol','avem, au; a avea'], hatte:['volt neki','avea'],
+ wird:['lesz, válik','va fi, devine'], werden:['lesznek; válni','vor fi; a deveni'], kann:['tud, -hat, -het','poate'], muss:['kell','trebuie'], will:['akar','vrea'],
+ und:['és','și'], oder:['vagy','sau'], aber:['de, viszont','dar'], denn:['mert; hát','pentru că; oare'], weil:['mert','pentru că'], dass:['hogy','că'], wenn:['ha, amikor','dacă, când'], als:['amikor; mint','când; decât, ca'], ob:['hogy -e','dacă'], sondern:['hanem','ci'],
+ nicht:['nem','nu'], ja:['igen; hiszen','da; doar'], nein:['nem','nu'], auch:['is','și, de asemenea'], noch:['még','încă'], schon:['már','deja'], nur:['csak','doar'], sehr:['nagyon','foarte'], so:['így, olyan','așa, atât de'], dann:['aztán, akkor','apoi, atunci'], hier:['itt','aici'], da:['ott, itt; mivel','acolo, aici; deoarece'], dort:['ott','acolo'], jetzt:['most','acum'], heute:['ma','azi'], morgen:['holnap; reggel','mâine; dimineață'], gestern:['tegnap','ieri'], immer:['mindig','mereu'], gern:['szívesen','cu plăcere'], gerne:['szívesen','cu plăcere'], viel:['sok','mult'], mal:['egyszer; -szor','o dată; ori'],
+ in:['-ban, -ben; -ba, -be','în'], im:['-ban, -ben (in dem)','în (în acel)'], ins:['-ba, -be (in das)','în (spre)'], an:['-on, -en; -hoz','la, pe'], am:['-on, -en (an dem); napon','la, pe (an dem)'], auf:['-on, -en, -ra, -re','pe'], aus:['-ból, -ből; ki','din'], bei:['-nál, -nél','la, lângă'], mit:['-val, -vel','cu'], nach:['után; -ba, -be (városba, haza)','după; spre, la'], von:['-tól, -től; -ról, -ről','de la, de'], vom:['-tól, -től (von dem)','de la (von dem)'], zu:['-hoz, -hez; túl','la; prea'], zum:['-hoz, -hez (zu dem)','la (zu dem)'], zur:['-hoz, -hez (zu der)','la (zu der)'], für:['-ért, számára','pentru'], um:['körül; -kor','în jurul; la (ora)'], über:['fölött; -ról, -ről','deasupra; despre'], unter:['alatt','sub'], vor:['előtt','înainte de, în fața'], hinter:['mögött','în spatele'], neben:['mellett','lângă'], ohne:['nélkül','fără'], bis:['-ig','până'], seit:['óta','de (când)'],
+ wer:['ki','cine'], was:['mi, mit','ce'], wo:['hol','unde'], wann:['mikor','când'], wie:['hogyan, milyen; mint','cum; ca'], warum:['miért','de ce'], woher:['honnan','de unde'], wohin:['hová','încotro'],
+ man:['az ember (általános alany)','se, omul'], alles:['minden','tot'], nichts:['semmi','nimic'], etwas:['valami','ceva']
+};
+const dSmall = k => { const e = D_SMALL[k]; return e ? e[LANG === 'ro' ? 1 : 0] : ''; };
 
 // ---------- szólisták ----------
 function dLearned(){   // ténylegesen megtanult szavak, tanulási sorrendben (a kezdő rész szavaival)
@@ -35,7 +57,7 @@ function dAll(){       // a Szótár összes szava: tanult + „Ismerem” + mon
   const out = dLearned().map((x,i)=>({ ...x, tag:'b', book:Math.floor(i/20) }));
   if(typeof KZ !== 'undefined') KZ.forEach(w=>{ if(k[w.id] && k[w.id].known) out.push({ de:w.show, m:w.m[L], t:0, tag:'k' }); });
   Object.entries(g.words || {}).filter(([,v])=>v.done && v.known).forEach(([w,v])=>out.push({ de:w, m:v.m || '', t:v.done, tag:'k' }));
-  Object.values(g.kw || {}).filter(e=>e.n >= 2).forEach(e=>out.push({ de:e.w, m:e.m, t:e.t || 0, tag:'s' }));
+  Object.values(g.kw || {}).filter(e=>e.n >= 2).forEach(e=>out.push({ de:e.w, m:e.m || dSmall(wKey(e.w)), t:e.t || 0, tag:'s' }));
   return out;
 }
 const D_TAG = { b:'könyv', k:'ismert', s:'mondatokból' };

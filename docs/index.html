@@ -573,7 +573,7 @@ function ask(o){
     // Gyakorló: ismeretlen szó megjelölése – az lesz a következő tanulandó; a többi szó ismertnek számít (2 mondat után, vagy „Mindet ismerem”)
     if(o.onMark){
       const words = tokens(de).filter(t=>/[A-Za-zÄÖÜäöüß]/.test(t) && lc(t)!==lc(l.verb) && (o.markSkip ? !o.markSkip(t) : !(l.forms||[]).includes(lc(t))));
-      const glossOf = w => { if(!l.gloss) return ''; const k = Object.keys(l.gloss).find(x => lc(strip(x)) === lc(strip(w))); return k ? String(l.gloss[k]) : ''; };
+      const glossOf = w => { const k = l.gloss && Object.keys(l.gloss).find(x => lc(strip(x)) === lc(strip(w))); return k ? String(l.gloss[k]) : (typeof dSmall === 'function' ? dSmall(lc(strip(w))) : ''); };
       const marked = new Set();
       const seen = conf => { if(o.onSeen){ const list = words.map(t=>({ t:strip(t), m:glossOf(t) })); list.sig = de; o.onSeen(list, marked, conf); } };
       if(words.length){
