@@ -61,7 +61,9 @@ function K(){
   if(S.k.day !== kzToday()){ S.k.day = kzToday(); S.k.newToday = 0; S.k.revToday = 0; }
   return S.k;
 }
-const kzActive = () => !!(S.profile && S.profile.level != null && S.profile.level <= 1 && !(S.k && S.k.grad));
+// a kezdő rész csak annak jár, akinek még nincs Gyakorlóban tanult szava (régi mentésnél a tanult szavai ne bújjanak a kezdő rész mögé)
+const kzOldWords = () => !!(S.g && S.g.words && Object.values(S.g.words).filter(v => v.done).length >= 4);
+const kzActive = () => !!(S.profile && S.profile.level != null && S.profile.level <= 1 && !(S.k && S.k.grad) && !kzOldWords());
 const kzDaily = () => (S.premium ? 3 : 2) + xMore();   // + teszt-ráadás prémiumban (gyakorlo.js: xMore)
 const kzNewLeft = () => Math.max(0, kzDaily() - K().newToday);
 const kzNextNew = () => KZ.filter(w => !K().w[w.id]);
