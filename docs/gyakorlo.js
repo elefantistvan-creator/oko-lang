@@ -233,7 +233,7 @@ Reply ONLY with one compact JSON object, no markdown, no explanation (the "hu" f
 {"meaning":"...","type":"...","plural":null,${pvw.length ? '"preview":{"word":"meaning"},' : ''}"conj":{"ich":"...","du":"...","er":"...","wir":"...","ihr":"...","sie":"..."},"sentences":[{"de":"...","hu":"...","verb":["German words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong German words"],"alt":["the same sentence with another CORRECT German word order using exactly the same words (e.g. Hier ist mein Zimmer → Mein Zimmer ist hier); max 2; [] if none"],"gloss":{"every word of the German sentence exactly as written":"its meaning in ${LANG_NAME} in this sentence (1–3 words)"}}]}`;
   let j = null, why = 'parse';
   try{
-    const r = await sample(prompt, { modelTier:'default' });
+    const r = await sample(prompt, { modelTier:'default', maxTokens:2000 });   // 5 mondat szójelentésekkel, változatokkal: 1500 tokenbe néha nem fért bele → félbeszakadt válasz, újrapróba
     j = pickJson(r && r.text);
     if(!j && r && r.truncated) why = 'truncated';
   }catch(e){ throw e; }

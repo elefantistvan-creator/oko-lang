@@ -860,7 +860,7 @@ if(NATIVE && NATIVE.claude){
   claudeSample = Promise.resolve(async (prompt, opts) => {
     const info = (()=>{ try{ return JSON.parse(NATIVE.claudeInfo()); }catch(e){ return {}; } })();
     if(!info.has) throw { code:'nokey' };
-    try{ return { text: await nativeCall('claude', String(prompt), 1500) }; }
+    try{ return { text: await nativeCall('claude', String(prompt), (opts && opts.maxTokens) || 1500) }; }   // a hívó kérhet hosszabb választ (az app legfeljebb 2000-et enged)
     catch(code){ throw { code: code === 'rate_limited' ? 'rate_limited' : String(code||'error') }; }
   });
 }
