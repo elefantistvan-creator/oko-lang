@@ -62,6 +62,8 @@ main{padding:14px 16px 40px;max-width:640px;margin:0 auto}
 .onbg{position:fixed;inset:0;z-index:-1;display:flex;opacity:.16;pointer-events:none}.onbg i{flex:1;display:block;transform:skewX(-8deg) scale(1.2)}
 .onb{max-width:420px;margin:0 auto;padding-top:10px}.onblogo{display:block;width:230px;max-width:70%;margin:6px auto 4px}.onb .inp{width:100%;font-size:20px;text-align:center}
 .tg{direction:var(--tdir,ltr)}.czde,.czpool{direction:var(--tdir,ltr)}
+.adov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center}.adbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 34px;text-align:center;position:relative;min-width:220px}.adsec{font-size:44px;font-weight:700;margin:10px 0}.adbox #adX{position:absolute;top:6px;right:6px;padding:2px 9px}
+.osug{display:flex;flex-direction:column;gap:6px}.osug button{text-align:left;font-size:14px}.oans{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.5}.oqa{margin:6px 0}.oqa summary{cursor:pointer}.oqa p{color:var(--mut);margin:6px 0 0}.mprem{margin:6px 0 2px}textarea.inp{width:100%;box-sizing:border-box;font:inherit;resize:vertical}
 .lpick{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0}.lpick button{padding:7px 11px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:14px}.lpick button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .pair{display:flex;justify-content:center;align-items:center;gap:14px;font-size:24px;margin:14px 0 18px}.pair span{color:var(--mut)}
 .scale{display:flex;gap:4px;margin-top:12px}.scale button{flex:1 1 0;min-width:0;font-size:17px;padding:12px 0}
@@ -268,6 +270,7 @@ main{padding-top:8px}
 <script src="szotar.js"></script>
 <script src="gyakorlo.js"></script>
 <script src="kezdo.js"></script>
+<script src="prem.js"></script>
 <script>
 'use strict';
 const HOUR = 3600e3;
@@ -334,7 +337,7 @@ const PART_SET = new Set();
 LESSONS.forEach(l=>{ const p = l.forms.find(f=>/^ge/.test(f)); if(p){ PART_SET.add(p); ['rauf','runter','rein','raus','weg','ein','aus','auf'].forEach(d=>PART_SET.add(d+p)); } });
 const isPart = w => { const k = w.toLowerCase().replace(/[^a-zäöüß]/g,''); return PART_SET.has(k) || (window.PARTS && PARTS.has(k)); };
 const partCls = w => /en[^a-zäöüß]*$/i.test(w) ? 'pe' : 'pt';
-function colorDe(text){ return text.split(/(\s+)/).map(t=> isPart(t) ? `<span class="${partCls(t)}">${t}</span>` : t).join(''); }
+function colorDe(text){ if(!IS_DE) return text; return text.split(/(\s+)/).map(t=> isPart(t) ? `<span class="${partCls(t)}">${t}</span>` : t).join(''); }
 // adapt.js témacímkéi magyarul tárolódnak (a naplóban kulcsok) – kiíráskor fordítjuk
 const tagName = t => { const m = t.match(/^(irány|személy|ige): (.+)$/); return m ? T(m[1]) + ': ' + m[2] : T(t); };
 const LEGEND = '<div class="legend"><span class="pt">-t</span> = ' + T('szabályos múlt') + ' · <span class="pe">-en</span> = ' + T('rendhagyó múlt') + '</div>';
@@ -615,13 +618,14 @@ function ask(o){
     $('fb').className = 'fb ' + (ok && g.warns ? 'warn' : fc);
     $('fb').innerHTML = `<b>${head}${ok && g.warns ? ' – ' + T('névelő / im-ins figyelmeztetés'):''}</b>${sub?`<span class="cl">${sub}</span>`:''}<span class="c">${colorDe(de)}</span>`;
     say(de);
-    $('btns').innerHTML = `<button id="snd">🔊</button><button id="flg" title="${T('Furcsa mondat')}">🚩 ${T('Furcsa')}</button><button class="pri" id="nx">${T('Tovább')}</button>`;
+    $('btns').innerHTML = `<button id="snd">🔊</button><button id="flg" title="${T('Furcsa mondat')}">🚩 ${T('Furcsa')}</button>${o.clean && S.premium && !o.calm ? `<button id="why" title="${T('Kérdezd Okot')}">❓</button>` : ''}<button class="pri" id="nx">${T('Tovább')}</button>`;
     $('snd').onclick = ()=>say(de);
+    if($('why')) $('why').onclick = ()=>{ S.tab = 'o'; save(); homeO(T('Miért így van ez a mondat: {s}', {s:de})); };   // prémium Oko: a mondatról kérdez
     $('flg').onclick = ()=>{ AD.flag(k, `${hu} → ${de}`); save(); $('flg').textContent='🚩 '+T('Jelezve'); $('flg').disabled=true; };
     $('nx').onclick = ()=>o.onDone(res);
     // Gyakorló: ismeretlen szó megjelölése – az lesz a következő tanulandó; a többi szó ismertnek számít (2 mondat után, vagy „Mindet ismerem”)
     if(o.onMark){
-      const words = tokens(de).filter(t=>/[A-Za-zÄÖÜäöüß]/.test(t) && lc(t)!==lc(l.verb) && (o.markSkip ? !o.markSkip(t) : !(l.forms||[]).includes(lc(t))));
+      const words = tokens(de).filter(t=>/\p{L}/u.test(t) && lc(t)!==lc(l.verb) && (o.markSkip ? !o.markSkip(t) : !(l.forms||[]).includes(lc(t))));
       const glossOf = w => { const k = l.gloss && Object.keys(l.gloss).find(x => lc(strip(x)) === lc(strip(w))); return k ? String(l.gloss[k]) : (typeof dSmall === 'function' ? dSmall(lc(strip(w))) : ''); };
       const marked = new Set();
       const seen = conf => { if(o.onSeen){ const list = words.map(t=>({ t:strip(t), m:glossOf(t) })); list.sig = de; o.onSeen(list, marked, conf); } };
@@ -1176,7 +1180,7 @@ function settings(){
     <p>🌐 ${T('Nyelv')}:</p><div class="lpick">${LANGS.map(l=>`<button data-lang="${l}" class="${l===LANG?'on':''}">${LANG_NATIVE[l]}</button>`).join('')}</div>
     <p>🎓 ${T('Ezt tanulod')}:</p><div class="lpick">${Object.keys(TGTS).filter(t=>t!==LANG).map(t=>`<button data-tgt="${t}" class="${t===TGT?'on':''}">${langIn(t)}</button>`).join('')}</div>
     <p class="mut" style="font-size:13px">${T('Minden tanult nyelvnek saját haladása van – váltáskor semmi nem vész el.')}</p>
-    <label><input type="checkbox" id="prem" ${S.premium?'checked':''}> ⭐ ${T('Prémium mód (teszt)')}</label>
+    <label><input type="checkbox" id="prem" ${S.premTest?'checked':''}> ⭐ ${T('Prémium mód (teszt)')}</label>
     ${NATIVE && NATIVE.claudeInfo ? (()=>{ let i={}; try{ i=JSON.parse(NATIVE.claudeInfo()); }catch(e){} const usd = v => (typeof v==='number' ? (v < 0.01 && v > 0 ? v.toFixed(4) : v.toFixed(2)) : '–') + ' $';
       return `<p>🔑 ${T('Claude kulcs')}: <b>${i.has ? T('beállítva') : T('nincs')}</b>${i.has?` · ${T('ma {n} / {m} hívás', {n:i.used, m:i.max})}`:''} <button id="keyBtn">${i.has ? T('Csere') : T('Megadás')}</button></p>`
         + (i.has && typeof i.total === 'number' ? `<p>💵 ${T('Költség')}: ${T('ma')} ~${usd(i.today)} · ${T('összesen')} ~${usd(i.total)}</p>
@@ -1194,7 +1198,7 @@ function settings(){
     <p><button class="pri" id="bk">${T('Vissza')}</button></p></div>`;
   $('q').onchange = ()=>{ S.quick = $('q').checked; save(); };
   $('okq').onchange = ()=>{ S.okoQuiet = $('okq').checked; save(); };
-  $('prem').onchange = ()=>{ S.premium = $('prem').checked; save(); };
+  $('prem').onchange = ()=>{ S.premTest = $('prem').checked; premSync(); save(); };
   if($('balBtn')) $('balBtn').onclick = ()=>{ const v = $('balIn').value; if(v !== '' && NATIVE.setBalance){ NATIVE.setBalance(String(v)); settings(); } };
   if($('keyBtn')) $('keyBtn').onclick = ()=>nativeCall('openKeyDialog').then(()=>settings(), ()=>settings());
   $('reOnb').onclick = ()=>{ S.onb = { step:1, name:S.profile && S.profile.name }; delete S.profile; delete S.g; save(); home(); };
@@ -1378,8 +1382,9 @@ function drill(t){
   next();
 }
 
-const PREMIUM_TABS = { t:'🎯 Téma', m:'🗂 Privát' };
+const PREMIUM_TABS = { t:'🎯 Téma', m:'🗂 Privát', o:'💬 Oko' };
 function home(){
+  premSync();   // teszt-kapcsoló vagy ajándék/előfizetés
   // első belépés: név → nyelv → szint (0–10)
   if(!S.profile || S.onb){ onboard(); return; }
   // „Nem tudom” után: a szintfelmérő eredményéből lesz a 0–10
@@ -1392,7 +1397,7 @@ function home(){
   app.classList.remove('clean');
   if(S.tab==='menu'){ homeMenu(); return; }
   if(S.tab==='g' && kzActive()){ homeK(); return; }
-  S.tab==='g' ? homeG() : S.tab==='d' ? homeD() : S.tab==='n' ? homeN() : S.tab==='r' ? homeR() : S.tab==='p' ? homeP() : S.tab==='f' ? homeF() : S.tab==='t' ? homeT() : homeM();
+  S.tab==='g' ? homeG() : S.tab==='d' ? homeD() : S.tab==='n' ? homeN() : S.tab==='r' ? homeR() : S.tab==='p' ? homeP() : S.tab==='f' ? homeF() : S.tab==='t' ? homeT() : S.tab==='o' ? homeO() : homeM();
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.t; save(); home(); });
 if(!IS_DE){ document.querySelectorAll('.tabs button[data-t="n"],.tabs button[data-t="r"],.tabs button[data-t="m"]').forEach(b=>b.remove()); }   // a nyelvtan, az olvasó és a Privát leckéi kézzel írtak, csak németül vannak

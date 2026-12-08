@@ -208,7 +208,7 @@ function dNewBook(next){
 }
 
 // ---------- menüoldal (a fülsor helyett) ----------
-const MENU = [ ['g','🧩','Gyakorló'], ['d','📚','Szótár'], ['n','📐','Nyelvtan'], ['r','📖','Olvasó'], ['f','🌍','Fordító'], ['t','🎯','Téma'], ['m','🗂','Privát'], ['p','📊','Saját'] ];
+const MENU = [ ['g','🧩','Gyakorló'], ['o','💬','Oko'], ['d','📚','Szótár'], ['n','📐','Nyelvtan'], ['r','📖','Olvasó'], ['f','🌍','Fordító'], ['t','🎯','Téma'], ['m','🗂','Privát'], ['p','📊','Saját'] ];
 function homeMenu(){
   app.classList.remove('clean');
   const name = S.profile ? esc(S.profile.name) : '';
@@ -216,6 +216,10 @@ function homeMenu(){
     <button class="pri kzgo mgo" id="mGo">${T('Folytatás')}</button>
     <div class="mgrid">${MENU.filter(([k])=>IS_DE || !'nrm'.includes(k)).map(([k,ic,lb])=>`<button class="mtile${!S.premium && PREMIUM_TABS[k] ? ' prem' : ''}" data-k="${k}"><span class="mic">${ic}</span><span>${T(lb)}</span></button>`).join('')}</div>`;
   $('mGo').onclick = menuGo;
+  // prémium: a feloldás célja, az ajándék vagy a hátralévő idő – egy sor a gomb alatt
+  premCheckUnlock();
+  const pl = S.gift && S.gift.avail ? `<button class="ghost" id="mGift">🎁 ${T('3 nap prémium ajándék – indítás')}</button>` : giftLeftTxt() ? `<span>⭐ ${giftLeftTxt()}</span>` : '';
+  if(pl){ const d = document.createElement('p'); d.className = 'center mut mprem'; d.innerHTML = pl; $('mGo').after(d); if($('mGift')) $('mGift').onclick = ()=>{ giftStart(); homeMenu(); }; }
   if(typeof okoVisit === 'function') okoVisit();
   try{ const t = okoMenuLine(name); if(t) $('mHi').innerHTML = t; }catch(e){}   // Oko egy mondata rólad, belépésenként más
   // a következő szó mondatai már a menüben elkezdenek készülni, így a „Folytatás” után nem kell várni
@@ -230,5 +234,6 @@ function menuGo(){
   if(srsDue().length && revLeft()) return review();          // előbb az esedékes ismétlés
   const left = g.queue.length && !srsDue().length ? Math.max(0, DAILY() - g.newToday) : 0;
   if(left) return learnWord(g.queue[0]);
+  if(mixReady() && !mixDone()) return dailyMix();          // utána a napi 10 friss mondat
   homeG();
 }

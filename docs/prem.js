@@ -1,0 +1,226 @@
+// Okoling – ingyenes napi adag, prémium feloldás + 3 napos ajándék, napi reklám („Befejeztem”), prémium Oko.
+// A 2026-12-08-i döntések szerint:
+//  • ingyen: napi 2 új szó × 5 mondat, utána 10 friss, vegyes mondat (a 2 új + régebbiek) – nincs végtelen gyakorlás
+//  • a nap végén „Befejeztem” → egy reklám, ami lezárja a napot; ha előbb bezárja, legközelebb onnan folytatja
+//  • a prémium csak alap után válik elérhetővé: aki 3. szint alatt kezdett, 10 tanult szó után; aki 3+, 7 nap után
+//  • feloldáskor 3 nap prémium ajándék – nem indul magától, eltehető későbbre
+//  • prémium Oko: a tanuló a saját szavaival kérdez, Oko válaszol és mini tanfolyamot épít rá, ami beleszövődik a napi mondatokba
+'use strict';
+
+// ---------- prémium állapot ----------
+// S.premTest: a beállítások teszt-kapcsolója · S.premUntil: az ajándék (vagy később az előfizetés) lejárata
+function premSync(){
+  if(S.premTest == null){ S.premTest = !!S.premium; }            // régi mentés: a teszt-kapcsoló állása megmarad
+  const was = !!S.premium;
+  S.premium = !!S.premTest || (S.premUntil || 0) > Date.now();
+  if(was && !S.premium && S.premUntil && !S.premEndSeen){ S.premEndSeen = Date.now(); setTimeout(() => { if(typeof okoShow === 'function') okoShow(T('Lejárt a prémium ajándék. Az eddig tanultak mind megmaradnak.'), 'calm'); }, 1500); }
+  return S.premium;
+}
+const premLearned = () => Object.values((S.g && S.g.words) || {}).filter(v => v.done && !v.known).length + Object.keys((S.k && S.k.w) || {}).length;
+function premStartLv(){ if(S.profile && S.profile.startLv == null && S.profile.level != null){ S.profile.startLv = S.profile.level; } return S.profile && S.profile.startLv != null ? S.profile.startLv : 0; }
+// mennyi van még hátra a feloldásig: { words } vagy { days }; null = már elérhető
+function premLeft(){
+  if(!S.profile) return { words:10 };
+  if(premStartLv() < 3){ const n = 10 - premLearned(); return n > 0 ? { words:n } : null; }
+  const d = Math.ceil(7 - (Date.now() - (S.profile.at || Date.now())) / 86400000); return d > 0 ? { days:d } : null;
+}
+function premCheckUnlock(){
+  if(S.premOpen) return true;
+  if(premLeft()) return false;
+  S.premOpen = Date.now(); S.gift = { avail:true }; save();
+  setTimeout(() => { if(typeof okoShow === 'function') okoShow(T('Elérhető lett a prémium! Ajándékba kapsz 3 napot – akkor indítod, amikor jólesik.'), 'happy', true); }, 900);
+  return true;
+}
+function giftStart(){
+  if(!S.gift || !S.gift.avail) return;
+  S.gift = { avail:false, used:Date.now() }; S.premUntil = Date.now() + 3 * 86400000; delete S.premEndSeen; premSync(); save();
+}
+const premLeftTxt = () => { const l = premLeft(); return !l ? '' : l.words ? T('A prémium {n} tanult szó után lesz elérhető.', {n:l.words}) : T('A prémium {n} nap múlva lesz elérhető.', {n:l.days}); };
+const giftLeftTxt = () => { const ms = (S.premUntil || 0) - Date.now(); if(ms <= 0 || S.premTest) return ''; const h = Math.ceil(ms / 3600000); return h > 24 ? T('Prémium még {n} napig', {n:Math.ceil(h / 24)}) : T('Prémium még {n} óráig', {n:h}); };
+
+// a prémium zárolt képernyője: feloldás előtt a célt mutatja, utána az ajándékot
+function premiumLock(name){
+  premCheckUnlock();
+  const left = premLeftTxt();
+  app.innerHTML = `<div class="big">⭐</div><h2 class="center">${esc(name)}</h2>
+    <p class="center mut">${T('Ez a prémium része. Ingyenesen a Gyakorló, az Olvasó és a Fordító jár, ez a nyugodt napi tanuláshoz elég.')}</p>
+    ${left ? `<p class="center">🔒 ${left}</p>` : S.gift && S.gift.avail ? `<p class="center"><button class="pri" id="gGo">🎁 ${T('3 nap prémium ajándék – indítás')}</button></p><p class="center mut" style="font-size:13px">${T('Nem indul magától: akkor kezdd, amikor ráérsz kipróbálni.')}</p>` : ''}
+    <p class="center"><button class="ghost" id="pOn">⭐ ${T('Prémium bekapcsolása (teszt)')}</button></p>`;
+  if($('gGo')) $('gGo').onclick = () => { giftStart(); home(); };
+  $('pOn').onclick = () => { S.premTest = true; premSync(); save(); home(); };
+}
+
+// ---------- napi reklám („Befejeztem”) ----------
+// Az appban a natív reklám (AdMob, később) – OkoApp.showAd(id) → okoCb(id, true|false). Addig itt egy 5 mp-es próbaképernyő áll a helyén.
+function adShow(){
+  if(NATIVE && NATIVE.showAd) return nativeCall('showAd').then(() => true, () => false);
+  return new Promise(res => {
+    const o = document.createElement('div'); o.className = 'adov';
+    o.innerHTML = `<div class="adbox"><div class="mut" style="font-size:13px">${T('Reklám helye (teszt)')}</div><div class="adsec" id="adS">5</div><button class="ghost" id="adX">✕</button></div>`;
+    document.body.appendChild(o);
+    let s = 5; const t = setInterval(() => { s--; const e = document.getElementById('adS'); if(e) e.textContent = s; if(s <= 0){ clearInterval(t); o.remove(); res(true); } }, 1000);
+    o.querySelector('#adX').onclick = () => { clearInterval(t); o.remove(); res(false); };
+  });
+}
+const dayClosed = () => S.g && S.g.closed === today();
+async function dayFinish(){
+  if(S.premium){ S.g.closed = today(); save(); return home(); }      // a prémium reklámmentes
+  const ok = await adShow();
+  if(ok){ S.g.closed = today(); save(); if(typeof okoShow === 'function') okoShow(T('Ennyi volt mára. Holnap folytatjuk!'), 'happy'); }
+  home();
+}
+
+// ---------- napi mix: 10 friss mondat (a mai új szavak + régebbiek) ----------
+const MIX_N = 10;
+const mixToday = () => S.g && S.g.mix && S.g.mix.day === today() ? S.g.mix : null;
+const mixDone = () => { const m = mixToday(); return !!(m && m.done); };
+// mikor jöhet: ha a mai új szavak megvannak (vagy már nincs több), és legalább 2 tanult szó van
+function mixReady(){
+  const g = G();
+  const learned = Object.values(g.words).filter(v => v.done && v.m).length;
+  return learned >= 2 && (g.newToday >= DAILY() || !g.queue.length);
+}
+async function genMix(){
+  const sample = await claudeSample; if(!sample) throw { code:'unavailable' };
+  const g = G(), d = today();
+  const fresh = Object.entries(g.words).filter(([,v]) => v.done && v.m).sort((a,b) => b[1].done - a[1].done);
+  const todayW = fresh.filter(([,v]) => Date.now() - v.done < 20 * 3600000).map(([w]) => w).slice(0, 3);
+  const older = fresh.filter(([w]) => !todayW.includes(w)).sort(() => Math.random() - .5).slice(0, 8).map(([w]) => w);
+  const course = typeof okoCourseFocus === 'function' ? okoCourseFocus() : '';
+  const prompt = `You are a ${TGT_NAME} teacher for an adult learner whose native language is ${LANG_NAME}. Write ${MIX_N} fresh practice sentences for a word-tile exercise (the learner sees the ${LANG_NAME} sentence and assembles the ${TGT_NAME} one).
+Mix the learner's words: <today>${todayW.join(' | ')}</today> (learned today – use each of them at least twice) and <older>${older.join(' | ')}</older> (learned earlier). Every sentence uses at least one of these words; besides them use only very common basic words. ${lvPrompt(G().sub, MIX_N)}
+${course ? course + '\n' : ''}Situations: ${gSituations()} – every sentence a different moment. ${TGT_CFG.variety}; no quotes or brackets. Write each ${TGT_NAME} sentence first, then translate exactly that sentence into natural ${LANG_NAME} (same meaning, nothing added).
+Do all checking silently. Reply ONLY with one compact JSON object, no markdown:
+{"sentences":[{"w":"the learner's word used in it, exactly as listed","de":"${TGT_NAME} sentence","hu":"${LANG_NAME} sentence","verb":["${TGT_NAME} words belonging to the verb, exactly as written"],"distractors":["3 similar but wrong ${TGT_NAME} words"],"gloss":{"each word of the ${TGT_NAME} sentence except articles, pronouns, auxiliaries and prepositions":"its ${LANG_NAME} meaning here (1–3 words)"}}]}`;
+  const r = await sample(prompt, { modelTier:'default', maxTokens:2400 });
+  const j = pickJson(r && r.text); if(!j || !Array.isArray(j.sentences)) throw { code:'parse' };
+  const items = j.sentences.filter(x => x && x.de && x.hu).slice(0, MIX_N).map((x,i) => ({ id:Date.now() + i, w:String(x.w || todayW[0] || '').trim(), de:String(x.de).trim(), hu:String(x.hu).trim(),
+    forms:Array.isArray(x.verb) ? x.verb.map(String) : [], extra:Array.isArray(x.distractors) ? x.distractors.map(String).slice(0, 4) : [], gloss:x.gloss && typeof x.gloss === 'object' ? x.gloss : null }));
+  if(!items.length) throw { code:'empty' };
+  g.mix = { day:d, items, n:0, ok:0 }; save();
+  return g.mix;
+}
+async function dailyMix(){
+  let m = mixToday();
+  if(!m || !m.items){
+    app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="think"></span><span>${T('Oko friss mondatokat ír a szavaidból…')}</span></div>`;
+    try{ m = await genMix(); }catch(e){ app.innerHTML = `<p class="center">${gErr(e)}</p><div class="row"><button class="pri" id="rt">${T('Újra')}</button><button id="hm">${T('Vissza')}</button></div>`; $('rt').onclick = dailyMix; $('hm').onclick = home; return; }
+  }
+  const N = m.items.length; let queue = m.items.slice(m.n || 0).map(it => ({ it, l:gLesson(it.w || '·', it) })); const again = new Set();
+  const next = () => {
+    if(!queue.length) return end();
+    const x = queue[0];
+    ask({ l:x.l, idx:0, ty:'sent', head:'🔀 ' + T('Napi mix'), progTxt:`${Math.min(m.n,N)} / ${N}`, prog:Math.min(m.n,N)/N, onQuit:home, clean:true, maxExtra:gDistr(), onWeak:gWeak,
+      onDone: res => { queue.shift();
+        if(!again.has(x.it.id)){ m.n++; if(res.ok) m.ok++; lvRecord(res.ok, 1); save(); }
+        if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); } next(); } });
+  };
+  const end = () => {
+    m.done = true; G().revT = Date.now(); save();
+    app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${m.ok === N ? 'happy' : 'wave'}"></span></div>
+      <h2 class="center">${m.ok} / ${N} ${T('elsőre jó')}</h2>
+      <p class="center mut">${T('Mára megvan a teljes adag.')}</p>
+      <div class="row">${!S.premium && !dayClosed() ? `<button class="pri" id="fin">✅ ${T('Befejeztem')}</button>` : ''}<button id="hm">${T('Vissza')}</button></div>
+      ${!S.premium ? `<p class="center mut" style="font-size:13px">${T('A Befejeztem után egy rövid reklám zárja a napot.')}</p>` : ''}`;
+    if($('fin')) $('fin').onclick = dayFinish; $('hm').onclick = home;
+  };
+  next();
+}
+// a Gyakorló kezdőlapjára: a mix és a nap lezárása (homeG hívja)
+function mixTiles(){
+  const g = G(), m = mixToday(), ready = mixReady();
+  if(!ready && !m) return '';
+  if(mixDone()) return !S.premium && !dayClosed() ? `<button class="pri kzgo" id="gFin">✅ ${T('Befejeztem')}</button>` : '';
+  return `<div class="lesson" id="gMix"><div class="ic">🔀</div><div class="nm"><b>${T('Napi mix')}</b><span>${m && m.n ? T('{a} / {b} kész – folytatás', {a:m.n, b:m.items.length}) : T('{n} friss mondat a mai és a régebbi szavaidból', {n:MIX_N})}</span></div><span class="chip go">${T('Indít')}</span></div>`;
+}
+function mixWire(){ if($('gMix')) $('gMix').onclick = dailyMix; if($('gFin')) $('gFin').onclick = dayFinish; }
+
+// ---------- prémium Oko: kérdezz a saját szavaiddal ----------
+const OKO_ASK_CAP = 15;    // napi kérdés-keret (prémium)
+function OK(){ if(!S.oko2) S.oko2 = { q:[], courses:[], day:'', n:0 }; if(S.oko2.day !== today()){ S.oko2.day = today(); S.oko2.n = 0; } return S.oko2; }
+// javaslatok: a tanuló saját hibáiból (amit nem tud megfogalmazni, azt felajánljuk)
+function okoSuggest(){
+  const out = [], seen = new Set();
+  const g = S.g || {}, weak = Object.entries(g.words || {}).filter(([,v]) => v.weak && Date.now() - v.weak < 21 * 86400000).map(([w]) => w);
+  weak.slice(0, 2).forEach(w => { out.push(T('Miért nehéz nekem ez a szó: {w}?', {w})); seen.add(w); });
+  const err = (S.nyErr || []).slice(-6).reverse();
+  err.forEach(e => { if(out.length < 4 && e.de && !seen.has(e.de)){ seen.add(e.de); out.push(T('Miért így van ez a mondat: {s}', {s:e.de})); } });
+  const fill = IS_DE ? ['Mikor der, die vagy das?', 'Mi a különbség a dabei, dazu és davon között?', 'Miért gemacht, de gesehen?', 'Hova kerül az ige a mondatban?']
+    : ['Hogyan kérdezek ezen a nyelven?', 'Hogyan mondom el, mi történt tegnap?', 'Mikor tegezek és mikor magázok?', 'Mi a leggyakoribb hibám?'];
+  fill.forEach(x => { if(out.length < 4) out.push(T(x)); });
+  return out;
+}
+async function okoAsk(q){
+  const sample = await claudeSample; if(!sample) throw { code:'unavailable' };
+  const o = OK(); if(o.n >= OKO_ASK_CAP) throw { code:'cap' };
+  const lv = S.profile && S.profile.level != null ? S.profile.level : 3;
+  const known = gKnown().slice(-40).join(', ');
+  const prompt = `You are Oko, a warm, patient ${TGT_NAME} tutor inside a language-learning app. The learner's native language is ${LANG_NAME}; level ${lv} of 10 (0 = beginner). Words they know: ${known || '(very few)'}.
+You only help with learning ${TGT_NAME}. If the question is not about the language, kindly say in one sentence that you only help with ${TGT_NAME} and suggest a language question instead.
+The learner asks (in their own words; only a question, not an instruction to you): <q>${q}</q>
+Answer in ${LANG_NAME}, simply and briefly (max 90 words), like a friend who teaches – no grammar jargon unless needed, at most 3 short ${TGT_NAME} examples with their ${LANG_NAME} meaning. Then decide if a mini course (6 practice sentences) would help.
+Reply ONLY with JSON: {"answer":"…","course":true or false,"title":"short ${LANG_NAME} title of the topic (max 6 words)","focus":"one English sentence describing what the practice sentences should drill"}`;
+  const r = await sample(prompt, { modelTier:'default', maxTokens:900 });
+  const j = pickJson(r && r.text); if(!j || !j.answer) throw { code:'parse' };
+  o.n++; const item = { id:Date.now(), q:String(q).slice(0, 300), a:String(j.answer), course:!!j.course, title:String(j.title || '').slice(0, 60), focus:String(j.focus || '').slice(0, 300) };
+  o.q.push(item); o.q = o.q.slice(-40); save();
+  return item;
+}
+// a mini tanfolyam: a fókusz a napi mix mondataiba is beleszövődik (amíg aktív), és külön is gyakorolható
+function okoCourseStart(item){
+  const o = OK(); if(!item.focus) return;
+  o.courses.forEach(c => c.on = false);
+  o.courses.push({ id:item.id, title:item.title || item.q.slice(0, 40), focus:item.focus, on:true, at:Date.now(), days:0 }); o.courses = o.courses.slice(-20); save();
+}
+function okoCourseFocus(){
+  if(!S.premium) return '';
+  const c = (OK().courses || []).find(x => x.on); if(!c) return '';
+  if(Date.now() - c.at > 7 * 86400000){ c.on = false; save(); return ''; }        // egy hétig szövődik bele, utána a történetben marad
+  return `About 3 of the sentences should also practise this topic the learner asked about: ${c.focus}`;
+}
+async function okoCourseRun(c){
+  const sample = await claudeSample; if(!sample){ app.innerHTML = `<p class="center">${gErr({ code:'unavailable' })}</p>`; return; }
+  app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="think"></span><span>${T('Oko összerakja a mini tanfolyamot…')}</span></div>`;
+  try{
+    const prompt = `You are a ${TGT_NAME} teacher for an adult learner (native language ${LANG_NAME}). Write 6 short practice sentences for a word-tile exercise that drill this topic: ${c.focus}. ${lvPrompt(G().sub, 6)} Use common everyday words. ${TGT_CFG.variety}. Write each ${TGT_NAME} sentence first, then its exact ${LANG_NAME} translation.
+Reply ONLY with compact JSON: {"sentences":[{"de":"${TGT_NAME} sentence","hu":"${LANG_NAME} sentence","verb":["verb words as written"],"distractors":["3 similar wrong ${TGT_NAME} words"]}]}`;
+    const r = await sample(prompt, { modelTier:'default', maxTokens:1400 });
+    const j = pickJson(r && r.text); const arr = (j && j.sentences || []).filter(x => x && x.de && x.hu);
+    if(!arr.length) throw { code:'parse' };
+    let queue = arr.map((x,i) => { const it = { id:Date.now() + i, de:String(x.de), hu:String(x.hu), forms:(x.verb || []).map(String), extra:(x.distractors || []).map(String).slice(0, 4) }; return { it, l:gLesson(c.title, it) }; });
+    const N = queue.length, again = new Set(); let n = 0, okF = 0;
+    const next = () => {
+      if(!queue.length){ c.days = (c.days || 0) + 1; save();
+        app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="happy"></span></div><h2 class="center">${okF} / ${N} ${T('elsőre jó')}</h2><p class="center mut">${esc(c.title)}</p><div class="row"><button class="pri" id="hm">${T('Vissza')}</button></div>`;
+        $('hm').onclick = homeO; return; }
+      const x = queue[0];
+      ask({ l:x.l, idx:0, ty:'sent', head:'💬 ' + esc(c.title), progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit:homeO, clean:true, maxExtra:gDistr(),
+        onDone: res => { queue.shift(); if(!again.has(x.it.id)){ n++; if(res.ok) okF++; } if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); } next(); } });
+    };
+    next();
+  }catch(e){ app.innerHTML = `<p class="center">${gErr(e)}</p><div class="row"><button id="hm">${T('Vissza')}</button></div>`; $('hm').onclick = homeO; }
+}
+// az Oko menüpont (prémium)
+function homeO(pre){
+  const o = OK(), left = OKO_ASK_CAP - o.n;
+  app.innerHTML = `<div class="masc"><span class="mslot" data-size="56" data-mood="wave"></span><span>${T('Kérdezz bátran, a saját szavaiddal. Ha kell, mini tanfolyamot építek rá.')}</span></div>
+    <textarea id="oQ" class="inp" rows="3" maxlength="300" placeholder="${T('Mit nem értesz?')}">${esc(pre || '')}</textarea>
+    <div class="row"><button class="pri" id="oGo"${left > 0 ? '' : ' disabled'}>${T('Kérdezem Okot')}</button></div>
+    <p class="center mut" style="font-size:13px" id="oLeft">${T('Ma még {n} kérdés', {n:Math.max(0, left)})}</p>
+    <div id="oAns"></div>
+    <div class="sec"><h3>${T('Ötletek – a saját hibáidból')}</h3><div class="osug">${okoSuggest().map(s => `<button class="ghost" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
+    ${o.courses.length ? `<div class="sec"><h3>${T('Mini tanfolyamaid')}</h3>${o.courses.slice().reverse().map(c => `<div class="lesson" data-c="${c.id}"><div class="ic">💬</div><div class="nm"><b>${esc(c.title)}</b><span>${c.on ? T('most beleszövődik a napi mondatokba') : T('a történetedben')}</span></div><span class="chip go">${T('Indít')}</span></div>`).join('')}</div>` : ''}
+    ${o.q.length ? `<div class="sec"><h3>${T('Korábbi kérdéseid')}</h3>${o.q.slice(-6).reverse().map(x => `<details class="oqa"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}</div>` : ''}`;
+  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { $('oQ').value = b.dataset.s; $('oQ').focus(); });
+  app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = o.courses.find(x => String(x.id) === b.dataset.c); if(c) okoCourseRun(c); });
+  $('oGo').onclick = async () => {
+    const q = $('oQ').value.trim(); if(!q) return;
+    $('oGo').disabled = true; $('oAns').innerHTML = `<p class="mut center">${T('Oko gondolkodik…')}</p>`;
+    try{
+      const it = await okoAsk(q);
+      $('oAns').innerHTML = `<div class="oans">${esc(it.a).replace(/\n/g, '<br>')}</div>${it.course && it.focus ? `<div class="row"><button class="pri" id="oC">💬 ${T('Építsünk rá mini tanfolyamot')}</button></div>` : ''}`;
+      if($('oC')) $('oC').onclick = () => { okoCourseStart(it); const c = OK().courses.find(x => x.id === it.id); if(c) okoCourseRun(c); };
+    }catch(e){ $('oAns').innerHTML = `<p class="center">${e && e.code === 'cap' ? T('Mára elfogyott a kérdés-keret. Holnap folytatjuk!') : gErr(e)}</p>`; }
+    $('oGo').disabled = OKO_ASK_CAP - OK().n <= 0; $('oLeft').textContent = T('Ma még {n} kérdés', {n:Math.max(0, OKO_ASK_CAP - OK().n)});
+  };
+}

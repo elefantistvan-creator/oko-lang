@@ -1,5 +1,5 @@
-const CACHE='satzbau-v33';
-const ASSETS=['./','index.html','i18n.js','i18n.ro.js','i18n.en.js','i18n.de.js','i18n.uk.js','i18n.ar.js','i18n.es.js','i18n.it.js','i18n.fr.js','lessons.js','lessons.ro.js','lessons.en.js','reader.js','reader.ro.js','reader.en.js','adapt.js','mascot.js','gyakorlo.js','kezdo.js','words.x.js','words.js','nyelvtan.js','nyelvtan.en.js','szotar.js','oko.js','logo.svg','manifest.json','icon-192.png','icon-512.png'];
+const CACHE='satzbau-v34';
+const ASSETS=['./','index.html','i18n.js','i18n.ro.js','i18n.en.js','i18n.de.js','i18n.uk.js','i18n.ar.js','i18n.es.js','i18n.it.js','i18n.fr.js','lessons.js','lessons.ro.js','lessons.en.js','reader.js','reader.ro.js','reader.en.js','adapt.js','mascot.js','gyakorlo.js','kezdo.js','prem.js','words.x.js','words.js','nyelvtan.js','nyelvtan.en.js','szotar.js','oko.js','logo.svg','manifest.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))));self.clients.claim();});
 self.addEventListener('fetch',e=>{

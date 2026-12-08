@@ -139,7 +139,7 @@ function onboard(){
       <div class="scale">${[...Array(11).keys()].map(i=>`<button data-v="${i}">${i}</button>`).join('')}</div>
       <div class="row" style="margin-top:12px"><button class="ghost" id="oDk">${T('Nem tudom – mérd fel')}</button></div></div>`;
     app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
-      S.profile = { name:P.name, level:+b.dataset.v, at:Date.now() };
+      S.profile = { name:P.name, level:+b.dataset.v, startLv:+b.dataset.v, at:Date.now() };
       if(+b.dataset.v <= 2) S.placed = true;     // kezdőnek nincs szintfelmérő
       done();
     });
@@ -351,7 +351,7 @@ async function gWordRefill(){
 }
 
 function homeG(){
-  gWordRefill();
+  gWordRefill(); premCheckUnlock();
   const g = G(), due = srsDue().length, gate = due > 0;   // előbb az esedékes ismétlés, utána jöhet új szó (szimuláció: így marad meg a legtöbb)
   const left = g.queue.length && !gate ? Math.max(0, DAILY() - g.newToday) : 0;
   const learned = Object.entries(g.words).filter(([,v])=>v.done);
@@ -361,7 +361,8 @@ function homeG(){
   app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="wave"></span><span>${left ? T('Szia, {n}! Mára {k} új szó vár.', {n:name, k:left}) : T('Szia, {n}! Mára megvan az új adag – ismételni bármennyit lehet.', {n:name})}</span></div>
     <div class="meter"><span>${T('Mai új szavak')}</span><b>${g.newToday} / ${DAILY()}</b><div class="bar"><i style="width:${Math.min(100,g.newToday/DAILY()*100)}%"></i></div></div>
     <div class="lesson" id="gNew"${left?'':' style="opacity:.5"'}><div class="ic">🧩</div><div class="nm"><b>${T('Új szó')}</b><span>${left ? esc(next[0]||'') + ' · ' + T('{n} mondat', {n:PER_WORD}) : gate && revLeft() ? T('Előbb az ismétlés ({n} szó)', {n:due}) : gate ? T('Mára sok volt az ismétlés – holnap folytatjuk') : T('Holnap folytatjuk')}</span></div><span class="chip ${left?'go':''}">${left?T('Indít'):'✓'}</span></div>
-    <div class="lesson" id="gRev"${pool.length?'':' style="opacity:.5"'}><div class="ic">🔁</div><div class="nm"><b>${T('Ismétlés')}</b><span>${due && revLeft() ? T('{n} szó esedékes ma', {n:due}) : pool.length ? T('Mára kész – szabad gyakorlás a tanult szavaidból') : T('Előbb tanulj egy szót')}</span></div><span class="chip ${pool.length?'go':''}">${T('Indít')}</span></div>
+    ${mixTiles()}
+    ${due || S.premium ? `<div class="lesson" id="gRev"${pool.length?'':' style="opacity:.5"'}><div class="ic">🔁</div><div class="nm"><b>${T('Ismétlés')}</b><span>${due && revLeft() ? T('{n} szó esedékes ma', {n:due}) : pool.length ? T('Mára kész – szabad gyakorlás a tanult szavaidból') : T('Előbb tanulj egy szót')}</span></div><span class="chip ${pool.length?'go':''}">${T('Indít')}</span></div>` : ''}
     <div class="sec"><h3>${T('Tanult szavak')} (${learned.length})</h3>${
       !learned.length ? '<p class="mut">'+T('Még üres.')+'</p>'
       : S.premium ? learned.map(([w,v])=>`<div class="li"><b>${esc(w)}</b> – ${esc(v.m||'')}${v.known?' <span class="mut">('+T('ismert')+')</span>':''}${v.mark?' <span class="mut">🔖</span>':''}</div>`).join('')
@@ -370,7 +371,8 @@ function homeG(){
     <div class="sec"><h3>${T('Következő szavak')}</h3><p class="mut">${g.queue.slice(0,6).map(esc).join(' · ')}</p></div>`;
   if(left){ $('gNew').onclick = ()=>learnWord(g.queue[0]); gPrefetch(g.queue[0]); }
   else if(S.premium && g.queue.length){ $('gNew').style.opacity = ''; $('gNew').onclick = ()=>{ xAdd(); learnWord(g.queue[0]); }; $('gNew').querySelector('.nm span').textContent = T('Még egy szó (teszt)'); }
-  if(pool.length) $('gRev').onclick = review;
+  if(pool.length && $('gRev')) $('gRev').onclick = review;
+  mixWire();
 }
 
 // a következő szó mondatai előre, a háttérben készülnek – így nem kell várni (csak ha még belefér a napi adagba)
@@ -595,7 +597,7 @@ function srsRefresh(w, rec){
 }
 function review(){
   const g = G(), due = srsDue();
-  if(!due.length || !revLeft()) return freePractice();
+  if(!due.length || !revLeft()) return S.premium ? freePractice() : (mixReady() && !mixDone() ? dailyMix() : homeG());   // ingyen nincs végtelen gyakorlás: a napi mix után vége
   const list = due.slice(0, Math.min(REV_SESSION, revLeft()));
   if(typeof okoSay === 'function') okoSay('f_review', 'Visszanézünk pár régebbi szót, hogy ne felejtsd el.', 'first');
   list.forEach(([w, rec]) => srsRefresh(w, rec));
@@ -613,12 +615,12 @@ function review(){
   };
   const end = ()=>{
     g.revT = Date.now(); save();   // ismétlés: a könyvespolc nem porosodik
-    const more = srsDue().length, rl = revLeft(), canNew = !more && g.queue.length && DAILY() - g.newToday > 0;
+    const more = srsDue().length, rl = revLeft(), canNew = !more && g.queue.length && DAILY() - g.newToday > 0, canMix = !more && !canNew && mixReady() && !mixDone();
     app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${okFirst===N?'happy':'wave'}"></span></div>
       <h2 class="center">${okFirst} / ${N} ${T('elsőre jó')}</h2>
       ${more && rl ? `<p class="center mut">${T('Még {n} szó esedékes ma.', {n:more})}</p>` : !more ? `<p class="center mut">${T('A mai ismétlés kész.')}</p>` : ''}
-      <div class="row">${more && rl ? `<button class="pri" id="more">${T('Ismétlés folytatása')}</button>` : canNew ? `<button class="pri" id="nw">${T('Új szó')}</button>` : ''}<button id="hm">${T('Vissza')}</button></div>`;
-    if($('more')) $('more').onclick = review;
+      <div class="row">${more && rl ? `<button class="pri" id="more">${T('Ismétlés folytatása')}</button>` : canNew ? `<button class="pri" id="nw">${T('Új szó')}</button>` : canMix ? `<button class="pri" id="mx">🔀 ${T('Napi mix')}</button>` : ''}<button id="hm">${T('Vissza')}</button></div>`;
+    if($('more')) $('more').onclick = review; if($('mx')) $('mx').onclick = dailyMix;
     if($('nw')) $('nw').onclick = ()=>learnWord(g.queue[0]);
     $('hm').onclick = ()=>{ clearTimeout(auto); home(); };
     // egy „Folytatás” végigvisz: ha kész a mai ismétlés és jöhet új szó, rövid szünet után magától jön (a Vissza megállítja)
@@ -658,12 +660,7 @@ const gErr = e => keyErr(e) ? T(keyErr(e)) : T(e && e.code==='unavailable' ? (NA
   : 'Nem sikerült, próbáld újra.') + (e && (e.code||e.message) && !['unavailable','not_granted','rate_limited'].includes(e.code) ? ` <small class="mut">(${esc(String(e.code||e.message).slice(0,60))})</small>` : '');
 
 // prémium fülek ingyenes módban
-function premiumLock(name){
-  app.innerHTML = `<div class="big">⭐</div><h2 class="center">${esc(name)}</h2>
-    <p class="center mut">${T('Ez a prémium része. Ingyenesen a Gyakorló, az Olvasó és a Fordító jár, ez a nyugodt napi tanuláshoz elég.')}</p>
-    <p class="center"><button class="pri" id="pOn">⭐ ${T('Prémium bekapcsolása (teszt)')}</button></p>`;
-  $('pOn').onclick = ()=>{ S.premium = true; save(); home(); };
-}
+// premiumLock: a prem.js-ben (feloldás + ajándék)
 
 // ---------- szópárosító a szó végén: utolsó 5 tanult + max. 3 régebbi + 2 még nem tanult (jelentése a mondatokkal együtt jött) ----------
 function gMatchPairs(w){
