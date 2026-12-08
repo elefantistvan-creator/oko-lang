@@ -95,7 +95,7 @@ function dList(which){
 // ---------- könyvespolc ----------
 // 20 szó = egy kopottas könyv; 10 könyv (200 szó) = egy szebb, összekötött kötet és szebb polc
 function dDust(){
-  const g = S.g; if(!g || dLearned().length < 20) return 0;
+  const g = S.g; if(!g || dLearned().length < 20 || !srsDue().length) return 0;   // por = esedékes ismétlés, ami pár napja vár
   const last = Math.max(g.dustT || 0, g.revT || 0, g.bookT || 0);
   const days = (Date.now() - last) / 86400000;
   return days >= 7 ? 2 : days >= 3 ? 1 : 0;
@@ -196,8 +196,9 @@ function homeMenu(){
 function menuGo(){
   S.tab = 'g'; save();
   if(kzActive()){ const k = K(); return (kzNewLeft() && kzNextNew().length) || kzDue().length ? kzSession() : homeK(); }
-  const g = G(), left = g.queue.length ? Math.max(0, DAILY() - g.newToday) : 0;
+  const g = G();
+  if(srsDue().length && revLeft()) return review();          // előbb az esedékes ismétlés
+  const left = g.queue.length && !srsDue().length ? Math.max(0, DAILY() - g.newToday) : 0;
   if(left) return learnWord(g.queue[0]);
-  if(Object.values(g.words).some(v=>v.items && v.items.length)) return review();
   homeG();
 }

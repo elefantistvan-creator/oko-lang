@@ -27,7 +27,7 @@ function G(){
   // belső szint: 0–100 (szint × 10 + alszint); a felhasználó nem látja
   if(S.g.sub == null){ const lv = S.profile && S.profile.level != null ? S.profile.level : 3; S.g.sub = lv * 10; S.g.win = []; }
   if(S.k && S.k.w && S.g.queue.some(w => S.k.w[w])) S.g.queue = S.g.queue.filter(w => !S.k.w[w]);   // amit a kezdő részben megtanult, nem jön újra
-  if(S.g.day !== today()){ S.g.day = today(); S.g.newToday = 0; }
+  if(S.g.day !== today()){ S.g.day = today(); S.g.newToday = 0; S.g.revToday = 0; }
   return S.g;
 }
 
@@ -262,15 +262,16 @@ function gKnown(){
 function gStore(rec, r){ if(S.g && r.preview) S.g.pv = Object.assign(S.g.pv || {}, r.preview); rec.m = r.meaning; rec.type = r.type; rec.pl = r.plural; rec.conj = r.conj; rec.items = r.items; }
 
 function homeG(){
-  const g = G(), left = g.queue.length ? Math.max(0, DAILY() - g.newToday) : 0;   // ha a lista egyszer elfogyna, csak ismétlés marad
+  const g = G(), due = srsDue().length, gate = due > 0;   // előbb az esedékes ismétlés, utána jöhet új szó (szimuláció: így marad meg a legtöbb)
+  const left = g.queue.length && !gate ? Math.max(0, DAILY() - g.newToday) : 0;
   const learned = Object.entries(g.words).filter(([,v])=>v.done);
   const pool = Object.values(g.words).flatMap(v=>v.items||[]);
   const next = g.queue.slice(0, Math.max(left,1));
   const name = S.profile ? esc(S.profile.name) : '';
   app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="wave"></span><span>${left ? T('Szia, {n}! Mára {k} új szó vár.', {n:name, k:left}) : T('Szia, {n}! Mára megvan az új adag – ismételni bármennyit lehet.', {n:name})}</span></div>
     <div class="meter"><span>${T('Mai új szavak')}</span><b>${g.newToday} / ${DAILY()}</b><div class="bar"><i style="width:${Math.min(100,g.newToday/DAILY()*100)}%"></i></div></div>
-    <div class="lesson" id="gNew"${left?'':' style="opacity:.5"'}><div class="ic">🧩</div><div class="nm"><b>${T('Új szó')}</b><span>${left ? esc(next[0]||'') + ' · ' + T('{n} mondat', {n:PER_WORD}) : T('Holnap folytatjuk')}</span></div><span class="chip ${left?'go':''}">${left?T('Indít'):'✓'}</span></div>
-    <div class="lesson" id="gRev"${pool.length?'':' style="opacity:.5"'}><div class="ic">🔁</div><div class="nm"><b>${T('Ismétlés')}</b><span>${pool.length ? T('{n} mondat a tanult szavaidból – korlátlanul', {n:pool.length}) : T('Előbb tanulj egy szót')}</span></div><span class="chip ${pool.length?'go':''}">${T('Indít')}</span></div>
+    <div class="lesson" id="gNew"${left?'':' style="opacity:.5"'}><div class="ic">🧩</div><div class="nm"><b>${T('Új szó')}</b><span>${left ? esc(next[0]||'') + ' · ' + T('{n} mondat', {n:PER_WORD}) : gate && revLeft() ? T('Előbb az ismétlés ({n} szó)', {n:due}) : gate ? T('Mára sok volt az ismétlés – holnap folytatjuk') : T('Holnap folytatjuk')}</span></div><span class="chip ${left?'go':''}">${left?T('Indít'):'✓'}</span></div>
+    <div class="lesson" id="gRev"${pool.length?'':' style="opacity:.5"'}><div class="ic">🔁</div><div class="nm"><b>${T('Ismétlés')}</b><span>${due && revLeft() ? T('{n} szó esedékes ma', {n:due}) : pool.length ? T('Mára kész – szabad gyakorlás a tanult szavaidból') : T('Előbb tanulj egy szót')}</span></div><span class="chip ${pool.length?'go':''}">${T('Indít')}</span></div>
     <div class="sec"><h3>${T('Tanult szavak')} (${learned.length})</h3>${
       !learned.length ? '<p class="mut">'+T('Még üres.')+'</p>'
       : S.premium ? learned.map(([w,v])=>`<div class="li"><b>${esc(w)}</b> – ${esc(v.m||'')}${v.known?' <span class="mut">('+T('ismert')+')</span>':''}${v.mark?' <span class="mut">🔖</span>':''}</div>`).join('')
@@ -373,7 +374,7 @@ function runWord(w){
   };
   const end = ()=>{
     // a szint nem egy körből lép: az utolsó 30 mondat hibaaránya dönt (lvRecord)
-    if(!rec.done){ rec.done = Date.now(); g.newToday++; }
+    if(!rec.done){ rec.done = Date.now(); g.newToday++; rec.st = 0; rec.due = dayN() + 1; }
     if(g.marked && g.marked[w]) rec.mark = true;
     g.queue = g.queue.filter(x=>x!==w);
     save();
@@ -381,7 +382,7 @@ function runWord(w){
   };
   const summary = ()=>{
     const msg = '';
-    const left = Math.max(0, DAILY() - g.newToday);
+    const left = srsDue().length ? 0 : Math.max(0, DAILY() - g.newToday);
     app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${okFirst===total?'happy':'wave'}"></span></div>
       <h2 class="center">${esc(w)} ✓</h2><p class="center">${okFirst} / ${total} ${T('elsőre jó')}</p>${msg?`<p class="center mut">${msg}</p>`:''}
       <div class="row">${left ? `<button class="pri" id="nx">${T('Következő szó')}</button>` : `<p class="center">${T('Mára megvan. Holnap jön a következő adag.')}</p>${xBtn('xMore')}`}<button id="hm">${T('Vissza')}</button></div>`;
@@ -392,10 +393,69 @@ function runWord(w){
   next();
 }
 
-// ismétlés: a már legenerált mondatokból, API nélkül, korlátlanul
+// ---------- időzített ismétlés (1, 3, 7, 21, 60 nap) ----------
+// Szimulációval választva: hibánál a szó 1 napra esik vissza; naponta legfeljebb 25 ismétlés; új szó csak ha kész a mai ismétlés.
+const SRS_LAD = [1, 3, 7, 21, 60], REV_CAP = 25, REV_SESSION = 10;
+const dayN = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+const revLeft = () => Math.max(0, REV_CAP - (G().revToday || 0));
+function srsInit(rec){ if(rec.st == null){ rec.st = 0; rec.due = Date.now() - (rec.done || 0) > 20 * 3600000 ? dayN() : dayN() + 1; } }
+function srsDue(){
+  const g = G(), d = dayN();
+  return Object.entries(g.words).filter(([,v]) => v.done && !v.known && !v.sure && v.items && v.items.length)
+    .map(([w,v]) => { srsInit(v); return [w,v]; }).filter(([,v]) => v.due <= d).sort((a,b) => a[1].due - b[1].due);
+}
+function srsGrade(rec, ok){
+  if(ok){ rec.st++; if(rec.st >= SRS_LAD.length){ rec.sure = Date.now(); } else rec.due = dayN() + SRS_LAD[rec.st]; }
+  else { rec.st = 0; rec.due = dayN() + 1; rec.weak = Date.now(); }
+}
+// melyik mondat jöjjön: a 7 napos lépcsőtől lehetőleg friss (a mostani szinten írt) mondat, különben a legkevésbé használt
+function srsPick(rec){
+  const its = rec.items.slice().sort((a,b) => (rec.st >= 2 ? ((b.st || 0) >= rec.st) - ((a.st || 0) >= rec.st) : 0) || (a.u || 0) - (b.u || 0));
+  const it = its[0]; it.u = (it.u || 0) + 1; return it;
+}
+// friss mondatok a 7 napos lépcsőtől: a háttérben, a tanuló mostani szintjén (kevés token, ritkán kell)
+const srsFresh = {};
+function srsRefresh(w, rec){
+  if(rec.st < 2 || srsFresh[w] || rec.items.some(it => (it.st || 0) >= rec.st)) return;
+  srsFresh[w] = genWord(w, G().sub, rec.items.map(it => it.de), 2)
+    .then(r => { rec.items = rec.items.concat(r.items.map(it => ({ ...it, st:rec.st }))).slice(-12); save(); })
+    .catch(() => {}).finally(() => { delete srsFresh[w]; });
+}
 function review(){
+  const g = G(), due = srsDue();
+  if(!due.length || !revLeft()) return freePractice();
+  const list = due.slice(0, Math.min(REV_SESSION, revLeft()));
+  list.forEach(([w, rec]) => srsRefresh(w, rec));
+  let queue = list.map(([w, rec]) => { const it = srsPick(rec); return { w, rec, it, l:gLesson(w, it) }; });
+  const N = queue.length, again = new Set(); let n = 0, okFirst = 0;
+  const next = ()=>{
+    if(!queue.length) return end();
+    const x = queue[0];
+    ask({ l:x.l, idx:0, ty:'sent', head:esc(x.w), progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home, clean:true, maxExtra:gDistr(), onWeak:gWeak,
+      onDone: res=>{ queue.shift();
+        if(!again.has(x.w)){ n++; if(res.ok) okFirst++; g.revToday = (g.revToday || 0) + 1;
+          srsGrade(x.rec, res.ok); if(res.ok) delete x.rec.weak;
+          lvRecord(res.ok, x.rec.done && Date.now() - x.rec.done > 12*3600000 ? 2 : 1); save(); }   // másnapi ismétlés: kétszeres súly
+        if(!res.ok && !again.has(x.w)){ again.add(x.w); queue.push(x); } next(); } });
+  };
+  const end = ()=>{
+    g.revT = Date.now(); save();   // ismétlés: a könyvespolc nem porosodik
+    const more = srsDue().length, rl = revLeft(), canNew = !more && g.queue.length && DAILY() - g.newToday > 0;
+    app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${okFirst===N?'happy':'wave'}"></span></div>
+      <h2 class="center">${okFirst} / ${N} ${T('elsőre jó')}</h2>
+      ${more && rl ? `<p class="center mut">${T('Még {n} szó esedékes ma.', {n:more})}</p>` : !more ? `<p class="center mut">${T('A mai ismétlés kész.')}</p>` : ''}
+      <div class="row">${more && rl ? `<button class="pri" id="more">${T('Ismétlés folytatása')}</button>` : canNew ? `<button class="pri" id="nw">${T('Új szó')}</button>` : ''}<button id="hm">${T('Vissza')}</button></div>`;
+    if($('more')) $('more').onclick = review;
+    if($('nw')) $('nw').onclick = ()=>learnWord(g.queue[0]);
+    $('hm').onclick = home;
+  };
+  next();
+}
+// szabad gyakorlás: ha mára nincs esedékes szó – a tanult szavak mondataiból, nem módosítja az időzítést
+function freePractice(){
   const g = G();
   const all = Object.entries(g.words).flatMap(([w,v])=>(v.items||[]).map(it=>({ it, l:gLesson(w,it), w })));
+  if(!all.length) return homeG();
   const N = Math.min(8, all.length);
   const wk = w => { const v = g.words[w]; return v && v.weak && Date.now() - v.weak < 14*86400000 ? 40 : 0; };   // kirakásnál elrontott ismert szó: előrébb jön
   let queue = all.map(x=>({ ...x, s: AD.score(sKey(x.l,0), AD.tagsSent(x.it.de, x.l)) + wk(x.w) + Math.random()*8 })).sort((a,b)=>b.s-a.s).slice(0,N);
@@ -403,18 +463,16 @@ function review(){
   const next = ()=>{
     if(!queue.length) return end();
     const x = queue[0];
-    kzTabs(false);
     ask({ l:x.l, idx:0, ty:'sent', head:esc(x.w), progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home, clean:true, maxExtra:gDistr(), onWeak:gWeak,
-      onDone: res=>{ queue.shift(); if(res.ok && g.words[x.w]) delete g.words[x.w].weak; if(!again.has(x.it.id)){ n++; if(res.ok) okFirst++;
-          const d = g.words[x.w] && g.words[x.w].done; lvRecord(res.ok, d && Date.now() - d > 12*3600000 ? 2 : 1); }   // másnapi ismétlés: kétszeres súly
+      onDone: res=>{ queue.shift(); if(res.ok && g.words[x.w]) delete g.words[x.w].weak; if(!again.has(x.it.id)){ n++; if(res.ok) okFirst++; lvRecord(res.ok, 1); }
         if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); } next(); } });
   };
   const end = ()=>{
-    g.revT = Date.now(); save();   // ismétlés: a könyvespolc nem porosodik
+    g.revT = Date.now(); save();
     app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${okFirst===N?'happy':'wave'}"></span></div>
       <h2 class="center">${okFirst} / ${N} ${T('elsőre jó')}</h2>
       <div class="row"><button class="pri" id="more">${T('Még egy kör')}</button><button id="hm">${T('Vissza')}</button></div>`;
-    $('more').onclick = review; $('hm').onclick = home;
+    $('more').onclick = freePractice; $('hm').onclick = home;
   };
   next();
 }
