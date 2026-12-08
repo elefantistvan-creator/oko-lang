@@ -143,10 +143,10 @@ function onboard(){
 
 // ---------- szintfelmérés: szövegek, az ismeretlen szavakra kell koppintani; az eredményt nem mutatjuk ----------
 const FM_TEXTS = [
-  // 1. – 0–1. szint: bemutatkozás, munka, napirend, csak jelen idő
-  'Hallo! Ich bin Anna. Ich komme aus Wien. Ich arbeite hier in der Küche. Heute habe ich Zeit. Ich trinke Kaffee und esse Brot. Mein Chef ist nett. Wir haben um zehn Uhr Pause. Am Abend gehe ich nach Hause.',
+  // 1. – 0–1. szint: bemutatkozás, otthon, napirend, csak jelen idő
+  'Hallo! Ich bin Anna. Ich komme aus Wien. Ich wohne in einer kleinen Wohnung. Heute habe ich Zeit. Ich trinke Kaffee und esse Brot. Meine Freundin ist nett. Wir gehen um zehn Uhr in den Park. Am Abend koche ich zu Hause.',
   // 2. – 3–4. szint: múlt idő, elváló igék, weil/dass, módbeli igék
-  'Gestern habe ich lange gearbeitet, weil zwei Kollegen krank waren. Am Morgen musste ich früh aufstehen und den Bus nehmen. In der Küche habe ich die Teller abgewaschen und den Boden geputzt. Der Chef hat gesagt, dass ich am Wochenende frei habe. Danach bin ich müde nach Hause gefahren und habe noch die Plemmer eingekauft.',
+  'Gestern war ein langer Tag, weil meine Tochter krank war. Am Morgen musste ich früh aufstehen und mit ihr zum Arzt fahren. Danach habe ich die Wohnung aufgeräumt und das Essen gekocht. Mein Bruder hat gesagt, dass er am Wochenende frei hat. Am Nachmittag sind wir zusammen spazieren gegangen, und ich habe noch die Plemmer eingekauft.',
   // 3. – kb. 6. szint: mellékmondatok, feltételes mód, szenvedő szerkezet
   'Seit ich in Österreich lebe, versuche ich, mich im Alltag besser zu verständigen. Wenn ich mehr Zeit hätte, würde ich abends einen Sprachkurs besuchen. Bei der letzten Besprechung wurde über neue Arbeitszeiten diskutiert, die ab nächstem Monat gelten und auch die Strolpe betreffen sollen. Obwohl ich nicht alles verstanden habe, konnte ich meine Meinung äußern.',
   // 4. – kb. 7–8. szint: általános közélet, összetett mondatok
@@ -157,8 +157,8 @@ const FM_TEXTS = [
 const FM_NAMES = { Anna:1, Wien:1, 'Österreich':1 };
 const FM_FAKES = { Plemmer:1, Strolpe:1, Strufen:1 };              // kitalált szavak: aki „ismeri”, túlbecsüli magát
 const FM_CHK = {
-  arbeite:{ hu:'dolgozom', ro:'lucrez' }, trinke:{ hu:'iszom', ro:'beau' }, Pause:{ hu:'szünet', ro:'pauză' }, Abend:{ hu:'este', ro:'seară' }, Zeit:{ hu:'idő', ro:'timp' },
-  krank:{ hu:'beteg', ro:'bolnav' }, aufstehen:{ hu:'felkelni', ro:'a se trezi' }, abgewaschen:{ hu:'elmosogatta', ro:'a spălat (vasele)' }, geputzt:{ hu:'kitakarította', ro:'a curățat' }, gefahren:{ hu:'utazott (járművel)', ro:'a mers (cu vehiculul)' },
+  wohne:{ hu:'lakom', ro:'locuiesc' }, trinke:{ hu:'iszom', ro:'beau' }, nett:{ hu:'kedves', ro:'drăguță' }, Abend:{ hu:'este', ro:'seară' }, Zeit:{ hu:'idő', ro:'timp' },
+  krank:{ hu:'beteg', ro:'bolnav' }, aufstehen:{ hu:'felkelni', ro:'a se trezi' }, 'aufgeräumt':{ hu:'rendet rakott', ro:'a făcut ordine' }, gekocht:{ hu:'főzött', ro:'a gătit' }, spazieren:{ hu:'sétálni', ro:'a se plimba' },
   'verständigen':{ hu:'megértetni magát', ro:'a se face înțeles' }, besuchen:{ hu:'járni (pl. tanfolyamra)', ro:'a frecventa' }, Besprechung:{ hu:'megbeszélés', ro:'ședință' }, gelten:{ hu:'érvényes lenni', ro:'a fi valabil' }, 'äußern':{ hu:'kifejezni', ro:'a exprima' },
   zunehmend:{ hu:'egyre inkább', ro:'din ce în ce mai mult' }, Gemeinde:{ hu:'önkormányzat', ro:'primăria' }, 'Maßnahmen':{ hu:'intézkedések', ro:'măsuri' }, klagen:{ hu:'panaszkodnak', ro:'se plâng' }, deutlich:{ hu:'jelentősen', ro:'semnificativ' }, Wohnraum:{ hu:'lakóhely', ro:'spațiu locativ' },
   'erwägt':{ hu:'fontolgatja', ro:'ia în considerare' }, 'Geschäftsführung':{ hu:'ügyvezetés', ro:'conducerea firmei' }, genehmigt:{ hu:'jóváhagyva', ro:'aprobat' }, umsetzen:{ hu:'megvalósítani', ro:'a pune în practică' },

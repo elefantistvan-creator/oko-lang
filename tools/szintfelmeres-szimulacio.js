@@ -16,7 +16,7 @@ const RANK = new Map(); WORDS.forEach((w,i)=>{ const k = wKey(w); if(!RANK.has(k
 const clean = w => w.replace(/[.,!?;:]/g,'');
 // szóalak → szótári rang (heurisztika: ragok, ge-, elváló igekötő)
 // rendhagyó alakok és a lista furcsaságai: a valós nehézséghez igazítva (a lista sorrendje nem mindig a valós gyakoriság)
-const FIX = { lebe:150, weil:200, dass:250, wenn:300, obwohl:600, seit:500, musste:400, konnte:400, 'hätte':700, 'würde':600, wurde:600, verstanden:200, letzten:400, ab:300, 'nächstem':300, lange:200, deutlich:1500, 'höher':300, diese:100, schaffen:1200, 'gebäude':1500, bewohner:2000, fehlende:1500, viele:80, mehr:100, 'maßnahmen':2800, zunehmend:3000, 'günstigen':900, gemeinde:2200, ausreichen:2500, 'grünflächen':3500, leerstehende:3500, umzubauen:2500, wohnraum:3000, abzuwarten:3000, 'arbeitsmöglichkeiten':2500, freizeitangebot:2500, 'vielfältigeres':3500 };
+const FIX = { lebe:150, weil:200, dass:250, wenn:300, obwohl:600, seit:500, musste:400, konnte:400, 'hätte':700, 'würde':600, wurde:600, verstanden:200, letzten:400, ab:300, 'nächstem':300, lange:200, gekocht:285, spazieren:500, gegangen:32, nachmittag:300, deutlich:1500, 'höher':300, diese:100, schaffen:1200, 'gebäude':1500, bewohner:2000, fehlende:1500, viele:80, mehr:100, 'maßnahmen':2800, zunehmend:3000, 'günstigen':900, gemeinde:2200, ausreichen:2500, 'grünflächen':3500, leerstehende:3500, umzubauen:2500, wohnraum:3000, abzuwarten:3000, 'arbeitsmöglichkeiten':2500, freizeitangebot:2500, 'vielfältigeres':3500 };
 function rank(tok){
   const w = clean(tok).toLowerCase();
   if(w in FIX) return FIX[w];
