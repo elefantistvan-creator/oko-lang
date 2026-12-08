@@ -334,9 +334,11 @@ async function learnWord(w){
   $('go').onclick = ()=>runWord(w);
   // ismeri: bekerül a tanult szavak közé, de nem számít új szónak, és jön a következő
   $('known').onclick = ()=>{
-    rec.done = Date.now(); rec.known = true;
-    g.queue = g.queue.filter(x=>x!==w); save();
-    learnWord(g.queue[0]);
+    // csak akkor ismert, ha egy kipontozott mondatban magától előhozza; különben „akkor gyakoroljuk”
+    gCloze(w, rec, { head:T('Ismered? Írd be!'), onQuit: ()=>learnWord(w), done: ok=>{
+      if(ok){ rec.done = Date.now(); rec.known = true; g.queue = g.queue.filter(x=>x!==w); save(); learnWord(g.queue[0]); }
+      else { app.innerHTML = `<div class="big"><span class="mslot" data-size="80" data-mood="wave"></span></div><h2 class="center">${T('Akkor gyakoroljuk!')}</h2><div class="row"><button class="pri" id="go2">${T('Gyakoroljuk')}</button></div>`;
+        $('go2').onclick = ()=>runWord(w); } } });
   };
 }
 
@@ -378,7 +380,9 @@ function runWord(w){
     if(g.marked && g.marked[w]) rec.mark = true;
     g.queue = g.queue.filter(x=>x!==w);
     save();
-    gMatch(gMatchPairs(w), ()=>dNewBook(summary));   // utána: ha megvan a következő 20 szó, új könyv a polcon
+    // felidézés: kipontozott mondat – ha nem megy, a szó holnap biztosan visszajön (gyenge jellel)
+    gCloze(w, rec, { head:T('Emlékszel?'), onQuit: home, done: ok=>{ if(!ok){ rec.weak = Date.now(); rec.due = dayN() + 1; } else delete rec.weak; save();
+      gMatch(gMatchPairs(w), ()=>dNewBook(summary)); } });   // utána párosító, és ha megvan a következő 20 szó, új könyv a polcon
   };
   const summary = ()=>{
     const msg = '';
@@ -393,9 +397,75 @@ function runWord(w){
   next();
 }
 
+// ---------- felidézés: kipontozott mondat (a kirakós nem bizonyítja, hogy a szó megmaradt) ----------
+// A tanult szó helye üres; a tanulónak magának kell előhozni. 0–3. szint: betűkből rakja ki (+ csalibetűk); 4-től billentyűzettel.
+const czN = s => lc(strip(String(s))).replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/\s+/g,' ').trim();
+function czLev(a, b){ const m = a.length, n = b.length, d = Array.from({length:m+1}, (_,i)=>[i].concat(Array(n).fill(0))); for(let j=1;j<=n;j++) d[0][j]=j;
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a[i-1]===b[j-1]?0:1)); return d[m][n]; }
+// a mondatban melyik szó(k) a tanult szó (pontos alak, ragozott alak, többes szám, tő + szokásos végződés)
+function czTarget(w, rec, de){
+  const toks = tokens(de), tw = wKey(w).split(/\s+/), stems = tw.map(x=>x.replace(/(en|n|e)$/,'')).filter(x=>x.length >= 3);
+  const alt = Object.values(rec.conj || {}).join(' ').split(/\s+/).concat(rec.pl ? wKey(rec.pl).split(/\s+/) : []).map(x=>lc(x)).filter(Boolean);
+  const ENDS = /^(e|n|en|er|es|em|s|st|est|t|et|te|ten|test|tet)$/;
+  const idx = []; toks.forEach((t,i)=>{ const k = wKey(t); if(tw.includes(k) || alt.includes(k) || stems.some(st => k.startsWith(st) && (k === st || ENDS.test(k.slice(st.length))))) idx.push(i); });
+  return { toks, idx };
+}
+// felidézős mondat kiválasztása: olyan, amiben a szó megtalálható
+function czPick(w, rec, prefer){
+  const its = (prefer ? [prefer] : []).concat((rec.items || []).slice().sort(()=>Math.random() - .5));
+  for(const it of its){ const t = czTarget(w, rec, it.de); if(t.idx.length) return { it, ...t }; }
+  return null;
+}
+// a képernyő; done(ok) – ok: elsőre helyes (egy elütés belefér, ha legalább 4 betűs)
+function gCloze(w, rec, o){
+  const pk = czPick(w, rec, o.item);
+  if(!pk) return o.done(true, true);                                   // ha egyik mondatban sem található (ritka), nem kérdezzük
+  const ans = pk.idx.map(i=>strip(pk.toks[i])).join(' ');
+  const typed = (G().sub || 0) >= 40;                                  // 4. szinttől billentyűzet
+  const shown = pk.toks.map((t,i)=> pk.idx.includes(i) ? (i === pk.idx[0] ? '<span class="czgap" id="czGap">' + '_'.repeat(Math.max(3, ans.length)) + '</span>' : '') : esc(t)).filter(Boolean).join(' ');
+  let built = '';
+  const letters = ans.replace(/\s/g,'').split(''), decoy = 'enrstaliogh'.split('').sort(()=>Math.random()-.5).slice(0, 3);
+  const pool = letters.map(c=>lc(c)).concat(decoy).sort(()=>Math.random()-.5);
+  app.classList.add('clean');
+  app.innerHTML = `<div class="top"><button class="ghost bkc" id="quit">←</button><span>${esc(o.head || T('Emlékszel?'))}</span><span>${o.progTxt || ''}</span></div>
+    <div class="bar"><i style="width:${(o.prog||0)*100}%"></i></div>
+    <p class="center mut" style="margin:6px 0 2px">${T('Írd be a hiányzó szót')}</p>
+    <div class="hu">${esc(pk.it.hu)}</div>
+    <div class="czde">${shown}</div>
+    ${typed ? `<input id="czIn" class="inp czin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${T('a hiányzó szó')}">
+      <div class="czum">${['ä','ö','ü','ß'].map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>`
+    : `<div class="czpool">${pool.map((c,i)=>`<button data-i="${i}">${esc(c)}</button>`).join('')}<button id="czBk" class="ghost">⌫</button></div>`}
+    <div class="fb" id="czFb"></div>
+    <div class="row" id="czBtns"><button class="pri" id="czOk">${T('Ellenőrzés')}</button></div>`;
+  $('quit').onclick = o.onQuit || home;
+  const gap = $('czGap'), show = v => { gap.textContent = v || '_'.repeat(Math.max(3, ans.length)); };
+  if(typed){
+    const inp = $('czIn'); inp.focus(); inp.oninput = ()=>show(inp.value);
+    inp.onkeydown = e=>{ if(e.key === 'Enter') $('czOk').click(); };
+    app.querySelectorAll('.czum button').forEach(b=>b.onclick=()=>{ inp.value += b.dataset.c; show(inp.value); inp.focus(); });
+  } else {
+    const used = [];
+    app.querySelectorAll('.czpool [data-i]').forEach(b=>b.onclick=()=>{ if(b.disabled) return; b.disabled = true; used.push(b); built += b.textContent; show(built); });
+    $('czBk').onclick = ()=>{ const b = used.pop(); if(!b) return; b.disabled = false; built = built.slice(0, -1); show(built); };
+  }
+  $('czOk').onclick = ()=>{
+    const got = typed ? $('czIn').value : built;
+    if(!got.trim()) return;
+    const a = czN(ans), g2 = czN(got), dist = czLev(a.replace(/ /g,''), g2.replace(/ /g,''));
+    const ok = a === g2 || a.replace(/ /g,'') === g2.replace(/ /g,''), near = !ok && a.length >= 4 && dist === 1;
+    gap.classList.add(ok || near ? 'ok' : 'bad'); gap.textContent = ans;
+    $('czFb').innerHTML = ok ? `<div class="okt">${T('Pontosan!')}</div>`
+      : near ? `<div class="okt">${T('Majdnem – egy betű eltérés, elfogadom.')}</div><div class="mut">${T('Helyesen:')} <b>${esc(ans)}</b></div>`
+      : `<div class="badt">${T('Nem ez volt.')}</div><div class="mut">${T('Helyesen:')} <b>${esc(ans)}</b> · ${T('Holnap újra jön.')}</div>`;
+    $('czBtns').innerHTML = `<button id="czSay" aria-label="${T('Felolvasás')}">🔊</button><button class="pri" id="czNx">${T('Tovább')}</button>`;
+    $('czSay').onclick = ()=>say(pk.it.de); $('czNx').onclick = ()=>o.done(ok || near);
+    if(typed) $('czIn').disabled = true;
+  };
+}
+
 // ---------- időzített ismétlés (1, 3, 7, 21, 60 nap) ----------
-// Szimulációval választva: hibánál a szó 1 napra esik vissza; naponta legfeljebb 25 ismétlés; új szó csak ha kész a mai ismétlés.
-const SRS_LAD = [1, 3, 7, 21, 60], REV_CAP = 25, REV_SESSION = 10;
+// Szimulációval választva: hibánál a szó 1 napra esik vissza; naponta legfeljebb 35 ismétlés; új szó csak ha kész a mai ismétlés.
+const SRS_LAD = [1, 3, 7, 21, 60], REV_CAP = 35, REV_SESSION = 10;   // 35: szimuláció szerint így alig marad el az új szavak száma a korlátlantól
 const dayN = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
 const revLeft = () => Math.max(0, REV_CAP - (G().revToday || 0));
 function srsInit(rec){ if(rec.st == null){ rec.st = 0; rec.due = Date.now() - (rec.done || 0) > 20 * 3600000 ? dayN() : dayN() + 1; } }
@@ -431,12 +501,12 @@ function review(){
   const next = ()=>{
     if(!queue.length) return end();
     const x = queue[0];
-    ask({ l:x.l, idx:0, ty:'sent', head:esc(x.w), progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home, clean:true, maxExtra:gDistr(), onWeak:gWeak,
-      onDone: res=>{ queue.shift();
-        if(!again.has(x.w)){ n++; if(res.ok) okFirst++; g.revToday = (g.revToday || 0) + 1;
-          srsGrade(x.rec, res.ok); if(res.ok) delete x.rec.weak;
-          lvRecord(res.ok, x.rec.done && Date.now() - x.rec.done > 12*3600000 ? 2 : 1); save(); }   // másnapi ismétlés: kétszeres súly
-        if(!res.ok && !again.has(x.w)){ again.add(x.w); queue.push(x); } next(); } });
+    gCloze(x.w, x.rec, { item:x.it, progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home,
+      done: ok=>{ queue.shift();
+        if(!again.has(x.w)){ n++; if(ok) okFirst++; g.revToday = (g.revToday || 0) + 1;
+          srsGrade(x.rec, ok); if(ok) delete x.rec.weak;
+          lvRecord(ok, x.rec.done && Date.now() - x.rec.done > 12*3600000 ? 2 : 1); save(); }   // másnapi ismétlés: kétszeres súly
+        if(!ok && !again.has(x.w)){ again.add(x.w); queue.push(x); } next(); } });
   };
   const end = ()=>{
     g.revT = Date.now(); save();   // ismétlés: a könyvespolc nem porosodik
