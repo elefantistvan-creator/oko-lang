@@ -214,7 +214,26 @@ function pickJson(t){
   t = String(t).replace(/```(?:json)?/gi, '');
   const a = t.indexOf('{'), b = t.lastIndexOf('}');
   if(a < 0 || b <= a) return null;
-  try{ return JSON.parse(t.slice(a, b+1)); }catch(e){ return null; }
+  try{ return JSON.parse(t.slice(a, b+1)); }catch(e){ return salvageJson(t.slice(a)); }
+}
+// ha a válasz félbeszakadt vagy hibás: a teljes, épen maradt mondat-objektumokat és a fő mezőket menti ki
+function salvageJson(t){
+  const out = {}, f = k => { const m = t.match(new RegExp('"' + k + '"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"')); return m ? JSON.parse('"' + m[1] + '"') : null; };
+  out.meaning = f('meaning'); out.type = f('type'); out.plural = f('plural');
+  const cm = t.match(/"conj"\s*:\s*(\{[^{}]*\})/); if(cm){ try{ out.conj = JSON.parse(cm[1]); }catch(e){} }
+  const pm = t.match(/"preview"\s*:\s*(\{[^{}]*\})/); if(pm){ try{ out.preview = JSON.parse(pm[1]); }catch(e){} }
+  const si = t.indexOf('"sentences"'); if(si < 0) return null;
+  out.sentences = [];
+  let i = t.indexOf('[', si) + 1, depth = 0, start = -1, inStr = false;
+  for(; i > 0 && i < t.length; i++){
+    const c = t[i];
+    if(inStr){ if(c === '\\') i++; else if(c === '"') inStr = false; continue; }
+    if(c === '"') inStr = true;
+    else if(c === '{'){ if(depth++ === 0) start = i; }
+    else if(c === '}'){ if(--depth === 0 && start >= 0){ try{ out.sentences.push(JSON.parse(t.slice(start, i + 1))); }catch(e){} start = -1; } }
+    else if(c === ']' && depth === 0) break;
+  }
+  return out.sentences.length && out.meaning ? out : null;
 }
 async function genWord(w, sub, old, count){
   const sample = await claudeSample;
@@ -230,12 +249,14 @@ Write each German sentence FIRST, then translate exactly that sentence into natu
 ${old.length ? 'Do NOT repeat these: ' + old.join(' | ') : ''}
 ${pvw.length ? `Also give the basic ${LANG_NAME} meaning (1–3 words) of these words in "preview": <pv>${pvw.join(' | ')}</pv>.` : ''}
 Reply ONLY with one compact JSON object, no markdown, no explanation (the "hu" field holds the ${LANG_NAME} sentence):
-{"meaning":"...","type":"...","plural":null,${pvw.length ? '"preview":{"word":"meaning"},' : ''}"conj":{"ich":"...","du":"...","er":"...","wir":"...","ihr":"...","sie":"..."},"sentences":[{"de":"...","hu":"...","verb":["German words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong German words"],"alt":["the same sentence with another CORRECT German word order using exactly the same words (e.g. Hier ist mein Zimmer → Mein Zimmer ist hier); max 2; [] if none"],"gloss":{"every word of the German sentence exactly as written":"its meaning in ${LANG_NAME} in this sentence (1–3 words)"}}]}`;
+{"meaning":"...","type":"...","plural":null,${pvw.length ? '"preview":{"word":"meaning"},' : ''}"conj":{"ich":"...","du":"...","er":"...","wir":"...","ihr":"...","sie":"..."},"sentences":[{"de":"...","hu":"...","verb":["German words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong German words"],"alt":["the same sentence with another CORRECT German word order using exactly the same words (e.g. Hier ist mein Zimmer → Mein Zimmer ist hier); max 2; [] if none"],"gloss":{"each word of the German sentence exactly as written, EXCEPT articles, pronouns, sein/haben forms and prepositions":"its meaning in ${LANG_NAME} in this sentence (1–3 words)"}}]}
+Keep the JSON compact (no spaces, no line breaks).`;
   let j = null, why = 'parse';
   try{
     const r = await sample(prompt, { modelTier:'default', maxTokens:2000 });   // 5 mondat szójelentésekkel, változatokkal: 1500 tokenbe néha nem fért bele → félbeszakadt válasz, újrapróba
     j = pickJson(r && r.text);
     if(!j && r && r.truncated) why = 'truncated';
+    if(!j && r && r.text){ S.dbgRaw = String(r.text).slice(0, 4000); S.dbgAt = Date.now(); if(/…\s*$/.test(r.text)) why = 'truncated'; save(); }
   }catch(e){ throw e; }
   // ha nem jött használható válasz: egyszer újrapróbálja, kevesebb mondattal (rövidebb válasz)
   if(!j && !count){ return genWord(w, sub, old, 3); }
@@ -318,7 +339,9 @@ async function learnWord(w){
       if(gPre[w]) await gPre[w];
       if(!rec.items.length){ const r = await genWord(w, g.sub, []); gStore(rec, r); save(); }
     }
-    catch(e){ app.innerHTML = `<p style="color:var(--bad)">${gErr(e)}</p><p class="center"><button class="pri" id="bk">${T('Vissza')}</button></p>`; $('bk').onclick = home; return; }
+    catch(e){ app.innerHTML = `<p style="color:var(--bad)">${gErr(e)}</p><p class="center"><button class="pri" id="bk">${T('Vissza')}</button>${S.dbgRaw ? ` <button id="dbg">📋 ${T('Hiba részletei')}</button>` : ''}</p>`; $('bk').onclick = home;
+      if($('dbg')) $('dbg').onclick = ()=>{ try{ navigator.clipboard.writeText(S.dbgRaw); $('dbg').textContent = '✓ ' + T('Kimásolva – illeszd be nekem'); }catch(x){ app.insertAdjacentHTML('beforeend', `<pre style="white-space:pre-wrap;font-size:11px">${esc(S.dbgRaw)}</pre>`); } };
+      return; }
   }
   // bemutató kártya: szó, jelentés, ragozás, példa – hang csak a 🔊-ra
   const ex = rec.items[0];
