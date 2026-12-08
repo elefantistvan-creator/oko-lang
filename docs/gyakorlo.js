@@ -333,7 +333,9 @@ function runWord(w){
   if(DAILY() - g.newToday > 1) gPrefetch(g.queue.find(x=>x!==w));     // a következő szó készül, amíg ezt gyakorolod
   const tw = wKey(w).split(/\s+/), stems = tw.map(x=>x.replace(/(en|n|e)$/,'')).filter(x=>x.length >= 3);
   const alt = Object.values(rec.conj || {}).join(' ').split(/\s+/).concat(rec.pl ? wKey(rec.pl).split(/\s+/) : []).map(x=>lc(x));
-  const markSkip = t => { const k = wKey(t); return tw.includes(k) || alt.includes(k) || stems.some(st => k.startsWith(st)); };
+  // a tanult szó alakja: pontos egyezés, ragozott alak, vagy a tő + egy szokásos végződés (arbeit+e/est/et…) – de a „drei” nem zárja ki a „dreißig”-et
+  const ENDS = /^(e|n|en|er|es|em|s|st|est|t|et|te|ten|test|tet)$/;
+  const markSkip = t => { const k = wKey(t); return tw.includes(k) || alt.includes(k) || stems.some(st => k.startsWith(st) && (k === st || ENDS.test(k.slice(st.length)))); };
   const onMark = mw => {
     let key = mw.replace(/[.,!?;:]/g,''); const kk = wKey(key);
     if(!key || kk === wKey(w) || Object.keys(g.words).some(x=>wKey(x)===kk)) return false;
