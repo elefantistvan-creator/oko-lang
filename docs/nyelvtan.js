@@ -119,7 +119,7 @@ const NY = [
 ];
 // cimke-szótár a képlethez (@-os címkék)
 const NY_LBL = { ro:{ 'Ki?/Mi?':'Cine?/Ce?', 'többi':'restul', 'Kérdőszó':'Cuvânt interogativ', 'Ki?':'Cine?', 'Hol?':'Unde?', 'Hová?':'Încotro?', 'Kinek?':'Cui?', 'ha':'dacă', 'amikor (régen)':'când (în trecut)', '-e':'dacă' } };
-const nyL = () => LANG === 'ro' ? 'ro' : 'hu';
+const nyL = () => (LANG === 'ro' || LANG === 'en') ? LANG : 'hu';
 const nyLbl = s => (NY_LBL[nyL()] && NY_LBL[nyL()][s]) || s;
 const nySplit = r => { const p = r.split('|'); return { de:p[0], hu:p[1], ro:p[2], forms:(p[3]||'').split(',').filter(Boolean), extra:(p[4]||'').split(',').filter(Boolean) }; };
 
@@ -197,7 +197,7 @@ function homeN(){
 }
 function nyTopic(id){
   const tp = NY.find(x=>x.id===id), L = nyL(); if(!tp) return homeN();
-  const ex = tp.ex.map(nySplit);
+  const ex = tp.ex.map((r,i)=>Object.assign(nySplit(r), { en:(tp.exEn||[])[i] || nySplit(r).hu }));
   const n = (nyStats(30).find(x=>x[0]===id)||[0,0])[1];
   app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${T('{n}. szint', {n:tp.lv})}</span><span></span></div>
     <h2>${esc(tp.t[L])}</h2>
@@ -208,7 +208,7 @@ function nyTopic(id){
     <button class="pri kzgo" id="nyGo">${T('Próbáld ki – 5 mondat')}</button></div>`;
   $('bk').onclick = homeN;
   app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(ex[+b.dataset.say].de));
-  $('nyGo').onclick = ()=>nyRun(tp.pr.map(nySplit).map(s=>({ de:s.de, hu:s[L], forms:s.forms, extra:s.extra })), tp.t[L], ()=>nyTopic(id));
+  $('nyGo').onclick = ()=>nyRun(tp.pr.map((r,i)=>Object.assign(nySplit(r), { en:(tp.prEn||[])[i] || nySplit(r).hu })).map(s=>({ de:s.de, hu:s[L], forms:s.forms, extra:s.extra })), tp.t[L], ()=>nyTopic(id));
 }
 function nyOwnPractice(){
   const seen = new Set(), list = [];

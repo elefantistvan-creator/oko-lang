@@ -3,10 +3,10 @@
 // A nyelv: ?lang=xx az URL-ben → mentett választás → a telefon nyelve → magyar.
 'use strict';
 (function(){
-  const SUPPORTED = ['hu', 'ro'];
+  const SUPPORTED = ['hu', 'ro', 'en'];
   // a tanuló anyanyelvének neve (a Claude-nak szóló kérésekhez) és a hozzá tartozó beszédkód
-  const NAMES = { hu:'Hungarian', ro:'Romanian' };
-  const LOCALES = { hu:'hu-HU', ro:'ro-RO' };
+  const NAMES = { hu:'Hungarian', ro:'Romanian', en:'English' };
+  const LOCALES = { hu:'hu-HU', ro:'ro-RO', en:'en-GB' };
   let saved = null; try{ saved = localStorage.getItem('oko.lang'); }catch(e){}
   const q = new URLSearchParams(location.search).get('lang');
   const phone = (navigator.language || 'hu').slice(0, 2).toLowerCase();

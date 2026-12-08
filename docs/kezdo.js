@@ -5,56 +5,56 @@
 // A fő szkript (index.html) függvényeit használja: S, save, app, $, T, esc, say, home, LANG, Mascot.
 'use strict';
 
-const KZ_PRON = { hu:{ Ich:'én', Du:'te' }, ro:{ Ich:'eu', Du:'tu' } };
-const KZ_HOME = () => LANG === 'ro' ? 'aus Rumänien' : 'aus Ungarn';
+const KZ_PRON = { hu:{ Ich:'én', Du:'te' }, ro:{ Ich:'eu', Du:'tu' }, en:{ Ich:'I', Du:'you' } };
+const KZ_HOME = () => LANG === 'ro' ? 'aus Rumänien' : LANG === 'en' ? 'aus England' : 'aus Ungarn';
 // szavak jelentése a buborékhoz / szólistához
 const KZ_WM = {
-  Ich:{ hu:'én', ro:'eu' }, Du:{ hu:'te', ro:'tu' },
-  bin:{ hu:'vagyok', ro:'sunt' }, bist:{ hu:'vagy', ro:'ești' }, 'müde':{ hu:'fáradt', ro:'obosit' }, hier:{ hu:'itt', ro:'aici' },
-  'heiße':{ hu:'a nevem', ro:'mă numesc' }, 'heißt':{ hu:'a neved', ro:'te numești' },
-  komme:{ hu:'jövök', ro:'vin' }, kommst:{ hu:'jössz', ro:'vii' }, 'aus Ungarn':{ hu:'Magyarországról', ro:'din Ungaria' }, 'aus Rumänien':{ hu:'Romániából', ro:'din România' },
-  heute:{ hu:'ma', ro:'azi' }, morgen:{ hu:'holnap', ro:'mâine' },
-  habe:{ hu:'van nekem', ro:'am' }, hast:{ hu:'van neked', ro:'ai' }, Hunger:{ hu:'éhség', ro:'foame' }, Zeit:{ hu:'idő', ro:'timp' }, Pause:{ hu:'szünet', ro:'pauză' }
+  Ich:{ hu:'én', ro:'eu', en:'I' }, Du:{ hu:'te', ro:'tu', en:'you' },
+  bin:{ hu:'vagyok', ro:'sunt', en:'am' }, bist:{ hu:'vagy', ro:'ești', en:'are' }, 'müde':{ hu:'fáradt', ro:'obosit', en:'tired' }, hier:{ hu:'itt', ro:'aici', en:'here' },
+  'heiße':{ hu:'a nevem', ro:'mă numesc', en:'my name is' }, 'heißt':{ hu:'a neved', ro:'te numești', en:'your name is' },
+  komme:{ hu:'jövök', ro:'vin', en:'come' }, kommst:{ hu:'jössz', ro:'vii', en:'come (you)' }, 'aus Ungarn':{ hu:'Magyarországról', ro:'din Ungaria', en:'from Hungary' }, 'aus Rumänien':{ hu:'Romániából', ro:'din România', en:'from Romania' }, 'aus England':{ hu:'Angliából', ro:'din Anglia', en:'from England' },
+  heute:{ hu:'ma', ro:'azi', en:'today' }, morgen:{ hu:'holnap', ro:'mâine', en:'tomorrow' },
+  habe:{ hu:'van nekem', ro:'am', en:'have' }, hast:{ hu:'van neked', ro:'ai', en:'have (you)' }, Hunger:{ hu:'éhség', ro:'foame', en:'hunger' }, Zeit:{ hu:'idő', ro:'timp', en:'time' }, Pause:{ hu:'szünet', ro:'pauză', en:'break' }
 };
 // 4 legelső szó; szavanként 5 mondat ugyanarra a mintára: Ki? · IGE · többi
 const KZ = [
-  { id:'sein', show:'ich bin', m:{ hu:'vagyok', ro:'sunt' },
-    when:{ hu:'Ezzel mutatkozol be, és ezzel mondod, milyen vagy.', ro:'Cu asta te prezinți și spui cum ești.' },
+  { id:'sein', show:'ich bin', m:{ hu:'vagyok', ro:'sunt', en:'I am' },
+    when:{ hu:'Ezzel mutatkozol be, és ezzel mondod, milyen vagy.', ro:'Cu asta te prezinți și spui cum ești.', en:'You use this to introduce yourself and say how you are.' },
     forms:[['Ich','bin'],['Du','bist']],
-    s:[ ['Ich','bin','{N}', { hu:'{N} vagyok.', ro:'Sunt {N}.' }],
-        ['Ich','bin','müde', { hu:'Fáradt vagyok.', ro:'Sunt obosit.' }],
-        ['Du','bist','müde', { hu:'Fáradt vagy.', ro:'Ești obosit.' }],
-        ['Ich','bin','hier', { hu:'Itt vagyok.', ro:'Sunt aici.' }],
-        ['Du','bist','hier', { hu:'Itt vagy.', ro:'Ești aici.' }] ] },
-  { id:'heißen', show:'ich heiße', m:{ hu:'a nevem …', ro:'mă numesc …' },
-    when:{ hu:'Így mondod meg a neved.', ro:'Așa îți spui numele.' },
+    s:[ ['Ich','bin','{N}', { hu:'{N} vagyok.', ro:'Sunt {N}.', en:'I am {N}.' }],
+        ['Ich','bin','müde', { hu:'Fáradt vagyok.', ro:'Sunt obosit.', en:'I am tired.' }],
+        ['Du','bist','müde', { hu:'Fáradt vagy.', ro:'Ești obosit.', en:'You are tired.' }],
+        ['Ich','bin','hier', { hu:'Itt vagyok.', ro:'Sunt aici.', en:'I am here.' }],
+        ['Du','bist','hier', { hu:'Itt vagy.', ro:'Ești aici.', en:'You are here.' }] ] },
+  { id:'heißen', show:'ich heiße', m:{ hu:'a nevem …', ro:'mă numesc …', en:'my name is …' },
+    when:{ hu:'Így mondod meg a neved.', ro:'Așa îți spui numele.', en:'This is how you say your name.' },
     forms:[['Ich','heiße'],['Du','heißt']],
-    s:[ ['Ich','heiße','{N}', { hu:'A nevem {N}.', ro:'Mă numesc {N}.' }],
-        ['Du','heißt','Anna', { hu:'A neved Anna.', ro:'Te numești Anna.' }],
-        ['Du','heißt','Max', { hu:'A neved Max.', ro:'Te numești Max.' }],
-        ['Ich','heiße','{N}', { hu:'A nevem {N}.', ro:'Mă numesc {N}.' }],
-        ['Du','heißt','Tom', { hu:'A neved Tom.', ro:'Te numești Tom.' }] ] },
-  { id:'kommen', show:'ich komme', m:{ hu:'jövök', ro:'vin' },
-    when:{ hu:'Így mondod, honnan jössz, vagy hogy mikor érkezel.', ro:'Așa spui de unde vii sau când ajungi.' },
+    s:[ ['Ich','heiße','{N}', { hu:'A nevem {N}.', ro:'Mă numesc {N}.', en:'My name is {N}.' }],
+        ['Du','heißt','Anna', { hu:'A neved Anna.', ro:'Te numești Anna.', en:'Your name is Anna.' }],
+        ['Du','heißt','Max', { hu:'A neved Max.', ro:'Te numești Max.', en:'Your name is Max.' }],
+        ['Ich','heiße','{N}', { hu:'A nevem {N}.', ro:'Mă numesc {N}.', en:'My name is {N}.' }],
+        ['Du','heißt','Tom', { hu:'A neved Tom.', ro:'Te numești Tom.', en:'Your name is Tom.' }] ] },
+  { id:'kommen', show:'ich komme', m:{ hu:'jövök', ro:'vin', en:'I come' },
+    when:{ hu:'Így mondod, honnan jössz, vagy hogy mikor érkezel.', ro:'Așa spui de unde vii sau când ajungi.', en:'This is how you say where you come from or when you arrive.' },
     forms:[['Ich','komme'],['Du','kommst']],
-    s:[ ['Ich','komme','{HOME}', { hu:'{HOMEHU} jövök.', ro:'Vin {HOMERO}.' }],
-        ['Ich','komme','heute', { hu:'Ma jövök.', ro:'Vin azi.' }],
-        ['Du','kommst','heute', { hu:'Ma jössz.', ro:'Vii azi.' }],
-        ['Ich','komme','morgen', { hu:'Holnap jövök.', ro:'Vin mâine.' }],
-        ['Du','kommst','morgen', { hu:'Holnap jössz.', ro:'Vii mâine.' }] ] },
-  { id:'haben', show:'ich habe', m:{ hu:'van nekem', ro:'am' },
-    when:{ hu:'A németben éhséged és időd „van”: Ich habe Hunger = éhes vagyok.', ro:'În germană foamea și timpul le „ai”: Ich habe Hunger = mi-e foame.' },
+    s:[ ['Ich','komme','{HOME}', { hu:'{HOMEHU} jövök.', ro:'Vin {HOMERO}.', en:'I come {HOMEEN}.' }],
+        ['Ich','komme','heute', { hu:'Ma jövök.', ro:'Vin azi.', en:'I am coming today.' }],
+        ['Du','kommst','heute', { hu:'Ma jössz.', ro:'Vii azi.', en:'You are coming today.' }],
+        ['Ich','komme','morgen', { hu:'Holnap jövök.', ro:'Vin mâine.', en:'I am coming tomorrow.' }],
+        ['Du','kommst','morgen', { hu:'Holnap jössz.', ro:'Vii mâine.', en:'You are coming tomorrow.' }] ] },
+  { id:'haben', show:'ich habe', m:{ hu:'van nekem', ro:'am', en:'I have' },
+    when:{ hu:'A németben éhséged és időd „van”: Ich habe Hunger = éhes vagyok.', ro:'În germană foamea și timpul le „ai”: Ich habe Hunger = mi-e foame.', en:'In German you "have" hunger: Ich habe Hunger = I am hungry.' },
     forms:[['Ich','habe'],['Du','hast']],
-    s:[ ['Ich','habe','Hunger', { hu:'Éhes vagyok.', ro:'Mi-e foame.' }],
-        ['Du','hast','Hunger', { hu:'Éhes vagy.', ro:'Ți-e foame.' }],
-        ['Ich','habe','Zeit', { hu:'Van időm.', ro:'Am timp.' }],
-        ['Du','hast','Zeit', { hu:'Van időd.', ro:'Ai timp.' }],
-        ['Ich','habe','Pause', { hu:'Szünetem van.', ro:'Am pauză.' }] ] }
+    s:[ ['Ich','habe','Hunger', { hu:'Éhes vagyok.', ro:'Mi-e foame.', en:'I am hungry.' }],
+        ['Du','hast','Hunger', { hu:'Éhes vagy.', ro:'Ți-e foame.', en:'You are hungry.' }],
+        ['Ich','habe','Zeit', { hu:'Van időm.', ro:'Am timp.', en:'I have time.' }],
+        ['Du','hast','Zeit', { hu:'Van időd.', ro:'Ai timp.', en:'You have time.' }],
+        ['Ich','habe','Pause', { hu:'Szünetem van.', ro:'Am pauză.', en:'I have a break.' }] ] }
 ];
 const KZ_STEPS = [1, 3, 7, 21];                          // ismétlés: ennyi nap múlva jön vissza egy szó
 const DAY = 86400000;
 const kzToday = () => { const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
-const kzL = () => (LANG === 'ro' ? 'ro' : 'hu');
+const kzL = () => (LANG === 'ro' || LANG === 'en' ? LANG : 'hu');
 
 function K(){
   if(!S.k) S.k = { w:{}, ex:{}, day:kzToday(), newToday:0, revToday:0 };
@@ -75,7 +75,7 @@ const kzTabs = show => {};   // a fülsor helyett menüoldal van (index.html: ho
 function kzSent(s){
   const name = (S.profile && S.profile.name) || 'Anna', home = KZ_HOME();
   const fill = x => x.replace('{N}', name).replace('{HOME}', home);
-  const nat = s[3][kzL()].replace('{N}', name).replace('{HOMEHU}', LANG === 'ro' ? 'Romániából' : 'Magyarországról').replace('{HOMERO}', LANG === 'ro' ? 'din România' : 'din Ungaria');
+  const nat = s[3][kzL()].replace('{N}', name).replace('{HOMEHU}', LANG === 'ro' ? 'Romániából' : 'Magyarországról').replace('{HOMERO}', LANG === 'ro' ? 'din România' : 'din Ungaria').replace('{HOMEEN}', 'from England');
   return { p:[fill(s[0]), fill(s[1]), fill(s[2])], nat };
 }
 const kzMeaning = w => KZ_WM[w] ? KZ_WM[w][kzL()] : null;

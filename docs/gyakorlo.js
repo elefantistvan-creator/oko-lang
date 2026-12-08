@@ -92,8 +92,8 @@ function lvRecord(ok, weight){
 }
 
 // ---------- első belépés ----------
-const FLAGS = { hu:['#CE2939','#ffffff','#477050'], ro:['#002B7F','#FCD116','#CE1126'], de:['#1a1a1a','#DD0000','#FFCE00'] };
-const LNAME = { hu:'Magyar', ro:'Română' };
+const FLAGS = { hu:['#CE2939','#ffffff','#477050'], ro:['#002B7F','#FCD116','#CE1126'], en:['#012169','#ffffff','#C8102E'], de:['#1a1a1a','#DD0000','#FFCE00'] };
+const LNAME = { hu:'Magyar', ro:'Română', en:'English' };
 function onbBg(){
   const a = FLAGS[LANG] || FLAGS.hu, b = FLAGS.de;
   return `<div class="onbg" aria-hidden="true"><i style="background:linear-gradient(${a[0]} 0 33%,${a[1]} 33% 66%,${a[2]} 66%)"></i><i style="background:linear-gradient(${b[0]} 0 33%,${b[1]} 33% 66%,${b[2]} 66%)"></i></div>`;
@@ -158,12 +158,12 @@ const FM_TEXTS = [
 const FM_NAMES = { Anna:1, Wien:1, 'Österreich':1 };
 const FM_FAKES = { Plemmer:1, Strolpe:1, Strufen:1 };              // kitalált szavak: aki „ismeri”, túlbecsüli magát
 const FM_CHK = {
-  wohne:{ hu:'lakom', ro:'locuiesc' }, trinke:{ hu:'iszom', ro:'beau' }, nett:{ hu:'kedves', ro:'drăguță' }, Abend:{ hu:'este', ro:'seară' }, Zeit:{ hu:'idő', ro:'timp' },
-  krank:{ hu:'beteg', ro:'bolnav' }, aufstehen:{ hu:'felkelni', ro:'a se trezi' }, 'aufgeräumt':{ hu:'rendet rakott', ro:'a făcut ordine' }, gekocht:{ hu:'főzött', ro:'a gătit' }, spazieren:{ hu:'sétálni', ro:'a se plimba' },
-  'verständigen':{ hu:'megértetni magát', ro:'a se face înțeles' }, besuchen:{ hu:'járni (pl. tanfolyamra)', ro:'a frecventa' }, Besprechung:{ hu:'megbeszélés', ro:'ședință' }, gelten:{ hu:'érvényes lenni', ro:'a fi valabil' }, 'äußern':{ hu:'kifejezni', ro:'a exprima' },
-  zunehmend:{ hu:'egyre inkább', ro:'din ce în ce mai mult' }, Gemeinde:{ hu:'önkormányzat', ro:'primăria' }, 'Maßnahmen':{ hu:'intézkedések', ro:'măsuri' }, klagen:{ hu:'panaszkodnak', ro:'se plâng' }, deutlich:{ hu:'jelentősen', ro:'semnificativ' }, Wohnraum:{ hu:'lakóhely', ro:'spațiu locativ' },
-  'erwägt':{ hu:'fontolgatja', ro:'ia în considerare' }, 'Geschäftsführung':{ hu:'ügyvezetés', ro:'conducerea firmei' }, genehmigt:{ hu:'jóváhagyva', ro:'aprobat' }, umsetzen:{ hu:'megvalósítani', ro:'a pune în practică' },
-  'bemängeln':{ hu:'kifogásolják', ro:'critică' }, Auswirkungen:{ hu:'hatások', ro:'efecte' }, unzureichend:{ hu:'elégtelenül', ro:'insuficient' }
+  wohne:{ hu:'lakom', ro:'locuiesc', en:'I live' }, trinke:{ hu:'iszom', ro:'beau', en:'I drink' }, nett:{ hu:'kedves', ro:'drăguță', en:'nice, kind' }, Abend:{ hu:'este', ro:'seară', en:'evening' }, Zeit:{ hu:'idő', ro:'timp', en:'time' },
+  krank:{ hu:'beteg', ro:'bolnav', en:'ill, sick' }, aufstehen:{ hu:'felkelni', ro:'a se trezi', en:'to get up' }, 'aufgeräumt':{ hu:'rendet rakott', ro:'a făcut ordine', en:'tidied up' }, gekocht:{ hu:'főzött', ro:'a gătit', en:'cooked' }, spazieren:{ hu:'sétálni', ro:'a se plimba', en:'to walk, stroll' },
+  'verständigen':{ hu:'megértetni magát', ro:'a se face înțeles', en:'to make oneself understood' }, besuchen:{ hu:'járni (pl. tanfolyamra)', ro:'a frecventa', en:'to attend, visit' }, Besprechung:{ hu:'megbeszélés', ro:'ședință', en:'meeting' }, gelten:{ hu:'érvényes lenni', ro:'a fi valabil', en:'to apply, be valid' }, 'äußern':{ hu:'kifejezni', ro:'a exprima', en:'to express' },
+  zunehmend:{ hu:'egyre inkább', ro:'din ce în ce mai mult', en:'increasingly' }, Gemeinde:{ hu:'önkormányzat', ro:'primăria', en:'local council' }, 'Maßnahmen':{ hu:'intézkedések', ro:'măsuri', en:'measures' }, klagen:{ hu:'panaszkodnak', ro:'se plâng', en:'complain' }, deutlich:{ hu:'jelentősen', ro:'semnificativ', en:'clearly, considerably' }, Wohnraum:{ hu:'lakóhely', ro:'spațiu locativ', en:'housing' },
+  'erwägt':{ hu:'fontolgatja', ro:'ia în considerare', en:'is considering' }, 'Geschäftsführung':{ hu:'ügyvezetés', ro:'conducerea firmei', en:'management' }, genehmigt:{ hu:'jóváhagyva', ro:'aprobat', en:'approved' }, umsetzen:{ hu:'megvalósítani', ro:'a pune în practică', en:'to implement' },
+  'bemängeln':{ hu:'kifogásolják', ro:'critică', en:'criticise' }, Auswirkungen:{ hu:'hatások', ro:'efecte', en:'effects' }, unzureichend:{ hu:'elégtelenül', ro:'insuficient', en:'insufficiently' }
 };
 // küszöbök szövegenként: [ismeretlen arány ≥, végső szint]; ha egyik sem teljesül, jön a következő szöveg
 // (szimulációval hangolva: tools/szintfelmeres-szimulacio.js; a 3. szöveg 27%-a = 3. szint az élő tesztből)
@@ -176,7 +176,7 @@ const FM_TH = [
 ];
 const fmClean = w => w.replace(/[.,!?;:]/g, '');
 function felmeres(P, done){
-  const F = P.fm, L = LANG === 'ro' ? 'ro' : 'hu';
+  const F = P.fm, L = (LANG === 'ro' || LANG === 'en') ? LANG : 'hu';
   const finish = lv => {
     // ellenőrzés: kitalált szó + 2 gyors kérdés az ismertnek jelölt szavakból
     let pen = F.fakes || 0;
@@ -352,12 +352,12 @@ function gPrefetch(w){
   }).catch(()=>{}).finally(()=>{ delete gPre[w]; });
 }
 // ragozás a bemutató kártyán: a szinthez illő személyek (0–3: ich, du · 4–5: + er, wir · 6-tól mind)
-const G_PRON = { hu:{ ich:'én', du:'te', er:'ő', wir:'mi', ihr:'ti', sie:'ők / Ön' }, ro:{ ich:'eu', du:'tu', er:'el / ea', wir:'noi', ihr:'voi', sie:'ei / dvs.' } };
+const G_PRON = { hu:{ ich:'én', du:'te', er:'ő', wir:'mi', ihr:'ti', sie:'ők / Ön' }, ro:{ ich:'eu', du:'tu', er:'el / ea', wir:'noi', ihr:'voi', sie:'ei / dvs.' }, en:{ ich:'I', du:'you', er:'he / she / it', wir:'we', ihr:'you (pl.)', sie:'they / you (polite)' } };
 function gConjRows(conj){
   if(!conj) return '';
   const lv = S.profile && S.profile.level != null ? S.profile.level : 3;
   const keys = lv <= 3 ? ['ich','du'] : lv <= 5 ? ['ich','du','er','wir'] : ['ich','du','er','wir','ihr','sie'];
-  const L = LANG === 'ro' ? 'ro' : 'hu', label = { er:'er/sie/es', sie:'sie/Sie' };
+  const L = (LANG === 'ro' || LANG === 'en') ? LANG : 'hu', label = { er:'er/sie/es', sie:'sie/Sie' };
   const rows = keys.filter(k=>conj[k]).map(k=>`<tr><td>${esc(G_PRON[L][k])}</td><td><b>${esc(label[k]||k)} ${esc(String(conj[k]))}</b></td></tr>`).join('');
   return rows ? `<table class="kzt">${rows}</table>` : '';
 }

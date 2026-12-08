@@ -239,14 +239,18 @@ main{padding-top:8px}
 <main id="app"></main>
 <script src="i18n.js"></script>
 <script src="i18n.ro.js"></script>
+<script src="i18n.en.js"></script>
 <script src="lessons.js"></script>
 <script src="lessons.ro.js"></script>
+<script src="lessons.en.js"></script>
 <script src="reader.js"></script>
 <script src="reader.ro.js"></script>
+<script src="reader.en.js"></script>
 <script src="adapt.js"></script>
 <script src="mascot.js"></script>
 <script src="words.js"></script>
 <script src="nyelvtan.js"></script>
+<script src="nyelvtan.en.js"></script>
 <script src="szotar.js"></script>
 <script src="gyakorlo.js"></script>
 <script src="kezdo.js"></script>
@@ -1151,7 +1155,7 @@ async function tPractice(t){
 
 function settings(){
   app.innerHTML = `<h2>${T('Beállítások')}</h2><div class="set">
-    <p>🌐 ${T('Nyelv')}: ${LANGS.map(l=>`<button data-lang="${l}" class="${l===LANG?'pri':''}">${{hu:'Magyar',ro:'Română'}[l]}</button>`).join(' ')}</p>
+    <p>🌐 ${T('Nyelv')}: ${LANGS.map(l=>`<button data-lang="${l}" class="${l===LANG?'pri':''}">${{hu:'Magyar',ro:'Română',en:'English'}[l]}</button>`).join(' ')}</p>
     <label><input type="checkbox" id="prem" ${S.premium?'checked':''}> ⭐ ${T('Prémium mód (teszt)')}</label>
     ${NATIVE && NATIVE.claudeInfo ? (()=>{ let i={}; try{ i=JSON.parse(NATIVE.claudeInfo()); }catch(e){} const usd = v => (typeof v==='number' ? (v < 0.01 && v > 0 ? v.toFixed(4) : v.toFixed(2)) : '–') + ' $';
       return `<p>🔑 ${T('Claude kulcs')}: <b>${i.has ? T('beállítva') : T('nincs')}</b>${i.has?` · ${T('ma {n} / {m} hívás', {n:i.used, m:i.max})}`:''} <button id="keyBtn">${i.has ? T('Csere') : T('Megadás')}</button></p>`
