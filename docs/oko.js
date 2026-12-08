@@ -36,27 +36,51 @@ const OKO_POS = {
 const okoS = () => { const o = S.oko || (S.oko = { seen:{} }); if(o.day !== today()){ o.day = today(); o.td = {}; } return o; };
 let okoQ = [], okoEl = null, okoT = 0, okoScanT = 0;
 
-// buborék a képernyő alján, benne egy kis Oko – így semmit nem takar ki, és nem tolja el a gombokat
-function okoShow(text, mood){
-  okoHide();
+// Oko, aki a képernyőn van, balra húzódik, és mellette, jobbra jelenik meg a szövegfelhő.
+// Első találkozás: ott marad, amíg rá nem koppintasz. A többi magától eltűnik (és koppintásra is).
+// Ha a képernyőn nincs Oko (pl. párosító), a felhő alul jelenik meg egy kis Okóval.
+function okoShow(text, mood, stay){
+  okoHide(true);
   const host = [...app.querySelectorAll('#qm, .mslot')].find(e => e.offsetParent !== null);
-  const el = document.createElement('div'); el.className = 'okob';
-  el.innerHTML = `<span class="mslot" data-size="30" data-mood="${mood || 'nod'}"></span><span class="okot">${text}</span>`;
-  document.body.appendChild(el);
-  const ms = el.querySelector('.mslot'); ms.dataset.on = 1; try{ Mascot(ms, { size:30, style:'line' }).react(mood || 'nod', 2400); }catch(e){}
+  const el = document.createElement('div');
+  if(host){
+    const row = host.parentElement, h = row.offsetHeight;
+    el.className = 'okoc'; el.innerHTML = `<span class="okot">${text}</span>`;
+    const old = row.classList.contains('masc') ? row.querySelector(':scope > span:not(.mslot)') : null;
+    if(old) old.style.display = 'none';
+    row.classList.add('okorow'); host.after(el);
+    el._row = row; el._old = old; el._h = h;
+    if(host._m) host._m.react(mood || 'nod', 2400);
+  } else {
+    el.className = 'okob';
+    el.innerHTML = `<span class="mslot" data-size="30" data-mood="${mood || 'nod'}"></span><span class="okot">${text}</span>`;
+    document.body.appendChild(el);
+    const ms = el.querySelector('.mslot'); ms.dataset.on = 1; try{ Mascot(ms, { size:30, style:'line' }).react(mood || 'nod', 2400); }catch(e){}
+  }
+  if(stay) el.classList.add('stay');
   el.onclick = e => { e.stopPropagation(); const a = el._act; okoHide(); if(a) a(); };
-  if(host && host._m) host._m.react(mood || 'nod', 2400);
   okoEl = el;
-  clearTimeout(okoT); okoT = setTimeout(okoHide, Math.max(4500, Math.min(9000, text.length * 75)));
+  clearTimeout(okoT); if(!stay) okoT = setTimeout(okoHide, Math.max(5000, Math.min(10000, text.length * 85)));
   return el;
 }
-function okoHide(){ clearTimeout(okoT); if(okoEl){ okoEl.remove(); okoEl = null; setTimeout(okoNext, 600); } }
+function okoHide(quiet){
+  clearTimeout(okoT);
+  if(!okoEl) return;
+  const el = okoEl; okoEl = null;
+  if(el._row && el._row.isConnected){
+    // a sor magassága marad, hogy alatta semmi ne ugorjon fel (pl. kirakás közben)
+    const nh = el._row.offsetHeight; el.remove(); el._row.classList.remove('okorow');
+    if(el._old) el._old.style.display = '';
+    if(nh > el._h) el._row.style.minHeight = nh + 'px';
+  } else el.remove();
+  if(quiet !== true) setTimeout(okoNext, 600);
+}
 const okoTyping = () => { const a = document.activeElement; return a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== 'checkbox' && !!a.value; };   // gépel: van már beírt betű
 function okoNext(){
   if(okoEl || !okoQ.length || okoTyping()) return;
   const x = okoQ.shift();
   if(x.sel && !app.querySelector(x.sel)) return okoNext();   // már nincs ott, amire vonatkozott
-  okoShow(T(x.text), x.mood);
+  okoShow(T(x.text), x.mood, true);   // első találkozás: koppintásig marad
 }
 // általános megszólalás: kind = first | info | pos | hint
 function okoSay(key, text, kind, o){
@@ -80,7 +104,7 @@ function okoScan(){
 }
 function okoLater(k){ const s = okoS(); s.pend = k; save(); }
 new MutationObserver(ms => {
-  if(ms.some(m => m.target === app)) { if(okoEl) okoHide(); }      // új képernyő: a régi buborék eltűnik
+  if(ms.some(m => m.target === app)) { if(okoEl) okoHide(true); setTimeout(okoNext, 600); }      // új képernyő: a régi felhő eltűnik
   clearTimeout(okoScanT); okoScanT = setTimeout(okoScan, 450);
 }).observe(app, { childList:true, subtree:true });
 
