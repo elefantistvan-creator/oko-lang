@@ -86,7 +86,7 @@ function onboard(){
   document.querySelector('.tabs').style.display = 'none';
   const done = ()=>{ document.querySelector('.tabs').style.display = ''; delete S.onb; save(); S.tab = 'g'; home(); };
   if(P.step === 1){
-    app.innerHTML = onbBg() + `<div class="onb"><div class="big"><span class="mslot" data-size="96" data-mood="wave"></span></div>
+    app.innerHTML = onbBg() + `<div class="onb"><img src="logo.svg" alt="Okoling" class="onblogo"><div class="big"><span class="mslot" data-size="96" data-mood="wave"></span></div>
       <h2 class="center">${T('Szia! Én Oko vagyok.')}</h2><p class="center">${T('Hogy szólíthatlak?')}</p>
       <input id="oName" class="inp" maxlength="20" autocomplete="off" placeholder="${T('a neved')}" value="${esc(P.name||'')}">
       <div class="row" style="margin-top:12px"><button class="pri" id="oGo" disabled>${T('Tovább')}</button></div></div>`;
