@@ -43,7 +43,7 @@ const D_SMALL = {
 };
 const D_SMALL_EN = {"der": "the (masculine)", "die": "the (feminine, plural)", "das": "the (neuter); this, that", "den": "the (object, masculine)", "dem": "the (to/with …)", "des": "of the", "ein": "a, an", "eine": "a, an", "einen": "a, an (object)", "einem": "a, an (to/with …)", "einer": "a, an (to/with …, feminine); one", "kein": "no, not a", "keine": "no, not any", "keinen": "no, not a (object)", "ich": "I", "du": "you", "er": "he", "sie": "she; they; you (polite)", "es": "it", "wir": "we", "ihr": "you (plural); to her; her", "mich": "me", "dich": "you (object)", "mir": "to me", "dir": "to you", "ihm": "to him", "ihn": "him", "uns": "us, to us", "euch": "you, to you (plural)", "sich": "oneself, themselves", "mein": "my", "meine": "my", "dein": "your", "deine": "your", "sein": "to be; his", "seine": "his", "unser": "our", "euer": "your (plural)", "bin": "am", "bist": "are (du)", "ist": "is", "sind": "are", "seid": "are (ihr)", "war": "was", "waren": "were", "habe": "have", "hast": "have (du)", "hat": "has", "haben": "have; to have", "hatte": "had", "wird": "will be, becomes", "werden": "will be; to become", "kann": "can", "muss": "must, has to", "will": "wants", "und": "and", "oder": "or", "aber": "but", "denn": "because; then", "weil": "because", "dass": "that", "wenn": "if, when", "als": "when; than", "ob": "whether", "sondern": "but (rather)", "nicht": "not", "ja": "yes; after all", "nein": "no", "auch": "also, too", "noch": "still, yet", "schon": "already", "nur": "only", "sehr": "very", "so": "so, like this", "dann": "then", "hier": "here", "da": "there, here; since", "dort": "there", "jetzt": "now", "heute": "today", "morgen": "tomorrow; morning", "gestern": "yesterday", "immer": "always", "gern": "gladly, like to", "gerne": "gladly, like to", "viel": "a lot, much", "mal": "once; times", "in": "in; into", "im": "in the (in dem)", "ins": "into the (in das)", "an": "on, at; to", "am": "on the, at the (an dem); on (a day)", "auf": "on, onto", "aus": "from, out of", "bei": "at, near, with", "mit": "with", "nach": "after; to (town, home)", "von": "from; of, about", "vom": "from the (von dem)", "zu": "to; too", "zum": "to the (zu dem)", "zur": "to the (zu der)", "für": "for", "um": "around; at (time)", "über": "over; about", "unter": "under", "vor": "before, in front of", "hinter": "behind", "neben": "next to", "ohne": "without", "bis": "until", "seit": "since, for", "wer": "who", "was": "what", "wo": "where", "wann": "when", "wie": "how; like", "warum": "why", "woher": "where from", "wohin": "where to", "man": "one, you (in general)", "alles": "everything", "nichts": "nothing", "etwas": "something"};   // angolul beszélőknek
 
-const dSmall = k => { const e = D_SMALL[k]; if(!e) return ''; return LANG === 'en' ? (D_SMALL_EN[k] || e[0]) : e[LANG === 'ro' ? 1 : 0]; };
+const dSmall = k => { const e = D_SMALL[k]; if(!e) return ''; return LANG === 'hu' ? e[0] : LANG === 'ro' ? e[1] : (D_SMALL_EN[k] || e[0]); };
 
 // ---------- szólisták ----------
 function dLearned(){   // ténylegesen megtanult szavak, tanulási sorrendben (a kezdő rész szavaival)
@@ -83,7 +83,7 @@ function dList(which){
   app.classList.remove('clean');
   S.dSort = S.dSort || 'learn';
   const base = which === 'learn' ? dAll().filter(x=>x.tag==='b') : dAll();
-  const list = S.dSort === 'abc' ? base.slice().sort((a,b)=>wKey(a.de).localeCompare(wKey(b.de), 'de')) : base;
+  const list = S.dSort === 'abc' ? base.slice().sort((a,b)=>wKey(a.de).localeCompare(wKey(b.de), TGT)) : base;
   app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${which === 'learn' ? T('Tanult szavaim') : T('Összes szó')}</span><span></span></div>
     <div class="dsort"><span class="mut">${T('{n} szó', {n:base.length})}</span>
       <span><button class="${S.dSort==='learn'?'on':''}" data-s="learn">${T('Tanulási sorrend')}</button><button class="${S.dSort==='abc'?'on':''}" data-s="abc">${T('ABC')}</button></span></div>
@@ -172,9 +172,9 @@ async function dMakeText(i, done){
   try{
     const sample = await claudeSample; if(!sample) throw { code:'unavailable' };
     const words = dLearned().slice(0, i*20 + 20).map(x=>x.de), n = 5 + i, sub = (S.g && S.g.sub) || 0;
-    const prompt = `Write a short, simple, coherent German text (an everyday scene or a tiny story) of exactly ${n} sentences for a learner whose native language is ${LANG_NAME}.
-Use ONLY these German words the learner knows (any grammatical form is fine): <words>${words.join(', ')}</words>, plus basic function words (articles, pronouns, prepositions, numbers, und, aber, nicht, ja, nein, sein, haben). Use as many of the listed words as fit naturally, mixing older and newer ones. ${lvPrompt(sub, n).replace(/Every sentence[^.]*\./,'')} Keep every sentence short.
-Write the German first, then a faithful ${LANG_NAME} translation of each sentence.
+    const prompt = `Write a short, simple, coherent ${TGT_NAME} text (an everyday scene or a tiny story) of exactly ${n} sentences for a learner whose native language is ${LANG_NAME}.
+Use ONLY these ${TGT_NAME} words the learner knows (any grammatical form is fine): <words>${words.join(', ')}</words>, plus basic function words (articles, pronouns, prepositions, numbers, and, but, not, yes, no, to be, to have). Use as many of the listed words as fit naturally, mixing older and newer ones. ${lvPrompt(sub, n).replace(/Every sentence[^.]*\./,'')} Keep every sentence short.
+Write the ${TGT_NAME} first, then a faithful ${LANG_NAME} translation of each sentence.
 Reply ONLY with compact JSON: {"de":["sentence 1", ...],"tr":["translation 1", ...]}`;
     const r = await sample(prompt, { modelTier:'default' }); const j = pickJson(r && r.text);
     if(!j || !Array.isArray(j.de) || !j.de.length) throw { code:'parse' };
@@ -214,7 +214,7 @@ function homeMenu(){
   const name = S.profile ? esc(S.profile.name) : '';
   app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="wave"></span><span id="mHi">${T('Szia, {n}!', {n:name})}</span></div>
     <button class="pri kzgo mgo" id="mGo">${T('Folytatás')}</button>
-    <div class="mgrid">${MENU.map(([k,ic,lb])=>`<button class="mtile${!S.premium && PREMIUM_TABS[k] ? ' prem' : ''}" data-k="${k}"><span class="mic">${ic}</span><span>${T(lb)}</span></button>`).join('')}</div>`;
+    <div class="mgrid">${MENU.filter(([k])=>IS_DE || !'nrm'.includes(k)).map(([k,ic,lb])=>`<button class="mtile${!S.premium && PREMIUM_TABS[k] ? ' prem' : ''}" data-k="${k}"><span class="mic">${ic}</span><span>${T(lb)}</span></button>`).join('')}</div>`;
   $('mGo').onclick = menuGo;
   if(typeof okoVisit === 'function') okoVisit();
   try{ const t = okoMenuLine(name); if(t) $('mHi').innerHTML = t; }catch(e){}   // Oko egy mondata rólad, belépésenként más

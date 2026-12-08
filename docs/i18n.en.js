@@ -449,5 +449,16 @@ I18N.en = {
 "Füzet":"Notebook",
 "Még 10 szó, és a füzetből könyv lesz, saját szöveggel.":"10 more words and the notebook becomes a book, with its own text.",
 "Megnézem":"Have a look",
-"A füzetből könyv lett!":"The notebook has become a book!"
+"A füzetből könyv lett!":"The notebook has become a book!",
+"Az anyanyelved:":"Your native language:",
+"Ezt tanulnád:":"You want to learn:",
+"Mennyire megy most ez a nyelv: {l}?":"How good is your {l} right now?",
+"Ezt tanulod":"You are learning",
+"Minden tanult nyelvnek saját haladása van – váltáskor semmi nem vész el.":"Every language you learn has its own progress – nothing is lost when you switch.",
+"ehhez a nyelvhez nincs hang a telefonon":"no voice for this language on the phone",
+"hangok a telefonon":"voices on the phone",
+"Jelen idő":"Present tense",
+"Múlt idő":"Past tense",
+"Jövő idő":"Future tense",
+"igék a tanult nyelven":"verbs in the language you learn",
 };

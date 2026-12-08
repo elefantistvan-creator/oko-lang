@@ -335,5 +335,16 @@ I18N.ro = {
 "Füzet":"Caiet",
 "Még 10 szó, és a füzetből könyv lesz, saját szöveggel.":"Încă 10 cuvinte și caietul devine carte, cu propriul text.",
 "Megnézem":"Mă uit",
-"A füzetből könyv lett!":"Caietul a devenit carte!"
+"A füzetből könyv lett!":"Caietul a devenit carte!",
+"Az anyanyelved:":"Limba ta maternă:",
+"Ezt tanulnád:":"Vrei să înveți:",
+"Mennyire megy most ez a nyelv: {l}?":"Cât de bine știi acum {l}?",
+"Ezt tanulod":"Înveți",
+"Minden tanult nyelvnek saját haladása van – váltáskor semmi nem vész el.":"Fiecare limbă învățată are progresul ei – la schimbare nu se pierde nimic.",
+"ehhez a nyelvhez nincs hang a telefonon":"nu există voce pentru această limbă pe telefon",
+"hangok a telefonon":"voci pe telefon",
+"Jelen idő":"Prezent",
+"Múlt idő":"Trecut",
+"Jövő idő":"Viitor",
+"igék a tanult nyelven":"verbe în limba pe care o înveți",
 };

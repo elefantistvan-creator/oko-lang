@@ -42,7 +42,7 @@
     s:['The crate is in the storeroom.','Where are the glasses?','The glasses are (standing) on the shelf.','The knife is (lying) in the drawer.','The pot is (standing) on the stove.',
        'The key is (lying) on the table.','The cook is in the cellar.','The boss is in the office.','Where are the potatoes?','The sacks are (lying) in the cellar.']}
   };
-  if(window.LANG !== 'en' || !window.LESSONS) return;
+  if(window.LANG === 'hu' || window.LANG === 'ro' || !window.LESSONS) return;   // a többi anyanyelv (uk, ar, es, it, fr) egyelőre az angolt kapja
   LESSONS.forEach(l=>{
     const r = EN[l.id]; if(!r) return;
     l.hu = r.hu; l.tip = r.tip;

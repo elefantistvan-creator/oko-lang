@@ -119,7 +119,7 @@ const NY = [
 ];
 // cimke-szótár a képlethez (@-os címkék)
 const NY_LBL = { ro:{ 'Ki?/Mi?':'Cine?/Ce?', 'többi':'restul', 'Kérdőszó':'Cuvânt interogativ', 'Ki?':'Cine?', 'Hol?':'Unde?', 'Hová?':'Încotro?', 'Kinek?':'Cui?', 'ha':'dacă', 'amikor (régen)':'când (în trecut)', '-e':'dacă' } };
-const nyL = () => (LANG === 'ro' || LANG === 'en') ? LANG : 'hu';
+const nyL = () => (LANG === 'hu' || LANG === 'ro') ? LANG : 'en';
 const nyLbl = s => (NY_LBL[nyL()] && NY_LBL[nyL()][s]) || s;
 const nySplit = r => { const p = r.split('|'); return { de:p[0], hu:p[1], ro:p[2], forms:(p[3]||'').split(',').filter(Boolean), extra:(p[4]||'').split(',').filter(Boolean) }; };
 
@@ -165,6 +165,7 @@ function nyDiag(picked, de, forms){
 }
 // rögzítés: hibatémák és a hibás mondat (a „Saját hibáim” ezt hozza vissza)
 function nyRecord(picked, de, hu, l){
+  if(!IS_DE) return;   // a hibatémák német nyelvtani szabályok
   const top = nyDiag(picked, de, l.forms);
   if(!top.length) return;
   S.nyErr = (S.nyErr || []).concat([{ t:Date.now(), top, de, hu, forms:l.forms||[], extra:l.extra||[] }]).slice(-80);

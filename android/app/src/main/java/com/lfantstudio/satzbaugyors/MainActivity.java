@@ -52,7 +52,7 @@ public class MainActivity extends Activity {
         tts = new TextToSpeech(this, st -> {
             ttsOk = (st == TextToSpeech.SUCCESS);
             if (ttsOk) {
-                tts.setLanguage(Locale.GERMAN);
+                tts.setLanguage(Locale.forLanguageTag(getSharedPreferences("sg", MODE_PRIVATE).getString("tts", "de-DE")));
                 tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override public void onStart(String id) {}
                     @Override public void onDone(String id) { if (id.startsWith("last:")) finishSeq(true); }
@@ -156,6 +156,11 @@ public class MainActivity extends Activity {
 
         /** A weboldal nyelvválasztása: a Gyors fordító is ezt a nyelvet használja. */
         @JavascriptInterface public void setLang(String code) { Lang.set(MainActivity.this, code); }
+        /** A tanult nyelv felolvasója (pl. "de-DE", "en-GB", "es-ES"); a weboldal a nyelvválasztáskor szól. */
+        @JavascriptInterface public void setTtsLang(String tag) {
+            getSharedPreferences("sg", MODE_PRIVATE).edit().putString("tts", tag).apply();
+            runOnUiThread(() -> { if (tts != null) tts.setLanguage(Locale.forLanguageTag(tag)); });
+        }
 
         @JavascriptInterface public void openQuick() {
             runOnUiThread(() -> startActivity(new Intent(MainActivity.this, QuickActivity.class)));

@@ -129,7 +129,7 @@ new MutationObserver(ms => {
 
 // a szóhoz kötött tudnivaló (a kártya adataiból, csak ahol tényleg van mit mondani)
 function okoInfo(w, rec){
-  const s = okoS(); if(s.seen['i_' + w]) return;
+  const s = okoS(); if(!IS_DE || s.seen['i_' + w]) return;   // a tudnivalók német szabályok
   const bare = x => String(x || '').replace(/^(der|die|das)\s+/i, '').trim(), um = x => (x.match(/[äöü]/gi) || []).length;
   let msg = null, v = {};
   if(rec.type === 'noun'){

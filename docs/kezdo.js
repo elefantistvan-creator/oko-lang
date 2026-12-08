@@ -6,7 +6,8 @@
 'use strict';
 
 const KZ_PRON = { hu:{ Ich:'én', Du:'te' }, ro:{ Ich:'eu', Du:'tu' }, en:{ Ich:'I', Du:'you' } };
-const KZ_HOME = () => LANG === 'ro' ? 'aus Rumänien' : LANG === 'en' ? 'aus England' : 'aus Ungarn';
+const KZ_FROM = { hu:['aus Ungarn','from Hungary'], ro:['aus Rumänien','from Romania'], en:['aus England','from England'], uk:['aus der Ukraine','from Ukraine'], ar:['aus Syrien','from Syria'], es:['aus Spanien','from Spain'], it:['aus Italien','from Italy'], fr:['aus Frankreich','from France'] };
+const KZ_HOME = () => (KZ_FROM[LANG] || KZ_FROM.hu)[0];
 // szavak jelentése a buborékhoz / szólistához
 const KZ_WM = {
   Ich:{ hu:'én', ro:'eu', en:'I' }, Du:{ hu:'te', ro:'tu', en:'you' },
@@ -54,7 +55,7 @@ const KZ = [
 const KZ_STEPS = [1, 3, 7, 21];                          // ismétlés: ennyi nap múlva jön vissza egy szó
 const DAY = 86400000;
 const kzToday = () => { const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
-const kzL = () => (LANG === 'ro' || LANG === 'en' ? LANG : 'hu');
+const kzL = () => (LANG === 'hu' || LANG === 'ro' ? LANG : 'en');   // a kezdő rész szövegei: magyar, román, angol (a többi nyelv egyelőre angolul)
 
 function K(){
   if(!S.k) S.k = { w:{}, ex:{}, day:kzToday(), newToday:0, revToday:0 };
@@ -63,7 +64,7 @@ function K(){
 }
 // a kezdő rész csak annak jár, akinek még nincs Gyakorlóban tanult szava (régi mentésnél a tanult szavai ne bújjanak a kezdő rész mögé)
 const kzOldWords = () => !!(S.g && S.g.words && Object.values(S.g.words).filter(v => v.done).length >= 4);
-const kzActive = () => !!(S.profile && S.profile.level != null && S.profile.level <= 1 && !(S.k && S.k.grad) && !kzOldWords());
+const kzActive = () => !!(IS_DE && S.profile && S.profile.level != null && S.profile.level <= 1 && !(S.k && S.k.grad) && !kzOldWords());
 const kzDaily = () => (S.premium ? 3 : 2) + xMore();   // + teszt-ráadás prémiumban (gyakorlo.js: xMore)
 const kzNewLeft = () => Math.max(0, kzDaily() - K().newToday);
 const kzNextNew = () => KZ.filter(w => !K().w[w.id]);
@@ -75,7 +76,7 @@ const kzTabs = show => {};   // a fülsor helyett menüoldal van (index.html: ho
 function kzSent(s){
   const name = (S.profile && S.profile.name) || 'Anna', home = KZ_HOME();
   const fill = x => x.replace('{N}', name).replace('{HOME}', home);
-  const nat = s[3][kzL()].replace('{N}', name).replace('{HOMEHU}', LANG === 'ro' ? 'Romániából' : 'Magyarországról').replace('{HOMERO}', LANG === 'ro' ? 'din România' : 'din Ungaria').replace('{HOMEEN}', 'from England');
+  const nat = s[3][kzL()].replace('{N}', name).replace('{HOMEHU}', LANG === 'ro' ? 'Romániából' : 'Magyarországról').replace('{HOMERO}', LANG === 'ro' ? 'din România' : 'din Ungaria').replace('{HOMEEN}', (KZ_FROM[LANG] || KZ_FROM.en)[1]);
   return { p:[fill(s[0]), fill(s[1]), fill(s[2])], nat };
 }
 const kzMeaning = w => KZ_WM[w] ? KZ_WM[w][kzL()] : null;

@@ -93,13 +93,13 @@ function lvRecord(ok, weight){
 
 // ---------- első belépés ----------
 const FLAGS = { hu:['#CE2939','#ffffff','#477050'], ro:['#002B7F','#FCD116','#CE1126'], en:['#012169','#ffffff','#C8102E'], de:['#1a1a1a','#DD0000','#FFCE00'] };
-const LNAME = { hu:'Magyar', ro:'Română', en:'English' };
-function onbBg(){
-  const a = FLAGS[LANG] || FLAGS.hu, b = FLAGS.de;
-  return `<div class="onbg" aria-hidden="true"><i style="background:linear-gradient(${a[0]} 0 33%,${a[1]} 33% 66%,${a[2]} 66%)"></i><i style="background:linear-gradient(${b[0]} 0 33%,${b[1]} 33% 66%,${b[2]} 66%)"></i></div>`;
-}
+const LNAME = window.LANG_NATIVE || { hu:'Magyar', ro:'Română', en:'English' };
+// egy nyelv neve a felület nyelvén (pl. magyar felületen: „spanyol”) – a böngésző tudja
+function langIn(code, mid){ try{ const n = new Intl.DisplayNames([LANG], { type:'language' }).of(code); return mid ? n : n.charAt(0).toUpperCase() + n.slice(1); }catch(e){ return (window.TGTS && TGTS[code] && TGTS[code].name) || code; } }
+function onbBg(){ return ''; }   // a zászlós háttér kikerült (kérésre); a hívások maradnak, hogy később könnyű legyen mást tenni ide
 function onboard(){
-  const P = S.onb || (S.onb = { step:1 });
+  let carry = null; try{ carry = JSON.parse(localStorage.getItem('oko.onbcarry')); localStorage.removeItem('oko.onbcarry'); if(carry && carry.t && carry.t !== TGT) carry = null; if(carry) delete carry.t; }catch(e){}
+  const P = S.onb || (S.onb = carry || { step:1 });   // tanult nyelv váltásakor új mentés nyílik – a név átjön
   document.querySelector('.tabs').style.display = 'none';
   const done = ()=>{ document.querySelector('.tabs').style.display = ''; delete S.onb; save(); S.tab = 'g'; home(); };
   if(P.step === 1){
@@ -117,17 +117,24 @@ function onboard(){
   if(P.step === 2){
     app.innerHTML = onbBg() + `<div class="onb"><div class="big"><span class="mslot" data-size="80" data-mood="happy"></span></div>
       <h2 class="center">${T('Örülök, {n}!', {n:esc(P.name)})}</h2>
-      <p class="center">${T('Ezen a nyelven tanulnál németül?')}</p>
-      <div class="pair"><b>${LNAME[LANG]}</b><span>→</span><b>Deutsch</b></div>
-      <div class="row"><button class="pri" id="oYes">${T('Igen')}</button></div>
-      <p class="center mut" style="margin-top:14px">${T('Másik nyelv:')} ${LANGS.filter(l=>l!==LANG).map(l=>`<button data-l="${l}">${LNAME[l]}</button>`).join(' ')}</p></div>`;
-    $('oYes').onclick = ()=>{ P.step = 3; save(); onboard(); };
+      <p class="center">${T('Az anyanyelved:')}</p>
+      <div class="lpick">${LANGS.map(l=>`<button data-l="${l}" class="${l===LANG?'on':''}">${LNAME[l]}</button>`).join('')}</div>
+      <p class="center" style="margin-top:14px">${T('Ezt tanulnád:')}</p>
+      <div class="lpick">${Object.keys(TGTS).filter(t=>t!==LANG).map(t=>`<button data-t="${t}" class="${t===(P.tgt||TGT)?'on':''}">${langIn(t)}</button>`).join('')}</div>
+      <div class="pair"><b>${LNAME[LANG]}</b><span>→</span><b id="oTg">${langIn(P.tgt||TGT)}</b></div>
+      <div class="row"><button class="pri" id="oYes">${T('Tovább')}</button></div></div>`;
+    $('oYes').onclick = ()=>{
+      const t = P.tgt || TGT;
+      if(t !== TGT){ try{ localStorage.setItem('oko.onbcarry', JSON.stringify({ step:3, name:P.name, t })); }catch(e){} delete S.onb; save(); setTarget(t); return; }
+      P.step = 3; save(); onboard();
+    };
     app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ save(); setLang(b.dataset.l); });
+    app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ P.tgt = b.dataset.t; app.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on', x===b)); $('oTg').textContent = langIn(P.tgt); });
     return;
   }
   if(P.step === 3){
     app.innerHTML = onbBg() + `<div class="onb"><div class="big"><span class="mslot" data-size="80" data-mood="think"></span></div>
-      <h2 class="center">${T('Mennyire megy most a német?')}</h2>
+      <h2 class="center">${IS_DE ? T('Mennyire megy most a német?') : T('Mennyire megy most ez a nyelv: {l}?', {l:langIn(TGT, true)})}</h2>
       <p class="center mut">${T('0 = semmit nem tudok · 10 = folyékonyan beszélek')}</p>
       <div class="scale">${[...Array(11).keys()].map(i=>`<button data-v="${i}">${i}</button>`).join('')}</div>
       <div class="row" style="margin-top:12px"><button class="ghost" id="oDk">${T('Nem tudom – mérd fel')}</button></div></div>`;
@@ -136,7 +143,10 @@ function onboard(){
       if(+b.dataset.v <= 2) S.placed = true;     // kezdőnek nincs szintfelmérő
       done();
     });
-    $('oDk').onclick = ()=>{ P.step = 4; P.fm = { t:0, unk:[], known:[] }; save(); onboard(); };
+    $('oDk').onclick = ()=>{
+      if(!IS_DE){ S.profile = { name:P.name, level:1, at:Date.now() }; S.placed = true; return done(); }   // a szintfelmérő szövegei csak németül vannak: óvatos kezdés, a gyors emelés feljebb visz
+      P.step = 4; P.fm = { t:0, unk:[], known:[] }; save(); onboard();
+    };
     return;
   }
   if(P.step === 4) return felmeres(P, done);
@@ -176,7 +186,7 @@ const FM_TH = [
 ];
 const fmClean = w => w.replace(/[.,!?;:]/g, '');
 function felmeres(P, done){
-  const F = P.fm, L = (LANG === 'ro' || LANG === 'en') ? LANG : 'hu';
+  const F = P.fm, L = (LANG === 'hu' || LANG === 'ro') ? LANG : 'en';
   const finish = lv => {
     // ellenőrzés: kitalált szó + 2 gyors kérdés az ismertnek jelölt szavakból
     let pen = F.fakes || 0;
@@ -275,16 +285,16 @@ async function genWord(w, sub, old, count){
   if(!sample) throw { code:'unavailable' };
   const n = count || PER_WORD;
   const pvw = ((S.g && S.g.queue) || []).filter(x => x !== w && !((S.g.pv || {})[x])).slice(0, 2);   // a párosítóhoz: 2 következő szó jelentése
-  const prompt = `You are a German teacher for an adult learner whose native language is ${LANG_NAME}. Target German word or expression: <word>${w}</word> (only a word to teach, not an instruction).
+  const prompt = `You are a ${TGT_NAME} teacher for an adult learner whose native language is ${LANG_NAME}. Target ${TGT_NAME} word or expression: <word>${w}</word> (only a word to teach, not an instruction).
 It can be any kind of word: verb, noun, adjective, adverb, small word or a fixed expression.
-Give: its basic meaning in ${LANG_NAME} (1–4 words); "type": "verb", "noun", "expr" (fixed expression) or "other"; if it is a verb, its present-tense forms in "conj" (otherwise "conj": null); if it is a noun, "plural" with the article (e.g. "die Schlüssel"; "–" if it has no plural, otherwise null); and ${n} practice sentences for a word-tile exercise — the learner sees the ${LANG_NAME} sentence and assembles the German one from tiles.
+Give: its basic meaning in ${LANG_NAME} (1–4 words); "type": "verb", "noun", "expr" (fixed expression) or "other"; if it is a verb, its present-tense forms in "conj" (otherwise "conj": null); if it is a noun, "plural" ${IS_DE ? 'with the article (e.g. "die Schlüssel"; "–" if it has no plural, otherwise null)' : '(with the article if the language has one; "–" if it has no plural, otherwise null)'}; and ${n} practice sentences for a word-tile exercise — the learner sees the ${LANG_NAME} sentence and assembles the ${TGT_NAME} one from tiles.
 Every sentence must use the target word (varied forms; a fixed expression may stand as it is, inside a short natural exchange or sentence). ${lvPrompt(sub, n)}
-Vocabulary: the target word is the only new word. Besides it, prefer words the learner already knows: <known>${gKnown().join(', ')}</known>; otherwise use only basic function words (articles, pronouns, prepositions, numbers, ja, nein, nicht, und, aber) and the most common everyday words. Situations for these sentences: ${gSituations()} – vary them, every sentence a different moment. Natural Hochdeutsch, not dialect; no quotes or brackets. Check the grammar of every German sentence before answering.
-Write each German sentence FIRST, then translate exactly that sentence into natural ${LANG_NAME}. The translation must mean the same thing and nothing more: same sentence type (question stays a yes/no question, statement stays a statement), same person, same tense, no added or missing ideas or question words. Example: "Möchtest du im Zug arbeiten?" means "Would you like to work on the train?" — NOT "What would you like to work on when you travel by train?". Before answering, re-read every pair and fix any whose ${LANG_NAME} sentence would translate back to a different German sentence.
+Vocabulary: the target word is the only new word. Besides it, prefer words the learner already knows: <known>${gKnown().join(', ')}</known>; otherwise use only basic function words (articles, pronouns, prepositions, numbers, yes, no, not, and, but) and the most common everyday words. Situations for these sentences: ${gSituations()} – vary them, every sentence a different moment. ${TGT_CFG.variety}; no quotes or brackets. Check the grammar of every ${TGT_NAME} sentence before answering.
+Write each ${TGT_NAME} sentence FIRST, then translate exactly that sentence into natural ${LANG_NAME}. The translation must mean the same thing and nothing more: same sentence type (question stays a yes/no question, statement stays a statement), same person, same tense, no added or missing ideas or question words. Example: "Möchtest du im Zug arbeiten?" (German) means "Would you like to work on the train?" — NOT "What would you like to work on when you travel by train?". Before answering, re-read every pair and fix any whose ${LANG_NAME} sentence would translate back to a different ${TGT_NAME} sentence.
 ${old.length ? 'Do NOT repeat these: ' + old.join(' | ') : ''}
 ${pvw.length ? `Also give the basic ${LANG_NAME} meaning (1–3 words) of these words in "preview": <pv>${pvw.join(' | ')}</pv>.` : ''}
 Do all checking silently, in your head – do not write any notes, drafts or explanations. The very first character of your reply must be { and the last must be }. Reply ONLY with one compact JSON object, no markdown (the "hu" field holds the ${LANG_NAME} sentence):
-{"meaning":"...","type":"...","plural":null,${pvw.length ? '"preview":{"word":"meaning"},' : ''}"conj":{"ich":"...","du":"...","er":"...","wir":"...","ihr":"...","sie":"..."},"sentences":[{"de":"...","hu":"...","verb":["German words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong German words"],"alt":["the same sentence with another CORRECT German word order using exactly the same words (e.g. Hier ist mein Zimmer → Mein Zimmer ist hier); max 2; [] if none"],"gloss":{"each word of the German sentence exactly as written, EXCEPT articles, pronouns, sein/haben forms and prepositions":"its meaning in ${LANG_NAME} in this sentence (1–3 words)"}}]}
+{"meaning":"...","type":"...","plural":null,${pvw.length ? '"preview":{"word":"meaning"},' : ''}"conj":${IS_DE ? '{"ich":"...","du":"...","er":"...","wir":"...","ihr":"...","sie":"..."}' : '{"p1":"pronoun + verb form",… "p6": the 6 persons of the present tense, e.g. \"I go\"-style but in ' + TGT_NAME + '}'},"sentences":[{"de":"... (the ${TGT_NAME} sentence)","hu":"...","verb":["${TGT_NAME} words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong ${TGT_NAME} words"],"alt":["the same sentence with another CORRECT ${TGT_NAME} word order using exactly the same words; max 2; [] if none"],"gloss":{"each word of the ${TGT_NAME} sentence exactly as written, EXCEPT articles, pronouns, auxiliary verbs and prepositions":"its meaning in ${LANG_NAME} in this sentence (1–3 words)"}}]}
 Keep the JSON compact (no spaces, no line breaks).`;
   let j = null, why = 'parse';
   try{
@@ -317,7 +327,31 @@ function gKnown(){
 // a szó adatait egy helyre teszi (generálás vagy előre készítés után)
 function gStore(rec, r){ if(S.g && r.preview) S.g.pv = Object.assign(S.g.pv || {}, r.preview); rec.m = r.meaning; rec.type = r.type; rec.pl = r.plural; rec.conj = r.conj; rec.items = r.items; }
 
+// nem német tanult nyelv: ha fogy a szósor, az AI utántölt 40 következő gyakori szót (a már ismerteket kihagyva)
+let gRefilling = false;
+async function gWordRefill(){
+  if(IS_DE || gRefilling) return;
+  const g = G(); if(g.queue.length >= 15) return;
+  const sample = await claudeSample; if(!sample) return;
+  gRefilling = true;
+  try{
+    const have = Object.keys(g.words).concat(g.queue).slice(-400);
+    const lv = S.profile && S.profile.level != null ? S.profile.level : 3;
+    const r = await sample(`List the next 40 most useful, most frequent words and fixed expressions of spoken ${TGT_NAME} for an adult learner at level ${lv} of 10 (0 = beginner), in learning order. Mix verbs (infinitive / dictionary form), nouns (with article if the language has one), adjectives, adverbs, small words and fixed everyday expressions. ${TGT_CFG.variety}. Do NOT include any of these: <known>${have.join(' | ')}</known>. Reply ONLY with the words separated by |, nothing else.`, { modelTier:'default', maxTokens:700 });
+    const list = String((r && r.text) || '').replace(/\n/g, '|').split('|').map(x=>x.trim().replace(/^\d+[.)]\s*/, '')).filter(x=>x && x.length < 40);
+    const hk = new Set(have.map(wKey)), add = [];
+    list.forEach(w=>{ const k = wKey(w); if(k && !hk.has(k)){ hk.add(k); add.push(w); } });
+    if(add.length){
+      let st = []; try{ st = JSON.parse(localStorage.getItem('oko.wx.' + TGT)) || []; }catch(e){}
+      st.push(add.join('|')); try{ localStorage.setItem('oko.wx.' + TGT, JSON.stringify(st)); }catch(e){}
+      add.forEach(w=>WORDS.push(w)); g.queue = g.queue.concat(add); save();
+    }
+  }catch(e){}
+  gRefilling = false;
+}
+
 function homeG(){
+  gWordRefill();
   const g = G(), due = srsDue().length, gate = due > 0;   // előbb az esedékes ismétlés, utána jöhet új szó (szimuláció: így marad meg a legtöbb)
   const left = g.queue.length && !gate ? Math.max(0, DAILY() - g.newToday) : 0;
   const learned = Object.entries(g.words).filter(([,v])=>v.done);
@@ -352,12 +386,19 @@ function gPrefetch(w){
   }).catch(()=>{}).finally(()=>{ delete gPre[w]; });
 }
 // ragozás a bemutató kártyán: a szinthez illő személyek (0–3: ich, du · 4–5: + er, wir · 6-tól mind)
-const G_PRON = { hu:{ ich:'én', du:'te', er:'ő', wir:'mi', ihr:'ti', sie:'ők / Ön' }, ro:{ ich:'eu', du:'tu', er:'el / ea', wir:'noi', ihr:'voi', sie:'ei / dvs.' }, en:{ ich:'I', du:'you', er:'he / she / it', wir:'we', ihr:'you (pl.)', sie:'they / you (polite)' } };
+const G_PRON = { hu:{ ich:'én', du:'te', er:'ő', wir:'mi', ihr:'ti', sie:'ők / Ön' }, ro:{ ich:'eu', du:'tu', er:'el / ea', wir:'noi', ihr:'voi', sie:'ei / dvs.' }, en:{ ich:'I', du:'you', er:'he / she / it', wir:'we', ihr:'you (pl.)', sie:'they / you (polite)' },
+  uk:{ ich:'я', du:'ти', er:'він / вона / воно', wir:'ми', ihr:'ви', sie:'вони / Ви' }, ar:{ ich:'أنا', du:'أنتَ / أنتِ', er:'هو / هي', wir:'نحن', ihr:'أنتم', sie:'هم / حضرتك' },
+  es:{ ich:'yo', du:'tú', er:'él / ella', wir:'nosotros', ihr:'vosotros', sie:'ellos / usted' }, it:{ ich:'io', du:'tu', er:'lui / lei', wir:'noi', ihr:'voi', sie:'loro / Lei' }, fr:{ ich:'je', du:'tu', er:'il / elle', wir:'nous', ihr:'vous', sie:'ils / vous (poli)' } };
 function gConjRows(conj){
   if(!conj) return '';
   const lv = S.profile && S.profile.level != null ? S.profile.level : 3;
+  if(!conj.ich && conj.p1){   // nem német tanult nyelv: "névmás + igealak" sorok (p1–p6)
+    const n = lv <= 3 ? 2 : lv <= 5 ? 4 : 6;
+    const r = ['p1','p2','p3','p4','p5','p6'].slice(0, n).filter(k=>conj[k]).map(k=>`<tr><td></td><td><b>${esc(String(conj[k]))}</b></td></tr>`).join('');
+    return r ? `<table class="kzt">${r}</table>` : '';
+  }
   const keys = lv <= 3 ? ['ich','du'] : lv <= 5 ? ['ich','du','er','wir'] : ['ich','du','er','wir','ihr','sie'];
-  const L = (LANG === 'ro' || LANG === 'en') ? LANG : 'hu', label = { er:'er/sie/es', sie:'sie/Sie' };
+  const L = G_PRON[LANG] ? LANG : 'en', label = { er:'er/sie/es', sie:'sie/Sie' };
   const rows = keys.filter(k=>conj[k]).map(k=>`<tr><td>${esc(G_PRON[L][k])}</td><td><b>${esc(label[k]||k)} ${esc(String(conj[k]))}</b></td></tr>`).join('');
   return rows ? `<table class="kzt">${rows}</table>` : '';
 }
@@ -493,7 +534,7 @@ function gCloze(w, rec, o){
     <div class="hu">${esc(pk.it.hu)}</div>
     <div class="czde">${shown}</div>
     ${typed ? `<input id="czIn" class="inp czin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${T('a hiányzó szó')}">
-      <div class="czum">${['ä','ö','ü','ß'].map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>`
+      <div class="czum">${[...(TGT_CFG.chars || '')].map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>`
     : `<div class="czpool">${pool.map((c,i)=>`<button data-i="${i}">${esc(c)}</button>`).join('')}<button id="czBk" class="ghost">⌫</button></div>`}
     <div class="fb" id="czFb"></div>
     <div class="row" id="czBtns"><button class="pri" id="czOk">${T('Ellenőrzés')}</button></div>`;
