@@ -57,6 +57,7 @@ public class QuickActivity extends Activity {
 
     boolean huToDe = true;                 // irány: a tanuló nyelve -> német (vagy fordítva); a név maradt a régi
     String L;                              // a tanuló nyelve (hu, ro …) – Lang.get
+    String TG;                             // a tanult nyelv (alapból de) – Lang.target
     Translator trHuDe, trDeHu;
     boolean readyHuDe, readyDeHu;
     SpeechRecognizer sr;
@@ -85,12 +86,12 @@ public class QuickActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
         else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         prefs = getSharedPreferences("sg", MODE_PRIVATE);
-        L = Lang.get(this);
+        L = Lang.get(this); TG = Lang.target(this);
         huToDe = prefs.getBoolean("huToDe", true);
         slow = prefs.getBoolean("slow", false);
         buildUi();
-        trHuDe = Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(Lang.mlkit(L)).setTargetLanguage(TranslateLanguage.GERMAN).build());
-        trDeHu = Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(TranslateLanguage.GERMAN).setTargetLanguage(Lang.mlkit(L)).build());
+        trHuDe = Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(Lang.mlkit(L)).setTargetLanguage(Lang.mlkit(TG)).build());
+        trDeHu = Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(Lang.mlkit(TG)).setTargetLanguage(Lang.mlkit(L)).build());
         downloadModels();
         tts = new TextToSpeech(this, st -> ttsOk = (st == TextToSpeech.SUCCESS));
         if (getIntent().getBooleanExtra(EXTRA_LISTEN, false)) input.post(this::startListening);
@@ -102,7 +103,7 @@ public class QuickActivity extends Activity {
         if (i.getBooleanExtra(EXTRA_LISTEN, false)) startListening();
     }
 
-    @Override protected void onResume() { super.onResume(); if (!Lang.get(this).equals(L)) { recreate(); return; } refreshLockState(); }
+    @Override protected void onResume() { super.onResume(); if (!Lang.get(this).equals(L) || !Lang.target(this).equals(TG)) { recreate(); return; } refreshLockState(); }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) refreshLockState(); }
 
     @Override protected void onPause() { super.onPause(); if (listening) { wantListen = false; finishListening(); } mute(false); }
@@ -205,8 +206,8 @@ public class QuickActivity extends Activity {
     }
 
     void showDir() {
-        dirBtn.setText(huToDe ? Lang.upper(L) + " → DE" : "DE → " + Lang.upper(L));
-        input.setHint(huToDe ? Lang.tx(L, "hint") : "Sag es auf Deutsch…");
+        dirBtn.setText(huToDe ? Lang.upper(L) + " → " + Lang.upper(TG) : Lang.upper(TG) + " → " + Lang.upper(L));
+        input.setHint(huToDe ? Lang.tx(L, "hint") : Lang.sayIn(TG));
     }
 
     void refreshLockState() {
@@ -235,10 +236,12 @@ public class QuickActivity extends Activity {
         status.setText(Lang.tx(L, "working"));
         if (Claude.hasKey(this)) {
             // Claude: természetes, hétköznapi fordítás; németről a szöveg lehet félrehallott osztrák/stájer beszéd is
-            String name = Lang.english(L), noEn = "en".equals(L) ? "" : ", nothing in English";
+            String name = Lang.english(L), tname = Lang.english(TG), noEn = "en".equals(L) ? "" : ", nothing in English";
+            String variety = "de".equals(TG) ? "natural, everyday standard German (Hochdeutsch)" : "natural, everyday standard " + tname;
+            String dialect = "de".equals(TG) ? ", and may be Austrian or Styrian dialect" : "";
             String prompt = dir
-                ? "Translate the following " + name + " text into natural, everyday standard German (Hochdeutsch), as people really say it at work or in daily life. Translate ALL of it, sentence by sentence, keeping its full length and meaning; do not summarize or shorten. Output ONLY the German translation: no explanation, no notes, no quotes" + noEn + ".\n<text>" + s + "</text>"
-                : "The following German text comes from speech recognition: it has no punctuation, may contain misheard words, and may be Austrian or Styrian dialect. Translate ALL of it into natural " + name + ", sentence by sentence, keeping its full length; add sentence breaks where they belong; do not summarize, shorten or skip anything. Where a word is clearly misheard, use the most likely intended word. Output ONLY the " + name + " translation: no explanation, no notes about the text, no quotes" + noEn + ".\n<text>" + s + "</text>";
+                ? "Translate the following " + name + " text into " + variety + ", as people really say it at work or in daily life. Translate ALL of it, sentence by sentence, keeping its full length and meaning; do not summarize or shorten. Output ONLY the " + tname + " translation: no explanation, no notes, no quotes" + noEn + ".\n<text>" + s + "</text>"
+                : "The following " + tname + " text comes from speech recognition: it has no punctuation, may contain misheard words" + dialect + ". Translate ALL of it into natural " + name + ", sentence by sentence, keeping its full length; add sentence breaks where they belong; do not summarize, shorten or skip anything. Where a word is clearly misheard, use the most likely intended word. Output ONLY the " + name + " translation: no explanation, no notes about the text, no quotes" + noEn + ".\n<text>" + s + "</text>";
             Claude.ask(this, prompt, 1500, new Claude.Done() {
                 public void ok(String t) { runOnUiThread(() -> { String r = t.replaceAll("^\"|\"$", "").trim(); showResult(s, r, dir, false); }); }
                 public void fail(String code) { runOnUiThread(() -> translateOffline(s, dir, code)); }
@@ -272,7 +275,7 @@ public class QuickActivity extends Activity {
         acc.setLength(0); partial = "";
         input.setText("");
         wantListen = true; listening = true;
-        micBtn.setText(Lang.tx(L, "listening")); status.setText(huToDe ? Lang.tx(L, "speakNow") : "Sag es auf Deutsch…");
+        micBtn.setText(Lang.tx(L, "listening")); status.setText(huToDe ? Lang.tx(L, "speakNow") : Lang.sayIn(TG));
         mute(true);
         begin();
     }
@@ -281,7 +284,7 @@ public class QuickActivity extends Activity {
         if (!wantListen || sr == null) return;
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        String lang = huToDe ? Lang.speech(L) : "de-DE";
+        String lang = huToDe ? Lang.speech(L) : Lang.speech(TG);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
@@ -372,7 +375,7 @@ public class QuickActivity extends Activity {
 
     void speak(String t, boolean german) {
         if (!ttsOk || t == null || t.isEmpty()) return;
-        tts.setLanguage(german ? Locale.GERMAN : Lang.locale(L));
+        tts.setLanguage(german ? Lang.locale(TG) : Lang.locale(L));   // "german" = a tanult nyelv (a név maradt)
         tts.setSpeechRate(slow ? 0.6f : 0.9f);   // saját tempó: a telefon alapbeállítása túl gyors volt
         tts.setPitch(1.0f);
         tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "sg");
@@ -392,7 +395,7 @@ public class QuickActivity extends Activity {
         try {
             JSONArray h = history();
             if (h.length() > 0 && h.getJSONObject(h.length() - 1).optString("s").equalsIgnoreCase(src)) return;
-            JSONObject o = new JSONObject(); o.put("s", src); o.put("t", dst); o.put("d", dir); o.put("l", L); o.put("at", System.currentTimeMillis());
+            JSONObject o = new JSONObject(); o.put("s", src); o.put("t", dst); o.put("d", dir); o.put("l", L); o.put("g", TG); o.put("at", System.currentTimeMillis());
             h.put(o);
             while (h.length() > 200) h.remove(0);
             prefs.edit().putString("hist", h.toString()).apply();
@@ -419,7 +422,7 @@ public class QuickActivity extends Activity {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.topMargin = dp(8);
             histBox.addView(v, lp);
         }
-        TextView tip = new TextView(this); tip.setText(String.format(Lang.tx(L, "histTip"), Lang.tx(L, "langName"))); tip.setTextColor(MUT); tip.setTextSize(13);
+        TextView tip = new TextView(this); tip.setText(String.format(Lang.tx(L, "histTip"), Lang.tx(L, "langName") + " = " + Lang.locale(TG).getDisplayLanguage(Lang.locale(L)))); tip.setTextColor(MUT); tip.setTextSize(13);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.topMargin = dp(8);
         histBox.addView(tip, lp);
     }

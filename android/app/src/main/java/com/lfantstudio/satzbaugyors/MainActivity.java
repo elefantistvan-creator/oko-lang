@@ -156,6 +156,7 @@ public class MainActivity extends Activity {
 
         /** A weboldal nyelvválasztása: a Gyors fordító is ezt a nyelvet használja. */
         @JavascriptInterface public void setLang(String code) { Lang.set(MainActivity.this, code); }
+        @JavascriptInterface public void setTarget(String code) { Lang.setTarget(MainActivity.this, code); }
         /** A tanult nyelv felolvasója (pl. "de-DE", "en-GB", "es-ES"); a weboldal a nyelvválasztáskor szól. */
         @JavascriptInterface public void setTtsLang(String tag) {
             getSharedPreferences("sg", MODE_PRIVATE).edit().putString("tts", tag).apply();

@@ -15,7 +15,7 @@ import java.util.Map;
  * Új nyelv: CODES + ML Kit nyelv + beszédkód + a TX tábla egy oszlopa.
  */
 final class Lang {
-    static final String[] CODES = { "hu", "ro", "en" };
+    static final String[] CODES = { "hu", "ro", "en", "de", "uk", "ar", "es", "it", "fr" };
 
     static String get(Context c) {
         String saved = c.getSharedPreferences("sg", Context.MODE_PRIVATE).getString("lang", null);
@@ -28,6 +28,17 @@ final class Lang {
         SharedPreferences p = c.getSharedPreferences("sg", Context.MODE_PRIVATE);
         p.edit().putString("lang", code).apply();
     }
+    /** A tanult nyelv (alapból német; nem lehet azonos az anyanyelvvel). A weboldal a hídon (OkoApp.setTarget) menti. */
+    static String target(Context c) {
+        String t = c.getSharedPreferences("sg", Context.MODE_PRIVATE).getString("tgt", "de");
+        if (!supported(t)) t = "de";
+        if (t.equals(get(c))) t = "de".equals(t) ? "en" : "de";
+        return t;
+    }
+    static void setTarget(Context c, String code) {
+        if (!supported(code)) return;
+        c.getSharedPreferences("sg", Context.MODE_PRIVATE).edit().putString("tgt", code).apply();
+    }
     static boolean supported(String code) { for (String s : CODES) if (s.equals(code)) return true; return false; }
 
     /** ML Kit nyelvkód (a fordítóhoz). */
@@ -36,6 +47,11 @@ final class Lang {
             case "ro": return TranslateLanguage.ROMANIAN;
             case "en": return TranslateLanguage.ENGLISH;
             case "de": return TranslateLanguage.GERMAN;
+            case "uk": return TranslateLanguage.UKRAINIAN;
+            case "ar": return TranslateLanguage.ARABIC;
+            case "es": return TranslateLanguage.SPANISH;
+            case "it": return TranslateLanguage.ITALIAN;
+            case "fr": return TranslateLanguage.FRENCH;
             default:   return TranslateLanguage.HUNGARIAN;
         }
     }
@@ -45,6 +61,11 @@ final class Lang {
             case "ro": return "ro-RO";
             case "en": return "en-GB";
             case "de": return "de-DE";
+            case "uk": return "uk-UA";
+            case "ar": return "ar-SA";
+            case "es": return "es-ES";
+            case "it": return "it-IT";
+            case "fr": return "fr-FR";
             default:   return "hu-HU";
         }
     }
@@ -53,16 +74,38 @@ final class Lang {
             case "ro": return new Locale("ro", "RO");
             case "en": return new Locale("en", "GB");
             case "de": return Locale.GERMAN;
+            case "uk": return new Locale("uk", "UA");
+            case "ar": return new Locale("ar");
+            case "es": return new Locale("es", "ES");
+            case "it": return Locale.ITALIAN;
+            case "fr": return Locale.FRENCH;
             default:   return new Locale("hu", "HU");
         }
     }
     /** A tanuló nyelvének angol neve (a Claude-nak szóló kérésekhez). */
-    static String english(String code) { return "ro".equals(code) ? "Romanian" : "en".equals(code) ? "English" : "Hungarian"; }
+    static String english(String code) {
+        switch (code) {
+            case "ro": return "Romanian"; case "en": return "English"; case "de": return "German"; case "uk": return "Ukrainian";
+            case "ar": return "Arabic"; case "es": return "Spanish"; case "it": return "Italian"; case "fr": return "French";
+            default: return "Hungarian";
+        }
+    }
+    /** "Mondd ezen a nyelven…" – magán a tanult nyelven (a fordított irány súgója). */
+    static String sayIn(String code) {
+        switch (code) {
+            case "de": return "Sag es auf Deutsch…"; case "en": return "Say it in English…"; case "hu": return "Mondd magyarul…";
+            case "ro": return "Spune în română…"; case "uk": return "Скажи українською…"; case "ar": return "قلها بالعربية…";
+            case "es": return "Dilo en español…"; case "it": return "Dillo in italiano…"; case "fr": return "Dis-le en français…";
+            default: return "…";
+        }
+    }
     static String upper(String code) { return code.toUpperCase(Locale.ROOT); }
 
     // ---------- felület szövegei: kulcs -> { magyar, román, angol } ----------
     private static final Map<String, String[]> TX = new HashMap<>();
-    private static void t(String k, String hu, String ro, String en) { TX.put(k, new String[]{ hu, ro, en }); }
+    private static void t(String k, String hu, String ro, String en) { TX.put(k, new String[]{ hu, ro, en, null, null, null, null, null, null }); }
+    /** a további anyanyelvek oszlopai: de, uk, ar, es, it, fr (ami hiányzik, angolul marad) */
+    private static void x(String k, String de, String uk, String ar, String es, String it, String fr) { String[] v = TX.get(k); if (v == null) return; v[3] = de; v[4] = uk; v[5] = ar; v[6] = es; v[7] = it; v[8] = fr; }
     static {
         t("title", "Gyors fordító", "Traducător rapid", "Quick translator");
         t("say", "🎤  Mondd", "🎤  Spune", "🎤  Speak");
@@ -89,12 +132,42 @@ final class Lang {
         t("typeOnly", "Mikrofon nélkül csak gépelni lehet.", "Fără microfon poți doar să scrii.", "Without a microphone you can only type.");
         t("copied", "Kimásolva", "Copiat", "Copied");
         t("empty", "Még nincs fordítás.", "Încă nicio traducere.", "No translations yet.");
-        t("histTip", "Koppintás: előhozza (🔊 gombbal felolvasható) · Hosszan nyomva: másolás (%s = német)", "Atinge: îl readuce (se poate citi cu 🔊) · Apăsare lungă: copiere (%s = germană)", "Tap: brings it back (read aloud with 🔊) · Long press: copy (%s = German)");
+        t("histTip", "Koppintás: előhozza (🔊 gombbal felolvasható) · Hosszan nyomva: másolás (%s)", "Atinge: îl readuce (se poate citi cu 🔊) · Apăsare lungă: copiere (%s)", "Tap: brings it back (read aloud with 🔊) · Long press: copy (%s)");
         t("langName", "magyar", "română", "English");
         t("offlineNote", "Offline fordítás (gyengébb) – a Claude most nem volt elérhető.", "Traducere offline (mai slabă) – Claude nu a fost disponibil acum.", "Offline translation (weaker) – Claude was not available just now.");
+
+        x("title", "Schnellübersetzer", "Швидкий перекладач", "المترجم السريع", "Traductor rápido", "Traduttore veloce", "Traducteur rapide");
+        x("say", "🎤  Sprich", "🎤  Скажи", "🎤  تكلّم", "🎤  Habla", "🎤  Parla", "🎤  Parle");
+        x("listening", "⏹  Ich höre…", "⏹  Слухаю…", "⏹  أستمع…", "⏹  Escuchando…", "⏹  Ascolto…", "⏹  J'écoute…");
+        x("go", "Übersetzen", "Перекласти", "ترجم", "Traducir", "Traduci", "Traduire");
+        x("read", "🔊 Vorlesen", "🔊 Прочитати", "🔊 اقرأ", "🔊 Leer", "🔊 Leggi", "🔊 Lire");
+        x("copy", "📋 Kopieren", "📋 Копіювати", "📋 نسخ", "📋 Copiar", "📋 Copia", "📋 Copier");
+        x("hist", "Verlauf", "Історія", "السجل", "Historial", "Cronologia", "Historique");
+        x("practice", "🧩 In der App üben", "🧩 Вправи в застосунку", "🧩 تمرّن في التطبيق", "🧩 Practicar en la app", "🧩 Esercitati nell'app", "🧩 S'entraîner dans l'appli");
+        x("hint", "Sprich oder schreib auf Deutsch…", "Скажи або напиши українською…", "تكلّم أو اكتب بالعربية…", "Habla o escribe en español…", "Parla o scrivi in italiano…", "Parle ou écris en français…");
+        x("speakNow", "Sprich auf Deutsch…", "Говори українською…", "تكلّم بالعربية…", "Habla en español…", "Parla in italiano…", "Parle en français…");
+        x("prep", "Übersetzer wird vorbereitet… (beim ersten Start wird das Sprachpaket geladen, ca. 30 MB)", "Готую перекладач… (під час першого запуску завантажується мовний пакет, близько 30 МБ)", "جارٍ تجهيز المترجم… (في أول تشغيل تُنزَّل حزمة اللغة، نحو 30 ميغابايت)", "Preparando el traductor… (en el primer inicio descarga el paquete de idioma, unos 30 MB)", "Preparo il traduttore… (al primo avvio scarica il pacchetto lingua, circa 30 MB)", "Préparation du traducteur… (au premier lancement, il télécharge le pack de langue, environ 30 Mo)");
+        x("prepFail", "Das Übersetzungspaket wurde nicht geladen. Beim ersten Start braucht es Internet.", "Пакет перекладу не завантажився. Для першого запуску потрібен інтернет.", "لم تُنزَّل حزمة الترجمة. يلزم الإنترنت في أول تشغيل.", "El paquete de traducción no se descargó. El primer inicio necesita internet.", "Il pacchetto di traduzione non è stato scaricato. Al primo avvio serve internet.", "Le pack de traduction ne s'est pas téléchargé. Le premier lancement a besoin d'internet.");
+        x("ready", "Fertig. Ab jetzt übersetzt er auch ohne Internet.", "Готово. Тепер перекладає і без інтернету.", "جاهز. من الآن يترجم دون إنترنت أيضًا.", "Listo. Desde ahora traduce también sin internet.", "Pronto. Da ora traduce anche senza internet.", "Prêt. Désormais il traduit aussi sans internet.");
+        x("working", "Übersetze…", "Перекладаю…", "جارٍ الترجمة…", "Traduciendo…", "Traduzione…", "Traduction…");
+        x("fail", "Hat nicht geklappt. Beim ersten Mal braucht das Sprachpaket Internet.", "Не вдалося. Уперше для мовного пакета потрібен інтернет.", "لم ينجح. في أول استخدام تحتاج حزمة اللغة إلى الإنترنت.", "No funcionó. La primera vez el paquete de idioma necesita internet.", "Non ha funzionato. La prima volta il pacchetto lingua ha bisogno di internet.", "Ça n'a pas marché. La première fois, le pack de langue a besoin d'internet.");
+        x("micLocked", "Das Mikrofon braucht einmal eine Erlaubnis: Telefon entsperren und die App öffnen.", "Мікрофону один раз потрібен дозвіл: розблокуй телефон і відкрий застосунок.", "يحتاج الميكروفون إلى إذن مرة واحدة: افتح قفل الهاتف وافتح التطبيق.", "El micrófono necesita permiso una vez: desbloquea el teléfono y abre la app.", "Il microfono ha bisogno del permesso una volta: sblocca il telefono e apri l'app.", "Le micro a besoin d'une autorisation une fois : déverrouille le téléphone et ouvre l'appli.");
+        x("noRecog", "Das Telefon hat keine Spracherkennung. Tipp den Text ein.", "На телефоні немає розпізнавання мовлення. Введи текст.", "لا يوجد على الهاتف تعرّف على الكلام. اكتب النص.", "El teléfono no tiene reconocimiento de voz. Escribe el texto.", "Il telefono non ha il riconoscimento vocale. Scrivi il testo.", "Le téléphone n'a pas de reconnaissance vocale. Tape le texte.");
+        x("processing", "Verarbeite…", "Обробка…", "جارٍ المعالجة…", "Procesando…", "Elaborazione…", "Traitement…");
+        x("noMatch", "Nicht verstanden. Drück nochmal 🎤.", "Не зрозумів. Натисни 🎤 ще раз.", "لم أفهم. اضغط 🎤 مرة أخرى.", "No te entendí. Pulsa 🎤 otra vez.", "Non ho capito. Premi di nuovo 🎤.", "Je n'ai pas compris. Appuie encore sur 🎤.");
+        x("needNet", "Die Spracherkennung braucht gerade Internet.", "Для розпізнавання мовлення зараз потрібен інтернет.", "التعرّف على الكلام يحتاج إلى الإنترنت الآن.", "El reconocimiento de voz necesita internet ahora.", "Il riconoscimento vocale ora ha bisogno di internet.", "La reconnaissance vocale a besoin d'internet maintenant.");
+        x("noPerm", "Keine Mikrofon-Erlaubnis.", "Немає дозволу на мікрофон.", "لا يوجد إذن للميكروفون.", "No hay permiso de micrófono.", "Nessun permesso per il microfono.", "Pas d'autorisation pour le micro.");
+        x("recogErr", "Die Spracherkennung meldete einen Fehler (%d). Versuch es nochmal.", "Розпізнавання мовлення повідомило про помилку (%d). Спробуй ще раз.", "أبلغ التعرّف على الكلام عن خطأ (%d). حاول مجددًا.", "El reconocimiento de voz dio un error (%d). Inténtalo de nuevo.", "Il riconoscimento vocale ha segnalato un errore (%d). Riprova.", "La reconnaissance vocale a signalé une erreur (%d). Réessaie.");
+        x("typeOnly", "Ohne Mikrofon kannst du nur tippen.", "Без мікрофона можна лише друкувати.", "بدون ميكروفون يمكنك الكتابة فقط.", "Sin micrófono solo puedes escribir.", "Senza microfono puoi solo scrivere.", "Sans micro, tu peux seulement taper.");
+        x("copied", "Kopiert", "Скопійовано", "تم النسخ", "Copiado", "Copiato", "Copié");
+        x("empty", "Noch keine Übersetzung.", "Ще немає перекладів.", "لا توجد ترجمة بعد.", "Todavía no hay traducciones.", "Ancora nessuna traduzione.", "Pas encore de traduction.");
+        x("histTip", "Tippen: holt es zurück (mit 🔊 vorlesbar) · Lange drücken: kopieren (%s)", "Дотик: повертає (можна прочитати 🔊) · Довге натискання: копіювати (%s)", "لمسة: يعيده (يمكن قراءته بـ 🔊) · ضغطة طويلة: نسخ (%s)", "Toca: lo recupera (se lee con 🔊) · Pulsación larga: copiar (%s)", "Tocca: lo riprende (leggibile con 🔊) · Pressione lunga: copia (%s)", "Toucher : le rappelle (lisible avec 🔊) · Appui long : copier (%s)");
+        x("langName", "Deutsch", "українська", "العربية", "español", "italiano", "français");
+        x("offlineNote", "Offline-Übersetzung (schwächer) – Claude war gerade nicht erreichbar.", "Офлайн-переклад (слабший) – Claude зараз був недоступний.", "ترجمة دون اتصال (أضعف) – لم يكن Claude متاحًا الآن.", "Traducción sin conexión (más débil): Claude no estaba disponible ahora.", "Traduzione offline (più debole) – Claude ora non era disponibile.", "Traduction hors ligne (plus faible) – Claude n'était pas disponible à l'instant.");
     }
     static String tx(String code, String key) {
         String[] v = TX.get(key); if (v == null) return key;
-        return "ro".equals(code) ? v[1] : "en".equals(code) ? v[2] : v[0];
+        int i = 0; for (int j = 0; j < CODES.length; j++) if (CODES[j].equals(code)) i = j;
+        return v[i] != null ? v[i] : v[2];
     }
 }

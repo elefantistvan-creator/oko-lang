@@ -397,7 +397,8 @@ function pics(de, lesson){
 // Az appban a window.OkoApp híd ad hangot (a WebView-ban nincs megbízható speechSynthesis), offline fordítót és a Gyors fordító előzményeit.
 const NATIVE = window.OkoApp || null;
 if(NATIVE && NATIVE.setLang) NATIVE.setLang(LANG);
-if(NATIVE && NATIVE.setTtsLang) NATIVE.setTtsLang(TGT_LOCALE);   // a telefon felolvasója a tanult nyelven szól   // a Gyors fordító is ezt a nyelvet használja
+if(NATIVE && NATIVE.setTtsLang) NATIVE.setTtsLang(TGT_LOCALE);   // a telefon felolvasója a tanult nyelven szól
+if(NATIVE && NATIVE.setTarget) NATIVE.setTarget(TGT);   // a Gyors fordító is erre a nyelvre fordít
 const okoCb = {}; let okoN = 0;
 window.__oko = (id, ok, data) => { const c = okoCb[id]; if(c){ delete okoCb[id]; c(ok, data); } };
 function nativeCall(fn, ...args){ return new Promise((res, rej)=>{ const id = 'c'+(++okoN); okoCb[id] = (ok, d)=> ok ? res(d) : rej(d); NATIVE[fn](...args, id); }); }
@@ -927,7 +928,7 @@ function importQuick(){
   const have = new Set(fList().map(x=>lc(x.de))), since = S.quickAt || 0; let n = 0, last = since;
   arr.forEach(o=>{
     if(!o || !(o.at > since)) return; last = Math.max(last, o.at);
-    if((o.l || 'hu') !== LANG) return;   // csak a mostani nyelven mondottak
+    if((o.l || 'hu') !== LANG || (o.g || 'de') !== TGT) return;   // csak a mostani nyelvpáron mondottak
     const hu = o.d ? o.s : o.t, de = o.d ? o.t : o.s;
     if(!hu || !de || have.has(lc(de))) return;
     fList().push({ id: o.at, hu, de, forms:[], extra:[], note:'', t:o.at, quick:true }); have.add(lc(de)); n++;
