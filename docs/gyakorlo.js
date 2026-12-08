@@ -56,6 +56,18 @@ function lvPrompt(sub, n){
   return `The learner is at level ${L}.${s} of 10 (second number = progress inside the level). ${gram} Every sentence ${minW}–${maxW} words.`;
 }
 // csúszó ablak: az utolsó 30 mondat hibaaránya léptet; az ismétlés (másnap+) hibája kétszeres súlyú
+// gyors szintváltás után a szósor az új szinttől épül újra (a megtanult és ismert szavak kimaradnak)
+function gLevelMoved(g){
+  const lv = Math.min(10, Math.floor(g.sub / 10)), was = S.profile ? S.profile.level : lv;
+  if(S.profile) S.profile.level = lv;
+  if(lv !== was) gRequeue(g, lv);
+  save();
+}
+function gRequeue(g, lv){
+  const have = new Set(Object.keys(g.words || {}).map(wKey)), kz = (S.k && S.k.w) || {};
+  const dk = typeof dKnownSet === 'function' ? dKnownSet() : new Set();
+  g.queue = wordQueue(lv, w => have.has(wKey(w)) || !!kz[w] || dk.has(wKey(w)));
+}
 function lvRecord(ok, weight){
   const g = G();
   g.win = (g.win || []).concat([[ok ? 0 : 1, weight || 1]]).slice(-30);
@@ -63,8 +75,12 @@ function lvRecord(ok, weight){
   const early = g.start && Date.now() - g.start < 14*86400000;
   if(early && g.win.length >= 10 && g.win.length < 30 && g.win.slice(-10).reduce((a,x)=>a + x[0], 0) >= 5 && g.sub > 0){
     g.sub = Math.max(0, g.sub - 3); g.win = [];
-    if(S.profile) S.profile.level = Math.min(10, Math.floor(g.sub / 10));
-    return save();
+    return gLevelMoved(g);
+  }
+  // párja: ha az első két hétben 15 mondatból legfeljebb 1 rossz, fél szintet lép előre – a túl alacsony besorolás is helyreáll
+  if(early && g.win.length >= 15 && g.win.length < 30 && g.win.slice(-15).reduce((a,x)=>a + x[0], 0) <= 1 && g.sub < 100){
+    g.sub = Math.min(100, g.sub + 5); g.win = [];
+    return gLevelMoved(g);
   }
   if(g.win.length < 30) return save();
   const w = g.win.reduce((a,x)=>a + x[1], 0), e = g.win.reduce((a,x)=>a + x[0]*x[1], 0), rate = e / w;
@@ -133,18 +149,30 @@ const FM_TEXTS = [
   'Gestern habe ich lange gearbeitet, weil zwei Kollegen krank waren. Am Morgen musste ich früh aufstehen und den Bus nehmen. In der Küche habe ich die Teller abgewaschen und den Boden geputzt. Der Chef hat gesagt, dass ich am Wochenende frei habe. Danach bin ich müde nach Hause gefahren und habe noch die Plemmer eingekauft.',
   // 3. – kb. 6. szint: mellékmondatok, feltételes mód, szenvedő szerkezet
   'Seit ich in Österreich lebe, versuche ich, mich im Alltag besser zu verständigen. Wenn ich mehr Zeit hätte, würde ich abends einen Sprachkurs besuchen. Bei der letzten Besprechung wurde über neue Arbeitszeiten diskutiert, die ab nächstem Monat gelten und auch die Strolpe betreffen sollen. Obwohl ich nicht alles verstanden habe, konnte ich meine Meinung äußern.',
-  // 4. – kb. 8. szint: hivatalos, sűrű, elvont
+  // 4. – kb. 7–8. szint: általános közélet, összetett mondatok
+  'Immer mehr Menschen ziehen vom Land in die Stadt, obwohl die Mieten dort deutlich höher sind. Viele hoffen auf bessere Arbeitsmöglichkeiten und ein vielfältigeres Freizeitangebot. Allerdings klagen die Bewohner zunehmend über Lärm, Verkehr, Strufen und fehlende Grünflächen. Die Gemeinde plant deshalb, leerstehende Gebäude umzubauen und günstigen Wohnraum zu schaffen. Ob diese Maßnahmen ausreichen, bleibt abzuwarten.',
+  // 5. – kb. 9–10. szint: hivatalos, sűrű, elvont
   'Angesichts der steigenden Energiekosten erwägt die Geschäftsführung, geplante Investitionen in effizientere Anlagen vorzuziehen. Sofern die Förderanträge rechtzeitig genehmigt werden, ließe sich die Umstellung bereits im kommenden Quartal umsetzen. Kritiker bemängeln jedoch, dass die langfristigen Auswirkungen auf die Beschäftigung bislang unzureichend berücksichtigt worden seien.'
 ];
 const FM_NAMES = { Anna:1, Wien:1, 'Österreich':1 };
-const FM_FAKES = { Plemmer:1, Strolpe:1 };              // kitalált szavak: aki „ismeri”, túlbecsüli magát
+const FM_FAKES = { Plemmer:1, Strolpe:1, Strufen:1 };              // kitalált szavak: aki „ismeri”, túlbecsüli magát
 const FM_CHK = {
   arbeite:{ hu:'dolgozom', ro:'lucrez' }, trinke:{ hu:'iszom', ro:'beau' }, Pause:{ hu:'szünet', ro:'pauză' }, Abend:{ hu:'este', ro:'seară' }, Zeit:{ hu:'idő', ro:'timp' },
   krank:{ hu:'beteg', ro:'bolnav' }, aufstehen:{ hu:'felkelni', ro:'a se trezi' }, abgewaschen:{ hu:'elmosogatta', ro:'a spălat (vasele)' }, geputzt:{ hu:'kitakarította', ro:'a curățat' }, gefahren:{ hu:'utazott (járművel)', ro:'a mers (cu vehiculul)' },
   'verständigen':{ hu:'megértetni magát', ro:'a se face înțeles' }, besuchen:{ hu:'járni (pl. tanfolyamra)', ro:'a frecventa' }, Besprechung:{ hu:'megbeszélés', ro:'ședință' }, gelten:{ hu:'érvényes lenni', ro:'a fi valabil' }, 'äußern':{ hu:'kifejezni', ro:'a exprima' },
+  zunehmend:{ hu:'egyre inkább', ro:'din ce în ce mai mult' }, Gemeinde:{ hu:'önkormányzat', ro:'primăria' }, 'Maßnahmen':{ hu:'intézkedések', ro:'măsuri' }, klagen:{ hu:'panaszkodnak', ro:'se plâng' }, deutlich:{ hu:'jelentősen', ro:'semnificativ' }, Wohnraum:{ hu:'lakóhely', ro:'spațiu locativ' },
   'erwägt':{ hu:'fontolgatja', ro:'ia în considerare' }, 'Geschäftsführung':{ hu:'ügyvezetés', ro:'conducerea firmei' }, genehmigt:{ hu:'jóváhagyva', ro:'aprobat' }, umsetzen:{ hu:'megvalósítani', ro:'a pune în practică' },
   'bemängeln':{ hu:'kifogásolják', ro:'critică' }, Auswirkungen:{ hu:'hatások', ro:'efecte' }, unzureichend:{ hu:'elégtelenül', ro:'insuficient' }
 };
+// küszöbök szövegenként: [ismeretlen arány ≥, végső szint]; ha egyik sem teljesül, jön a következő szöveg
+// (szimulációval hangolva: tools/szintfelmeres-szimulacio.js; a 3. szöveg 27%-a = 3. szint az élő tesztből)
+const FM_TH = [
+  [[0.5,0],[0.2,1]],
+  [[0.3,1],[0.17,2]],
+  [[0.26,3],[0.2,4],[0.155,5]],
+  [[0.36,5],[0.27,6],[0.18,7]],
+  [[0.35,8],[0.23,9],[0,10]]
+];
 const fmClean = w => w.replace(/[.,!?;:]/g, '');
 function felmeres(P, done){
   const F = P.fm, L = LANG === 'ro' ? 'ro' : 'hu';
@@ -154,8 +182,7 @@ function felmeres(P, done){
     // a legnehezebb elért szöveg ismertnek jelölt szavaiból kérdezünk (az árul el a legtöbbet)
     const cand = F.known.filter(([w]) => FM_CHK[w]).sort((a,b)=> b[1]-a[1] || Math.random()-0.5).slice(0, 2).map(([w])=>w);
     const ask = ()=>{
-      // a felmérés a megértést méri, a kirakós az összerakást – ezért egy szinttel lejjebb indulunk
-      if(!cand.length){ S.profile = { name:P.name, level:Math.max(0, Math.min(10, lv - pen - 1)), at:Date.now() }; S.placed = true; done(); return; }
+      if(!cand.length){ S.profile = { name:P.name, level:Math.max(0, Math.min(10, lv - pen)), at:Date.now() }; S.placed = true; done(); return; }
       const w = cand.shift(), right = FM_CHK[w][L];
       const wrong = Object.values(FM_CHK).map(x=>x[L]).filter(x => x !== right).sort(()=>Math.random()-0.5).slice(0, 2);
       const opts = [right, ...wrong].sort(()=>Math.random()-0.5);
@@ -181,11 +208,8 @@ function felmeres(P, done){
     const ws = Object.keys(uniq), u = ws.filter(w=>uniq[w]).length / Math.max(1, ws.length);
     F.known.push(...ws.filter(w=>!uniq[w]).map(w=>[w, F.t]));
     save();
-    // szigorúbb küszöbök: már kevés ismeretlen szó is megállít
-    if(F.t === 0){ if(u >= 0.5) return finish(0); if(u >= 0.2) return finish(1); }
-    else if(F.t === 1){ if(u >= 0.35) return finish(2); if(u >= 0.15) return finish(3); if(u >= 0.06) return finish(4); }
-    else if(F.t === 2){ if(u >= 0.25) return finish(4); if(u >= 0.1) return finish(5); }   // élő teszt: 27% ismeretlen → 4 lett, érzésre 3 a helyes – eggyel lejjebb
-    else { return finish(u >= 0.3 ? 6 : u >= 0.1 ? 7 : 8); }
+    const hit = FM_TH[F.t].find(([m]) => u >= m);
+    if(hit) return finish(hit[1]);
     F.t++; save(); felmeres(P, done);
   };
 }
@@ -194,7 +218,7 @@ function replace_placement(){
   const P = { name:(S.profile && S.profile.name) || '', step:4, fm:{ t:0, unk:[], known:[] } };
   app.classList.remove('clean');
   felmeres(P, ()=>{
-    const g = G(); g.sub = S.profile.level * 10; g.win = []; g.start = Date.now(); save();
+    const g = G(); g.sub = S.profile.level * 10; g.win = []; g.start = Date.now(); gRequeue(g, S.profile.level); save();
     app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="happy"></span></div><h2 class="center">${T('Kész, beállítottam a szintedet.')}</h2><div class="row"><button class="pri" id="ok">${T('Tovább')}</button></div>`;
     $('ok').onclick = ()=>{ S.tab = 'menu'; save(); home(); };
   });
