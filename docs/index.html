@@ -211,6 +211,11 @@ button.link{background:none;border:0;color:var(--mut);text-decoration:underline;
 .shq{padding:2px 12px;font-size:18px}
 .clean .tile.vb{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
 .gloss{text-align:center;min-height:22px;margin:-6px 0 10px;font-size:16px}.gloss b{color:var(--acc)}
+/* tömör elrendezés (2026-12-08): fejléc és a feladat teteje kisebb, minden kiférjen görgetés nélkül */
+header{padding:6px 14px}#setBtn{padding:4px 9px;font-size:15px;border-radius:10px}#mnBtn{padding:2px 8px}#hTitle .logo{height:26px}
+main{padding-top:8px}
+.clean .top{margin-bottom:4px}.clean .top>span:nth-of-type(1){font-size:21px;font-weight:700;color:var(--tx)}.clean .bkc{padding:2px 10px}
+.clean .bar{margin-bottom:6px}.clean .qhead{margin:0}.clean .hu{margin-top:2px}
 </style>
 </head>
 <body>
@@ -525,7 +530,7 @@ function ask(o){
     ${o.clean ? '<p id="dkRow"></p>' : `<p class="center" id="dkRow"><button id="clr">${T('Törlés')}</button> <button class="ghost" id="bDk">${T('Nem tudom')}</button></p>
     <p class="center"><button id="quit" style="margin-top:12px">${T('Kilépés')}</button></p>`}`;
   const t0 = performance.now();
-  const mq = Mascot($('qm'), { size:62, style:'line' });
+  const mq = Mascot($('qm'), { size:o.clean ? 46 : 62, style:'line' });
   const draw = ()=>{
     $('ans').innerHTML = picked.map((t,i)=>`<span class="tile" data-i="${i}">${t.t}</span>`).join('');
     $('pool').innerHTML = tiles.map(t=>`<span class="tile ${picked.includes(t)?'used':''}${helpAlways && l.forms.includes(lc(strip(t.t))) ? ' vb' : ''}" data-id="${t.id}">${t.t}</span>`).join('');
