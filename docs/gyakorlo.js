@@ -193,7 +193,16 @@ function levelFromPlacement(){
 }
 
 // ---------- Gyakorló ----------
-const gLesson = (w, it) => ({ id:'G'+it.id, verb:w, icon:'🧩', forms:(it.forms||[]).map(lc), extra:it.extra||[], gloss:it.gloss||null, s:[[it.hu, it.de]] });
+const gLesson = (w, it) => ({ id:'G'+it.id, verb:w, icon:'🧩', forms:(it.forms||[]).map(lc), extra:it.extra||[], gloss:it.gloss||null, alt:it.alt||[], s:[[it.hu, it.de]] });
+// a más szórendű változatok közül csak azt tartja meg, ami pontosan ugyanazokból a szavakból áll (különben a kirakós nem rakható ki belőle)
+function gAlt(de, alt, verb){
+  if(!Array.isArray(alt)) return [];
+  const key = s => tokens(String(s)).map(t=>lc(strip(t))).sort().join(' '), k0 = key(de), vf = (verb||[]).map(v=>lc(strip(String(v))));
+  // biztonsági szűrő kijelentő mondatra: a ragozott ige nem állhat az elején, és (rövid mondatot kivéve) nem a legvégén
+  const verbOk = a => { if(/[?,]/.test(a) || !vf.length) return true; const t = tokens(a).map(x=>lc(strip(x))), i = t.findIndex(x=>vf.includes(x));
+    return i > 0 && (i < t.length - 1 || t.length <= 2); };
+  return alt.map(String).filter(a => a.trim() && key(a) === k0 && lc(strip(a)) !== lc(strip(de)) && verbOk(a)).slice(0, 2);
+}
 
 // a válaszból a JSON kiszedése: kódkerítés le, az első { … utolsó } közötti rész
 function pickJson(t){
@@ -217,7 +226,7 @@ Write each German sentence FIRST, then translate exactly that sentence into natu
 ${old.length ? 'Do NOT repeat these: ' + old.join(' | ') : ''}
 ${pvw.length ? `Also give the basic ${LANG_NAME} meaning (1–3 words) of these words in "preview": <pv>${pvw.join(' | ')}</pv>.` : ''}
 Reply ONLY with one compact JSON object, no markdown, no explanation (the "hu" field holds the ${LANG_NAME} sentence):
-{"meaning":"...","type":"...","plural":null,${pvw.length ? '"preview":{"word":"meaning"},' : ''}"conj":{"ich":"...","du":"...","er":"...","wir":"...","ihr":"...","sie":"..."},"sentences":[{"de":"...","hu":"...","verb":["German words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong German words"],"gloss":{"every word of the German sentence exactly as written":"its meaning in ${LANG_NAME} in this sentence (1–3 words)"}}]}`;
+{"meaning":"...","type":"...","plural":null,${pvw.length ? '"preview":{"word":"meaning"},' : ''}"conj":{"ich":"...","du":"...","er":"...","wir":"...","ihr":"...","sie":"..."},"sentences":[{"de":"...","hu":"...","verb":["German words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong German words"],"alt":["the same sentence with another CORRECT German word order using exactly the same words (e.g. Hier ist mein Zimmer → Mein Zimmer ist hier); max 2; [] if none"],"gloss":{"every word of the German sentence exactly as written":"its meaning in ${LANG_NAME} in this sentence (1–3 words)"}}]}`;
   let j = null, why = 'parse';
   try{
     const r = await sample(prompt, { modelTier:'default' });
@@ -234,7 +243,7 @@ Reply ONLY with one compact JSON object, no markdown, no explanation (the "hu" f
   if(j.preview && typeof j.preview === 'object') pvw.forEach(x=>{ const v = j.preview[x]; if(v) preview[x] = String(v).trim(); });
   return { preview, meaning:String(j.meaning||'').trim(), type, plural: type === 'noun' && j.plural ? String(j.plural).trim() : null,
     conj: type !== 'noun' && type !== 'expr' && j.conj && typeof j.conj === 'object' ? j.conj : null, items: arr.map((x,i)=>({ id:Date.now()+i, hu:String(x.hu).trim(), de:String(x.de).trim(),
-    forms:Array.isArray(x.verb)?x.verb.map(String):[], extra:Array.isArray(x.distractors)?x.distractors.map(String).slice(0,4):[], gloss:(x.gloss && typeof x.gloss === 'object') ? x.gloss : null, lv:sub, t:Date.now() })) };
+    forms:Array.isArray(x.verb)?x.verb.map(String):[], extra:Array.isArray(x.distractors)?x.distractors.map(String).slice(0,4):[], gloss:(x.gloss && typeof x.gloss === 'object') ? x.gloss : null, alt:gAlt(x.de, x.alt, Array.isArray(x.verb) ? x.verb : []), lv:sub, t:Date.now() })) };
 }
 
 // véletlen helyzetek a mondatokhoz: ugyanarra a szóra is mindig más mondatok jönnek

@@ -510,7 +510,7 @@ const CLS_TXT = {
 // kabala reakciója a négy mezőre
 const MOOD_OF = { SR:'happy', SRs:'good', UR:'good', UW:'meh', SW:'oops', DK:'dk' };
 function ask(o){
-  const l = o.l, [hu,de] = l.s[o.idx], k = sKey(l,o.idx);
+  const l = o.l, hu = l.s[o.idx][0], k = sKey(l,o.idx); let de = l.s[o.idx][1];
   const tiles = makeTiles(de, l, o.maxExtra); let picked = [];
   app.classList.toggle('clean', !!o.clean);
   const helpAlways = !!o.clean && (S.profile && S.profile.level != null ? S.profile.level : 3) <= 4;
@@ -540,7 +540,9 @@ function ask(o){
   const answer = su => {
     const ms = Math.round(performance.now()-t0);
     let ok = null, g = { res:[], warns:0, errors:0 };
-    if(su !== null){ g = grade(picked.map(t=>t.t), de); ok = g.errors===0; }
+    if(su !== null){ g = grade(picked.map(t=>t.t), de); ok = g.errors===0;
+      // más helyes szórend is elfogadott (pl. „Mein Zimmer ist hier” = „Hier ist mein Zimmer”): ekkor a tanuló változata a helyes
+      if(!ok && Array.isArray(l.alt)) for(const a of l.alt){ const g2 = grade(picked.map(t=>t.t), a); if(g2.errors === 0){ g = g2; ok = true; de = a; break; } } }
     if(ok === false && o.clean && typeof nyRecord === 'function') nyRecord(picked.map(t=>t.t), de, hu, l);
     const e = AD.record({ k, ty:o.ty, ok, su, ms, n:tokens(de).length, g:AD.tagsSent(de,l) });
     const c = AD.cls(e); save();
