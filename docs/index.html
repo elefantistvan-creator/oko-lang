@@ -131,6 +131,34 @@ button.ghost{background:transparent;border-color:transparent;color:var(--mut);te
 .mtb{padding:14px 8px;font-size:17px;min-height:54px;transition:background .2s,border-color .2s,opacity .3s}
 .mtb.sel{border-color:var(--acc);background:rgba(78,161,255,.15)}.mtb.ok{border-color:var(--ok);color:var(--ok);opacity:.45}
 .mtb.bad{border-color:var(--bad);background:rgba(229,83,75,.25)}
+.tabs{display:none!important}#mnBtn{padding:4px 10px;font-size:20px}#hTitle{cursor:pointer}
+.mk2{flex-direction:column;align-items:stretch;gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.mkh{text-align:center;font-weight:700;font-size:17px}.mkw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.mkw button{padding:8px 12px;font-size:17px;border:1.5px solid var(--line);border-radius:10px}.mkw button.on{border-color:var(--bad);color:var(--bad)}
+.mkall{border-color:var(--ok);color:var(--ok);font-weight:700}
+.mgo{margin:8px 0 18px}.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mtile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 8px;font-size:16px;border-radius:14px}.mtile .mic{font-size:28px}.mtile.prem{opacity:.6}
+.dtop{margin:4px 0 12px}.dshelf{width:100%;padding:14px;font-size:18px}.ddot{color:#c9a46a;font-size:24px;line-height:0}
+.dsort{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.dsort button{padding:6px 10px;font-size:14px;margin-left:4px}.dsort button.on{border-color:var(--acc);color:var(--acc)}
+.dtag{font-size:12px}
+.dsh{position:relative;margin:18px 0 10px;padding:16px 10px 0;border-radius:10px;cursor:default}
+.dshrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;min-height:120px;padding:0 6px}
+.dplank{height:14px;border-radius:3px;background:#6b4f33;box-shadow:inset 0 -4px 0 #4e3923}
+.t0 .dplank{background:#5c4a3a;transform:rotate(-1.4deg);box-shadow:inset 0 -4px 0 #3e3228,inset 30px 0 0 #534234}
+.t1 .dplank{background:#8a6440}.t2 .dplank{background:#a0723f;box-shadow:inset 0 -4px 0 #6e4c27,0 3px 0 #d4a85f}
+.dbook{width:38px;height:104px;border-radius:4px 4px 2px 2px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(0,0,0,.35);filter:saturate(.55)}
+.dbook span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;color:#f3ead9;letter-spacing:.5px}
+.dbook.c0{background:#7a4a3a}.dbook.c1{background:#3f5a6e}.dbook.c2{background:#5b6a3c}.dbook.c3{background:#6e5a2f}.dbook.c4{background:#5a3f63}
+.dvol{width:70px;height:118px;border-radius:5px;background:#1f4f86;border:2px solid #d4a85f;display:flex;align-items:center;justify-content:center;padding:4px}
+.dvol span{font-size:12px;color:#f6e7c4;text-align:center;line-height:1.3}
+.dempty{padding:40px 8px;text-align:center;width:100%}
+.dust{cursor:pointer}.dust .dshrow{filter:sepia(.35) brightness(.85)}.dust::after{content:'';position:absolute;inset:0;border-radius:10px;pointer-events:none;
+ background:radial-gradient(circle at 20% 30%,rgba(200,190,170,.25) 1px,transparent 2px) 0 0/9px 9px,rgba(190,180,160,.12)}
+.dust.d2::after{background:radial-gradient(circle at 20% 30%,rgba(200,190,170,.4) 1.2px,transparent 2.4px) 0 0/7px 7px,rgba(190,180,160,.22)}
+.dustcap{text-align:center;font-size:15px;margin-top:10px;color:#c9a46a}
+.dsent{margin:8px 0;line-height:1.5}.dsay{padding:0 6px;font-size:14px}
+.dnew{display:flex;justify-content:center;margin:40px 0 20px}.dfly{animation:dfly 1.1s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes dfly{0%{transform:translateY(-120px) rotate(-25deg);opacity:0}70%{transform:translateY(6px) rotate(3deg);opacity:1}100%{transform:none}}
 .kzgo{display:block;width:100%;max-width:320px;margin:18px auto 8px;font-size:22px;padding:16px}
 button.link{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:15px}
 .kzcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;text-align:center}
@@ -185,7 +213,7 @@ button.link{background:none;border:0;color:var(--mut);text-decoration:underline;
 </style>
 </head>
 <body>
-<header><h1>Okoling</h1><button id="setBtn" aria-label="Beállítások" data-ia>⚙️</button></header>
+<header><button id="mnBtn" class="ghost" aria-label="Menü" data-ia>☰</button><h1 id="hTitle">Okoling</h1><button id="setBtn" aria-label="Beállítások" data-ia>⚙️</button></header>
 <nav class="tabs"><button data-t="g" data-i>🧩 Gyakorló</button><button data-t="n" data-i>📐 Nyelvtan</button><button data-t="r" data-i>📖 Olvasó</button><button data-t="f" data-i>🌍 Fordító</button><button data-t="t" data-i>🎯 Téma</button><button data-t="m" data-i>🗂 Privát</button><button data-t="p" data-i>📊 Saját</button></nav>
 <main id="app"></main>
 <script src="i18n.js"></script>
@@ -198,6 +226,7 @@ button.link{background:none;border:0;color:var(--mut);text-decoration:underline;
 <script src="mascot.js"></script>
 <script src="words.js"></script>
 <script src="nyelvtan.js"></script>
+<script src="szotar.js"></script>
 <script src="gyakorlo.js"></script>
 <script src="kezdo.js"></script>
 <script>
@@ -540,18 +569,27 @@ function ask(o){
     $('snd').onclick = ()=>say(de);
     $('flg').onclick = ()=>{ AD.flag(k, `${hu} → ${de}`); save(); $('flg').textContent='🚩 '+T('Jelezve'); $('flg').disabled=true; };
     $('nx').onclick = ()=>o.onDone(res);
-    // Gyakorló: ismeretlen szó megjelölése – az lesz a következő tanulandó
+    // Gyakorló: ismeretlen szó megjelölése – az lesz a következő tanulandó; a többi szó ismertnek számít (2 mondat után, vagy „Mindet ismerem”)
     if(o.onMark){
-      const row = document.createElement('div'); row.className = 'mark';
-      row.innerHTML = `<span class="mut" style="width:100%;text-align:center;font-size:14px">${T('Ismeretlen szó? Koppints rá:')}</span>` +
-        tokens(de).filter(t=>/[A-Za-zÄÖÜäöüß]/.test(t) && lc(t)!==lc(l.verb) && (o.markSkip ? !o.markSkip(t) : !(l.forms||[]).includes(lc(t))))   /* a tanult szó alakjai nem jelölhetők */.map(t=>`<button data-w="${esc(t)}">${esc(t)}</button>`).join('');
-      $('btns').before(row);
-      const gl = document.createElement('div'); gl.className = 'gloss'; row.after(gl);
+      const words = tokens(de).filter(t=>/[A-Za-zÄÖÜäöüß]/.test(t) && lc(t)!==lc(l.verb) && (o.markSkip ? !o.markSkip(t) : !(l.forms||[]).includes(lc(t))));
       const glossOf = w => { if(!l.gloss) return ''; const k = Object.keys(l.gloss).find(x => lc(strip(x)) === lc(strip(w))); return k ? String(l.gloss[k]) : ''; };
-      row.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{
-        const m = glossOf(b.dataset.w);                      // jelentés koppintásra (a mondattal együtt generálva, nem kerül külön tokenbe)
-        gl.innerHTML = m ? `<b>${esc(b.dataset.w)}</b> = ${esc(m)}` : '';
-        if(b.classList.contains('on')) return; if(o.onMark(b.dataset.w)){ b.classList.add('on'); b.textContent = '🔖 ' + b.dataset.w; } });
+      const marked = new Set();
+      const seen = conf => { if(o.onSeen){ const list = words.map(t=>({ t:strip(t), m:glossOf(t) })); list.sig = de; o.onSeen(list, marked, conf); } };
+      if(words.length){
+        const row = document.createElement('div'); row.className = 'mark mk2';
+        row.innerHTML = `<div class="mkh">${T('Volt ismeretlen szó?')}</div><div class="mkw">` +
+          words.map(t=>`<button data-w="${esc(strip(t))}">${esc(strip(t))}</button>`).join('') + `</div>`;
+        $('btns').before(row);
+        const gl = document.createElement('div'); gl.className = 'gloss'; row.after(gl);
+        row.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{
+          const m = glossOf(b.dataset.w);                      // jelentés koppintásra (a mondattal együtt generálva, nem kerül külön tokenbe)
+          gl.innerHTML = m ? `<b>${esc(b.dataset.w)}</b> = ${esc(m)}` : '';
+          if(b.classList.contains('on')) return; if(o.onMark(b.dataset.w)){ marked.add(b.dataset.w); b.classList.add('on'); b.textContent = '🔖 ' + b.dataset.w; $('mkAll').style.display = 'none'; } });
+        const all = document.createElement('button'); all.id = 'mkAll'; all.className = 'mkall'; all.textContent = T('Mindet ismerem') + ' ✓';
+        $('btns').prepend(all);
+        all.onclick = ()=>{ seen(true); o.onDone(res); };
+      }
+      $('nx').onclick = ()=>{ seen(false); o.onDone(res); };
     }
   };
   $('bSure').onclick = ()=>answer(true);   // egy gomb: a magabiztosság-kérdés kivéve (2026-12-05)
@@ -1272,11 +1310,17 @@ function home(){
   // a Privát fülön első alkalommal a régi szintfelmérő (kihagyható)
   if(!S.placed && S.tab==='m'){ placement(); return; }
   app.classList.remove('clean');
+  if(S.tab==='menu'){ homeMenu(); return; }
   if(S.tab==='g' && kzActive()){ homeK(); return; }
-  document.querySelector('.tabs').style.display = '';
-  S.tab==='g' ? homeG() : S.tab==='n' ? homeN() : S.tab==='r' ? homeR() : S.tab==='p' ? homeP() : S.tab==='f' ? homeF() : S.tab==='t' ? homeT() : homeM();
+  S.tab==='g' ? homeG() : S.tab==='d' ? homeD() : S.tab==='n' ? homeN() : S.tab==='r' ? homeR() : S.tab==='p' ? homeP() : S.tab==='f' ? homeF() : S.tab==='t' ? homeT() : homeM();
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.t; save(); home(); });
+// menüoldal: indításkor ez fogad; a fejléc ☰ gombja és a cím mindenhonnan visszavisz
+const toMenu = ()=>{ if(window.speechSynthesis) try{ speechSynthesis.cancel(); }catch(e){} S.tab = 'menu'; save(); home(); };
+$('mnBtn').onclick = toMenu; $('hTitle').onclick = toMenu;
+// a ☰ gomb mindenhol látszik, kivéve magán a menüoldalon
+new MutationObserver(()=>{ $('mnBtn').style.visibility = app.querySelector('.mgrid') || !S.profile || S.onb ? 'hidden' : ''; }).observe(app, { childList:true });
+if(S.profile && !S.onb) S.tab = 'menu';
 
 
 home();

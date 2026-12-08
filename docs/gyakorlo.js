@@ -348,7 +348,7 @@ function runWord(w){
     if(!queue.length) return end();
     const x = queue[0];
     ask({ l:x.l, idx:0, ty:'sent', head:esc(w), progTxt:`${Math.min(n,total)} / ${total}`, prog:Math.min(n,total)/total,
-      clean:true, maxExtra:gDistr(), onQuit: home, onMark, markSkip,
+      clean:true, maxExtra:gDistr(), onQuit: home, onMark, markSkip, onSeen:(list, marked, conf)=>gSeen(list, marked, conf, w),
       onDone: res=>{ queue.shift();
         if(!again.has(x.it.id)){ n++; if(res.ok) okFirst++; lvRecord(res.ok, 1); }
         if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); }
@@ -360,7 +360,7 @@ function runWord(w){
     if(g.marked && g.marked[w]) rec.mark = true;
     g.queue = g.queue.filter(x=>x!==w);
     save();
-    gMatch(gMatchPairs(w), ()=>summary());
+    gMatch(gMatchPairs(w), ()=>dNewBook(summary));   // utána: ha megvan a következő 20 szó, új könyv a polcon
   };
   const summary = ()=>{
     const msg = '';
@@ -391,6 +391,7 @@ function review(){
         if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); } next(); } });
   };
   const end = ()=>{
+    g.revT = Date.now(); save();   // ismétlés: a könyvespolc nem porosodik
     app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${okFirst===N?'happy':'wave'}"></span></div>
       <h2 class="center">${okFirst} / ${N} ${T('elsőre jó')}</h2>
       <div class="row"><button class="pri" id="more">${T('Még egy kör')}</button><button id="hm">${T('Vissza')}</button></div>`;

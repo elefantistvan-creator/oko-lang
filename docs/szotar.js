@@ -1,0 +1,167 @@
+// Okoling – Szótár (összes szó, könyvespolc, porosodás), ismert szavak a mondatokból, menüoldal.
+'use strict';
+
+// ---------- ismert szavak a gyakorlómondatokból ----------
+// Ha egy szót nem jelöl ismeretlennek: 2 különböző mondat után ismert. „Mindet ismerem” gombbal azonnal.
+const D_STOP = new Set('der die das den dem des ein eine einen einem einer eines ich du er sie es wir ihr mich dich mir dir ihm ihn uns euch sich mein meine meinen meinem meiner dein deine deinen deinem sein seine ihre ihren unser unsere und oder aber ja nein nicht in im ins an am auf aus bei mit nach von vom zu zum zur für um ist bin bist sind seid war hat habe hast haben'.split(' '));
+function gSeen(list, marked, confirmed, target){
+  const g = G(); g.kw = g.kw || {};
+  const learned = new Set(Object.keys(g.words).map(wKey)), known = new Set();
+  list.forEach(({ t, m })=>{
+    const k = wKey(t);
+    if(!k || marked.has(t) || D_STOP.has(k) || /^\d/.test(k) || learned.has(k) || k === wKey(target)) return;
+    const e = g.kw[k] || (g.kw[k] = { w:t, m:m || '', n:0, s:'' });
+    if(m && !e.m) e.m = m;
+    if(e.s !== list.sig){ e.n++; e.s = list.sig; }      // ugyanaz a mondat kétszer (újrapróbálás) csak egyszer számít
+    if(confirmed) e.n = Math.max(e.n, 2);
+    if(e.n >= 2){ if(!e.t) e.t = Date.now(); known.add(k); }
+  });
+  // ami így ismert lett, kikerül a tanulandók közül (mint az „Ismerem a szót” gombnál)
+  if(known.size) g.queue = g.queue.filter(x => !known.has(wKey(x)));
+  save();
+}
+
+// ---------- szólisták ----------
+function dLearned(){   // ténylegesen megtanult szavak, tanulási sorrendben (a kezdő rész szavaival)
+  const k = (S.k && S.k.w) || {}, L = kzL(), out = [];
+  if(typeof KZ !== 'undefined') KZ.forEach(w=>{ if(k[w.id] && !k[w.id].known) out.push({ de:w.show, m:w.m[L], t:0, kz:true }); });
+  const g = S.g || { words:{} };
+  Object.entries(g.words || {}).filter(([,v])=>v.done && !v.known).sort((a,b)=>a[1].done - b[1].done)
+    .forEach(([w,v])=>out.push({ de:w, m:v.m || '', t:v.done, rec:v }));
+  return out;
+}
+function dAll(){       // a Szótár összes szava: tanult + „Ismerem” + mondatokból ismert
+  const k = (S.k && S.k.w) || {}, L = kzL(), g = S.g || { words:{}, kw:{} };
+  const out = dLearned().map((x,i)=>({ ...x, tag:'b', book:Math.floor(i/20) }));
+  if(typeof KZ !== 'undefined') KZ.forEach(w=>{ if(k[w.id] && k[w.id].known) out.push({ de:w.show, m:w.m[L], t:0, tag:'k' }); });
+  Object.entries(g.words || {}).filter(([,v])=>v.done && v.known).forEach(([w,v])=>out.push({ de:w, m:v.m || '', t:v.done, tag:'k' }));
+  Object.values(g.kw || {}).filter(e=>e.n >= 2).forEach(e=>out.push({ de:e.w, m:e.m, t:e.t || 0, tag:'s' }));
+  return out;
+}
+const D_TAG = { b:'könyv', k:'ismert', s:'mondatokból' };
+
+// ---------- Szótár: a lista, és egy külön gomb a könyvespolchoz ----------
+function homeD(){
+  app.classList.remove('clean');
+  S.dSort = S.dSort || 'learn';
+  const all = dAll(), books = Math.floor(dLearned().length / 20), dust = dDust();
+  const list = S.dSort === 'abc' ? all.slice().sort((a,b)=>wKey(a.de).localeCompare(wKey(b.de), 'de')) : all;
+  app.innerHTML = `<div class="dtop"><button class="pri dshelf" id="dShelf">📚 ${T('Könyvespolc')}${books ? ` · ${books}` : ''}${dust ? ' <span class="ddot" title="por">•</span>' : ''}</button></div>
+    <div class="dsort"><span class="mut">${T('{n} szó', {n:all.length})}</span>
+      <span><button class="${S.dSort==='learn'?'on':''}" data-s="learn">${T('Tanulási sorrend')}</button><button class="${S.dSort==='abc'?'on':''}" data-s="abc">${T('ABC')}</button></span></div>
+    <div class="sec">${ all.length ? list.map(x=>`<div class="kzli"><span><b>${esc(x.de)}</b>${x.m ? ' – '+esc(x.m) : ''} <span class="mut dtag">${x.tag==='b' ? T('{n}. könyv', {n:x.book+1}) : T(D_TAG[x.tag])}</span></span><button class="ghost" data-say="${esc(x.de)}" aria-label="${T('Felolvasás')}">🔊</button></div>`).join('')
+      : `<p class="mut">${T('Még üres. A tanult és ismert szavaid itt gyűlnek.')}</p>`}</div>`;
+  $('dShelf').onclick = dShelf;
+  app.querySelectorAll('.dsort [data-s]').forEach(b=>b.onclick=()=>{ S.dSort = b.dataset.s; save(); homeD(); });
+  app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
+}
+
+// ---------- könyvespolc ----------
+// 20 szó = egy kopottas könyv; 10 könyv (200 szó) = egy szebb, összekötött kötet és szebb polc
+function dDust(){
+  const g = S.g; if(!g || dLearned().length < 20) return 0;
+  const last = Math.max(g.dustT || 0, g.revT || 0, g.bookT || 0);
+  const days = (Date.now() - last) / 86400000;
+  return days >= 7 ? 2 : days >= 3 ? 1 : 0;
+}
+function dShelf(){
+  app.classList.remove('clean');
+  const n = dLearned().length, books = Math.floor(n / 20), vols = Math.floor(books / 10), small = books % 10;
+  const tier = Math.min(2, vols), dust = dDust();
+  const items = [];
+  for(let v = 0; v < vols; v++) items.push(`<button class="dvol" data-b="v${v}"><span>${T('Szavaim')}<br>${v*200+1}–${v*200+200}</span></button>`);
+  for(let b = 0; b < small; b++){ const i = vols*10 + b; items.push(`<button class="dbook c${i%5}" data-b="${i}"><span>${i*20+1}–${i*20+20}</span></button>`); }
+  app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${T('Könyvespolc')}</span><span></span></div>
+    <div class="dsh t${tier}${dust ? ' dust d'+dust : ''}" id="dsh">
+      <div class="dshrow">${items.join('') || `<span class="mut dempty">${T('Az első könyv 20 tanult szó után kerül ide.')}</span>`}</div>
+      <div class="dplank"></div>
+      ${dust ? `<div class="dustcap">🧹 ${T('Poros a polc – koppints rá, és porold le!')}</div>` : ''}
+    </div>
+    <p class="center mut" style="font-size:14px">${books ? T('{n} könyv · {w} tanult szó', {n:books, w:n}) : T('Még {n} szó az első könyvig', {n:20 - n})}</p></div>`;
+  $('bk').onclick = homeD;
+  app.querySelectorAll('[data-b]').forEach(b=>b.onclick = e=>{ e.stopPropagation(); const v = b.dataset.b; v[0]==='v' ? dVolume(+v.slice(1)) : dBook(+v); });
+  if(dust) $('dsh').onclick = dDusting;
+}
+// leporolás: 10 szópár a legrégebben ismételt tanult szavakból (szópárosító, hiba nem számít)
+function dDusting(){
+  const g = G();
+  const pool = dLearned().filter(x=>x.m).sort((a,b)=>((a.rec && a.rec.r) || a.t) - ((b.rec && b.rec.r) || b.t)).slice(0, 10);
+  gMatch(pool.map(x=>({ de:x.de, m:x.m })), ()=>{
+    const now = Date.now(); g.dustT = now; pool.forEach(x=>{ if(x.rec) x.rec.r = now; }); save();
+    app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="happy"></span></div><h2 class="center">✨ ${T('Tiszta a polc!')}</h2>
+      <div class="row"><button class="pri" id="ok">${T('Tovább')}</button></div>`;
+    $('ok').onclick = dShelf;
+  });
+}
+function dBookWords(i){ return dLearned().slice(i*20, i*20 + 20); }
+function dBook(i){
+  const ws = dBookWords(i), bk = ((S.g && S.g.books) || {})[i];
+  app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${T('Szavaim')} ${i*20+1}–${i*20+20}</span><span></span></div>
+    <div class="sec">${ws.map(x=>`<div class="kzli"><span><b>${esc(x.de)}</b>${x.m ? ' – '+esc(x.m) : ''}</span><button class="ghost" data-say="${esc(x.de)}">🔊</button></div>`).join('')}</div>
+    <div class="sec dtext" id="dTxt">${dTextHtml(bk)}</div></div>`;
+  $('bk').onclick = dShelf;
+  app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
+  if($('dGen')) $('dGen').onclick = ()=>dMakeText(i, ()=>dBook(i));
+}
+function dVolume(v){
+  const ws = dLearned().slice(v*200, v*200 + 200);
+  app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${T('Szavaim')} ${v*200+1}–${v*200+200}</span><span></span></div>
+    <div class="sec">${ws.map(x=>`<div class="kzli"><span><b>${esc(x.de)}</b>${x.m ? ' – '+esc(x.m) : ''}</span><button class="ghost" data-say="${esc(x.de)}">🔊</button></div>`).join('')}</div></div>`;
+  $('bk').onclick = dShelf;
+  app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
+}
+function dTextHtml(bk){
+  if(!bk) return `<p class="mut">${T('A könyv utolsó lapja: egy kis szöveg csak a tanult szavaidból.')}</p><button id="dGen">${T('Szöveg kérése')}</button>`;
+  const L = nyL();
+  return `<h3>📄 ${T('A te szöveged')}</h3>${bk.de.map((s,i)=>`<p class="dsent"><b>${esc(s)}</b> <button class="ghost dsay" data-say="${esc(s)}">🔊</button><br><span class="mut">${esc((bk.tr && bk.tr[i]) || '')}</span></p>`).join('')}`;
+}
+// a könyv szövege: az ÖSSZES eddigi tanult szóból vegyesen, minden könyvnél 1 mondattal hosszabb (az első 5 mondat)
+async function dMakeText(i, done){
+  const box = $('dTxt') || app; box.innerHTML = `<div class="big"><span class="mslot" data-size="70" data-mood="think"></span></div><p class="center mut">${T('Oko írja a szöveget…')}</p>`;
+  try{
+    const sample = await claudeSample; if(!sample) throw { code:'unavailable' };
+    const words = dLearned().slice(0, i*20 + 20).map(x=>x.de), n = 5 + i, sub = (S.g && S.g.sub) || 0;
+    const prompt = `Write a short, simple, coherent German text (an everyday scene or a tiny story) of exactly ${n} sentences for a learner whose native language is ${LANG_NAME}.
+Use ONLY these German words the learner knows (any grammatical form is fine): <words>${words.join(', ')}</words>, plus basic function words (articles, pronouns, prepositions, numbers, und, aber, nicht, ja, nein, sein, haben). Use as many of the listed words as fit naturally, mixing older and newer ones. ${lvPrompt(sub, n).replace(/Every sentence[^.]*\./,'')} Keep every sentence short.
+Write the German first, then a faithful ${LANG_NAME} translation of each sentence.
+Reply ONLY with compact JSON: {"de":["sentence 1", ...],"tr":["translation 1", ...]}`;
+    const r = await sample(prompt, { modelTier:'default' }); const j = pickJson(r && r.text);
+    if(!j || !Array.isArray(j.de) || !j.de.length) throw { code:'parse' };
+    const g = G(); g.books = g.books || {}; g.books[i] = { de:j.de.map(String), tr:(j.tr||[]).map(String), lang:LANG, t:Date.now() }; save();
+    done();
+  }catch(e){ box.innerHTML = `<p class="mut">${gErr(e)}</p><button id="dGen">${T('Újra')}</button>`; $('dGen').onclick = ()=>dMakeText(i, done); }
+}
+// új könyv a polcon: minden 20. tanult szó után (a szó végi összegzés előtt)
+function dNewBook(next){
+  const g = G(), n = dLearned().length, books = Math.floor(n / 20);
+  if(!books || (g.bk || 0) >= books) return next();
+  g.bk = books; g.bookT = Date.now(); save();
+  const i = books - 1, vol = books % 10 === 0;
+  app.innerHTML = `<div class="dnew"><div class="dbook c${i%5} dfly"><span>${i*20+1}–${i*20+20}</span></div></div>
+    <h2 class="center">📚 ${vol ? T('Megvan 10 könyv! Szebb polcot és egy összekötött kötetet kapsz.') : T('Új könyv került a polcodra!')}</h2>
+    <p class="center mut">${T('Szavaim')} ${i*20+1}–${i*20+20}</p>
+    <div class="row"><button class="pri" id="dRead">${T('Elolvasom a szövegemet')}</button><button id="dLater">${T('Később')}</button></div>`;
+  $('dRead').onclick = ()=>dMakeText(i, ()=>{ dBook(i); const b = $('bk'); if(b) b.onclick = next; });
+  $('dLater').onclick = next;
+}
+
+// ---------- menüoldal (a fülsor helyett) ----------
+const MENU = [ ['g','🧩','Gyakorló'], ['d','📚','Szótár'], ['n','📐','Nyelvtan'], ['r','📖','Olvasó'], ['f','🌍','Fordító'], ['t','🎯','Téma'], ['m','🗂','Privát'], ['p','📊','Saját'] ];
+function homeMenu(){
+  app.classList.remove('clean');
+  const name = S.profile ? esc(S.profile.name) : '';
+  app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="wave"></span><span>${T('Szia, {n}!', {n:name})}</span></div>
+    <button class="pri kzgo mgo" id="mGo">${T('Folytatás')}</button>
+    <div class="mgrid">${MENU.map(([k,ic,lb])=>`<button class="mtile${!S.premium && PREMIUM_TABS[k] ? ' prem' : ''}" data-k="${k}"><span class="mic">${ic}</span><span>${T(lb)}</span></button>`).join('')}</div>`;
+  $('mGo').onclick = menuGo;
+  app.querySelectorAll('.mtile').forEach(b=>b.onclick=()=>{ S.tab = b.dataset.k; save(); home(); });
+}
+// Folytatás: egyenesen a tanulásba (kezdő rész, új szó, vagy ha mára megvan, ismétlés)
+function menuGo(){
+  S.tab = 'g'; save();
+  if(kzActive()){ const k = K(); return (kzNewLeft() && kzNextNew().length) || kzDue().length ? kzSession() : homeK(); }
+  const g = G(), left = g.queue.length ? Math.max(0, DAILY() - g.newToday) : 0;
+  if(left) return learnWord(g.queue[0]);
+  if(Object.values(g.words).some(v=>v.items && v.items.length)) return review();
+  homeG();
+}

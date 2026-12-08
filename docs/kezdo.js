@@ -67,7 +67,7 @@ const kzNewLeft = () => Math.max(0, kzDaily() - K().newToday);
 const kzNextNew = () => KZ.filter(w => !K().w[w.id]);
 const kzDue = () => KZ.filter(w => K().w[w.id] && K().w[w.id].due <= Date.now());
 const kzKnown = () => { const k = K(); return Object.keys(k.w).length + Object.keys(k.ex).length; };
-const kzTabs = show => { const t = document.querySelector('.tabs'); if(t) t.style.display = show ? '' : 'none'; };
+const kzTabs = show => {};   // a fülsor helyett menüoldal van (index.html: homeMenu)
 
 // a mondat darabjai a tanuló nevével / országával
 function kzSent(s){
@@ -102,7 +102,7 @@ function homeK(){
     if($('kGo')) $('kGo').onclick = kzSession;
     if($('kRev')) $('kRev').onclick = ()=>kzPractice(()=>homeK());
   }
-  $('kMenu').onclick = ()=>{ const t = document.querySelector('.tabs'); kzTabs(t && t.style.display === 'none'); };
+  $('kMenu').onclick = ()=>{ S.tab = 'menu'; save(); home(); };
   $('kList').onclick = kzList;
 }
 
