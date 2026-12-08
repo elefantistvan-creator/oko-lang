@@ -94,6 +94,10 @@ function dList(which){
 
 // ---------- könyvespolc ----------
 // 20 szó = egy kopottas könyv; 10 könyv (200 szó) = egy szebb, összekötött kötet és szebb polc
+// gyors első eredmény: 60 szóig minden 10 szó után egy füzet; a második 10 szóval a füzetből könyv lesz (20 szó)
+const D_FUZ_UNTIL = 60;
+const dFuzIdx = n => n < D_FUZ_UNTIL && n % 20 >= 10 ? Math.floor(n / 20) : null;   // a félkész könyv sorszáma, ha most füzet áll a polcon
+const dNextAt = n => n < D_FUZ_UNTIL ? (Math.floor(n / 10) + 1) * 10 : (Math.floor(n / 20) + 1) * 20;
 function dDust(){
   const g = S.g; if(!g || dLearned().length < 20 || !srsDue().length) return 0;   // por = esedékes ismétlés, ami pár napja vár
   const last = Math.max(g.dustT || 0, g.revT || 0, g.bookT || 0);
@@ -107,15 +111,16 @@ function dShelf(){
   const items = [];
   for(let v = 0; v < vols; v++) items.push(`<button class="dvol" data-b="v${v}"><span>${T('Szavaim')}<br>${v*200+1}–${v*200+200}</span></button>`);
   for(let b = 0; b < small; b++){ const i = vols*10 + b; items.push(`<button class="dbook c${i%5}" data-b="${i}"><span>${i*20+1}–${i*20+20}</span></button>`); }
+  const fi = dFuzIdx(n); if(fi !== null) items.push(`<button class="dbook fz c${fi%5}" data-b="f${fi}"><span>${fi*20+1}–${fi*20+10}</span></button>`);
   app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${T('Könyvespolc')}</span><span></span></div>
     <div class="dsh t${tier}${dust ? ' dust d'+dust : ''}" id="dsh">
-      <div class="dshrow">${items.join('') || `<span class="mut dempty">${T('Az első könyv 20 tanult szó után kerül ide.')}</span>`}</div>
+      <div class="dshrow">${items.join('') || `<span class="mut dempty">${T('Az első füzet 10 tanult szó után kerül ide.')}</span>`}</div>
       <div class="dplank"></div>
       ${dust ? `<div class="dustcap">🧹 ${T('Poros a polc – koppints rá, és porold le!')}</div>` : ''}
     </div>
-    <p class="center mut" style="font-size:14px">${books ? T('{n} könyv · {w} tanult szó', {n:books, w:n}) : T('Még {n} szó az első könyvig', {n:20 - n})}</p></div>`;
+    <p class="center mut" style="font-size:14px">${books ? T('{n} könyv · {w} tanult szó', {n:books, w:n}) : (n < 10 ? T('Még {n} szó az első füzetig', {n:10 - n}) : T('Még {n} szó az első könyvig', {n:20 - n}))}</p></div>`;
   $('bk').onclick = homeD;
-  app.querySelectorAll('[data-b]').forEach(b=>b.onclick = e=>{ e.stopPropagation(); const v = b.dataset.b; v[0]==='v' ? dVolume(+v.slice(1)) : dBook(+v); });
+  app.querySelectorAll('[data-b]').forEach(b=>b.onclick = e=>{ e.stopPropagation(); const v = b.dataset.b; v[0]==='v' ? dVolume(+v.slice(1)) : v[0]==='f' ? dFuzet(+v.slice(1)) : dBook(+v); });
   if(dust) $('dsh').onclick = dDusting;
 }
 // leporolás: 10 szópár a legrégebben ismételt tanult szavakból (szópárosító, hiba nem számít)
@@ -138,6 +143,14 @@ function dBook(i){
   $('bk').onclick = dShelf;
   app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
   if($('dGen')) $('dGen').onclick = ()=>dMakeText(i, ()=>dBook(i));
+}
+function dFuzet(i){
+  const ws = dLearned().slice(i*20, i*20 + 10);
+  app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${T('Füzet')} ${i*20+1}–${i*20+10}</span><span></span></div>
+    <div class="sec">${ws.map(x=>`<div class="kzli"><span><b>${esc(x.de)}</b>${x.m ? ' – '+esc(x.m) : ''}</span><button class="ghost" data-say="${esc(x.de)}">🔊</button></div>`).join('')}</div>
+    <p class="center mut">${T('Még 10 szó, és a füzetből könyv lesz, saját szöveggel.')}</p></div>`;
+  $('bk').onclick = dShelf;
+  app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
 }
 function dVolume(v){
   const ws = dLearned().slice(v*200, v*200 + 200);
@@ -169,12 +182,23 @@ Reply ONLY with compact JSON: {"de":["sentence 1", ...],"tr":["translation 1", .
 }
 // új könyv a polcon: minden 20. tanult szó után (a szó végi összegzés előtt)
 function dNewBook(next){
-  const g = G(), n = dLearned().length, books = Math.floor(n / 20);
+  const g = G(), n = dLearned().length, books = Math.floor(n / 20), fi = dFuzIdx(n);
+  if(g.fz == null) g.fz = Math.floor(n / 20) - (n % 20 >= 10 ? 0 : 1);   // régi mentés: a már elért füzetekért nincs utólagos ünnep
+  if(fi !== null && g.fz < fi){
+    g.fz = fi; g.bookT = Date.now(); if(typeof okoLater === 'function') okoLater('fuzet'); save();
+    app.innerHTML = `<div class="dnew"><div class="dbook fz c${fi%5} dfly"><span>${fi*20+1}–${fi*20+10}</span></div></div>
+      <h2 class="center">📒 ${T('Új füzet került a polcodra!')}</h2>
+      <p class="center mut">${T('Még 10 szó, és a füzetből könyv lesz, saját szöveggel.')}</p>
+      <div class="row"><button class="pri" id="dSee">${T('Megnézem')}</button><button id="dLater">${T('Később')}</button></div>`;
+    $('dSee').onclick = ()=>{ dFuzet(fi); const b = $('bk'); if(b) b.onclick = next; };
+    $('dLater').onclick = next;
+    return;
+  }
   if(!books || (g.bk || 0) >= books) return next();
   g.bk = books; g.bookT = Date.now(); if(typeof okoLater === 'function') okoLater('book'); save();
   const i = books - 1, vol = books % 10 === 0;
   app.innerHTML = `<div class="dnew"><div class="dbook c${i%5} dfly"><span>${i*20+1}–${i*20+20}</span></div></div>
-    <h2 class="center">📚 ${vol ? T('Megvan 10 könyv! Szebb polcot és egy összekötött kötetet kapsz.') : T('Új könyv került a polcodra!')}</h2>
+    <h2 class="center">📚 ${vol ? T('Megvan 10 könyv! Szebb polcot és egy összekötött kötetet kapsz.') : (books * 20 <= D_FUZ_UNTIL ? T('A füzetből könyv lett!') : T('Új könyv került a polcodra!'))}</h2>
     <p class="center mut">${T('Szavaim')} ${i*20+1}–${i*20+20}</p>
     <div class="row"><button class="pri" id="dRead">${T('Elolvasom a szövegemet')}</button><button id="dLater">${T('Később')}</button></div>`;
   $('dRead').onclick = ()=>dMakeText(i, ()=>{ dBook(i); const b = $('bk'); if(b) b.onclick = next; });

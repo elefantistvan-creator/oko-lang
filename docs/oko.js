@@ -9,7 +9,7 @@ const OKO_FIRST = [   // [kulcs, mikor (választó a képernyőn), szöveg]
   ['mark',   '.mkh',         'Ha valamit nem ismersz, bökj rá: abból lesz a következő szavad. Ha mindet ismered, nyomd a „Mindet ismerem”-et.'],
   ['cloze',  '.czs',         'Most fejből: írd be a hiányzó szót.'],
   ['match',  '.mt .mtb',     'Párosítsd össze. Itt nincs hiba, csak gyakorlás.'],
-  ['shelf',  '#dsh',         'Minden 20 szó egy kis könyv. Ezek mind a tieid.'],
+  ['shelf',  '#dsh',         'Minden 10 szó egy füzet, minden 20 egy könyv. Ezek mind a tieid.'],
   ['dust',   '.dustcap',     'Pár napja nem jártál erre. Egy gyors párosítás, és tiszta.'],
   ['nyelvtan','.nyrow',      'Itt lassan, példákkal megnézzük, mi miért van.'],
   ['own',    '#nyOwn',       'Ide gyűlnek a visszatérő hibáid, hogy célzottan gyakorolhasd.']
@@ -27,6 +27,7 @@ const OKO_HINT = {
 };
 const OKO_POS = {
   book:  'Kész egy újabb könyv. 20 szóval több.',
+  fuzet: 'Kész egy füzet. 10 szó, ami már a tiéd.',
   sure:  'Ezt a szót már két hónapja tudod. Ez már a tiéd.',
   clean: 'Egy hiba se. Szép.',
   level: 'Feljebb léptél. Kicsit nehezebb mondatok jönnek.',
@@ -191,8 +192,8 @@ function okoMenuLine(name){
   if(say) C.push(['say', T('Ezt már el tudod mondani:') + ` <b>${esc(say.de)}</b> <span class="mut">(${esc(say.hu)})</span>`]);
   const weak = recs.find(([,r]) => r.weak && now - r.weak < 2*86400000 && r.due <= d);
   if(weak) C.push(['weak', T('Tegnap ez a szó nehezen ment: {w}. Ma visszajön, most könnyebb lesz.', { w:`<b>${esc(weak[0])}</b>` })]);
-  const left = 20 - learned % 20;
-  if(learned >= 4 && left <= 4) C.push(['book', T('Még {n} szó, és kész a következő könyved.', { n:left })]);
+  const nx = dNextAt(learned), left = nx - learned;
+  if(learned >= 4 && left <= 4) C.push(['book', nx < D_FUZ_UNTIL && nx % 20 ? T('Még {n} szó, és kész a következő füzeted.', { n:left }) : T('Még {n} szó, és kész a következő könyved.', { n:left })]);
   const st = okoStreak();
   if(st >= 3) C.push(['streak', T('{n}. nap egymás után. Így ragad meg a legjobban.', { n:st })]);
   const wk = recs.filter(([,r]) => now - r.done < 7*86400000).length;

@@ -298,7 +298,7 @@ I18N.ro = {
 "Ha valamit nem ismersz, bökj rá: abból lesz a következő szavad. Ha mindet ismered, nyomd a „Mindet ismerem”-et.":"Dacă nu cunoști ceva, apasă pe el: acela devine următorul tău cuvânt. Dacă le știi pe toate, apasă „Le știu pe toate”.",
 "Most fejből: írd be a hiányzó szót.":"Acum din memorie: scrie cuvântul care lipsește.",
 "Párosítsd össze. Itt nincs hiba, csak gyakorlás.":"Potrivește-le. Aici nu există greșeli, doar exercițiu.",
-"Minden 20 szó egy kis könyv. Ezek mind a tieid.":"Fiecare 20 de cuvinte fac o cărticică. Toate sunt ale tale.",
+"Minden 10 szó egy füzet, minden 20 egy könyv. Ezek mind a tieid.":"Fiecare 10 cuvinte fac un caiet, fiecare 20 o carte. Toate sunt ale tale.",
 "Pár napja nem jártál erre. Egy gyors párosítás, és tiszta.":"N-ai mai trecut pe aici de câteva zile. O potrivire rapidă și e curat.",
 "Itt lassan, példákkal megnézzük, mi miért van.":"Aici vedem încet, cu exemple, ce și de ce e așa.",
 "Ide gyűlnek a visszatérő hibáid, hogy célzottan gyakorolhasd.":"Aici se adună greșelile tale repetate, ca să le poți exersa țintit.",
@@ -326,5 +326,14 @@ I18N.ro = {
 "Még {n} szó, és kész a következő könyved.":"Încă {n} cuvinte și e gata următoarea ta carte.",
 "{n}. nap egymás után. Így ragad meg a legjobban.":"A {n}-a zi la rând. Așa se reține cel mai bine.",
 "Ezen a héten {n} új szót tanultál.":"Săptămâna asta ai învățat {n} cuvinte noi.",
-"Már {n} szót tanultál meg.":"Ai învățat deja {n} cuvinte."
+"Már {n} szót tanultál meg.":"Ai învățat deja {n} cuvinte.",
+"Az első füzet 10 tanult szó után kerül ide.":"Primul caiet ajunge aici după 10 cuvinte învățate.",
+"Még {n} szó az első füzetig":"Încă {n} cuvinte până la primul caiet",
+"Új füzet került a polcodra!":"Un caiet nou pe raftul tău!",
+"Kész egy füzet. 10 szó, ami már a tiéd.":"Un caiet gata. 10 cuvinte care sunt deja ale tale.",
+"Még {n} szó, és kész a következő füzeted.":"Încă {n} cuvinte și e gata următorul tău caiet.",
+"Füzet":"Caiet",
+"Még 10 szó, és a füzetből könyv lesz, saját szöveggel.":"Încă 10 cuvinte și caietul devine carte, cu propriul text.",
+"Megnézem":"Mă uit",
+"A füzetből könyv lett!":"Caietul a devenit carte!"
 };
