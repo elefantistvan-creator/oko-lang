@@ -62,7 +62,7 @@ function K(){
   return S.k;
 }
 const kzActive = () => !!(S.profile && S.profile.level != null && S.profile.level <= 1 && !(S.k && S.k.grad));
-const kzDaily = () => S.premium ? 3 : 2;
+const kzDaily = () => (S.premium ? 3 : 2) + xMore();   // + teszt-ráadás prémiumban (gyakorlo.js: xMore)
 const kzNewLeft = () => Math.max(0, kzDaily() - K().newToday);
 const kzNextNew = () => KZ.filter(w => !K().w[w.id]);
 const kzDue = () => KZ.filter(w => K().w[w.id] && K().w[w.id].due <= Date.now());
@@ -97,10 +97,11 @@ function homeK(){
       <div class="big"><span class="mslot" data-size="110" data-mood="wave"></span></div>
       <h2 class="center">${todo ? T('Szia, {n}!', {n:name}) : T('Mára megvan, {n}!', {n:name})}</h2>
       ${todo ? `<button class="pri kzgo" id="kGo">${T('Folytatás')}</button>`
-             : `<p class="center mut">${T('Holnap jön a következő szó. Ismételni bármikor lehet.')}</p>${n ? `<button class="kzgo" id="kRev">${T('Ismétlés')}</button>` : ''}`}
+             : `<p class="center mut">${T('Holnap jön a következő szó. Ismételni bármikor lehet.')}</p>${n ? `<button class="kzgo" id="kRev">${T('Ismétlés')}</button>` : ''}${kzNextNew().length ? xBtn('kMore') : ''}`}
       <p class="center"${n?'':' style="display:none"'}><button class="link" id="kList">${T('{n} szót tudsz már', {n})}</button></p></div>`;
     if($('kGo')) $('kGo').onclick = kzSession;
     if($('kRev')) $('kRev').onclick = ()=>kzPractice(()=>homeK());
+    if($('kMore')) $('kMore').onclick = ()=>{ xAdd(); kzSession(); };
   }
   $('kMenu').onclick = ()=>{ S.tab = 'menu'; save(); home(); };
   $('kList').onclick = kzList;

@@ -3,7 +3,11 @@
 'use strict';
 
 // ---------- szavak: a words.js szólistájából, gyakorisági sorrendben (minden szófaj) ----------
-const DAILY = () => S.premium ? 3 : 2;            // napi új szavak: ingyenes 2, prémium 3
+// TESZT: prémiumban a napi adag után is lehet tovább tanulni („Még egy szó – teszt”); a ráadás csak aznapra szól
+const xMore = () => S.xDay === today() ? (S.xMore || 0) : 0;
+function xAdd(){ if(S.xDay !== today()){ S.xDay = today(); S.xMore = 0; } S.xMore++; save(); }
+const xBtn = id => S.premium ? `<button class="kzgo" id="${id}">${T('Még egy szó (teszt)')}</button>` : '';
+const DAILY = () => (S.premium ? 3 : 2) + xMore();            // napi új szavak: ingyenes 2, prémium 3
 const PER_WORD = 5;                                // mondat szavanként
 const today = () => { const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
 
@@ -274,6 +278,7 @@ function homeG(){
     }</div>
     <div class="sec"><h3>${T('Következő szavak')}</h3><p class="mut">${g.queue.slice(0,6).map(esc).join(' · ')}</p></div>`;
   if(left){ $('gNew').onclick = ()=>learnWord(g.queue[0]); gPrefetch(g.queue[0]); }
+  else if(S.premium && g.queue.length){ $('gNew').style.opacity = ''; $('gNew').onclick = ()=>{ xAdd(); learnWord(g.queue[0]); }; $('gNew').querySelector('.nm span').textContent = T('Még egy szó (teszt)'); }
   if(pool.length) $('gRev').onclick = review;
 }
 
@@ -378,8 +383,9 @@ function runWord(w){
     const left = Math.max(0, DAILY() - g.newToday);
     app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${okFirst===total?'happy':'wave'}"></span></div>
       <h2 class="center">${esc(w)} ✓</h2><p class="center">${okFirst} / ${total} ${T('elsőre jó')}</p>${msg?`<p class="center mut">${msg}</p>`:''}
-      <div class="row">${left ? `<button class="pri" id="nx">${T('Következő szó')}</button>` : `<p class="center">${T('Mára megvan. Holnap jön a következő adag.')}</p>`}<button id="hm">${T('Vissza')}</button></div>`;
+      <div class="row">${left ? `<button class="pri" id="nx">${T('Következő szó')}</button>` : `<p class="center">${T('Mára megvan. Holnap jön a következő adag.')}</p>${xBtn('xMore')}`}<button id="hm">${T('Vissza')}</button></div>`;
     if(left) $('nx').onclick = ()=>learnWord(g.queue[0]);
+    if($('xMore')) $('xMore').onclick = ()=>{ xAdd(); learnWord(g.queue[0]); };
     $('hm').onclick = home;
   };
   next();
