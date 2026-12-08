@@ -9,7 +9,7 @@ function gSeen(list, marked, confirmed, target){
   const learned = new Set(Object.keys(g.words).map(wKey)), known = new Set();
   list.forEach(({ t, m })=>{
     const k = wKey(t);
-    if(!k || marked.has(t) || D_STOP.has(k) || /^\d/.test(k) || learned.has(k) || k === wKey(target)) return;
+    if(!k || marked.has(t) || /^\d/.test(k) || learned.has(k) || k === wKey(target)) return;
     const e = g.kw[k] || (g.kw[k] = { w:t, m:m || '', n:0, s:'' });
     if(m && !e.m) e.m = m;
     if(e.s !== list.sig){ e.n++; e.s = list.sig; }      // ugyanaz a mondat kétszer (újrapróbálás) csak egyszer számít
@@ -40,19 +40,32 @@ function dAll(){       // a Szótár összes szava: tanult + „Ismerem” + mon
 }
 const D_TAG = { b:'könyv', k:'ismert', s:'mondatokból' };
 
-// ---------- Szótár: a lista, és egy külön gomb a könyvespolchoz ----------
+// ---------- Szótár: három külön menü – könyvespolc, tanult szavak, összes szó ----------
 function homeD(){
   app.classList.remove('clean');
-  S.dSort = S.dSort || 'learn';
-  const all = dAll(), books = Math.floor(dLearned().length / 20), dust = dDust();
-  const list = S.dSort === 'abc' ? all.slice().sort((a,b)=>wKey(a.de).localeCompare(wKey(b.de), 'de')) : all;
-  app.innerHTML = `<div class="dtop"><button class="pri dshelf" id="dShelf">📚 ${T('Könyvespolc')}${books ? ` · ${books}` : ''}${dust ? ' <span class="ddot" title="por">•</span>' : ''}</button></div>
-    <div class="dsort"><span class="mut">${T('{n} szó', {n:all.length})}</span>
-      <span><button class="${S.dSort==='learn'?'on':''}" data-s="learn">${T('Tanulási sorrend')}</button><button class="${S.dSort==='abc'?'on':''}" data-s="abc">${T('ABC')}</button></span></div>
-    <div class="sec">${ all.length ? list.map(x=>`<div class="kzli"><span><b>${esc(x.de)}</b>${x.m ? ' – '+esc(x.m) : ''} <span class="mut dtag">${x.tag==='b' ? T('{n}. könyv', {n:x.book+1}) : T(D_TAG[x.tag])}</span></span><button class="ghost" data-say="${esc(x.de)}" aria-label="${T('Felolvasás')}">🔊</button></div>`).join('')
-      : `<p class="mut">${T('Még üres. A tanult és ismert szavaid itt gyűlnek.')}</p>`}</div>`;
+  const learned = dAll().filter(x=>x.tag==='b').length, all = dAll().length, books = Math.floor(dLearned().length / 20), dust = dDust();
+  app.innerHTML = `<div class="masc"><span class="mslot" data-size="44" data-mood="wave"></span><span>${T('Itt gyűlik minden szó, amit már tudsz.')}</span></div>
+    <div class="dmenu">
+      <button class="dmb" id="dShelf"><span class="mic">📚</span><span><b>${T('Könyvespolc')}</b><br><span class="mut">${books ? T('{n} könyv', {n:books}) : T('Még {n} szó az első könyvig', {n:Math.max(0, 20 - dLearned().length)})}${dust ? ' · 🧹 '+T('poros') : ''}</span></span></button>
+      <button class="dmb" id="dLearn"><span class="mic">📗</span><span><b>${T('Tanult szavaim')}</b><br><span class="mut">${T('{n} szó', {n:learned})}</span></span></button>
+      <button class="dmb" id="dAllB"><span class="mic">📘</span><span><b>${T('Összes szó')}</b><br><span class="mut">${T('tanult, ismert és a mondatokból ismert · {n} szó', {n:all})}</span></span></button>
+    </div>`;
   $('dShelf').onclick = dShelf;
-  app.querySelectorAll('.dsort [data-s]').forEach(b=>b.onclick=()=>{ S.dSort = b.dataset.s; save(); homeD(); });
+  $('dLearn').onclick = ()=>dList('learn');
+  $('dAllB').onclick = ()=>dList('all');
+}
+function dList(which){
+  app.classList.remove('clean');
+  S.dSort = S.dSort || 'learn';
+  const base = which === 'learn' ? dAll().filter(x=>x.tag==='b') : dAll();
+  const list = S.dSort === 'abc' ? base.slice().sort((a,b)=>wKey(a.de).localeCompare(wKey(b.de), 'de')) : base;
+  app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${which === 'learn' ? T('Tanult szavaim') : T('Összes szó')}</span><span></span></div>
+    <div class="dsort"><span class="mut">${T('{n} szó', {n:base.length})}</span>
+      <span><button class="${S.dSort==='learn'?'on':''}" data-s="learn">${T('Tanulási sorrend')}</button><button class="${S.dSort==='abc'?'on':''}" data-s="abc">${T('ABC')}</button></span></div>
+    <div class="sec">${ base.length ? list.map(x=>`<div class="kzli"><span><b>${esc(x.de)}</b>${x.m ? ' – '+esc(x.m) : ''}${which === 'all' ? ` <span class="mut dtag">${x.tag==='b' ? T('{n}. könyv', {n:x.book+1}) : T(D_TAG[x.tag])}</span>` : ''}</span><button class="ghost" data-say="${esc(x.de)}" aria-label="${T('Felolvasás')}">🔊</button></div>`).join('')
+      : `<p class="mut">${T('Még üres. A tanult és ismert szavaid itt gyűlnek.')}</p>`}</div></div>`;
+  $('bk').onclick = homeD;
+  app.querySelectorAll('.dsort [data-s]').forEach(b=>b.onclick=()=>{ S.dSort = b.dataset.s; save(); dList(which); });
   app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
 }
 
