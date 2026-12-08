@@ -34,13 +34,31 @@ const OKO_POS = {
 };
 
 const okoS = () => { const o = S.oko || (S.oko = { seen:{} }); if(o.day !== today()){ o.day = today(); o.td = {}; } return o; };
-let okoQ = [], okoEl = null, okoT = 0, okoScanT = 0;
+let okoQ = [], okoEl = null, okoT = 0, okoScanT = 0, okoAC = null;
+
+// Oko apró hangjai (nem beszéd): a felhő megjelenésekor, halkan; a némító gomb ezt is elnémítja
+function okoBlip(kind){
+  if(S.mute) return;
+  try{
+    okoAC = okoAC || new (window.AudioContext || window.webkitAudioContext)();
+    if(okoAC.state === 'suspended') okoAC.resume();
+    const notes = kind === 'pos' ? [[660,0],[880,.09]] : kind === 'hint' ? [[520,0],[700,.07]] : [[740,0]];   // dicséret: két vidám hang · súgás: „hm?” felfelé · többi: egy puha pötty
+    notes.forEach(([f, t]) => {
+      const o = okoAC.createOscillator(), g = okoAC.createGain(), t0 = okoAC.currentTime + t;
+      o.type = 'sine'; o.frequency.setValueAtTime(f, t0);
+      if(kind === 'hint') o.frequency.exponentialRampToValueAtTime(f * 1.25, t0 + .12);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.08, t0 + .015); g.gain.exponentialRampToValueAtTime(.001, t0 + .16);
+      o.connect(g).connect(okoAC.destination); o.start(t0); o.stop(t0 + .18);
+    });
+  }catch(e){}
+}
 
 // Oko, aki a képernyőn van, balra húzódik, és mellette, jobbra jelenik meg a szövegfelhő.
 // Első találkozás: ott marad, amíg rá nem koppintasz. A többi magától eltűnik (és koppintásra is).
 // Ha a képernyőn nincs Oko (pl. párosító), a felhő alul jelenik meg egy kis Okóval.
-function okoShow(text, mood, stay){
+function okoShow(text, mood, stay, kind){
   okoHide(true);
+  okoBlip(kind);
   const host = [...app.querySelectorAll('#qm, .mslot')].find(e => e.offsetParent !== null);
   const el = document.createElement('div');
   if(host){
@@ -80,7 +98,7 @@ function okoNext(){
   if(okoEl || !okoQ.length || okoTyping()) return;
   const x = okoQ.shift();
   if(x.sel && !app.querySelector(x.sel)) return okoNext();   // már nincs ott, amire vonatkozott
-  okoShow(T(x.text), x.mood, true);   // első találkozás: koppintásig marad
+  okoShow(T(x.text), x.mood, true, 'first');   // első találkozás: koppintásig marad
 }
 // általános megszólalás: kind = first | info | pos | hint
 function okoSay(key, text, kind, o){
@@ -89,7 +107,7 @@ function okoSay(key, text, kind, o){
   if(kind === 'first'){ if(s.seen[key]) return false; s.seen[key] = 1; save(); okoQ.push({ text, sel:o && o.sel }); okoNext(); return true; }
   if(s.td[key] || okoEl || okoTyping() || Date.now() - (s.last || 0) < 45000) return false;
   s.td[key] = 1; s.last = Date.now(); if(o && o.once) s.seen[key] = 1; save();
-  const el = okoShow(T(text, o && o.v), kind === 'pos' ? 'happy' : kind === 'hint' ? 'point' : 'nod');
+  const el = okoShow(T(text, o && o.v), kind === 'pos' ? 'happy' : kind === 'hint' ? 'point' : 'nod', false, kind);
   if(o && o.act){ el._act = o.act; el.classList.add('act'); }
   if(kind === 'hint') el.classList.add('hint');
   return true;
