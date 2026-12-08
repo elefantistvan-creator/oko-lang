@@ -1,0 +1,118 @@
+// Okoling – Oko megszólalásai (ingyenes rész: előre megírt buborékok, nem kerül pénzbe)
+// Szabályok: első találkozás mindenből egyszer · a többi (info, dicséret, súgás) között legalább 45 mp,
+// ugyanaz egy napon csak egyszer · gépelés közben nem szól · koppintásra eltűnik · Beállítások: „Oko csendben”.
+'use strict';
+const OKO_FIRST = [   // [kulcs, mikor (választó a képernyőn), szöveg]
+  ['card',   '.kzcard',      'Ez az új szavad. Nézd meg, aztán mondatokban gyakoroljuk.'],
+  ['known',  '#known',       'Ha tényleg tudod, egy gyors próba után átugorjuk.'],
+  ['puzzle', '.clean #pool', 'Rakd sorba a szavakat. Nem kell sietni.'],
+  ['mark',   '.mkh',         'Ha valamit nem ismersz, bökj rá: abból lesz a következő szavad. Ha mindet ismered, nyomd a „Mindet ismerem”-et.'],
+  ['cloze',  '.czs',         'Most fejből: írd be a hiányzó szót.'],
+  ['match',  '.mt .mtb',     'Párosítsd össze. Itt nincs hiba, csak gyakorlás.'],
+  ['shelf',  '#dsh',         'Minden 20 szó egy kis könyv. Ezek mind a tieid.'],
+  ['dust',   '.dustcap',     'Pár napja nem jártál erre. Egy gyors párosítás, és tiszta.'],
+  ['nyelvtan','.nyrow',      'Itt lassan, példákkal megnézzük, mi miért van.'],
+  ['own',    '#nyOwn',       'Ide gyűlnek a visszatérő hibáid, hogy célzottan gyakorolhasd.']
+];
+// súgás: hibatéma → [felismerés a következő mondatban, súgás]
+const OKO_HINT = {
+  kerdes:   [de => de.trim().endsWith('?'), 'Psszt… kérdésnél az ige megy előre.'],
+  rend:     [de => !de.trim().endsWith('?') && !/\b(weil|dass|wenn|ob)\b/i.test(de), 'Psszt… az ige a második helyre kívánkozik.'],
+  weil:     [de => /\b(weil|dass)\b/i.test(de), 'Psszt… weil és dass után az ige a mondat végére költözik.'],
+  wennob:   [de => /\b(wenn|ob)\b/i.test(de), 'Psszt… wenn és ob után is a végére megy az ige.'],
+  szetvalo: [de => /\s(auf|an|mit|aus|ein|ab|zu|zurück|vor|weg)[.!?]?$/i.test(de.trim()), 'Psszt… az igekötő a mondat végére megy.'],
+  mult:     [de => /\bge[a-zäöüß]{3,}(t|en)\b/.test(de), 'Psszt… a múlt idő második fele (ge…) a mondat végére kerül.'],
+  modal:    [de => new RegExp('\\b(' + NY_MOD.join('|') + ')\\b','i').test(de), 'Psszt… kann, muss, will mellett a fő ige a végére megy, alapalakban.'],
+  tagad:    [de => /\b(nicht|kein|keine|keinen)\b/i.test(de), 'Psszt… a nicht általában a végén, a kein a főnév előtt áll.']
+};
+const OKO_POS = {
+  book:  'Kész egy újabb könyv. 20 szóval több.',
+  sure:  'Ezt a szót már két hónapja tudod. Ez már a tiéd.',
+  clean: 'Egy hiba se. Szép.',
+  level: 'Feljebb léptél. Kicsit nehezebb mondatok jönnek.',
+  back:  'Jó, hogy itt vagy. Kezdjük egy kis ismétléssel.'
+};
+
+const okoS = () => { const o = S.oko || (S.oko = { seen:{} }); if(o.day !== today()){ o.day = today(); o.td = {}; } return o; };
+let okoQ = [], okoEl = null, okoT = 0, okoScanT = 0;
+
+// buborék a képernyő alján, benne egy kis Oko – így semmit nem takar ki, és nem tolja el a gombokat
+function okoShow(text, mood){
+  okoHide();
+  const host = [...app.querySelectorAll('#qm, .mslot')].find(e => e.offsetParent !== null);
+  const el = document.createElement('div'); el.className = 'okob';
+  el.innerHTML = `<span class="mslot" data-size="30" data-mood="${mood || 'nod'}"></span><span class="okot">${text}</span>`;
+  document.body.appendChild(el);
+  const ms = el.querySelector('.mslot'); ms.dataset.on = 1; try{ Mascot(ms, { size:30, style:'line' }).react(mood || 'nod', 2400); }catch(e){}
+  el.onclick = e => { e.stopPropagation(); const a = el._act; okoHide(); if(a) a(); };
+  if(host && host._m) host._m.react(mood || 'nod', 2400);
+  okoEl = el;
+  clearTimeout(okoT); okoT = setTimeout(okoHide, Math.max(4500, Math.min(9000, text.length * 75)));
+  return el;
+}
+function okoHide(){ clearTimeout(okoT); if(okoEl){ okoEl.remove(); okoEl = null; setTimeout(okoNext, 600); } }
+const okoTyping = () => { const a = document.activeElement; return a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== 'checkbox' && !!a.value; };   // gépel: van már beírt betű
+function okoNext(){
+  if(okoEl || !okoQ.length || okoTyping()) return;
+  const x = okoQ.shift();
+  if(x.sel && !app.querySelector(x.sel)) return okoNext();   // már nincs ott, amire vonatkozott
+  okoShow(T(x.text), x.mood);
+}
+// általános megszólalás: kind = first | info | pos | hint
+function okoSay(key, text, kind, o){
+  if(S.okoQuiet) return false;
+  const s = okoS();
+  if(kind === 'first'){ if(s.seen[key]) return false; s.seen[key] = 1; save(); okoQ.push({ text, sel:o && o.sel }); okoNext(); return true; }
+  if(s.td[key] || okoEl || okoTyping() || Date.now() - (s.last || 0) < 45000) return false;
+  s.td[key] = 1; s.last = Date.now(); if(o && o.once) s.seen[key] = 1; save();
+  const el = okoShow(T(text, o && o.v), kind === 'pos' ? 'happy' : kind === 'hint' ? 'point' : 'nod');
+  if(o && o.act){ el._act = o.act; el.classList.add('act'); }
+  if(kind === 'hint') el.classList.add('hint');
+  return true;
+}
+
+// képernyőfigyelő: első találkozások + a félretett dicséretek
+function okoScan(){
+  if(S.okoQuiet || !S.profile) return;
+  OKO_FIRST.forEach(([k, sel, txt]) => { const e = app.querySelector(sel); if(e && e.offsetParent !== null) okoSay('f_' + k, txt, 'first', { sel }); });
+  const s = okoS();
+  if(s.pend && !app.querySelector('#pool') && okoSay('p_' + s.pend, OKO_POS[s.pend], 'pos')){ delete s.pend; save(); }
+}
+function okoLater(k){ const s = okoS(); s.pend = k; save(); }
+new MutationObserver(ms => {
+  if(ms.some(m => m.target === app)) { if(okoEl) okoHide(); }      // új képernyő: a régi buborék eltűnik
+  clearTimeout(okoScanT); okoScanT = setTimeout(okoScan, 450);
+}).observe(app, { childList:true, subtree:true });
+
+// a szóhoz kötött tudnivaló (a kártya adataiból, csak ahol tényleg van mit mondani)
+function okoInfo(w, rec){
+  const s = okoS(); if(s.seen['i_' + w]) return;
+  const bare = x => String(x || '').replace(/^(der|die|das)\s+/i, '').trim(), um = x => (x.match(/[äöü]/gi) || []).length;
+  let msg = null, v = {};
+  if(rec.type === 'noun'){
+    const sg = bare(w), pl = bare(rec.pl);
+    if(/^das\s/i.test(w) && /(chen|lein)$/.test(sg)) { msg = 'A(z) {s} das, mert a -chen és -lein végű szavak mind das-ok.'; v = { s:sg }; }
+    else if(pl && pl !== '–' && um(pl) > um(sg)) { msg = 'A(z) {s} többese {p}: ékezetet is kap.'; v = { s:sg, p:pl }; }
+  } else if(rec.type === 'verb' && rec.conj){
+    const ich = String(rec.conj.ich || ''), du = String(rec.conj.du || ''), er = String(rec.conj.er || '');
+    const sep = ich.trim().split(/\s+/);
+    if(sep.length === 2 && /^(auf|an|mit|aus|ein|ab|zu|zurück|vor|weg|fern|her|hin|los|nach)$/.test(sep[1])) { msg = 'Elváló ige: a(z) „{p}” a mondat végére vándorol – ich {i} … {p}.'; v = { p:sep[1], i:sep[0] }; }
+    else if(du && um(du.split(' ')[0]) > um(wKey(w)) || /ie/.test(du) && !/ie/.test(wKey(w))) { msg = 'Figyelj: du {d}, er {e} – itt a magánhangzó is megváltozik.'; v = { d:du, e:er }; }
+  }
+  if(msg) setTimeout(() => okoSay('i_' + w, msg, 'info', { v, once:true }), 5200);
+}
+// súgás a következő mondat előtt, ha ugyanaz a hiba 14 napon belül legalább 3×
+function okoHint(de){
+  const from = Date.now() - 14*86400000, c = {};
+  (S.nyErr || []).filter(e => e.t >= from).forEach(e => e.top.forEach(k => { c[k] = (c[k] || 0) + 1; }));
+  const hit = Object.keys(OKO_HINT).filter(k => (c[k] || 0) >= 3 && OKO_HINT[k][0](de)).sort((a,b) => c[b] - c[a])[0];
+  if(hit) setTimeout(() => okoSay('h_' + hit, OKO_HINT[hit][1], 'hint', { act: () => { S.tab = 'n'; save(); home(); setTimeout(() => nyTopic(hit), 50); } }), 700);
+}
+// visszatérés hosszabb szünet után (4+ nap) – csak kedvesen, bűntudat nélkül
+function okoVisit(){
+  const s = okoS();
+  if(s.visit && Date.now() - s.visit > 4*86400000 && srsDue().length) okoLater('back');
+  s.visit = Date.now(); save();
+}
+
+setTimeout(okoScan, 600);   // az első képernyő még ennek a fájlnak a betöltése előtt rajzolódott ki

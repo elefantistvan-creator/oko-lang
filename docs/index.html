@@ -222,6 +222,9 @@ main{padding-top:8px}
 .czpool{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0 10px}.czpool button{min-width:44px;padding:10px 12px;font-size:20px}.czpool button:disabled{opacity:.25}
 .okt{color:var(--ok);font-weight:700;text-align:center}.badt{color:var(--bad);font-weight:700;text-align:center}#czFb{text-align:center;min-height:44px}
 #muteBtn{padding:2px 8px;font-size:18px;margin-left:auto;margin-right:4px}#muteBtn+#setBtn{margin-left:0}
+.okob{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:max-content;max-width:min(380px,92vw);display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--acc);color:var(--tx);border-radius:16px;padding:6px 12px 6px 6px;font-size:15px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.4);animation:okoin .25s ease-out;cursor:pointer}
+.okob.hint{border-color:var(--warn)}.okob.act .okot::after{content:' →';color:var(--mut)}
+@keyframes okoin{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
 </style>
 </head>
 <body>
@@ -249,7 +252,7 @@ const app = document.getElementById('app');
 document.querySelectorAll('[data-i]').forEach(e=>{ e.textContent = T(e.textContent); });
 document.querySelectorAll('[data-ia]').forEach(e=>{ e.setAttribute('aria-label', T(e.getAttribute('aria-label'))); });
 // .mslot helyekre automatikusan kabala kerül (data-size, data-mood)
-new MutationObserver(()=>{ document.querySelectorAll('.mslot:not([data-on])').forEach(h=>{ h.dataset.on=1; Mascot(h,{ size:+h.dataset.size||48, style:'line' }).react(h.dataset.mood||'idle', 1800); }); })
+new MutationObserver(()=>{ document.querySelectorAll('.mslot:not([data-on])').forEach(h=>{ h.dataset.on=1; (h._m = Mascot(h,{ size:+h.dataset.size||48, style:'line' })).react(h.dataset.mood||'idle', 1800); }); })
   .observe(app, { childList:true, subtree:true });
 
 // ---------- állapot ----------
@@ -537,7 +540,8 @@ function ask(o){
     ${o.clean ? '<p id="dkRow"></p>' : `<p class="center" id="dkRow"><button id="clr">${T('Törlés')}</button> <button class="ghost" id="bDk">${T('Nem tudom')}</button></p>
     <p class="center"><button id="quit" style="margin-top:12px">${T('Kilépés')}</button></p>`}`;
   const t0 = performance.now();
-  const mq = Mascot($('qm'), { size:o.clean ? 46 : 62, style:'line' });
+  const mq = $('qm')._m = Mascot($('qm'), { size:o.clean ? 46 : 62, style:'line' });
+  if(o.clean && !o.calm && typeof okoHint === 'function') okoHint(de);   // cinkos súgás visszatérő hibánál
   const draw = ()=>{
     $('ans').innerHTML = picked.map((t,i)=>`<span class="tile" data-i="${i}">${t.t}</span>`).join('');
     $('pool').innerHTML = tiles.map(t=>`<span class="tile ${picked.includes(t)?'used':''}${helpAlways && l.forms.includes(lc(strip(t.t))) ? ' vb' : ''}" data-id="${t.id}">${t.t}</span>`).join('');
@@ -1149,6 +1153,7 @@ function settings(){
         <p>💰 ${T('Egyenleg')}: ~<b>${usd(i.bal)}</b> ${T('maradt a(z) {s}-ból', {s:usd(i.start)})} · <input id="balIn" type="number" step="0.5" min="0" value="${i.start}" style="width:80px"> $ <button id="balBtn">${T('Feltöltöttem')}</button></p>
         <p class="mut" style="font-size:13px">${T('Becslés a válaszok tokenszámából; a pontos egyenleg a console.anthropic.com oldalon.')}</p>` : ''); })() : ''}
     <p class="mut">${S.profile ? T('Név: {n} · szint: {l}/10', {n:esc(S.profile.name), l:S.profile.level==null?'?':S.profile.level}) : ''} <button id="reOnb">${T('Név és szint újra')}</button></p>
+    <label><input type="checkbox" id="okq" ${S.okoQuiet?'checked':''}> 🤫 ${T('Oko csendben (nem szól közbe)')}</label>
     <label><input type="checkbox" id="q" ${S.quick?'checked':''}> ⚡ ${T('Próba mód (12 óra helyett 1 perc a tesztek között)')}</label>
     <p class="mut">${T('A próba mód csak a kipróbáláshoz kell. Tanuláshoz kapcsold ki.')}</p>
     <p><button id="pl">${T('Szintfelmérő újra')}</button></p>
@@ -1158,6 +1163,7 @@ function settings(){
     <p class="mut">${T('Hang')}: ${NATIVE ? T('a telefon felolvasója (app)') : (voice?voice.name+' ('+voice.lang+')':T('nincs német hang a telefonon')) + ' · ' + T('német hangok a telefonon') + ': '+deVoices.length}</p>
     <p><button class="pri" id="bk">${T('Vissza')}</button></p></div>`;
   $('q').onchange = ()=>{ S.quick = $('q').checked; save(); };
+  $('okq').onchange = ()=>{ S.okoQuiet = $('okq').checked; save(); };
   $('prem').onchange = ()=>{ S.premium = $('prem').checked; save(); };
   if($('balBtn')) $('balBtn').onclick = ()=>{ const v = $('balIn').value; if(v !== '' && NATIVE.setBalance){ NATIVE.setBalance(String(v)); settings(); } };
   if($('keyBtn')) $('keyBtn').onclick = ()=>nativeCall('openKeyDialog').then(()=>settings(), ()=>settings());
@@ -1373,5 +1379,6 @@ home();
 setInterval(()=>{ if(app.querySelector('.lesson')) home(); }, 30e3);
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script src="oko.js"></script>
 </body>
 </html>

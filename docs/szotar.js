@@ -171,7 +171,7 @@ Reply ONLY with compact JSON: {"de":["sentence 1", ...],"tr":["translation 1", .
 function dNewBook(next){
   const g = G(), n = dLearned().length, books = Math.floor(n / 20);
   if(!books || (g.bk || 0) >= books) return next();
-  g.bk = books; g.bookT = Date.now(); save();
+  g.bk = books; g.bookT = Date.now(); if(typeof okoLater === 'function') okoLater('book'); save();
   const i = books - 1, vol = books % 10 === 0;
   app.innerHTML = `<div class="dnew"><div class="dbook c${i%5} dfly"><span>${i*20+1}–${i*20+20}</span></div></div>
     <h2 class="center">📚 ${vol ? T('Megvan 10 könyv! Szebb polcot és egy összekötött kötetet kapsz.') : T('Új könyv került a polcodra!')}</h2>
@@ -190,6 +190,7 @@ function homeMenu(){
     <button class="pri kzgo mgo" id="mGo">${T('Folytatás')}</button>
     <div class="mgrid">${MENU.map(([k,ic,lb])=>`<button class="mtile${!S.premium && PREMIUM_TABS[k] ? ' prem' : ''}" data-k="${k}"><span class="mic">${ic}</span><span>${T(lb)}</span></button>`).join('')}</div>`;
   $('mGo').onclick = menuGo;
+  if(typeof okoVisit === 'function') okoVisit();
   // a következő szó mondatai már a menüben elkezdenek készülni, így a „Folytatás” után nem kell várni
   try{ if(!kzActive() && typeof gPrefetch === 'function'){ const g = G(); if(g.queue.length && !srsDue().length && DAILY() - g.newToday > 0) gPrefetch(g.queue[0]); } }catch(e){}
   app.querySelectorAll('.mtile').forEach(b=>b.onclick=()=>{ S.tab = b.dataset.k; save(); home(); });

@@ -59,6 +59,7 @@ function lvPrompt(sub, n){
 // gyors szintváltás után a szósor az új szinttől épül újra (a megtanult és ismert szavak kimaradnak)
 function gLevelMoved(g){
   const lv = Math.min(10, Math.floor(g.sub / 10)), was = S.profile ? S.profile.level : lv;
+  if(lv > was && typeof okoLater === 'function') okoLater('level');
   if(S.profile) S.profile.level = lv;
   if(lv !== was) gRequeue(g, lv);
   save();
@@ -84,7 +85,7 @@ function lvRecord(ok, weight){
   }
   if(g.win.length < 30) return save();
   const w = g.win.reduce((a,x)=>a + x[1], 0), e = g.win.reduce((a,x)=>a + x[0]*x[1], 0), rate = e / w;
-  if(rate < 0.10 && g.sub < 100){ g.sub++; g.win = []; }
+  if(rate < 0.10 && g.sub < 100){ g.sub++; g.win = []; if(g.sub % 10 === 0 && typeof okoLater === 'function') okoLater('level'); }
   else if(rate > 0.30 && g.sub > 0){ g.sub--; g.win = []; }
   if(S.profile) S.profile.level = Math.min(10, Math.floor(g.sub / 10));   // a látható 0–10 (súgó, csali, ragozás) ehhez igazodik
   save();
@@ -389,6 +390,7 @@ async function learnWord(w){
     <div class="row"><button id="snd" aria-label="${T('Felolvasás')}">🔊</button><button class="mkall" id="known">${T('Ismerem a szót')}</button><button class="pri" id="go">${T('Gyakoroljuk')}</button></div></div>`;
   $('snd').onclick = ()=>say(w + '. ' + ex.de); $('bk').onclick = home;
   $('go').onclick = ()=>runWord(w);
+  if(typeof okoInfo === 'function') okoInfo(w, rec);   // Oko: elváló ige, rendhagyó többes szám stb.
   // ismeri: bekerül a tanult szavak közé, de nem számít új szónak, és jön a következő
   $('known').onclick = ()=>{
     // csak akkor ismert, ha egy kipontozott mondatban magától előhozza; különben „akkor gyakoroljuk”
@@ -448,6 +450,7 @@ function runWord(w){
       <h2 class="center">${esc(w)} ✓</h2><p class="center">${okFirst} / ${total} ${T('elsőre jó')}</p>${msg?`<p class="center mut">${msg}</p>`:''}
       <div class="row">${left ? `<button class="pri" id="nx">${T('Következő szó')}</button>` : `<p class="center">${T('Mára megvan. Holnap jön a következő adag.')}</p>${xBtn('xMore')}`}<button id="hm">${T('Vissza')}</button></div>`;
     if(left) $('nx').onclick = ()=>learnWord(g.queue[0]);
+    if(okFirst === total && typeof okoSay === 'function') setTimeout(()=>okoSay('p_clean', OKO_POS.clean, 'pos'), 400);
     if($('xMore')) $('xMore').onclick = ()=>{ xAdd(); learnWord(g.queue[0]); };
     $('hm').onclick = home;
   };
@@ -484,7 +487,7 @@ function gCloze(w, rec, o){
   const letters = ans.replace(/\s/g,'').split(''), decoy = 'enrstaliogh'.split('').sort(()=>Math.random()-.5).slice(0, 3);
   const pool = letters.map(c=>lc(c)).concat(decoy).sort(()=>Math.random()-.5);
   app.classList.add('clean');
-  app.innerHTML = `<div class="top"><button class="ghost bkc" id="quit">←</button><span>${esc(o.head || T('Emlékszel?'))}</span><span>${o.progTxt || ''}</span></div>
+  app.innerHTML = `<div class="top czs"><button class="ghost bkc" id="quit">←</button><span>${esc(o.head || T('Emlékszel?'))}</span><span>${o.progTxt || ''}</span></div>
     <div class="bar"><i style="width:${(o.prog||0)*100}%"></i></div>
     <p class="center mut" style="margin:6px 0 2px">${T('Írd be a hiányzó szót')}</p>
     <div class="hu">${esc(pk.it.hu)}</div>
@@ -532,7 +535,7 @@ function srsDue(){
     .map(([w,v]) => { srsInit(v); return [w,v]; }).filter(([,v]) => v.due <= d).sort((a,b) => a[1].due - b[1].due);
 }
 function srsGrade(rec, ok){
-  if(ok){ rec.st++; if(rec.st >= SRS_LAD.length){ rec.sure = Date.now(); } else rec.due = dayN() + SRS_LAD[rec.st]; }
+  if(ok){ rec.st++; if(rec.st >= SRS_LAD.length){ if(!rec.sure && typeof okoLater === 'function') okoLater('sure'); rec.sure = Date.now(); } else rec.due = dayN() + SRS_LAD[rec.st]; }
   else { rec.st = 0; rec.due = dayN() + 1; rec.weak = Date.now(); }
 }
 // melyik mondat jöjjön: a 7 napos lépcsőtől lehetőleg friss (a mostani szinten írt) mondat, különben a legkevésbé használt
@@ -552,6 +555,7 @@ function review(){
   const g = G(), due = srsDue();
   if(!due.length || !revLeft()) return freePractice();
   const list = due.slice(0, Math.min(REV_SESSION, revLeft()));
+  if(typeof okoSay === 'function') okoSay('f_review', 'Visszanézünk pár régebbi szót, hogy ne felejtsd el.', 'first');
   list.forEach(([w, rec]) => srsRefresh(w, rec));
   let queue = list.map(([w, rec]) => { const it = srsPick(rec); return { w, rec, it, l:gLesson(w, it) }; });
   const N = queue.length, again = new Set(); let n = 0, okFirst = 0;
