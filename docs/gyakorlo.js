@@ -328,7 +328,7 @@ async function learnWord(w){
       ${rec.pl && rec.pl !== '–' ? `<div class="kzpl"><span class="mut">${T('többes szám')}:</span> <b>${esc(rec.pl)}</b></div>` : gConjRows(rec.conj)}
       <div class="kzex"><b>${esc(ex.de)}</b><br><span class="mut">${esc(ex.hu)}</span></div>
     </div>
-    <div class="row"><button id="snd" aria-label="${T('Felolvasás')}">🔊</button><button class="ghost" id="known">${T('Ismerem a szót')}</button><button class="pri" id="go">${T('Gyakoroljuk')}</button></div></div>`;
+    <div class="row"><button id="snd" aria-label="${T('Felolvasás')}">🔊</button><button class="mkall" id="known">${T('Ismerem a szót')}</button><button class="pri" id="go">${T('Gyakoroljuk')}</button></div></div>`;
   $('snd').onclick = ()=>say(w + '. ' + ex.de); $('bk').onclick = home;
   $('go').onclick = ()=>runWord(w);
   // ismeri: bekerül a tanult szavak közé, de nem számít új szónak, és jön a következő
@@ -349,7 +349,8 @@ function runWord(w){
   const alt = Object.values(rec.conj || {}).join(' ').split(/\s+/).concat(rec.pl ? wKey(rec.pl).split(/\s+/) : []).map(x=>lc(x));
   // a tanult szó alakja: pontos egyezés, ragozott alak, vagy a tő + egy szokásos végződés (arbeit+e/est/et…) – de a „drei” nem zárja ki a „dreißig”-et
   const ENDS = /^(e|n|en|er|es|em|s|st|est|t|et|te|ten|test|tet)$/;
-  const markSkip = t => { const k = wKey(t); return tw.includes(k) || alt.includes(k) || stems.some(st => k.startsWith(st) && (k === st || ENDS.test(k.slice(st.length)))); };
+  let dk = dKnownSet();   // a Szótárban már szereplő szavak (tanult, ismert, mondatokból ismert) – ezeket nem kérdezzük
+  const markSkip = t => { const k = wKey(t); return dk.has(k) || tw.includes(k) || alt.includes(k) || stems.some(st => k.startsWith(st) && (k === st || ENDS.test(k.slice(st.length)))); };
   const onMark = mw => {
     let key = mw.replace(/[.,!?;:]/g,''); const kk = wKey(key);
     if(!key || kk === wKey(w) || Object.keys(g.words).some(x=>wKey(x)===kk)) return false;
@@ -364,7 +365,7 @@ function runWord(w){
     if(!queue.length) return end();
     const x = queue[0];
     ask({ l:x.l, idx:0, ty:'sent', head:esc(w), progTxt:`${Math.min(n,total)} / ${total}`, prog:Math.min(n,total)/total,
-      clean:true, maxExtra:gDistr(), onQuit: home, onMark, markSkip, onSeen:(list, marked, conf)=>gSeen(list, marked, conf, w),
+      clean:true, maxExtra:gDistr(), onQuit: home, onMark, markSkip, onSeen:(list, marked, conf)=>{ gSeen(list, marked, conf, w); dk = dKnownSet(); }, onWeak:gWeak,
       onDone: res=>{ queue.shift();
         if(!again.has(x.it.id)){ n++; if(res.ok) okFirst++; lvRecord(res.ok, 1); }
         if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); }
@@ -396,14 +397,15 @@ function review(){
   const g = G();
   const all = Object.entries(g.words).flatMap(([w,v])=>(v.items||[]).map(it=>({ it, l:gLesson(w,it), w })));
   const N = Math.min(8, all.length);
-  let queue = all.map(x=>({ ...x, s: AD.score(sKey(x.l,0), AD.tagsSent(x.it.de, x.l)) + Math.random()*8 })).sort((a,b)=>b.s-a.s).slice(0,N);
+  const wk = w => { const v = g.words[w]; return v && v.weak && Date.now() - v.weak < 14*86400000 ? 40 : 0; };   // kirakásnál elrontott ismert szó: előrébb jön
+  let queue = all.map(x=>({ ...x, s: AD.score(sKey(x.l,0), AD.tagsSent(x.it.de, x.l)) + wk(x.w) + Math.random()*8 })).sort((a,b)=>b.s-a.s).slice(0,N);
   const again = new Set(); let n = 0, okFirst = 0;
   const next = ()=>{
     if(!queue.length) return end();
     const x = queue[0];
     kzTabs(false);
-    ask({ l:x.l, idx:0, ty:'sent', head:esc(x.w), progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home, clean:true, maxExtra:gDistr(),
-      onDone: res=>{ queue.shift(); if(!again.has(x.it.id)){ n++; if(res.ok) okFirst++;
+    ask({ l:x.l, idx:0, ty:'sent', head:esc(x.w), progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home, clean:true, maxExtra:gDistr(), onWeak:gWeak,
+      onDone: res=>{ queue.shift(); if(res.ok && g.words[x.w]) delete g.words[x.w].weak; if(!again.has(x.it.id)){ n++; if(res.ok) okFirst++;
           const d = g.words[x.w] && g.words[x.w].done; lvRecord(res.ok, d && Date.now() - d > 12*3600000 ? 2 : 1); }   // másnapi ismétlés: kétszeres súly
         if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); } next(); } });
   };
@@ -443,7 +445,7 @@ function gMatchPairs(w){
 // 5 pár egy képernyőn; hiba nem számít a szintbe – csak pirosan villan, és újra lehet próbálni
 function gMatch(pairs, done){
   if(pairs.length < 2) return done();
-  const rounds = []; for(let i = 0; i < pairs.length; i += 5) rounds.push(pairs.slice(i, i + 5));
+  const rounds = []; for(let i = 0; i < pairs.length; i += 10) rounds.push(pairs.slice(i, i + 10));   // mind a 10 pár egy képernyőn
   if(rounds.length > 1 && rounds[rounds.length-1].length < 2) rounds[rounds.length-2].push(rounds.pop()[0]);
   let r = 0;
   const show = ()=>{
@@ -467,4 +469,12 @@ function gMatch(pairs, done){
     });
   };
   show();
+}
+
+// kirakásnál rossz helyre tett szavak: ha a szó már tanult, „gyenge” jelet kap, és a következő ismétlésben előrébb jön
+function gWeak(bad){
+  const g = G(), keys = new Map(Object.keys(g.words).filter(w=>g.words[w].done).map(w=>[wKey(w), w]));
+  let hit = false;
+  bad.forEach(t=>{ const w = keys.get(wKey(t)); if(w){ g.words[w].weak = Date.now(); hit = true; } });
+  if(hit) save();
 }

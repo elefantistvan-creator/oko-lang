@@ -60,6 +60,7 @@ function dAll(){       // a Szótár összes szava: tanult + „Ismerem” + mon
   Object.values(g.kw || {}).filter(e=>e.n >= 2).forEach(e=>out.push({ de:e.w, m:e.m || dSmall(wKey(e.w)), t:e.t || 0, tag:'s' }));
   return out;
 }
+function dKnownSet(){ return new Set(dAll().map(x=>wKey(x.de))); }
 const D_TAG = { b:'könyv', k:'ismert', s:'mondatokból' };
 
 // ---------- Szótár: három külön menü – könyvespolc, tanult szavak, összes szó ----------

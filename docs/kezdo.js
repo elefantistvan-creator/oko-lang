@@ -137,7 +137,7 @@ function kzIntro(w, next, known){
       <div class="kzex"><b>${esc(ex.p.join(' '))}.</b><br><span class="mut">${esc(ex.nat)}</span></div>
       <div class="tip">💬 ${esc(w.when[L])}</div>
     </div>
-    <div class="row"><button id="kSnd" aria-label="${T('Felolvasás')}">🔊</button>${known ? `<button class="ghost" id="kKnown">${T('Ismerem a szót')}</button>` : ''}<button class="pri" id="kStart">${T('Kezdjük')}</button></div></div>`;
+    <div class="row"><button id="kSnd" aria-label="${T('Felolvasás')}">🔊</button>${known ? `<button class="mkall" id="kKnown">${T('Ismerem a szót')}</button>` : ''}<button class="pri" id="kStart">${T('Kezdjük')}</button></div></div>`;
   $('kBack').onclick = homeK;
   $('kSnd').onclick = ()=>say(w.forms.map(([p,f])=>p+' '+f).join('. ') + '. ' + ex.p.join(' '));
   $('kStart').onclick = next;
