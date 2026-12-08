@@ -246,6 +246,7 @@ I18N.ro = {
 'Később':'Mai târziu',
 'Volt ismeretlen szó?':'A fost vreun cuvânt necunoscut?',
 'Mindet ismerem':'Le știu pe toate',
+'Kész, beállítottam a szintedet.':'Gata, ți-am setat nivelul.',
 'Hiba részletei':'Detaliile erorii',
 'Kimásolva – illeszd be nekem':'Copiat – lipește-l',
 'Emlékszel?':'Îți amintești?',

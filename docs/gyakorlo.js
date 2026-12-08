@@ -184,10 +184,20 @@ function felmeres(P, done){
     // szigorúbb küszöbök: már kevés ismeretlen szó is megállít
     if(F.t === 0){ if(u >= 0.5) return finish(0); if(u >= 0.2) return finish(1); }
     else if(F.t === 1){ if(u >= 0.35) return finish(2); if(u >= 0.15) return finish(3); if(u >= 0.06) return finish(4); }
-    else if(F.t === 2){ if(u >= 0.25) return finish(5); if(u >= 0.1) return finish(6); }
-    else { return finish(u >= 0.3 ? 7 : u >= 0.1 ? 8 : 9); }
+    else if(F.t === 2){ if(u >= 0.25) return finish(4); if(u >= 0.1) return finish(5); }   // élő teszt: 27% ismeretlen → 4 lett, érzésre 3 a helyes – eggyel lejjebb
+    else { return finish(u >= 0.3 ? 6 : u >= 0.1 ? 7 : 8); }
     F.t++; save(); felmeres(P, done);
   };
+}
+// Beállítások → „Szintfelmérő újra”: az új, szöveges felmérés; a szint és az alszint újraindul, a tanult szavak maradnak
+function replace_placement(){
+  const P = { name:(S.profile && S.profile.name) || '', step:4, fm:{ t:0, unk:[], known:[] } };
+  app.classList.remove('clean');
+  felmeres(P, ()=>{
+    const g = G(); g.sub = S.profile.level * 10; g.win = []; g.start = Date.now(); save();
+    app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="happy"></span></div><h2 class="center">${T('Kész, beállítottam a szintedet.')}</h2><div class="row"><button class="pri" id="ok">${T('Tovább')}</button></div>`;
+    $('ok').onclick = ()=>{ S.tab = 'menu'; save(); home(); };
+  });
 }
 // a „Nem tudom” után a szintfelmérő eredményéből lesz 0–10
 function levelFromPlacement(){
@@ -272,7 +282,7 @@ Keep the JSON compact (no spaces, no line breaks).`;
 }
 
 // véletlen helyzetek a mondatokhoz: ugyanarra a szóra is mindig más mondatok jönnek
-const G_SIT = ['at work','in the kitchen','in a shop','at home','on the bus or train','at the doctor','with friends','with family','on the phone','at a café','in the office','on the street','at the weekend','in the morning before work','in the evening after work','at a hotel','on holiday','at the authorities','in the supermarket','in the garden'];
+const G_SIT = ['at home','with family','with friends','in the supermarket','in a shop','on the bus or train','in the car','on the street','in the park','at the doctor','at the pharmacy','at school or a course','on the phone','at the weekend','on holiday','about the weather','about a hobby','about sport','about food and cooking','at a birthday','in the morning','in the evening','with neighbours','at the post office or bank','at the authorities','at work','about feelings','in nature','about plans for tomorrow','at a café'];   // általános, hétköznapi – a munka csak egy a sok közül
 function gSituations(){ const a = G_SIT.slice().sort(()=>Math.random() - .5); return a.slice(0, 3).join(', '); }
 function gKnown(){
   const g = S.g || {}, kz = Object.keys((S.k && S.k.w) || {});
@@ -540,7 +550,9 @@ function review(){
       <div class="row">${more && rl ? `<button class="pri" id="more">${T('Ismétlés folytatása')}</button>` : canNew ? `<button class="pri" id="nw">${T('Új szó')}</button>` : ''}<button id="hm">${T('Vissza')}</button></div>`;
     if($('more')) $('more').onclick = review;
     if($('nw')) $('nw').onclick = ()=>learnWord(g.queue[0]);
-    $('hm').onclick = home;
+    $('hm').onclick = ()=>{ clearTimeout(auto); home(); };
+    // egy „Folytatás” végigvisz: ha kész a mai ismétlés és jöhet új szó, rövid szünet után magától jön (a Vissza megállítja)
+    const auto = !more && canNew ? setTimeout(()=>{ if($('nw')) learnWord(g.queue[0]); }, 1800) : null;
   };
   next();
 }
