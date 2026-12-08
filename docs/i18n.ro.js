@@ -246,6 +246,7 @@ I18N.ro = {
 'Később':'Mai târziu',
 'Volt ismeretlen szó?':'A fost vreun cuvânt necunoscut?',
 'Mindet ismerem':'Le știu pe toate',
+'a végén: „, oder?” = „…, ugye?” – a mondat maga kijelentés':'la sfârșit: „, oder?” = „…, nu-i așa?” – propoziția în sine e enunțiativă',
 
 'Párosítsd a szavakat':'Potrivește cuvintele',
 'Témák':'Teme',

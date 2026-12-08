@@ -605,7 +605,10 @@ const W_WORDS = ['wer','was','wo','wann','wie','warum','wohin','woher','wieso','
 const SUB_WORDS = ['weil','dass','wenn','ob','obwohl','als','damit','bevor','nachdem'];
 function satzHelp(de, forms){
   const toks = tokens(de).filter(Boolean), first = lc(toks[0] || '');
-  const q = /\?\s*$/.test(de), end = (forms||[]).length > 1, sub = toks.some(t=>SUB_WORDS.includes(lc(t)));
+  const fl = (forms||[]).map(lc);
+  const tag = /,\s*(oder|oder nicht|nicht|nicht wahr|ja|gell|stimmt's|stimmt|okay|ok)\s*\?\s*$/i.test(de) && !fl.includes(first) && !W_WORDS.includes(first);   // „…, oder?” = „…, ugye?”: a mondat maga kijelentés
+  // kérdőjel van, de nem az ige áll elöl (pl. „Du kommst morgen?”): szerkezetre ez is kijelentés
+  const q = /\?\s*$/.test(de) && !tag && (W_WORDS.includes(first) || !fl.length || fl.includes(first)), end = (forms||[]).length > 1, sub = toks.some(t=>SUB_WORDS.includes(lc(t)));
   const V = t => `<span class="v">${t}</span>`, P = t => `<span>${t}</span>`;
   let parts;
   if(q && W_WORDS.includes(first)) parts = [P(T('Kérdőszó')), V(T('IGE')), P(T('ki?')), P(T('többi'))];
@@ -613,7 +616,7 @@ function satzHelp(de, forms){
   else parts = [P(T('Ki? / Mi?')), V(T('IGE') + ' <small>' + T('2. hely') + '</small>'), P(T('többi'))];
   if(end) parts.push(V(T('ige vége')));
   const name = q && W_WORDS.includes(first) ? T('Kérdőszavas kérdés') : q ? T('Igen/nem kérdés') : T('Kijelentés');
-  return `<div class="sh"><div class="shn">${name}</div><div class="shp">${parts.join('')}</div>${sub ? `<div class="shs">${T('weil, dass, wenn… után az ige a mondatrész végére kerül')}</div>` : ''}</div>`;
+  return `<div class="sh"><div class="shn">${name}</div><div class="shp">${parts.join('')}</div>${tag ? `<div class="shs">${T('a végén: „, oder?” = „…, ugye?” – a mondat maga kijelentés')}</div>` : ''}${sub ? `<div class="shs">${T('weil, dass, wenn… után az ige a mondatrész végére kerül')}</div>` : ''}</div>`;
 }
 
 // VÁLASZ réteg: sorrend pontszám szerint (tévhit elöl), kis véletlennel, hogy ne legyen gépies
