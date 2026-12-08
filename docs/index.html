@@ -542,7 +542,9 @@ function ask(o){
     let ok = null, g = { res:[], warns:0, errors:0 };
     if(su !== null){ g = grade(picked.map(t=>t.t), de); ok = g.errors===0;
       // más helyes szórend is elfogadott (pl. „Mein Zimmer ist hier” = „Hier ist mein Zimmer”): ekkor a tanuló változata a helyes
-      if(!ok && Array.isArray(l.alt)) for(const a of l.alt){ const g2 = grade(picked.map(t=>t.t), a); if(g2.errors === 0){ g = g2; ok = true; de = a; break; } } }
+      if(!ok && Array.isArray(l.alt)) for(const a of l.alt){ const g2 = grade(picked.map(t=>t.t), a); if(g2.errors === 0){ g = g2; ok = true; de = a; break; } }
+      // régi mondatoknál (nincs megadott változat): kijelentésben egy egész mondatrész előre hozható, az ige marad a 2. helyen
+      if(!ok){ const a = swapOrder(picked.map(t=>t.t), de, l.forms); if(a){ g = grade(picked.map(t=>t.t), a); ok = g.errors === 0; if(ok) de = a; } } }
     if(ok === false && o.clean && typeof nyRecord === 'function') nyRecord(picked.map(t=>t.t), de, hu, l);
     const e = AD.record({ k, ty:o.ty, ok, su, ms, n:tokens(de).length, g:AD.tagsSent(de,l) });
     const c = AD.cls(e); save();
@@ -603,6 +605,28 @@ function ask(o){
 // ---------- mondatszerkezeti segédlet: hol van a mondatban az ige (a német szórend pár fix mintán múlik) ----------
 const W_WORDS = ['wer','was','wo','wann','wie','warum','wohin','woher','wieso','weshalb','wem','wen','welche','welcher','welches','welchen','welchem'];
 const SUB_WORDS = ['weil','dass','wenn','ob','obwohl','als','damit','bevor','nachdem'];
+// Kijelentő mondat másik helyes szórendje: eredeti = A + IGE + B, válasz = X + IGE + (A + B−X), ahol X a B egy összefüggő, teljes mondatrésze
+// (nem vág ketté névelős szerkezetet: „Zimmer ist hier mein” nem fogadható el, „Mein Zimmer ist hier” igen). Visszaadja a válasz mondatát, vagy null-t.
+const SW_DET = new Set('der die das den dem des ein eine einen einem einer mein meine meinen meinem meiner dein deine deinen deinem sein seine seinen seinem ihr ihre ihren ihrem unser unsere euer eure kein keine keinen keinem dieser diese diesen diesem in im ins an am auf aus bei mit nach von vom zu zum zur für um über unter vor hinter neben ohne bis seit gegen durch sehr'.split(' '));
+function swapOrder(picked, de, forms){
+  if(/[?,;:]/.test(de)) return null;
+  const C = tokens(de).map(t=>lc(strip(t))), P = picked.map(t=>lc(strip(t))), fl = (forms||[]).map(lc);
+  if(C.length !== P.length || [...C].sort().join(' ') !== [...P].sort().join(' ')) return null;
+  const vi = C.findIndex(t => fl.includes(t)); if(vi < 1) return null;
+  const V = C[vi], A = C.slice(0, vi), B = C.slice(vi + 1), pv = P.indexOf(V); if(pv < 1) return null;
+  const X = P.slice(0, pv), Y = P.slice(pv + 1);
+  for(let s = 0; s + X.length <= B.length; s++){
+    if(B.slice(s, s + X.length).join(' ') !== X.join(' ')) continue;
+    const rest = B.slice(0, s).concat(B.slice(s + X.length));
+    if(SW_DET.has(X[X.length-1]) || (s > 0 && SW_DET.has(B[s-1])) || (rest.length && SW_DET.has(rest[rest.length-1]))) continue;
+    if(A.concat(rest).join(' ') === Y.join(' ')){
+      const w = picked.map(t=>strip(t)); w[0] = w[0][0].toUpperCase() + w[0].slice(1);
+      return w.join(' ') + (de.trim().match(/[.!]$/) || ['.'])[0];
+    }
+  }
+  return null;
+}
+
 function satzHelp(de, forms){
   const toks = tokens(de).filter(Boolean), first = lc(toks[0] || '');
   const fl = (forms||[]).map(lc);
