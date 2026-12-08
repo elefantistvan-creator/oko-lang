@@ -75,6 +75,9 @@ final class Claude {
                 JSONObject body = new JSONObject();
                 body.put("model", MODEL);
                 body.put("max_tokens", maxTokens);
+                // Haiku 5.5: a „gondolkodás” alapból be van kapcsolva, és a max_tokens-be számít – így a válasz a gondolkodás után,
+                // szöveg nélkül maradhatott („…”). Itt nincs rá szükség: kikapcsoljuk (gyorsabb és olcsóbb is).
+                body.put("thinking", new JSONObject().put("type", "disabled"));
                 JSONArray msgs = new JSONArray();
                 msgs.put(new JSONObject().put("role", "user").put("content", prompt));
                 body.put("messages", msgs);
