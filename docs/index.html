@@ -208,7 +208,7 @@ button.link{background:none;border:0;color:var(--mut);text-decoration:underline;
 .shp span{border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:14px;color:var(--mut)}
 .shp span.v{border-color:var(--acc);color:var(--acc);font-weight:700}.shp small{font-weight:400;opacity:.8}
 .shs{font-size:12px;color:var(--mut);margin-top:4px}
-.shq{padding:2px 12px;font-size:18px}
+.shq{padding:2px 12px;font-size:18px}.tpr{display:flex;align-items:center;gap:8px}.top .shq{padding:0 10px;font-size:15px;min-height:0;line-height:1.6}
 .clean .tile.vb{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
 .gloss{text-align:center;min-height:22px;margin:-6px 0 10px;font-size:16px}.gloss b{color:var(--acc)}
 /* tömör elrendezés (2026-12-08): fejléc és a feladat teteje kisebb, minden kiférjen görgetés nélkül */
@@ -526,10 +526,10 @@ function ask(o){
   const tiles = makeTiles(de, l, o.maxExtra); let picked = [];
   app.classList.toggle('clean', !!o.clean);
   const helpAlways = !!o.clean && (S.profile && S.profile.level != null ? S.profile.level : 3) <= 4;
-  app.innerHTML = `<div class="top">${o.clean ? `<button class="ghost bkc" id="quit">←</button>` : ''}<span>${o.head}</span><span>${o.progTxt}</span></div>
+  app.innerHTML = `<div class="top">${o.clean ? `<button class="ghost bkc" id="quit">←</button>` : ''}<span>${o.head}</span><span class="tpr">${o.progTxt}${o.clean && !helpAlways ? `<button class="ghost shq" id="shq" aria-label="${T('Mondatszerkezet')}">?</button>` : ''}</span></div>
     <div class="bar"><i style="width:${o.prog*100}%"></i></div>
     ${o.calm ? '<p class="center mut" style="font-size:13px;margin:2px 0 4px">'+T('Szintfelmérő: itt nem jelzek hibát, csak mérek.')+'</p>' : ''}
-    <div class="qhead"><span id="qm"></span>${o.clean ? (helpAlways ? '' : `<button class="ghost shq" id="shq" aria-label="${T('Mondatszerkezet')}">?</button>`) : `<div class="pics">${pics(de,l)}</div>`}</div><div class="hu">${hu}</div>
+    <div class="qhead"><span id="qm"></span>${o.clean ? '' : `<div class="pics">${pics(de,l)}</div>`}</div><div class="hu">${hu}</div>
     ${o.clean ? `<div id="shBox"${helpAlways ? '' : ' style="display:none"'}>${satzHelp(de, l.forms)}</div>` : ''}
     <div class="answer" id="ans"></div><div class="pool" id="pool"></div>
     <div id="fb"></div>
