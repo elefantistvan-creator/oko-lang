@@ -216,6 +216,9 @@ function homeMenu(){
     <button class="pri kzgo mgo" id="mGo">${T('Folytatás')}</button>
     <div class="mgrid">${MENU.filter(([k])=>tgtHas(k)).map(([k,ic,lb])=>`<button class="mtile${!S.premium && PREMIUM_TABS[k] ? ' prem' : ''}" data-k="${k}"><span class="mic">${ic}</span><span>${T(lb)}</span></button>`).join('')}</div>`;
   $('mGo').onclick = menuGo;
+  // kilépés az appból (a telefonos appban bezárja; böngészőben csak jelzi)
+  const ex = document.createElement('button'); ex.className = 'ghost mexit'; ex.textContent = '⏻ ' + T('Kilépés'); app.appendChild(ex);
+  ex.onclick = () => { save(); if(window.OkoApp && OkoApp.exit) OkoApp.exit(); else if(typeof okoShow === 'function') okoShow(T('A telefonos appban ez bezárja az alkalmazást.'), 'calm'); };
   // prémium: a feloldás célja, az ajándék vagy a hátralévő idő – egy sor a gomb alatt
   premCheckUnlock();
   const pl = S.gift && S.gift.avail ? `<button class="ghost" id="mGift">🎁 ${T('3 nap prémium ajándék – indítás')}</button>` : giftLeftTxt() ? `<span>⭐ ${giftLeftTxt()}</span>` : '';

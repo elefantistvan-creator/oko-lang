@@ -615,4 +615,5 @@ I18N.ar = {
 "Melyik szavakat érdemes először megtanulni?":"ما الكلمات التي يستحق تعلّمها أولًا؟",
 "A telefonod nyelve – ha kell, változtasd meg.":"لغة هاتفك – غيّرها إذا لزم الأمر.",
 "vagy":"أو",
+"A telefonos appban ez bezárja az alkalmazást.":"في تطبيق الهاتف يغلق هذا التطبيق.",
 };

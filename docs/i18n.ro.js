@@ -510,4 +510,6 @@ I18N.ro = {
 "Nyelvtan":"Gramatică",
 "A telefonod nyelve – ha kell, változtasd meg.":"Limba telefonului tău – schimb-o dacă e nevoie.",
 "vagy":"sau",
+"Kilépés":"Ieșire",
+"A telefonos appban ez bezárja az alkalmazást.":"În aplicația de telefon aceasta închide aplicația.",
 };

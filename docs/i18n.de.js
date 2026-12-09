@@ -615,4 +615,5 @@ I18N.de = {
 "Melyik szavakat érdemes először megtanulni?":"Welche Wörter lohnt es sich zuerst zu lernen?",
 "A telefonod nyelve – ha kell, változtasd meg.":"Die Sprache deines Handys – ändere sie, wenn nötig.",
 "vagy":"oder",
+"A telefonos appban ez bezárja az alkalmazást.":"In der Handy-App wird die App damit geschlossen.",
 };

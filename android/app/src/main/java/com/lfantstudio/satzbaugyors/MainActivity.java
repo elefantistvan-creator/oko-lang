@@ -112,6 +112,7 @@ public class MainActivity extends Activity {
             } catch (Exception e) { callback(id, false, ""); }
         }
 
+        @JavascriptInterface public void exit() { runOnUiThread(MainActivity.this::finish); }   // kilépés gomb a menüben
         @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); finishSeq(false); }
 
         @JavascriptInterface public void translate(String text, String from, String to, String id) {

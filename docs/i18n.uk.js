@@ -615,4 +615,5 @@ I18N.uk = {
 "Melyik szavakat érdemes először megtanulni?":"Які слова варто вивчити першими?",
 "A telefonod nyelve – ha kell, változtasd meg.":"Мова твого телефона – зміни її, якщо треба.",
 "vagy":"або",
+"A telefonos appban ez bezárja az alkalmazást.":"У телефонному застосунку це закриває застосунок.",
 };

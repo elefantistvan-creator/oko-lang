@@ -615,4 +615,5 @@ I18N.en = {
 "Melyik szavakat érdemes először megtanulni?":"Which words are worth learning first?",
 "A telefonod nyelve – ha kell, változtasd meg.":"Your phone’s language – change it if you need to.",
 "vagy":"or",
+"A telefonos appban ez bezárja az alkalmazást.":"In the phone app this closes the app.",
 };
