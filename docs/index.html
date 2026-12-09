@@ -1472,7 +1472,7 @@ const PREMIUM_TABS = { t:'🎯 Téma', m:'🗂 Privát', o:'💬 Oko' };
 function tgtHas(k){ return k === 'n' ? nyHas() : k === 'r' ? rdHas() : k === 'm' ? IS_DE : true; }
 const tpShift = () => { try{ return +localStorage.getItem('oko.tshift') || 0; }catch(e){ return 0; } };
 const tpLearned = () => Object.values((S.g && S.g.words) || {}).filter(v=>v.done && !v.known).length;
-// ismert ige új alakja (er kauft, gekauft…): alakfajtánként egyszer szól Oko – minden igére, amit a tanuló már tanult
+// ismert szó új alakja (er kauft, gekauft, die Äpfel…): alakfajtánként egyszer szól Oko – minden igére és főnévre, amit a tanuló már tanult
 function vfNote(vf){
   if(S.okoQuiet || !S.g) return;
   const seen = S.vfSeen || (S.vfSeen = {});
