@@ -2,6 +2,7 @@
 // Ingyen naponta 5 kör (villám + tetrisz együtt), prémiumban korlátlan.
 'use strict';
 const J_FREE = 5;
+const T_MIN = 3200;   // tetrisz: a leggyorsabb esés is legalább 3,2 mp a tetejétől az aljáig
 function J(){ if(!S.jt) S.jt = { day:'', n:0, best:{ v:0, t:0 } }; if(S.jt.day !== today()){ S.jt.day = today(); S.jt.n = 0; } return S.jt; }
 const jLeft = () => (S.premium || S.unl) ? Infinity : Math.max(0, J_FREE - J().n);
 // a játék szavai: az utolsó 15 tanult vagy „ismerem” szó (célnyelv + jelentés az anyanyelven); jelentés nélküli szó nem
@@ -55,7 +56,7 @@ function jVillam(pool){
   let k = 0, score = 0, streak = 0, timer = null;
   const step = () => {
     if(k >= N) return jEnd('v', score, score >= 16 ? T('Villámgyors!') : score >= 10 ? T('Szép kör!') : T('Kör vége'));
-    const w = seq[k], stage = Math.min(3, Math.floor(k / 5)), nOpt = 2 + stage, ms = [3000, 2500, 2000, 1600][stage];
+    const w = seq[k], stage = Math.min(3, Math.floor(k / 5)), nOpt = 2 + stage, ms = [3000, 2600, 2300, 2100][stage];   // a leggyorsabb is 2,1 mp: 5 választ el kell olvasni
     const dir = Math.random() < .5;                         // true: anyanyelvi szó → célnyelvi válasz
     const q = dir ? w.n : w.t, side = dir ? 't' : 'n';
     const opts = [w].concat(jSimilar(w, pool, side, nOpt - 1)).sort(() => Math.random() - .5);
@@ -109,7 +110,7 @@ function jTetris(pool){
   const land = () => {
     const c = fall.col, s = cols[c], top = s[s.length - 1];
     if(top && top.w === fall.w && top.side !== fall.side){
-      s.pop(); score++; speed = Math.max(1600, speed * 0.95);
+      s.pop(); score++; speed = Math.max(T_MIN, speed * 0.97);   // lassabban gyorsul, és van felső határ: a szót el kell tudni olvasni
       if(!s.length){ let w = nextWord(), g = 0; while(onBoard().includes(w) && g++ < 20) w = nextWord(); s.push({ w, side:'t' }); }
       board.classList.add('hit'); setTimeout(() => board.classList.remove('hit'), 180);
     } else {
