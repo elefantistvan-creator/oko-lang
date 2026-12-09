@@ -629,4 +629,10 @@ I18N.ar = {
 "Még nincs ilyen. 👍":"لا شيء بعد. 👍",
 "Játékrekordok":"أرقام الألعاب",
 "{n}×":"{n}×",
+"Írd be, ami hiányzik!":"اكتب ما ينقص!",
+"{a} / {b} jó":"{a} / {b} صحيحة",
+"Majdnem: {w}":"تقريبًا: {w}",
+"Névelő: {a}":"أداة التعريف: {a}",
+"Mind megvan!":"كلها صحيحة!",
+"Ami nem ment, holnap újra jön.":"ما لم ينجح يعود غدًا.",
 };

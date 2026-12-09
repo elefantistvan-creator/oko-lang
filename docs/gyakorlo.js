@@ -518,7 +518,9 @@ function runWord(w){
     save();
     // felidézés: kipontozott mondat – ha nem megy, a szó holnap biztosan visszajön (gyenge jellel)
     gCloze(w, rec, { head:T('Emlékszel?'), onQuit: home, done: ok=>{ if(!ok){ rec.weak = Date.now(); rec.due = dayN() + 1; } else delete rec.weak; save();
-      gMatch(gMatchPairs(w), ()=>dNewBook(summary)); } });   // utána párosító, és ha megvan a következő 20 szó, új könyv a polcon
+      const last = !g.queue.length || DAILY() - g.newToday <= 0 || (S.unl && g.newToday % 2 === 0);   // a nap utolsó új szava (korlátlan tesztben minden 2. szó után): párosító helyett beírós ellenőrzés
+      if(last && gWriteRows().length >= 3) gWrite(gWriteRows(), ()=>dNewBook(summary));
+      else gMatch(gMatchPairs(w), ()=>dNewBook(summary)); } });   // utána párosító, és ha megvan a következő 20 szó, új könyv a polcon
   };
   const summary = ()=>{
     const msg = '';
@@ -736,6 +738,54 @@ function gMatch(pairs, done){
     });
   };
   show();
+}
+
+// ---------- beírós ellenőrzés a nap végén: a mai friss szavak + a legutóbbi 4; soronként egy oszlop üres ----------
+// A friss szavaknál mindig a célnyelvi szó hiányzik (elő kell hívni), a régebbieknél vegyesen. A névelő előre beírva látszik
+// (így rögzül, nem kell tippelni), csak a szót kell mögé írni. A nem tudott szó „nehéz” jelet kap és holnap visszajön. A szintbe nem számít.
+function gWriteRows(){
+  const g = G(), L = Object.entries(g.words).filter(([,v]) => v.done && v.m).sort((a,b) => b[1].done - a[1].done);
+  const fresh = L.filter(([,v]) => Date.now() - v.done < 20 * 3600000).slice(0, 2), rest = L.filter(e => !fresh.includes(e)).slice(0, 6 - fresh.length);
+  return fresh.map(([w,v]) => ({ w, m:String(v.m).split(/[;/]/)[0].trim(), miss:'t' }))
+    .concat(rest.map(([w,v]) => ({ w, m:String(v.m).split(/[;/]/)[0].trim(), miss:Math.random() < .5 ? 't' : 'n' }))).sort(() => Math.random() - .5);
+}
+const gwN = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[.,!?;:()"„“”'’-]/g, ' ').replace(/\s+/g, ' ').trim();
+function gwCheck(r, ans){
+  ans = String(ans || '').trim(); if(!ans) return { ok:false };
+  if(r.miss === 'n'){                                                     // anyanyelvi jelentés: bármelyik megadott jelentés jó, elnézőn
+    const alts = String((G().words[r.w] || {}).m || r.m).split(/[;,/]/).map(gwN).filter(Boolean), a = gwN(ans);
+    return { ok: alts.some(x => x === a || (a.length >= 3 && (x.includes(a) || a.includes(x)))) };
+  }
+  const core = lc(strip(ans.replace(W_ART, ''))).trim(), want = lc(strip(r.w.replace(W_ART, ''))).trim();   // a névelő előre adott; ha mégis beírja, levágjuk
+  if(core === want) return { ok:true };
+  if(czN(core) === czN(want) || (want.length >= 6 && czLev(czN(core), czN(want)) <= 1)) return { ok:true, near:true };   // ékezet / egy betű elírás: jó, de mutatja
+  return { ok:false };
+}
+function gWrite(rows, done){
+  if(rows.length < 3) return done();
+  app.innerHTML = `<div class="kz"><div class="kzbar"><span></span><span class="mut">✍️ ${T('Írd be, ami hiányzik!')}</span><span></span></div>
+    <div class="gw">${rows.map((r, i) => `<div class="gwr"><div>${r.miss === 'n' ? `<input class="inp gwi" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false">` : esc(r.m)}</div>
+      <div${r.miss === 't' ? ' class="gwt"' : ''}>${r.miss === 't' ? `${(r.w.match(W_ART) || [''])[0].trim() ? `<span class="gwa">${esc(r.w.match(W_ART)[0].trim())}</span>` : ''}<input class="inp gwi" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${TGT_LOCALE}">` : `<b>${esc(r.w)}</b>`}</div></div>`).join('')}</div>
+    ${TGT_CFG.chars ? `<div class="czum">${[...TGT_CFG.chars].map(c => `<button data-c="${c}">${c}</button>`).join('')}</div>` : ''}
+    <div class="row"><button class="pri" id="gwGo">${T('Ellenőrzés')}</button></div></div>`;
+  let foc = app.querySelector('.gwi');
+  app.querySelectorAll('.gwi').forEach(e => { e.onfocus = () => foc = e; e.onkeydown = ev => { if(ev.key === 'Enter'){ const n = app.querySelectorAll('.gwi'), k = [...n].indexOf(e); if(n[k + 1]) n[k + 1].focus(); else $('gwGo').click(); } }; });
+  app.querySelectorAll('[data-c]').forEach(b => b.onmousedown = ev => { ev.preventDefault(); if(!foc) return; const p = foc.selectionStart || foc.value.length; foc.value = foc.value.slice(0, p) + b.dataset.c + foc.value.slice(p); foc.focus(); foc.setSelectionRange(p + 1, p + 1); });
+  if(foc) foc.focus();
+  $('gwGo').onclick = () => {
+    const g = G(); let ok = 0;
+    const res = rows.map((r, i) => { const v = (app.querySelector(`.gwi[data-i="${i}"]`) || {}).value; const c = gwCheck(r, v); if(c.ok) ok++;
+      else if(g.words[r.w]){ g.words[r.w].weak = Date.now(); g.words[r.w].due = dayN() + 1; }
+      return { r, v, c }; });
+    save();
+    app.innerHTML = `<div class="kz"><div class="kzbar"><span></span><span class="mut">✍️ ${T('{a} / {b} jó', {a:ok, b:rows.length})}</span><span></span></div>
+      <div class="gw">${res.map(({ r, v, c }) => { const note = !c.ok ? `<span class="gwn">${v ? '✗ ' + esc(v) : '✗'}</span>` : c.near ? `<span class="gwn">${T('Majdnem: {w}', {w:esc(v)})}</span>` : '';
+        return `<div class="gwr ${c.ok ? 'ok' : 'bad'}"><div>${esc(r.m)}${r.miss === 'n' ? note : ''}</div><div><b>${esc(r.w)}</b>${r.miss === 't' ? note : ''}</div></div>`; }).join('')}</div>
+      <p class="center mut">${ok === rows.length ? T('Mind megvan!') + ' 🎉' : T('Ami nem ment, holnap újra jön.')}</p>
+      <div class="row"><button class="pri" id="gwN">${T('Tovább')}</button></div></div>`;
+    $('gwN').onclick = done;
+    if(typeof okoSay === 'function' && ok === rows.length) try{ okoSay('p_clean', OKO_POS.clean, 'pos'); }catch(e){}
+  };
 }
 
 // kirakásnál rossz helyre tett szavak: ha a szó már tanult, „gyenge” jelet kap, és a következő ismétlésben előrébb jön

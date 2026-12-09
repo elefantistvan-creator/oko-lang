@@ -526,4 +526,11 @@ I18N.ro = {
 "Még nincs ilyen. 👍":"Încă nimic. 👍",
 "Játékrekordok":"Recorduri la jocuri",
 "{n}×":"{n}×",
+"Írd be, ami hiányzik!":"Scrie ce lipsește!",
+"Ellenőrzés":"Verificare",
+"{a} / {b} jó":"{a} / {b} corecte",
+"Majdnem: {w}":"Aproape: {w}",
+"Névelő: {a}":"Articol: {a}",
+"Mind megvan!":"Toate corecte!",
+"Ami nem ment, holnap újra jön.":"Ce n-a mers revine mâine.",
 };

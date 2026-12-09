@@ -629,4 +629,10 @@ I18N.it = {
 "Még nincs ilyen. 👍":"Ancora niente. 👍",
 "Játékrekordok":"Record nei giochi",
 "{n}×":"{n}×",
+"Írd be, ami hiányzik!":"Scrivi quello che manca!",
+"{a} / {b} jó":"{a} / {b} giuste",
+"Majdnem: {w}":"Quasi: {w}",
+"Névelő: {a}":"Articolo: {a}",
+"Mind megvan!":"Tutto giusto!",
+"Ami nem ment, holnap újra jön.":"Quello che non è andato torna domani.",
 };

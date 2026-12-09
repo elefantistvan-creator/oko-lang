@@ -629,4 +629,10 @@ I18N.en = {
 "Még nincs ilyen. 👍":"None yet. 👍",
 "Játékrekordok":"Game records",
 "{n}×":"{n}×",
+"Írd be, ami hiányzik!":"Type in what’s missing!",
+"{a} / {b} jó":"{a} / {b} correct",
+"Majdnem: {w}":"Almost: {w}",
+"Névelő: {a}":"Article: {a}",
+"Mind megvan!":"All correct!",
+"Ami nem ment, holnap újra jön.":"What didn’t work comes back tomorrow.",
 };
