@@ -501,4 +501,5 @@ I18N.ar = {
 "Hogyan mondom el, mi történt tegnap?":"كيف أقول ما حدث أمس؟",
 "Mikor tegezek és mikor magázok?":"متى أخاطب بصيغة غير رسمية ومتى بصيغة مهذّبة؟",
 "Mi a leggyakoribb hibám?":"ما أكثر خطأ أرتكبه؟",
+"Korlátlan tanulás (teszt)":"تعلّم بلا حدود (تجربة)",
 };

@@ -501,4 +501,5 @@ I18N.fr = {
 "Hogyan mondom el, mi történt tegnap?":"Comment raconter ce qui s'est passé hier ?",
 "Mikor tegezek és mikor magázok?":"Quand tutoyer et quand vouvoyer ?",
 "Mi a leggyakoribb hibám?":"Quelle est mon erreur la plus fréquente ?",
+"Korlátlan tanulás (teszt)":"Apprentissage illimité (test)",
 };

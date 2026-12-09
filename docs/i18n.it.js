@@ -501,4 +501,5 @@ I18N.it = {
 "Hogyan mondom el, mi történt tegnap?":"Come racconto cosa è successo ieri?",
 "Mikor tegezek és mikor magázok?":"Quando do del tu e quando del Lei?",
 "Mi a leggyakoribb hibám?":"Qual è il mio errore più frequente?",
+"Korlátlan tanulás (teszt)":"Apprendimento illimitato (test)",
 };

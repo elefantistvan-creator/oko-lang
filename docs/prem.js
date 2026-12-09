@@ -73,7 +73,7 @@ async function dayFinish(){
 // ---------- napi mix: 10 friss mondat (a mai új szavak + régebbiek) ----------
 const MIX_N = 10;
 const mixToday = () => S.g && S.g.mix && S.g.mix.day === today() ? S.g.mix : null;
-const mixDone = () => { const m = mixToday(); return !!(m && m.done); };
+const mixDone = () => { const m = mixToday(); return !!(m && m.done) && !S.unl; };   // korlátlan tesztben a mix újrakezdhető
 // mikor jöhet: ha a mai új szavak megvannak (vagy már nincs több), és legalább 2 tanult szó van
 function mixReady(){
   const g = G();
@@ -102,6 +102,7 @@ Do all checking silently. Reply ONLY with one compact JSON object, no markdown:
 }
 async function dailyMix(){
   let m = mixToday();
+  if(m && m.done && S.unl){ G().mix = null; m = null; }   // korlátlan teszt: új, friss 10 mondat
   if(!m || !m.items){
     app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="think"></span><span>${T('Oko friss mondatokat ír a szavaidból…')}</span></div>`;
     try{ m = await genMix(); }catch(e){ app.innerHTML = `<p class="center">${gErr(e)}</p><div class="row"><button class="pri" id="rt">${T('Újra')}</button><button id="hm">${T('Vissza')}</button></div>`; $('rt').onclick = dailyMix; $('hm').onclick = home; return; }

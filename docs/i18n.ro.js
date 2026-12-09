@@ -387,4 +387,5 @@ I18N.ro = {
 "Hogyan mondom el, mi történt tegnap?":"Cum spun ce s-a întâmplat ieri?",
 "Mikor tegezek és mikor magázok?":"Când folosesc tu și când dumneavoastră?",
 "Mi a leggyakoribb hibám?":"Care e greșeala mea cea mai frecventă?",
+"Korlátlan tanulás (teszt)":"Învățare nelimitată (test)",
 };

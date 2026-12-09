@@ -1188,6 +1188,7 @@ function settings(){
     <p>🎓 ${T('Ezt tanulod')}:</p><div class="lpick">${Object.keys(TGTS).filter(t=>t!==LANG).map(t=>`<button data-tgt="${t}" class="${t===TGT?'on':''}">${langIn(t)}</button>`).join('')}</div>
     <p class="mut" style="font-size:13px">${T('Minden tanult nyelvnek saját haladása van – váltáskor semmi nem vész el.')}</p>
     <label><input type="checkbox" id="prem" ${S.premTest?'checked':''}> ⭐ ${T('Prémium mód (teszt)')}</label>
+    <label><input type="checkbox" id="unl" ${S.unl?'checked':''}> ♾️ ${T('Korlátlan tanulás (teszt)')}</label>
     ${NATIVE && NATIVE.claudeInfo ? (()=>{ let i={}; try{ i=JSON.parse(NATIVE.claudeInfo()); }catch(e){} const usd = v => (typeof v==='number' ? (v < 0.01 && v > 0 ? v.toFixed(4) : v.toFixed(2)) : '–') + ' $';
       return `<p>🔑 ${T('Claude kulcs')}: <b>${i.has ? T('beállítva') : T('nincs')}</b>${i.has?` · ${T('ma {n} / {m} hívás', {n:i.used, m:i.max})}`:''} <button id="keyBtn">${i.has ? T('Csere') : T('Megadás')}</button></p>`
         + (i.has && typeof i.total === 'number' ? `<p>💵 ${T('Költség')}: ${T('ma')} ~${usd(i.today)} · ${T('összesen')} ~${usd(i.total)}</p>
@@ -1206,6 +1207,7 @@ function settings(){
   $('q').onchange = ()=>{ S.quick = $('q').checked; save(); };
   $('okq').onchange = ()=>{ S.okoQuiet = $('okq').checked; save(); };
   $('prem').onchange = ()=>{ S.premTest = $('prem').checked; premSync(); save(); };
+  $('unl').onchange = ()=>{ S.unl = $('unl').checked; save(); };   // teszthez: nincs napi szó-, ismétlés- és mix-korlát
   if($('balBtn')) $('balBtn').onclick = ()=>{ const v = $('balIn').value; if(v !== '' && NATIVE.setBalance){ NATIVE.setBalance(String(v)); settings(); } };
   if($('keyBtn')) $('keyBtn').onclick = ()=>nativeCall('openKeyDialog').then(()=>settings(), ()=>settings());
   $('reOnb').onclick = ()=>{ S.onb = { step:1, name:S.profile && S.profile.name }; delete S.profile; delete S.g; save(); home(); };

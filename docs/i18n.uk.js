@@ -501,4 +501,5 @@ I18N.uk = {
 "Hogyan mondom el, mi történt tegnap?":"Як розповісти, що сталося вчора?",
 "Mikor tegezek és mikor magázok?":"Коли на «ти», а коли на «Ви»?",
 "Mi a leggyakoribb hibám?":"Яка моя найчастіша помилка?",
+"Korlátlan tanulás (teszt)":"Необмежене навчання (тест)",
 };

@@ -501,4 +501,5 @@ I18N.en = {
 "Hogyan mondom el, mi történt tegnap?":"How do I say what happened yesterday?",
 "Mikor tegezek és mikor magázok?":"When do I use the informal and when the polite form?",
 "Mi a leggyakoribb hibám?":"What is my most common mistake?",
+"Korlátlan tanulás (teszt)":"Unlimited learning (test)",
 };

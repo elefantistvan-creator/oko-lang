@@ -7,7 +7,7 @@
 const xMore = () => S.xDay === today() ? (S.xMore || 0) : 0;
 function xAdd(){ if(S.xDay !== today()){ S.xDay = today(); S.xMore = 0; } S.xMore++; save(); }
 const xBtn = id => S.premium ? `<button class="kzgo" id="${id}">${T('Még egy szó (teszt)')}</button>` : '';
-const DAILY = () => (S.premium ? 3 : 2) + xMore();            // napi új szavak: ingyenes 2, prémium 3
+const DAILY = () => S.unl ? 999 : (S.premium ? 3 : 2) + xMore();   // S.unl = korlátlan tanulás (teszt)            // napi új szavak: ingyenes 2, prémium 3
 const PER_WORD = 5;                                // mondat szavanként
 const today = () => { const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
 
@@ -573,7 +573,7 @@ function gCloze(w, rec, o){
 // Szimulációval választva: hibánál a szó 1 napra esik vissza; naponta legfeljebb 35 ismétlés; új szó csak ha kész a mai ismétlés.
 const SRS_LAD = [1, 3, 7, 21, 60], REV_CAP = 35, REV_SESSION = 10;   // 35: szimuláció szerint így alig marad el az új szavak száma a korlátlantól
 const dayN = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
-const revLeft = () => Math.max(0, REV_CAP - (G().revToday || 0));
+const revLeft = () => S.unl ? 999 : Math.max(0, REV_CAP - (G().revToday || 0));
 function srsInit(rec){ if(rec.st == null){ rec.st = 0; rec.due = Date.now() - (rec.done || 0) > 20 * 3600000 ? dayN() : dayN() + 1; } }
 function srsDue(){
   const g = G(), d = dayN();
@@ -600,7 +600,7 @@ function srsRefresh(w, rec){
 }
 function review(){
   const g = G(), due = srsDue();
-  if(!due.length || !revLeft()) return S.premium ? freePractice() : (mixReady() && !mixDone() ? dailyMix() : homeG());   // ingyen nincs végtelen gyakorlás: a napi mix után vége
+  if(!due.length || !revLeft()) return S.premium || S.unl ? freePractice() : (mixReady() && !mixDone() ? dailyMix() : homeG());   // ingyen nincs végtelen gyakorlás: a napi mix után vége
   const list = due.slice(0, Math.min(REV_SESSION, revLeft()));
   if(typeof okoSay === 'function') okoSay('f_review', 'Visszanézünk pár régebbi szót, hogy ne felejtsd el.', 'first');
   list.forEach(([w, rec]) => srsRefresh(w, rec));
