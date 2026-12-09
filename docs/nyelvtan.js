@@ -214,8 +214,10 @@ function nyTopic(id){
     ${nyChips(tp.f)}
     <div class="nyex">${ex.map((s,i)=>`<div class="nyexr"><span><b>${esc(s.de)}</b><br><span class="mut">${esc(s[L])}</span></span><button class="ghost" data-say="${i}" aria-label="${T('Felolvasás')}">🔊</button></div>`).join('')}</div>
     ${n ? `<p class="mut center" style="font-size:14px">${T('Ebben a témában {n}× hibáztál az elmúlt 30 napban.', {n})}</p>` : ''}
-    <button class="pri kzgo" id="nyGo">${T('Próbáld ki – 5 mondat')}</button></div>`;
+    <button class="pri kzgo" id="nyGo">${T('Próbáld ki – 5 mondat')}</button>
+    ${IS_DE && ['rend', 'kerdes', 'weil'].includes(id) ? `<button class="kzgo" id="nyJ">🔀 ${T('Gyakorold játékkal')}</button>` : ''}</div>`;
   $('bk').onclick = homeN;
+  if($('nyJ')) $('nyJ').onclick = () => { if(jLeft() <= 0) return jOut(); jIge(() => nyTopic(id)); };
   app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(ex[+b.dataset.say].de));
   $('nyGo').onclick = async ()=>{
     const pr = tp.pr.map((r,i)=>Object.assign(nySplit(r), { en:(tp.prEn||[])[i] || nySplit(r).hu }));

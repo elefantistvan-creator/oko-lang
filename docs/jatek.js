@@ -25,10 +25,12 @@ function homeJ(){
     ${pool.length < 6 ? `<p class="center">${T('Ehhez legalább 6 tanult szó kell. Most {n} van.', {n:pool.length})}</p>` : `
     <div class="lesson" id="jV"><div class="ic">⚡</div><div class="nm"><b>${T('Villámjáték')}</b><span>${T('Gyorsan nyomd meg a jó párt!')} · ${T('legjobb')}: ${j.best.v || 0}</span></div><span class="chip go">${T('Indít')}</span></div>
     <div class="lesson" id="jT"><div class="ic">🧱</div><div class="nm"><b>${T('Szó-tetrisz')}</b><span>${T('Húzd a téglát a párja fölé!')} · ${T('legjobb')}: ${j.best.t || 0}</span></div><span class="chip go">${T('Indít')}</span></div>`}
+    ${IS_DE ? `<div class="lesson" id="jI"><div class="ic">🔀</div><div class="nm"><b>${T('Az ige vándorol')}</b><span>${T('Tedd az igét a helyére!')} · ${T('legjobb')}: ${j.best.g || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
     <p class="center mut" style="font-size:13px">${left === Infinity ? '⭐ ' + T('Korlátlan játék') : T('Ma még {n} kör', {n:left})}</p>`;
   const go = f => () => { if(jLeft() <= 0) return jOut(); f(pool); };
   if($('jV')) $('jV').onclick = go(jVillam);
   if($('jT')) $('jT').onclick = go(jTetris);
+  if($('jI')) $('jI').onclick = () => { if(jLeft() <= 0) return jOut(); jIge(null); };
 }
 function jOut(){
   app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="calm"></span></div><h2 class="center">${T('Mára ennyi játék, holnap folytatjuk!')}</h2>
@@ -41,8 +43,8 @@ function jEnd(kind, score, extra){
     <h2 class="center">${extra}</h2><p class="center">${T('Pont')}: <b>${score}</b> · ${T('legjobb')}: ${j.best[kind]}</p>
     <p class="center mut">${jLeft() === Infinity ? '' : T('Ma még {n} kör', {n:jLeft()})}</p>
     <div class="row">${jLeft() > 0 ? `<button class="pri" id="ag">${T('Még egy kör')}</button>` : ''}<button id="hm">${T('Vissza')}</button></div>`;
-  if($('ag')) $('ag').onclick = () => (kind === 'v' ? jVillam : jTetris)(jPool());
-  $('hm').onclick = homeJ;
+  if($('ag')) $('ag').onclick = () => kind === 'g' ? jIge() : (kind === 'v' ? jVillam : jTetris)(jPool());
+  $('hm').onclick = () => (kind === 'g' && jBack || homeJ)();
 }
 
 // ---------- Villámjáték ----------
@@ -139,4 +141,134 @@ function jTetris(pool){
   board.onpointerdown = e => { const r = board.getBoundingClientRect(), c = Math.floor((e.clientX - r.left) / r.width * 3); if(fall) move(c - fall.col); };
   $('jx').onclick = () => { over = true; cancelAnimationFrame(raf); homeJ(); };
   draw(); spawn(); raf = requestAnimationFrame(tick);
+}
+
+// ---------- Az ige vándorol (csak német célnyelvnél) ----------
+// A tanuló saját mentett mondataiból (az AI 'parts' címkéivel). Egy kártya megváltoztatja a helyzetet
+// (valami előre kerül / kérdés lesz / weil-dass-wenn mellékmondat), a játékos csak az igét teszi a helyére.
+// Nincs időzítő: az első próbára eltalált hely ér pontot. Rossz helynél az ige visszaugrik, és jön egy soros szabály.
+const JI_N = 10;
+const JI_LOW = new Set('der die das den dem des ein eine einen einem einer eines mein meine meinen meinem meiner dein deine deinen deinem sein seine seinen seinem ihr ihre ihren ihrem unser unsere euer eure dieser diese dieses diesen jeder jede jedes alle viele ich du er es wir man mein'.split(' '));
+const JI_SEP = new Set('ab an auf aus bei ein mit nach vor weg zu zurück zusammen fest los her hin heim fern teil statt vorbei weiter wieder'.split(' '));
+const jiLow = s => { const [a, ...r] = s.split(' '); return [JI_LOW.has(a.toLowerCase()) ? a.toLowerCase() : a, ...r].join(' '); };
+const jiCap = s => s.charAt(0).toUpperCase() + s.slice(1);
+// használható alapmondatok: egyszerű főmondat, alany az élen, utána az ige (Ich kaufe heute Brot.)
+function jiPool(){
+  const out = [];
+  Object.values(G().words || {}).forEach(v => (v.items || []).forEach(it => {
+    const p = it.parts, de = String(it.de || '').trim();
+    if(!Array.isArray(p) || p.length < 3 || !/\.$/.test(de) || /[,;:"„]/.test(de)) return;
+    if(p[0][0] !== 'S' || p[1][0] !== 'V' || p.filter(x => x[0] === 'V').length !== 1 || p.some(x => x[0] === 'Q' || x[0] === 'C')) return;
+    if(p[0][1].split(' ')[0] === 'Sie' || p[1][1].includes(' ')) return;                         // Sie: ő vagy Ön? – kihagyjuk
+    if(p.map(x => x[1]).join(' ') !== de.replace(/\.$/, '').trim()) return;                    // a darabok pontosan a mondatot adják ki
+    const e = p.find(x => x[0] === 'E');
+    out.push({ p, de, hu:it.hu, sep: !!(e && JI_SEP.has(e[1].toLowerCase())) });
+  }));
+  const seen = new Set();
+  return out.filter(s => !seen.has(s.de) && seen.add(s.de)).sort(() => Math.random() - .5);
+}
+// egy kártya: darabok (ige nélkül) + az ige helye (rés sorszáma) + szabály
+function jiMake(s, kind, c){
+  const V = s.p[1][1], S0 = s.p[0][1], rest = s.p.slice(2);
+  const base = { s };
+  if(kind === 'f'){                                                     // valami előre kerül → ige a 2. helyen, alany utána
+    const cand = rest.filter(x => ['T', 'L', 'M'].includes(x[0])); if(!cand.length) return null;
+    const f = cand[Math.floor(Math.random() * cand.length)];
+    const chips = [jiCap(f[1]), jiLow(S0)].concat(rest.filter(x => x !== f).map(x => x[1]));
+    return { ...base, kind, card:'⏪ ' + T('„{w}” kerül előre', {w:jiCap(f[1])}), chips, end:'.', verbs:[{ w:V, at:1, rule:T('Ha más áll az élen, az ige akkor is a 2. helyen marad, az alany mögé kerül.') }] };
+  }
+  if(kind === 'q'){                                                     // eldöntendő kérdés → ige az élen
+    const chips = [jiLow(S0)].concat(rest.map(x => x[1]));
+    return { ...base, kind, card:'❓ ' + T('Kérdés lesz belőle'), chips, end:'?', verbs:[{ w:V, at:0, rule:T('Igen/nem kérdésben az ige áll az első helyen.') }] };
+  }
+  if(kind === 's'){                                                     // weil/dass/wenn → ige a végén
+    if(s.sep) return null;                                              // elváló igekötő: a végén összeolvadna (einkaufe) – kihagyjuk
+    const chips = [jiLow(S0)].concat(rest.map(x => x[1]));
+    return { ...base, kind, card:'🔗 ' + T('{c} kapcsolja hozzá', {c:c}), pre:'…, ' + c, chips, end:'.', verbs:[{ w:V, at:chips.length, rule:T('{c} után az ige a mondat végére megy.', {c:c}) }] };
+  }
+  return null;
+}
+// kombinált kártya: értelmes bevezető főmondat (előre tett szóval, ige a 2. helyen) + a tanuló mondata mellékmondatként (ige a végén)
+const JI_INTRO = [['Jetzt', 'ich', 'weiß', 'dass'], ['Heute', 'ich', 'glaube', 'dass'], ['Manchmal', 'ich', 'denke', 'dass'], ['Morgen', 'ich', 'frage', 'ob'], ['Natürlich', 'ich', 'sage', 'dass']];
+function jiCombo(b){
+  const [F, Sb, V, c] = JI_INTRO[Math.floor(Math.random() * JI_INTRO.length)];
+  const y = jiMake(b, 's', c); if(!y) return null;
+  return { s:b, kind:'c', card:'⏪ ' + F + ' … + 🔗 ' + c, chips:[F, Sb, ', ' + c].concat(y.chips), fixed:2, end:'.',
+    verbs:[{ w:V, at:1, rule:T('Ha más áll az élen, az ige akkor is a 2. helyen marad, az alany mögé kerül.') }, { ...y.verbs[0], at:y.verbs[0].at + 3 }] };
+}
+function jiTasks(pool){
+  const C = ['weil', 'dass', 'wenn'], t = [];
+  const pick = i => pool[i % pool.length];
+  for(let i = 0; t.length < JI_N && i < pool.length * 6; i++){
+    const n = t.length, c = C[Math.floor(Math.random() * 3)];
+    const kinds = n < 3 ? ['f', 'q'] : n < 6 ? ['f', 'q', 's'] : ['c', 'c', 's'];
+    const k = kinds[Math.floor(Math.random() * kinds.length)];
+    const task = k === 'c' ? jiCombo(pick(i)) : jiMake(pick(i), k, c);
+    if(task && !(t.length && t[t.length - 1].chips.join() === task.chips.join())) t.push(task);
+  }
+  return t;
+}
+let jBack = null;
+function jIge(back){
+  if(back !== undefined) jBack = back;
+  const pool = jiPool();
+  if(pool.length < 3){
+    app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="calm"></span></div><p class="center">${T('Ehhez még több mentett mondat kell. Tanulj még néhány szót!')}</p><div class="row"><button class="pri" id="hm">${T('Vissza')}</button></div>`;
+    $('hm').onclick = jBack || homeJ; return;
+  }
+  const tasks = jiTasks(pool), max = tasks.reduce((a, x) => a + x.verbs.length, 0);
+  let k = 0, score = 0, streak = 0;
+  const step = () => {
+    if(k >= tasks.length) return jEnd('g', score, score >= max * .85 ? T('Igemester!') : score >= max / 2 ? T('Szép kör!') : T('Kör vége'));
+    const tk = tasks[k], placed = [];
+    let vi = 0, miss = false;
+    const render = () => {
+      const v = tk.verbs[vi];
+      const parts = [];
+      if(tk.pre) parts.push(`<span class="jic fx">${esc(tk.pre)}</span>`);
+      for(let g = 0; g <= tk.chips.length; g++){
+        const here = placed.filter(p => p.at === g);
+        here.forEach(p => parts.push(`<span class="jic ok">${esc(p.w)}</span>`));
+        if(v) parts.push(`<span class="jg" data-g="${g}"></span>`);
+        if(g < tk.chips.length) parts.push(`<span class="jic${tk.fixed === g ? ' fx' : ''}">${esc(tk.chips[g])}</span>`);
+      }
+      app.innerHTML = `<div class="top"><button class="ghost bkc" id="jx">←</button><span>🔀 ${k + 1} / ${tasks.length}</span><span>${score} ✓${streak >= 3 ? ' 🔥' + streak : ''}</span></div>
+        <div class="jib"><span>${tk.s.p.map(x => x[0] === 'V' ? `<b>${esc(x[1])}</b>` : esc(x[1])).join(' ')}.</span><span class="mut">${esc(tk.s.hu || '')}</span></div>
+        <div class="jicard">${esc(tk.card)}</div>
+        <div class="jis">${parts.join('')}<span class="jic end">${tk.end}</span></div>
+        <div class="jiv">${v ? `<span class="jvb" id="jvb">${esc(v.w)}</span>` : ''}</div>
+        <p class="center mut jir" id="jir">${v ? T('Húzd vagy koppints a helyére') : ''}</p>
+        ${v ? '' : `<div class="row"><button class="pri" id="jn">${T('Tovább')}</button></div>`}`;
+      $('jx').onclick = () => (jBack || homeJ)();
+      if(!v){
+        const full = tk.chips.slice(); placed.slice().sort((a, b) => b.at - a.at).forEach(p => full.splice(p.at, 0, p.w));
+        let txt = (tk.pre ? tk.pre + ' ' : '') + full.join(' ') + tk.end; txt = txt.replace(/ ,/g, ',').replace(/^…, /, '');
+        try{ say(txt); }catch(e){}
+        $('jn').onclick = () => { k++; step(); }; return;
+      }
+      const drop = g => {
+        if(g === v.at){ if(!miss){ score++; streak++; } else streak = 0; placed.push({ w:g === 0 && !tk.pre ? jiCap(v.w) : v.w, at:g }); vi++; miss = false; render(); return; }
+        miss = true; streak = 0;
+        const b = $('jvb'); b.classList.remove('wig'); void b.offsetWidth; b.classList.add('wig');
+        $('jir').textContent = '💡 ' + v.rule; $('jir').classList.add('rule');
+      };
+      app.querySelectorAll('.jg').forEach(e => e.onclick = () => drop(+e.dataset.g));
+      // húzás: az ige követi az ujjat, elengedéskor a legközelebbi résbe kerül
+      const vb = $('jvb');
+      vb.onpointerdown = ev => {
+        ev.preventDefault(); vb.setPointerCapture(ev.pointerId);
+        const r0 = vb.getBoundingClientRect(), dx = ev.clientX - r0.left, dy = ev.clientY - r0.top;
+        vb.classList.add('drag');
+        const gaps = [...app.querySelectorAll('.jg')];
+        const near = (x, y) => { let best = null, bd = 70; gaps.forEach(e => { const r = e.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y); if(d < bd){ bd = d; best = e; } }); return best; };
+        let moved = false;
+        vb.onpointermove = e => { moved = true; vb.style.position = 'fixed'; vb.style.left = (e.clientX - dx) + 'px'; vb.style.top = (e.clientY - dy) + 'px';
+          gaps.forEach(g => g.classList.remove('hot')); const n = near(e.clientX, e.clientY); if(n) n.classList.add('hot'); };
+        vb.onpointerup = e => { vb.onpointermove = vb.onpointerup = null; vb.classList.remove('drag'); vb.style.position = vb.style.left = vb.style.top = '';
+          gaps.forEach(g => g.classList.remove('hot')); if(!moved) return; const n = near(e.clientX, e.clientY); if(n) drop(+n.dataset.g); };
+      };
+    };
+    render();
+  };
+  step();
 }
