@@ -84,6 +84,9 @@ main{padding:14px 16px 40px;max-width:640px;margin:0 auto}
 .tg{background:var(--acc);color:#fff}.nt{background:#e0a030;color:#1a1a1a}
 .jfb{position:absolute;width:calc(33.333% - 6px);margin-left:3px}.jctl button{font-size:22px;padding:10px 22px}
 #mnBtn,.bkc,#bk.ghost,#kBack{color:#FF8A1E!important}.mtile.mexit{grid-column:3}
+.pbig{display:flex;justify-content:space-between;align-items:baseline;font-size:20px}.pbar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:var(--acc)}
+.pst{display:flex;gap:8px}.pst div{flex:1;text-align:center;background:var(--line);border-radius:12px;padding:10px 4px}.pst b{display:block;font-size:22px}.pst span{font-size:12px;color:var(--mut)}.pchip{padding:5px 10px;border-radius:14px;background:var(--line);font-size:14px}
+.pcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:230px;margin:0 auto}.pcal i{aspect-ratio:1;border-radius:6px;background:var(--line)}.pcal i.on{background:var(--acc)}.pcal i.td{outline:2px solid #FF8A1E}
 .lsl{display:block;text-align:center;margin:14px 0 6px}.lsel{display:block;width:100%;max-width:320px;margin:0 auto;padding:12px 14px;font-size:18px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx)}.lsn{font-size:13px;margin:6px 0 0}
 .odk{display:block;width:100%;max-width:320px;margin:0 auto;padding:14px;font-size:17px;font-weight:700;border-radius:14px;border:2px solid var(--acc);background:transparent;color:var(--acc)}
 .lpick{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0}.lpick button{padding:7px 11px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:14px}.lpick button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -937,31 +940,35 @@ function gridHtml(o){
   </div>`;
 }
 function homeP(){
-  const week = Date.now()-7*864e5;
-  const gw = AD.grid(week), ga = AD.grid(0);
-  const swK = AD.pendingSW();
-  const swList = swK.map(k=>{
-    if(k[0]==='s'){ const [a,b] = k.slice(1).split('-').map(Number); const l = LESSONS.find(x=>x.id===a); return l ? `${l.s[b][0]}<br><b style="color:var(--acc)">${l.s[b][1]}</b>` : k; }
-    const [tid, w] = k.slice(1).split(/-(.+)/); const t = rdFind(tid); return t && t.dict[w] ? `<b style="color:var(--acc)">${w}</b> = ${t.dict[w][0][0]}` : k;
-  });
-  const weak = AD.weakTags().slice(0,8);
-  const tNow = AD.tempo('sent', week, Date.now()), tOld = AD.tempo('sent', 0, week);
-  const doneN = LESSONS.filter(l=>S.lessons[l.id].st==='done').length;
-  const words = Object.values(S.reader||{}).reduce((a,r)=>a+Object.values(r.words).filter(w=>w.n>=5).length,0);
+  // ---- Saját: amit az app most ténylegesen mér ----
+  const g = G(), sub = g.sub || 0, lv = Math.min(10, Math.floor(sub / 10)), pr = lv >= 10 ? 100 : (sub % 10) * 10;
+  const P = S.profile || {}, days = P.at ? Math.max(1, Math.ceil((Date.now() - P.at) / 864e5)) : 0;
+  const W = Object.entries(g.words || {}), learned = W.filter(([, v]) => v.done).length;
+  const due = typeof srsDue === 'function' ? srsDue().length : 0;
+  const hard = W.filter(([, v]) => v.done && v.weak && Date.now() - v.weak < 30 * 864e5).sort((x, y) => y[1].weak - x[1].weak);
+  const ds = new Set((okoS().days || [])), today = dayN(), streak = okoStreak();
+  const cal = [...Array(28).keys()].map(i => today - 27 + i).map(d => `<i class="${ds.has(d) ? 'on' : ''}${d === today ? ' td' : ''}"></i>`).join('');
+  const act28 = [...ds].filter(d => d > today - 28).length;
+  const ny = (typeof nyHas === 'function' && nyHas()) ? nyStats(30).slice(0, 3).map(([k, n]) => { const tp = NY_CUR.find(x => x.id === k); return tp ? `<div class="nyrow" data-id="${k}"><span>${esc(nyT(tp.t, nyL()))}</span><span class="mut">${T('{n}×', {n})}</span></div>` : ''; }).join('') : '';
+  const jb = (typeof J === 'function' ? J().best : {}) || {};
   const fl = S.flags||[];
   app.innerHTML = mascot() + `
-    <div class="sec"><h3>${T('Utolsó 7 nap')}</h3>${gridHtml(gw)}
-      <p class="mut center" style="font-size:14px;margin:6px 0 0">${T('Összesen: {n} válasz · {sw} hibás · {s} lassú-jó', {n:ga.n, sw:(ga.SW||0)+(ga.UW||0), s:ga.slow})}</p></div>
-    <div class="sec"><h3>${T('Javítandó elsőként')} (${swK.length})</h3>
-      ${swK.length ? swList.map(x=>`<div class="li">${x}</div>`).join('') + (swK.some(k=>k[0]==='s')?`<p class="center"><button class="pri" id="fix">${T('Javítás most')}</button></p>`:'') : '<p class="mut">'+T('Nincs hibás mondat.')+' 👍</p>'}</div>
-    <div class="sec"><h3>${T('Gyenge pontok (témák)')}</h3>
-      ${weak.length ? weak.map(x=>`<div class="tagrow"><span>${tagName(x.t)}</span><div class="tb"><i style="width:${x.w}%"></i></div><b>${x.w}%</b></div>`).join('') : '<p class="mut">'+T('Még kevés az adat.')+'</p>'}
-      <p class="mut" style="font-size:13px;margin:8px 0 0">${T('Ezekből készül majd az élő szöveg is (AI kulcs kell hozzá).')}</p></div>
-    <div class="sec"><h3>${T('Tempó')}</h3><p style="margin:0">${tNow ? T('Mostani hét: <b>{x} mp / szó</b>', {x:(tNow/1000).toFixed(1)}) : T('Még kevés az adat.')}${tNow&&tOld ? ' · ' + T('előtte: {x} mp / szó', {x:(tOld/1000).toFixed(1)}) : ''}</p></div>
-    <div class="sec"><h3>${T('Haladás')}</h3><p style="margin:0">${T('Leckék kész')}: <b>${doneN} / ${LESSONS.length}</b> · ${T('Kiesett szavak')}: <b>${words}</b></p></div>
+    <div class="sec"><h3>📈 ${T('Szint')}</h3>
+      <div class="pbig"><b>${T('{n}. szint', {n:lv})}</b><span class="mut">${lv < 10 ? T('{p}% a következőig', {p:pr}) : '🏆'}</span></div>
+      <div class="pbar"><i style="width:${pr}%"></i></div>
+      <p class="mut" style="font-size:14px;margin:8px 0 0">${P.startLv != null ? T('Indulás: {n}. szint', {n:P.startLv}) + ' · ' : ''}${days ? T('{n} napja tanulsz', {n:days}) : ''}</p></div>
+    <div class="sec"><h3>📚 ${T('Szavak')}</h3>
+      <div class="pst"><div><b>${learned}</b><span>${T('tanult')}</span></div><div><b>${due}</b><span>${T('ismétlésre vár')}</span></div><div><b>${hard.length}</b><span>${T('nehéz')}</span></div></div>
+      ${hard.length ? `<div class="otc">${hard.slice(0, 8).map(([w]) => `<span class="pchip">${esc(w)}</span>`).join('')}</div>` : ''}</div>
+    <div class="sec"><h3>📅 ${T('Aktív napok')}</h3>
+      <div class="pcal">${cal}</div>
+      <p class="mut" style="font-size:14px;margin:8px 0 0">${T('Az elmúlt 4 hétben: {n} nap', {n:act28})}${streak > 1 ? ' · 🔥 ' + T('{n} nap egymás után', {n:streak}) : ''}</p></div>
+    ${typeof nyHas === 'function' && nyHas() ? `<div class="sec"><h3>📐 ${T('Nyelvtan – itt hibázol a legtöbbet')}</h3>${ny || `<p class="mut">${T('Még nincs ilyen. 👍')}</p>`}</div>` : ''}
+    <div class="sec"><h3>🎮 ${T('Játékrekordok')}</h3>
+      <div class="pst"><div><b>${jb.v || 0}</b><span>⚡ ${T('Villámjáték')}</span></div><div><b>${jb.t || 0}</b><span>🧱 ${T('Szó-tetrisz')}</span></div>${IS_DE ? `<div><b>${jb.g || 0}</b><span>🔀 ${T('Az ige vándorol')}</span></div>` : ''}</div></div>
     <div class="sec"><h3>🚩 ${T('Furcsa mondatok')} (${fl.length})</h3>
       ${fl.length ? fl.map(f=>`<div class="li">${esc(f.text)}</div>`).join('') + `<p class="center"><button id="cp">${T('Másolás')}</button> <button id="fclr">${T('Lista törlése')}</button></p>` : '<p class="mut">'+T('Amit furcsának jelölsz, itt gyűlik – egyben átküldheted.')+'</p>'}</div>`;
-  if($('fix')) $('fix').onclick = ()=>train(swK.filter(k=>k[0]==='s'));
+  app.querySelectorAll('.nyrow').forEach(e => e.onclick = () => { S.tab = 'n'; save(); nyTopic(e.dataset.id); });
   if($('cp')) $('cp').onclick = ()=>{ const t = fl.map(f=>f.text).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>{ $('cp').textContent=T('Kimásolva')+' ✓'; }).catch(()=>box(T('Jelöld ki és másold:')+'<textarea readonly style="width:100%;height:160px;margin-top:8px;font-size:15px">'+esc(t)+'</textarea>')); };
   if($('fclr')) $('fclr').onclick = ()=>box(T('Törlöd a jelzett mondatok listáját?'), ()=>{ S.flags.length = 0; save(); homeP(); });
 }
