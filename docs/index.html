@@ -66,7 +66,7 @@ main{padding:14px 16px 40px;max-width:640px;margin:0 auto}
 .osh{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.oshb{background:var(--bg);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:12px 16px 18px;width:100%;max-width:560px;max-height:85vh;overflow:auto}.oshh{display:flex;align-items:center;gap:10px}.oshh b{flex:1}.okotap,#kOko{cursor:pointer}.okotap svg,#kOko svg{pointer-events:auto}
 .osug{display:flex;flex-direction:column;gap:6px}.osug button{text-align:left;font-size:14px}.oans{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.5}.oqa{margin:6px 0}.oqa summary{cursor:pointer}.oqa p{color:var(--mut);margin:6px 0 0}.mprem{margin:6px 0 2px}textarea.inp{width:100%;box-sizing:border-box;font:inherit;resize:vertical}
 .tpult p{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.tpult .ghost{padding:4px 9px;font-size:13px}
-.shx .shp+.shp{margin-top:6px}
+.shr{text-align:left}.shrl{font-size:13px;line-height:1.4;margin:3px 0;color:var(--tx)}
 .lpick{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0}.lpick button{padding:7px 11px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:14px}.lpick button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .pair{display:flex;justify-content:center;align-items:center;gap:14px;font-size:24px;margin:14px 0 18px}.pair span{color:var(--mut)}
 .scale{display:flex;gap:4px;margin-top:12px}.scale button{flex:1 1 0;min-width:0;font-size:17px;padding:12px 0}
@@ -689,23 +689,48 @@ function swapOrder(picked, de, forms){
   return null;
 }
 
-// részletes súgó a 4. szinttől: a „többi” is szétbontva (mikor, hogyan, hol, kit/mit…), mellékmondat külön sorban
-const SH_LBL = { Q:'Kérdőszó', S:'Ki? / Mi?', V:'IGE', N:'tagadás', O:'Kit? Mit?', T:'Mikor?', K:'Miért?', M:'Hogyan?', L:'Hol? / Hova?', E:'ige vége', C:'kötőszó', X:'…' };
-function satzParts(de, parts){
-  if(!parts || !parts.length) return null;
-  const norm = s => tokens(s).map(t=>lc(strip(t))).filter(Boolean).join(' ');
-  if(norm(parts.map(p=>p[1]).join(' ')) !== norm(de)) return null;   // ha az AI rosszul vágta, inkább az egyszerű súgó
-  const ci = parts.findIndex((p,i) => p[0] === 'C' && i > 0 && parts.slice(i+1).some(x=>x[0] === 'V'));
-  const rows = ci > 0 ? [parts.slice(0, ci), parts.slice(ci)] : [parts];
-  // csak a szerepek látszanak, a szavak nem – különben elárulná a megoldást
-  const box = (p, sub) => { const v = p[0] === 'V' || p[0] === 'E', lab = p[0] === 'V' && sub && IS_DE ? T('IGE') + ' <small>' + T('a végén') + '</small>' : p[0] === 'V' && !sub && IS_DE && !/\?\s*$/.test(de) ? T('IGE') + ' <small>' + T('2. hely') + '</small>' : T(SH_LBL[p[0]] || '…');
-    return `<span class="${v ? 'v' : ''}">${lab}</span>`; };
-  const q = /\?\s*$/.test(de);
-  const name = q ? (parts[0][0] === 'Q' ? T('Kérdőszavas kérdés') : T('Igen/nem kérdés')) : T('Kijelentés');
-  return `<div class="sh shx"><div class="shn">${name}</div>${rows.map((r,i)=>`<div class="shp">${r.map(p=>box(p, i > 0)).join('')}</div>`).join('')}${rows.length > 1 && IS_DE ? `<div class="shs">${T('mellékmondat: az ige a végére kerül')}</div>` : ''}</div>`;
+// szabály-súgó a 4. szinttől: nem a mondat szavainak helyét mutatja (az elárulná a megoldást), hanem a mondatra érvényes
+// állandó nyelvtani szabályokat. Hogy melyik érvényes, azt az AI által jelölt mondatrészekből (parts) látjuk.
+const SH_RULES = {
+  de:{
+    v2:'Kijelentés: az ige mindig a 2. helyen áll. Az 1. helyen bármi lehet (ki, mikor, hol…), ilyenkor az alany az ige mögé kerül.',
+    yn:'Igen/nem kérdés: az ige áll a mondat elején.',
+    wq:'Kérdőszavas kérdés: elöl a kérdőszó, utána rögtön az ige.',
+    br:'Két részes ige: a ragozott rész a 2. helyen, a másik része (ge…, főnévi igenév, igekötő) a mondat legvégén.',
+    sub:'weil, dass, wenn, ob, als… után az ige a mellékmondat végére kerül.',
+    co:'und, aber, oder, denn után a sorrend nem változik: alany, aztán ige.',
+    tkml:'A többi része ebben a sorrendben szokott jönni: Mikor? – Miért? – Hogyan? – Hol/Hova?',
+    neg:'nicht a tagadott rész elé vagy a mondat végére kerül; kein a főnév elé.'
+  },
+  en:{
+    v2:'Kijelentés: a sorrend mindig ki – ige – kit/mit – hol – mikor.',
+    yn:'Igen/nem kérdés: elöl do/does (vagy am/is/are, can), utána a ki, aztán az ige.',
+    wq:'Kérdőszavas kérdés: kérdőszó, utána do/does (vagy am/is/are), aztán a ki és az ige.',
+    br:'Összetett igealak (have + 3. alak, will, can…): a két rész együtt marad, a ki után.',
+    sub:'because, that, if, when… után is ugyanaz a sorrend: ki – ige – többi.',
+    co:'and, but, or után a sorrend nem változik.',
+    tkml:'A többi része ebben a sorrendben szokott jönni: hol/hova – mikor.',
+    neg:'Tagadás: az ige elé don\'t / doesn\'t / didn\'t, vagy am/is/are/can után not.'
+  }
+};
+const SUB_C = { de:['weil','dass','wenn','ob','als','obwohl','damit','nachdem','bevor','während','bis','seit','sodass','falls','da'], en:['because','that','if','when','while','although','before','after','until','since','so'] };
+function satzRules(de, parts){
+  const R = SH_RULES[TGT]; if(!R || !parts || !parts.length) return null;
+  const norm = x => tokens(x).map(t=>lc(strip(t))).filter(Boolean).join(' ');
+  if(norm(parts.map(p=>p[1]).join(' ')) !== norm(de)) return null;
+  const L = parts.map(p=>p[0]), q = /\?\s*$/.test(de), out = [];
+  const subs = parts.filter(p=>p[0] === 'C' && (SUB_C[TGT] || []).includes(lc(strip(p[1]))));
+  const cos = parts.filter(p=>p[0] === 'C' && !(SUB_C[TGT] || []).includes(lc(strip(p[1]))));
+  out.push(q ? (L[0] === 'Q' ? R.wq : R.yn) : R.v2);
+  if(L.includes('E') || (TGT !== 'de' && parts.filter(p=>p[0]==='V').some(p=>tokens(p[1]).length > 1))) out.push(R.br);
+  if(subs.length) out.push(R.sub);
+  if(cos.length) out.push(R.co);
+  if(['T','K','M','L'].filter(x=>L.includes(x)).length >= 2) out.push(R.tkml);
+  if(L.includes('N')) out.push(R.neg);
+  return `<div class="sh shr"><div class="shn">${T('Szabályok ehhez a mondathoz')}</div>${out.map(r=>`<div class="shrl">• ${esc(T(r))}</div>`).join('')}</div>`;
 }
 function satzHelp(de, forms, aiParts){
-  if((G().sub || 0) >= 40 || !IS_DE){ const x = satzParts(de, aiParts); if(x) return x; }
+  if((G().sub || 0) >= 40 || !IS_DE){ const x = satzRules(de, aiParts); if(x) return x; }
   if(!IS_DE) return '';
   const toks = tokens(de).filter(Boolean), first = lc(toks[0] || '');
   const fl = (forms||[]).map(lc);
