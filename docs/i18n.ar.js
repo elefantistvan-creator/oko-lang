@@ -635,4 +635,12 @@ I18N.ar = {
 "Névelő: {a}":"أداة التعريف: {a}",
 "Mind megvan!":"كلها صحيحة!",
 "Ami nem ment, holnap újra jön.":"ما لم ينجح يعود غدًا.",
+"Mai nap":"اليوم",
+"Új szavak":"كلمات جديدة",
+"{n} szó vár":"{n} كلمات تنتظر",
+"az új szavak után":"بعد الكلمات الجديدة",
+"Legutóbb tanult":"تعلّمتها مؤخرًا",
+"Ezeken csúsztál el":"تعثّرت في هذه",
+"Gyakorold ezeket":"تدرّب عليها",
+"Összes szavam ({n}) → Szótár":"كل كلماتي ({n}) ← القاموس",
 };

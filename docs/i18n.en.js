@@ -635,4 +635,12 @@ I18N.en = {
 "Névelő: {a}":"Article: {a}",
 "Mind megvan!":"All correct!",
 "Ami nem ment, holnap újra jön.":"What didn’t work comes back tomorrow.",
+"Mai nap":"Today",
+"Új szavak":"New words",
+"{n} szó vár":"{n} words waiting",
+"az új szavak után":"after the new words",
+"Legutóbb tanult":"Recently learned",
+"Ezeken csúsztál el":"You slipped on these",
+"Gyakorold ezeket":"Practise these",
+"Összes szavam ({n}) → Szótár":"All my words ({n}) → Dictionary",
 };

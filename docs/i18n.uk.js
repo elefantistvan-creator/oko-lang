@@ -635,4 +635,12 @@ I18N.uk = {
 "Névelő: {a}":"Артикль: {a}",
 "Mind megvan!":"Усе правильно!",
 "Ami nem ment, holnap újra jön.":"Те, що не вдалося, повернеться завтра.",
+"Mai nap":"Сьогодні",
+"Új szavak":"Нові слова",
+"{n} szó vár":"{n} слів чекають",
+"az új szavak után":"після нових слів",
+"Legutóbb tanult":"Нещодавно вивчені",
+"Ezeken csúsztál el":"Тут ти спіткнувся",
+"Gyakorold ezeket":"Потренуй їх",
+"Összes szavam ({n}) → Szótár":"Усі мої слова ({n}) → Словник",
 };

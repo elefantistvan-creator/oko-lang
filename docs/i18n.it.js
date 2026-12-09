@@ -635,4 +635,12 @@ I18N.it = {
 "Névelő: {a}":"Articolo: {a}",
 "Mind megvan!":"Tutto giusto!",
 "Ami nem ment, holnap újra jön.":"Quello che non è andato torna domani.",
+"Mai nap":"Oggi",
+"Új szavak":"Parole nuove",
+"{n} szó vár":"{n} parole in attesa",
+"az új szavak után":"dopo le parole nuove",
+"Legutóbb tanult":"Imparate di recente",
+"Ezeken csúsztál el":"Qui sei inciampato",
+"Gyakorold ezeket":"Esercitale",
+"Összes szavam ({n}) → Szótár":"Tutte le mie parole ({n}) → Dizionario",
 };
