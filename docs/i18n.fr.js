@@ -506,4 +506,5 @@ I18N.fr = {
 "Mit jelent itt ez a szó?":"Que veut dire ce mot ici ?",
 "Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"Enregistré dans le menu Oko – je l'intégrerai à tes phrases du jour.",
 "Ha elakadsz, koppints rám, és kérdezz!":"Si tu bloques, touche-moi et demande !",
+"Különleges betűk, ha a billentyűzeteden nincsenek meg:":"Lettres spéciales, si ton clavier ne les a pas :",
 };

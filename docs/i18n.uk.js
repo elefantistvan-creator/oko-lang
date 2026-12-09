@@ -506,4 +506,5 @@ I18N.uk = {
 "Mit jelent itt ez a szó?":"Що тут означає це слово?",
 "Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"Збережено в меню Око – вплету це в твої щоденні речення.",
 "Ha elakadsz, koppints rám, és kérdezz!":"Якщо застряг, торкнися мене і запитай!",
+"Különleges betűk, ha a billentyűzeteden nincsenek meg:":"Особливі літери, якщо їх немає на клавіатурі:",
 };

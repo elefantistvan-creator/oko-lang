@@ -506,4 +506,5 @@ I18N.en = {
 "Mit jelent itt ez a szó?":"What does this word mean here?",
 "Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"Saved in the Oko menu – I'll weave it into your daily sentences.",
 "Ha elakadsz, koppints rám, és kérdezz!":"If you get stuck, tap me and ask!",
+"Különleges betűk, ha a billentyűzeteden nincsenek meg:":"Special letters, if your keyboard lacks them:",
 };

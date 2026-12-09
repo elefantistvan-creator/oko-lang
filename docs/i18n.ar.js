@@ -506,4 +506,5 @@ I18N.ar = {
 "Mit jelent itt ez a szó?":"ماذا تعني هذه الكلمة هنا؟",
 "Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"حُفظ في قائمة أوكو – سأنسجه في جملك اليومية.",
 "Ha elakadsz, koppints rám, és kérdezz!":"إذا تعثّرت، المسني واسأل!",
+"Különleges betűk, ha a billentyűzeteden nincsenek meg:":"حروف خاصة، إن لم تكن في لوحة المفاتيح:",
 };

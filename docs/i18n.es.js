@@ -506,4 +506,5 @@ I18N.es = {
 "Mit jelent itt ez a szó?":"¿Qué significa aquí esta palabra?",
 "Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"Guardado en el menú Oko: lo mezclaré en tus frases diarias.",
 "Ha elakadsz, koppints rám, és kérdezz!":"Si te atascas, tócame y pregunta.",
+"Különleges betűk, ha a billentyűzeteden nincsenek meg:":"Letras especiales, si tu teclado no las tiene:",
 };

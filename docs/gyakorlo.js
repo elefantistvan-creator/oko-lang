@@ -539,7 +539,7 @@ function gCloze(w, rec, o){
     <div class="hu">${esc(pk.it.hu)}</div>
     <div class="czde">${shown}</div>
     ${typed ? `<input id="czIn" class="inp czin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${T('a hiányzó szó')}">
-      <div class="czum">${[...(TGT_CFG.chars || '')].map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>`
+      ${TGT_CFG.chars ? `<p class="center mut" style="font-size:12px;margin:8px 0 2px">${T('Különleges betűk, ha a billentyűzeteden nincsenek meg:')}</p><div class="czum">${[...TGT_CFG.chars].map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>` : ''}`
     : `<div class="czpool">${pool.map((c,i)=>`<button data-i="${i}">${esc(c)}</button>`).join('')}<button id="czBk" class="ghost">⌫</button></div>`}
     <div class="fb" id="czFb"></div>
     <div class="row" id="czBtns"><button class="pri" id="czOk">${T('Ellenőrzés')}</button></div>`;

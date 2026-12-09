@@ -506,4 +506,5 @@ I18N.de = {
 "Mit jelent itt ez a szó?":"Was bedeutet dieses Wort hier?",
 "Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"Im Oko-Menü gespeichert – ich webe es in deine täglichen Sätze ein.",
 "Ha elakadsz, koppints rám, és kérdezz!":"Wenn du hängst, tipp auf mich und frag!",
+"Különleges betűk, ha a billentyűzeteden nincsenek meg:":"Sonderzeichen, falls deine Tastatur sie nicht hat:",
 };

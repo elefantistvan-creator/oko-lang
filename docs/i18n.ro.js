@@ -392,4 +392,5 @@ I18N.ro = {
 "Mit jelent itt ez a szó?":"Ce înseamnă aici acest cuvânt?",
 "Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"Salvat în meniul Oko – îl voi țese în propozițiile tale zilnice.",
 "Ha elakadsz, koppints rám, és kérdezz!":"Dacă te blochezi, atinge-mă și întreabă!",
+"Különleges betűk, ha a billentyűzeteden nincsenek meg:":"Litere speciale, dacă tastatura ta nu le are:",
 };
