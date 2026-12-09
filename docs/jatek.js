@@ -5,12 +5,14 @@ const J_FREE = 5;
 const T_MIN = 3200;   // tetrisz: a leggyorsabb esés is legalább 3,2 mp a tetejétől az aljáig
 function J(){ if(!S.jt) S.jt = { day:'', n:0, best:{ v:0, t:0 } }; if(S.jt.day !== today()){ S.jt.day = today(); S.jt.n = 0; } return S.jt; }
 const jLeft = () => (S.premium || S.unl) ? Infinity : Math.max(0, J_FREE - J().n);
-// a játék szavai: az utolsó 15 tanult vagy „ismerem” szó (célnyelv + jelentés az anyanyelven); jelentés nélküli szó nem
+// a játék szavai: 10 legutóbb tanult + 5 régebbi (nehéz vagy rég látott) szó, célnyelv + jelentés az anyanyelven; jelentés nélküli szó nem
 function jPool(n = 15){
-  const g = G();
-  return Object.entries(g.words).filter(([, v]) => v.done && v.m && v.m !== '(teszt)')
-    .sort((a, b) => b[1].done - a[1].done).slice(0, n)
-    .map(([w, v]) => ({ t:w, n:String(v.m).split(/[;,/]/)[0].trim() }));
+  const g = G(), all = Object.entries(g.words).filter(([, v]) => v.done && v.m && v.m !== '(teszt)').sort((a, b) => b[1].done - a[1].done);
+  const fresh = all.slice(0, 10), rest = all.slice(10);
+  // 5 régebbi szó az elfelejtés ellen: előnyben a nehéz (hibás) és a rég látott szavak
+  const score = ([, v]) => (v.weak && Date.now() - v.weak < 30 * 86400000 ? 3 : 0) + (Date.now() - (v.last || v.done)) / (7 * 86400000) + Math.random() * 1.5;
+  const old = rest.map(e => [e, score(e)]).sort((a, b) => b[1] - a[1]).slice(0, n - fresh.length).map(x => x[0]);
+  return fresh.concat(old).map(([w, v]) => ({ t:w, n:String(v.m).split(/[;,/]/)[0].trim() }));
 }
 // hasonló szó (hamis válasznak): közös eleje, hasonló hossz – így tényleg figyelni kell
 function jSimilar(word, pool, side, k){
