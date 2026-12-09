@@ -613,4 +613,6 @@ I18N.ar = {
 "Mi a különbség a make és a do között?":"ما الفرق بين make و do؟",
 "Mikor „a” és mikor „the”?":"متى «a» ومتى «the»؟",
 "Melyik szavakat érdemes először megtanulni?":"ما الكلمات التي يستحق تعلّمها أولًا؟",
+"A telefonod nyelve – ha kell, változtasd meg.":"لغة هاتفك – غيّرها إذا لزم الأمر.",
+"vagy":"أو",
 };

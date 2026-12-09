@@ -508,4 +508,6 @@ I18N.ro = {
 "pl. konyha, rendelés, munkahely":"ex. bucătărie, comandă, loc de muncă",
 "Indít":"Pornește",
 "Nyelvtan":"Gramatică",
+"A telefonod nyelve – ha kell, változtasd meg.":"Limba telefonului tău – schimb-o dacă e nevoie.",
+"vagy":"sau",
 };

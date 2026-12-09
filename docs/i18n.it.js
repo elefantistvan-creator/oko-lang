@@ -613,4 +613,6 @@ I18N.it = {
 "Mi a különbség a make és a do között?":"Che differenza c’è tra make e do?",
 "Mikor „a” és mikor „the”?":"Quando «a» e quando «the»?",
 "Melyik szavakat érdemes először megtanulni?":"Quali parole conviene imparare per prime?",
+"A telefonod nyelve – ha kell, változtasd meg.":"La lingua del tuo telefono: cambiala se serve.",
+"vagy":"oppure",
 };

@@ -613,4 +613,6 @@ I18N.de = {
 "Mi a különbség a make és a do között?":"Was ist der Unterschied zwischen make und do?",
 "Mikor „a” és mikor „the”?":"Wann „a“ und wann „the“?",
 "Melyik szavakat érdemes először megtanulni?":"Welche Wörter lohnt es sich zuerst zu lernen?",
+"A telefonod nyelve – ha kell, változtasd meg.":"Die Sprache deines Handys – ändere sie, wenn nötig.",
+"vagy":"oder",
 };

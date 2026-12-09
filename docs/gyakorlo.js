@@ -115,6 +115,9 @@ const FLAGS = { hu:['#CE2939','#ffffff','#477050'], ro:['#002B7F','#FCD116','#CE
 const LNAME = window.LANG_NATIVE || { hu:'Magyar', ro:'Română', en:'English' };
 // egy nyelv neve a felület nyelvén (pl. magyar felületen: „spanyol”) – a böngésző tudja
 function langIn(code, mid){ try{ const n = new Intl.DisplayNames([LANG], { type:'language' }).of(code); return mid ? n : n.charAt(0).toUpperCase() + n.slice(1); }catch(e){ return (window.TGTS && TGTS[code] && TGTS[code].name) || code; } }
+// zászlók a nyelvválasztóhoz (az arab a beszédhang/helyi beállítás szerint szaúdi)
+const FLAG = { hu:'🇭🇺', ro:'🇷🇴', en:'🇬🇧', de:'🇩🇪', uk:'🇺🇦', ar:'🇸🇦', es:'🇪🇸', it:'🇮🇹', fr:'🇫🇷' };
+const PHONE_LANG = (navigator.language || '').slice(0, 2).toLowerCase();
 function onbBg(){ return ''; }   // a zászlós háttér kikerült (kérésre); a hívások maradnak, hogy később könnyű legyen mást tenni ide
 function onboard(){
   let carry = null; try{ carry = JSON.parse(localStorage.getItem('oko.onbcarry')); localStorage.removeItem('oko.onbcarry'); if(carry && carry.t && carry.t !== TGT) carry = null; if(carry) delete carry.t; }catch(e){}
@@ -136,19 +139,20 @@ function onboard(){
   if(P.step === 2){
     app.innerHTML = onbBg() + `<div class="onb"><div class="big"><span class="mslot" data-size="80" data-mood="happy"></span></div>
       <h2 class="center">${T('Örülök, {n}!', {n:esc(P.name)})}</h2>
-      <p class="center">${T('Az anyanyelved:')}</p>
-      <div class="lpick">${LANGS.map(l=>`<button data-l="${l}" class="${l===LANG?'on':''}">${LNAME[l]}</button>`).join('')}</div>
-      <p class="center" style="margin-top:14px">${T('Ezt tanulnád:')}</p>
-      <div class="lpick">${Object.keys(TGTS).filter(t=>t!==LANG).map(t=>`<button data-t="${t}" class="${t===(P.tgt||TGT)?'on':''}">${langIn(t)}</button>`).join('')}</div>
-      <div class="pair"><b>${LNAME[LANG]}</b><span>→</span><b id="oTg">${langIn(P.tgt||TGT)}</b></div>
+      <label class="lsl">${T('Az anyanyelved:')}</label>
+      <select class="lsel" id="oL">${LANGS.map(l=>`<option value="${l}"${l===LANG?' selected':''}>${FLAG[l]}  ${LNAME[l]}</option>`).join('')}</select>
+      ${LANG === PHONE_LANG ? `<p class="center mut lsn">📱 ${T('A telefonod nyelve – ha kell, változtasd meg.')}</p>` : ''}
+      <label class="lsl">${T('Ezt tanulnád:')}</label>
+      <select class="lsel" id="oT">${Object.keys(TGTS).filter(t=>t!==LANG).map(t=>`<option value="${t}"${t===(P.tgt||TGT)?' selected':''}>${FLAG[t]}  ${langIn(t)}</option>`).join('')}</select>
+      <div class="pair"><b>${FLAG[LANG]} ${LNAME[LANG]}</b><span>→</span><b id="oTg">${FLAG[P.tgt||TGT]} ${langIn(P.tgt||TGT)}</b></div>
       <div class="row"><button class="pri" id="oYes">${T('Tovább')}</button></div></div>`;
     $('oYes').onclick = ()=>{
       const t = P.tgt || TGT;
       if(t !== TGT){ try{ localStorage.setItem('oko.onbcarry', JSON.stringify({ step:3, name:P.name, t })); }catch(e){} delete S.onb; save(); setTarget(t); return; }
       P.step = 3; save(); onboard();
     };
-    app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ save(); setLang(b.dataset.l); });
-    app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ P.tgt = b.dataset.t; app.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on', x===b)); $('oTg').textContent = langIn(P.tgt); });
+    $('oL').onchange = e => { save(); setLang(e.target.value); };
+    $('oT').onchange = e => { P.tgt = e.target.value; $('oTg').textContent = FLAG[P.tgt] + ' ' + langIn(P.tgt); };
     return;
   }
   if(P.step === 3){
@@ -156,7 +160,8 @@ function onboard(){
       <h2 class="center">${IS_DE ? T('Mennyire megy most a német?') : T('Mennyire megy most ez a nyelv: {l}?', {l:langIn(TGT, true)})}</h2>
       <p class="center mut">${T('0 = semmit nem tudok · 10 = folyékonyan beszélek')}</p>
       <div class="scale">${[...Array(11).keys()].map(i=>`<button data-v="${i}">${i}</button>`).join('')}</div>
-      <div class="row" style="margin-top:12px"><button class="ghost" id="oDk">${T('Nem tudom – mérd fel')}</button></div></div>`;
+      <p class="center mut" style="margin:18px 0 6px">${T('vagy')}</p>
+      <button class="odk" id="oDk">🧭 ${T('Nem tudom – mérd fel')}</button></div>`;
     app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
       S.profile = { name:P.name, level:+b.dataset.v, startLv:+b.dataset.v, at:Date.now() };
       if(+b.dataset.v <= 2) S.placed = true;     // kezdőnek nincs szintfelmérő
