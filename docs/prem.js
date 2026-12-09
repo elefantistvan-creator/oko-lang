@@ -90,13 +90,13 @@ async function genMix(){
   const prompt = `You are a ${TGT_NAME} teacher for an adult learner whose native language is ${LANG_NAME}. Write ${MIX_N} fresh practice sentences for a word-tile exercise (the learner sees the ${LANG_NAME} sentence and assembles the ${TGT_NAME} one).
 Mix the learner's words: <today>${todayW.join(' | ')}</today> (learned today – use each of them at least twice) and <older>${older.join(' | ')}</older> (learned earlier). Every sentence uses at least one of these words; besides them use only very common basic words. ${lvPrompt(G().sub, MIX_N)}
 ${course ? course + '\n' : ''}Situations: ${gSituations()} – every sentence a different moment. ${TGT_CFG.variety}; no quotes or brackets. Write each ${TGT_NAME} sentence first, then translate exactly that sentence into natural ${LANG_NAME} (same meaning, nothing added).
-Also add to every sentence ${PARTS_SPEC}
+Also add to every sentence ${PARTS_SPEC} And ${VF_SPEC}
 Do all checking silently. Reply ONLY with one compact JSON object, no markdown:
 {"sentences":[{"w":"the learner's word used in it, exactly as listed","de":"${TGT_NAME} sentence","hu":"${LANG_NAME} sentence","verb":["${TGT_NAME} words belonging to the verb, exactly as written"],"distractors":["3 similar but wrong ${TGT_NAME} words"],"gloss":{"each word of the ${TGT_NAME} sentence except articles, pronouns, auxiliaries and prepositions":"its ${LANG_NAME} meaning here (1–3 words)"}}]}`;
   const r = await sample(prompt, { modelTier:'default', maxTokens:2400 });
   const j = pickJson(r && r.text); if(!j || !Array.isArray(j.sentences)) throw { code:'parse' };
   const items = j.sentences.filter(x => x && x.de && x.hu).slice(0, MIX_N).map((x,i) => ({ id:Date.now() + i, w:String(x.w || todayW[0] || '').trim(), de:String(x.de).trim(), hu:String(x.hu).trim(),
-    forms:Array.isArray(x.verb) ? x.verb.map(String) : [], extra:Array.isArray(x.distractors) ? x.distractors.map(String).slice(0, 4) : [], gloss:x.gloss && typeof x.gloss === 'object' ? x.gloss : null, parts:gParts(x) }));
+    forms:Array.isArray(x.verb) ? x.verb.map(String) : [], extra:Array.isArray(x.distractors) ? x.distractors.map(String).slice(0, 4) : [], gloss:x.gloss && typeof x.gloss === 'object' ? x.gloss : null, parts:gParts(x), vf:gVf(x) }));
   if(!items.length) throw { code:'empty' };
   g.mix = { day:d, items, n:0, ok:0 }; save();
   return g.mix;

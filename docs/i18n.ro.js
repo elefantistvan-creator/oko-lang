@@ -419,4 +419,5 @@ I18N.ro = {
 "and, but, or után a sorrend nem változik.":"După and, but, or ordinea nu se schimbă.",
 "A többi része ebben a sorrendben szokott jönni: hol/hova – mikor.":"Restul vine de obicei în această ordine: unde/încotro – când.",
 "Tagadás: az ige elé don't / doesn't / didn't, vagy am/is/are/can után not.":"Negația: don't / doesn't / didn't înaintea verbului, sau not după am/is/are/can.",
+"„{f}” – ez a {l} alakja: {w}.":"„{f}” – aceasta e o formă a lui {l}: {w}.",
 };

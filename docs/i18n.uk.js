@@ -533,4 +533,5 @@ I18N.uk = {
 "and, but, or után a sorrend nem változik.":"Після and, but, or порядок не змінюється.",
 "A többi része ebben a sorrendben szokott jönni: hol/hova – mikor.":"Решта зазвичай іде в такому порядку: де/куди – коли.",
 "Tagadás: az ige elé don't / doesn't / didn't, vagy am/is/are/can után not.":"Заперечення: don't / doesn't / didn't перед дієсловом, або not після am/is/are/can.",
+"„{f}” – ez a {l} alakja: {w}.":"«{f}» – це форма слова {l}: {w}.",
 };

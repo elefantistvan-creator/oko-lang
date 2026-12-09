@@ -264,9 +264,12 @@ function levelFromPlacement(){
 }
 
 // ---------- Gyakorló ----------
-const gLesson = (w, it) => ({ id:'G'+it.id, verb:w, icon:'🧩', forms:(it.forms||[]).map(lc), extra:it.extra||[], gloss:it.gloss||null, alt:it.alt||[], parts:it.parts||null, s:[[it.hu, it.de]] });
+const gLesson = (w, it) => ({ id:'G'+it.id, verb:w, icon:'🧩', forms:(it.forms||[]).map(lc), extra:it.extra||[], gloss:it.gloss||null, alt:it.alt||[], parts:it.parts||null, vf:it.vf||null, s:[[it.hu, it.de]] });
 // mondatszerkezet-súgó: az AI a mondat megírásakor jelöli a részeit (kevés token), a súgó ebből rajzol (index.html: satzHelp)
 const PARTS_SPEC = `"parts": the ${TGT_NAME} sentence cut into its parts in order, every word exactly once, as [label, words] pairs. Labels: Q question word, S subject, V conjugated verb, N negation, O object (who/what/to whom), T time (when), K reason (why), M manner (how / with what), L place or direction (where / where to), E end of the verb (participle, infinitive, separable prefix), C conjunction that starts a clause (weil, dass, wenn, und, aber… / because, that, if…), X anything else. A subordinate clause gets its own S, V and other labels after its C.`;
+// igealakok: ha egy ige nem szótári alakban áll a mondatban (er kauft, gekauft), az AI megadja a szótári alakot és hogy milyen alak ez
+const VF_SPEC = `"vf": every verb in the ${TGT_NAME} sentence that is NOT in its dictionary form, as [form exactly as written, dictionary form, what form it is in ${LANG_NAME} in 1–4 words (e.g. past tense, he/she form)]; [] if none.`;
+const gVf = x => Array.isArray(x.vf) ? x.vf.filter(v => Array.isArray(v) && v.length >= 3).map(v => [String(v[0]), String(v[1]), String(v[2])]).slice(0, 4) : null;
 const gParts = x => Array.isArray(x.parts) ? x.parts.filter(p => Array.isArray(p) && p.length >= 2).map(p => [String(p[0]).toUpperCase(), String(p[1])]) : null;
 // a más szórendű változatok közül csak azt tartja meg, ami pontosan ugyanazokból a szavakból áll (különben a kirakós nem rakható ki belőle)
 function gAlt(de, alt, verb){
@@ -320,7 +323,7 @@ ${old.length ? 'Do NOT repeat these: ' + old.join(' | ') : ''}
 ${pvw.length ? `Also give the basic ${LANG_NAME} meaning (1–3 words) of these words in "preview": <pv>${pvw.join(' | ')}</pv>.` : ''}
 Do all checking silently, in your head – do not write any notes, drafts or explanations. The very first character of your reply must be { and the last must be }. Reply ONLY with one compact JSON object, no markdown (the "hu" field holds the ${LANG_NAME} sentence):
 {"meaning":"...","type":"...","plural":null,${pvw.length ? '"preview":{"word":"meaning"},' : ''}"conj":${IS_DE ? '{"ich":"...","du":"...","er":"...","wir":"...","ihr":"...","sie":"..."}' : '{"p1":"pronoun + verb form",… "p6": the 6 persons of the present tense, e.g. \"I go\"-style but in ' + TGT_NAME + '}'},"sentences":[{"de":"... (the ${TGT_NAME} sentence)","hu":"...","verb":["${TGT_NAME} words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong ${TGT_NAME} words"],"alt":["the same sentence with another CORRECT ${TGT_NAME} word order using exactly the same words; max 2; [] if none"],"gloss":{"each word of the ${TGT_NAME} sentence exactly as written, EXCEPT articles, pronouns, auxiliary verbs and prepositions":"its meaning in ${LANG_NAME} in this sentence (1–3 words)"}}]}
-Also add ${PARTS_SPEC.replace(/^"parts"/, '"parts" to every sentence object')}
+Also add ${PARTS_SPEC.replace(/^"parts"/, '"parts" to every sentence object')} And add ${VF_SPEC}
 Keep the JSON compact (no spaces, no line breaks).`;
   let j = null, why = 'parse';
   try{
@@ -339,7 +342,7 @@ Keep the JSON compact (no spaces, no line breaks).`;
   if(j.preview && typeof j.preview === 'object') pvw.forEach(x=>{ const v = j.preview[x]; if(v) preview[x] = String(v).trim(); });
   return { preview, meaning:String(j.meaning||'').trim(), type, plural: type === 'noun' && j.plural ? String(j.plural).trim() : null,
     conj: type !== 'noun' && type !== 'expr' && j.conj && typeof j.conj === 'object' ? j.conj : null, items: arr.map((x,i)=>({ id:Date.now()+i, hu:String(x.hu).trim(), de:String(x.de).trim(),
-    forms:Array.isArray(x.verb)?x.verb.map(String):[], extra:Array.isArray(x.distractors)?x.distractors.map(String).slice(0,4):[], gloss:(x.gloss && typeof x.gloss === 'object') ? x.gloss : null, alt:gAlt(x.de, x.alt, Array.isArray(x.verb) ? x.verb : []), parts:gParts(x), lv:sub, t:Date.now() })) };
+    forms:Array.isArray(x.verb)?x.verb.map(String):[], extra:Array.isArray(x.distractors)?x.distractors.map(String).slice(0,4):[], gloss:(x.gloss && typeof x.gloss === 'object') ? x.gloss : null, alt:gAlt(x.de, x.alt, Array.isArray(x.verb) ? x.verb : []), parts:gParts(x), vf:gVf(x), lv:sub, t:Date.now() })) };
 }
 
 // véletlen helyzetek a mondatokhoz: ugyanarra a szóra is mindig más mondatok jönnek

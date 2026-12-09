@@ -533,4 +533,5 @@ I18N.en = {
 "and, but, or után a sorrend nem változik.":"After and, but, or the order doesn't change.",
 "A többi része ebben a sorrendben szokott jönni: hol/hova – mikor.":"The rest usually comes in this order: where/where to – when.",
 "Tagadás: az ige elé don't / doesn't / didn't, vagy am/is/are/can után not.":"Negation: don't / doesn't / didn't before the verb, or not after am/is/are/can.",
+"„{f}” – ez a {l} alakja: {w}.":"“{f}” – this is a form of {l}: {w}.",
 };

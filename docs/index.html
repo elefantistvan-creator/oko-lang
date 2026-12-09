@@ -585,6 +585,7 @@ function ask(o){
   const t0 = performance.now();
   const mq = $('qm')._m = Mascot($('qm'), { size:o.clean ? 46 : 62, style:'line' });
   if(o.clean && !o.calm && typeof okoHint === 'function') okoHint(de);   // cinkos súgás visszatérő hibánál
+  if(o.clean && !o.calm && l.vf) vfNote(l.vf);   // egy ismert ige új alakja: Oko egyszer szól róla
   if(o.clean && !o.calm){ const q = $('qm'); q.classList.add('okotap'); q.style.pointerEvents = 'auto'; q.onclick = ()=>okoSheet({ de, hu });   // a kabala alapból átengedi a koppintást (pointer-events:none) – itt visszakapcsoljuk   // koppintás Okóra: kérdezés (prémium)
     if(S.premium && typeof okoSay === 'function') setTimeout(()=>okoSay('f_tapme', T('Ha elakadsz, koppints rám, és kérdezz!'), 'first', { sel:'#qm' }), 900); }
   const draw = ()=>{
@@ -1471,6 +1472,16 @@ const PREMIUM_TABS = { t:'🎯 Téma', m:'🗂 Privát', o:'💬 Oko' };
 function tgtHas(k){ return k === 'n' ? nyHas() : k === 'r' ? rdHas() : k === 'm' ? IS_DE : true; }
 const tpShift = () => { try{ return +localStorage.getItem('oko.tshift') || 0; }catch(e){ return 0; } };
 const tpLearned = () => Object.values((S.g && S.g.words) || {}).filter(v=>v.done && !v.known).length;
+// ismert ige új alakja (er kauft, gekauft…): alakfajtánként egyszer szól Oko – minden igére, amit a tanuló már tanult
+function vfNote(vf){
+  if(S.okoQuiet || !S.g) return;
+  const seen = S.vfSeen || (S.vfSeen = {});
+  const known = w => { const r = S.g.words[w] || S.g.words[Object.keys(S.g.words).find(k => wKey(k) === wKey(w))]; return !!(r && r.done); };
+  const hit = vf.find(([f, lemma, what]) => lc(f) !== lc(lemma) && known(lemma) && !seen[wKey(lemma) + '|' + lc(what)]);
+  if(!hit) return;
+  seen[wKey(hit[1]) + '|' + lc(hit[2])] = Date.now(); save();
+  setTimeout(() => okoShow(T('„{f}” – ez a {l} alakja: {w}.', { f:hit[0], l:hit[1], w:hit[2] }), 'think', false, 'hint'), 700);
+}
 function home(){
   premSync();   // teszt-kapcsoló vagy ajándék/előfizetés
   // első belépés: név → nyelv → szint (0–10)
