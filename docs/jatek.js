@@ -150,6 +150,9 @@ function jTetris(pool){
 const JI_N = 10;
 const JI_LOW = new Set('der die das den dem des ein eine einen einem einer eines mein meine meinen meinem meiner dein deine deinen deinem sein seine seinen seinem ihr ihre ihren ihrem unser unsere euer eure dieser diese dieses diesen jeder jede jedes alle viele ich du er es wir man mein'.split(' '));
 const JI_SEP = new Set('ab an auf aus bei ein mit nach vor weg zu zurück zusammen fest los her hin heim fern teil statt vorbei weiter wieder'.split(' '));
+// teljes bevezető mondatok a mellékmondathoz – így a mondat egész és érthető (jelentés az anyanyelven)
+const JI_SUBI = { dass:[['Ich weiß', 'Tudom, hogy …'], ['Ich glaube', 'Azt hiszem, hogy …'], ['Er sagt', 'Azt mondja, hogy …']],
+  wenn:[['Es ist gut', 'Jó, ha …'], ['Ich freue mich', 'Örülök, ha …']], weil:[['Das ist wichtig', 'Ez fontos, mert …'], ['Ich sage das', 'Azért mondom, mert …']], ob:[['Ich frage', 'Megkérdezem, hogy …']] };
 const jiLow = s => { const [a, ...r] = s.split(' '); return [JI_LOW.has(a.toLowerCase()) ? a.toLowerCase() : a, ...r].join(' '); };
 const jiCap = s => s.charAt(0).toUpperCase() + s.slice(1);
 // használható alapmondatok: egyszerű főmondat, alany az élen, utána az ige (Ich kaufe heute Brot.)
@@ -184,16 +187,17 @@ function jiMake(s, kind, c){
   if(kind === 's'){                                                     // weil/dass/wenn → ige a végén
     if(s.sep) return null;                                              // elváló igekötő: a végén összeolvadna (einkaufe) – kihagyjuk
     const chips = [jiLow(S0)].concat(rest.map(x => x[1]));
-    return { ...base, kind, card:'🔗 ' + T('{c} kapcsolja hozzá', {c:c}), pre:'…, ' + c, chips, end:'.', verbs:[{ w:V, at:chips.length, rule:T('{c} után az ige a mondat végére megy.', {c:c}) }] };
+    const I = JI_SUBI[c][Math.floor(Math.random() * JI_SUBI[c].length)];
+    return { ...base, kind, card:'🔗 ' + I[0] + ', ' + c + ' … = ' + T(I[1]), pre:I[0] + ', ' + c, chips, end:'.', verbs:[{ w:V, at:chips.length, rule:T('{c} után az ige a mondat végére megy.', {c:c}) }] };
   }
   return null;
 }
 // kombinált kártya: értelmes bevezető főmondat (előre tett szóval, ige a 2. helyen) + a tanuló mondata mellékmondatként (ige a végén)
-const JI_INTRO = [['Jetzt', 'ich', 'weiß', 'dass'], ['Heute', 'ich', 'glaube', 'dass'], ['Manchmal', 'ich', 'denke', 'dass'], ['Morgen', 'ich', 'frage', 'ob'], ['Natürlich', 'ich', 'sage', 'dass']];
+const JI_INTRO = [['Jetzt', 'ich', 'weiß', 'dass', 'Most már tudom, hogy …'], ['Heute', 'ich', 'glaube', 'dass', 'Ma azt hiszem, hogy …'], ['Manchmal', 'ich', 'denke', 'dass', 'Néha azt gondolom, hogy …'], ['Morgen', 'ich', 'frage', 'ob', 'Holnap megkérdezem, hogy …'], ['Natürlich', 'ich', 'sage', 'dass', 'Persze, azt mondom, hogy …']];
 function jiCombo(b){
-  const [F, Sb, V, c] = JI_INTRO[Math.floor(Math.random() * JI_INTRO.length)];
+  const [F, Sb, V, c, hu] = JI_INTRO[Math.floor(Math.random() * JI_INTRO.length)];
   const y = jiMake(b, 's', c); if(!y) return null;
-  return { s:b, kind:'c', card:'⏪ ' + F + ' … + 🔗 ' + c, chips:[F, Sb, ', ' + c].concat(y.chips), fixed:2, end:'.',
+  return { s:b, kind:'c', card:'⏪ ' + F + ' … ' + c + ' … = ' + T(hu), chips:[F, Sb, ', ' + c].concat(y.chips), fixed:2, end:'.',
     verbs:[{ w:V, at:1, rule:T('Ha más áll az élen, az ige akkor is a 2. helyen marad, az alany mögé kerül.') }, { ...y.verbs[0], at:y.verbs[0].at + 3 }] };
 }
 function jiTasks(pool){
@@ -234,7 +238,7 @@ function jIge(back){
       }
       app.innerHTML = `<div class="top"><button class="ghost bkc" id="jx">←</button><span>🔀 ${k + 1} / ${tasks.length}</span><span>${score} ✓${streak >= 3 ? ' 🔥' + streak : ''}</span></div>
         <div class="jib"><span>${tk.s.p.map(x => x[0] === 'V' ? `<b>${esc(x[1])}</b>` : esc(x[1])).join(' ')}.</span><span class="mut">${esc(tk.s.hu || '')}</span></div>
-        <div class="jicard">${esc(tk.card)}</div>
+        <div class="jicard">${esc(tk.card)}${v ? `<div class="jiq">${T('Hova kerül az ige?')}${tk.verbs.length > 1 ? ` (${vi + 1}/${tk.verbs.length})` : ''}</div>` : ''}</div>
         <div class="jis">${parts.join('')}<span class="jic end">${tk.end}</span></div>
         <div class="jiv">${v ? `<span class="jvb" id="jvb">${esc(v.w)}</span>` : ''}</div>
         <p class="center mut jir" id="jir">${v ? T('Húzd vagy koppints a helyére') : ''}</p>
@@ -242,7 +246,7 @@ function jIge(back){
       $('jx').onclick = () => (jBack || homeJ)();
       if(!v){
         const full = tk.chips.slice(); placed.slice().sort((a, b) => b.at - a.at).forEach(p => full.splice(p.at, 0, p.w));
-        let txt = (tk.pre ? tk.pre + ' ' : '') + full.join(' ') + tk.end; txt = txt.replace(/ ,/g, ',').replace(/^…, /, '');
+        let txt = (tk.pre ? tk.pre + ' ' : '') + full.join(' ') + tk.end; txt = txt.replace(/ ,/g, ',');
         try{ say(txt); }catch(e){}
         $('jn').onclick = () => { k++; step(); }; return;
       }
