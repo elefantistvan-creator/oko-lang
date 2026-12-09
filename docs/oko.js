@@ -148,8 +148,10 @@ function okoInfo(w, rec){
 function okoHint(de){
   const from = Date.now() - 14*86400000, c = {};
   (S.nyErr || []).filter(e => e.t >= from).forEach(e => e.top.forEach(k => { c[k] = (c[k] || 0) + 1; }));
-  const hit = Object.keys(OKO_HINT).filter(k => (c[k] || 0) >= 3 && OKO_HINT[k][0](de)).sort((a,b) => c[b] - c[a])[0];
-  if(hit) setTimeout(() => okoSay('h_' + hit, OKO_HINT[hit][1], 'hint', { act: () => { S.tab = 'n'; save(); home(); setTimeout(() => nyTopic(hit), 50); } }), 700);
+  const H = TGT === 'de' ? OKO_HINT : (window.NY_T && NY_T[TGT] && NY_T[TGT].hint) || {};
+  const test = k => TGT === 'de' ? OKO_HINT[k][0](de) : true, text = k => TGT === 'de' ? OKO_HINT[k][1] : txs(H[k]);
+  const hit = Object.keys(H).filter(k => (c[k] || 0) >= 3 && test(k)).sort((a,b) => c[b] - c[a])[0];
+  if(hit) setTimeout(() => okoSay('h_' + hit, text(hit), 'hint', { act: () => { S.tab = 'n'; save(); home(); setTimeout(() => nyTopic(hit), 50); } }), 700);
 }
 // visszatérés hosszabb szünet után (4+ nap) – csak kedvesen, bűntudat nélkül
 function okoVisit(){

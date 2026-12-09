@@ -5,11 +5,11 @@
 // A fő szkript (index.html) függvényeit használja: S, save, app, $, T, esc, say, home, LANG, Mascot.
 'use strict';
 
-const KZ_PRON = { hu:{ Ich:'én', Du:'te' }, ro:{ Ich:'eu', Du:'tu' }, en:{ Ich:'I', Du:'you' } };
+const KZ_PRON_DE = { hu:{ Ich:'én', Du:'te' }, ro:{ Ich:'eu', Du:'tu' }, en:{ Ich:'I', Du:'you' } };
 const KZ_FROM = { hu:['aus Ungarn','from Hungary'], ro:['aus Rumänien','from Romania'], en:['aus England','from England'], uk:['aus der Ukraine','from Ukraine'], ar:['aus Syrien','from Syria'], es:['aus Spanien','from Spain'], it:['aus Italien','from Italy'], fr:['aus Frankreich','from France'] };
 const KZ_HOME = () => (KZ_FROM[LANG] || KZ_FROM.hu)[0];
 // szavak jelentése a buborékhoz / szólistához
-const KZ_WM = {
+const KZ_WM_DE = {
   Ich:{ hu:'én', ro:'eu', en:'I' }, Du:{ hu:'te', ro:'tu', en:'you' },
   bin:{ hu:'vagyok', ro:'sunt', en:'am' }, bist:{ hu:'vagy', ro:'ești', en:'are' }, 'müde':{ hu:'fáradt', ro:'obosit', en:'tired' }, hier:{ hu:'itt', ro:'aici', en:'here' },
   'heiße':{ hu:'a nevem', ro:'mă numesc', en:'my name is' }, 'heißt':{ hu:'a neved', ro:'te numești', en:'your name is' },
@@ -18,7 +18,7 @@ const KZ_WM = {
   habe:{ hu:'van nekem', ro:'am', en:'have' }, hast:{ hu:'van neked', ro:'ai', en:'have (you)' }, Hunger:{ hu:'éhség', ro:'foame', en:'hunger' }, Zeit:{ hu:'idő', ro:'timp', en:'time' }, Pause:{ hu:'szünet', ro:'pauză', en:'break' }
 };
 // 4 legelső szó; szavanként 5 mondat ugyanarra a mintára: Ki? · IGE · többi
-const KZ = [
+const KZ_DE = [
   { id:'sein', show:'ich bin', m:{ hu:'vagyok', ro:'sunt', en:'I am' },
     when:{ hu:'Ezzel mutatkozol be, és ezzel mondod, milyen vagy.', ro:'Cu asta te prezinți și spui cum ești.', en:'You use this to introduce yourself and say how you are.' },
     forms:[['Ich','bin'],['Du','bist']],
@@ -52,10 +52,15 @@ const KZ = [
         ['Du','hast','Zeit', { hu:'Van időd.', ro:'Ai timp.', en:'You have time.' }],
         ['Ich','habe','Pause', { hu:'Szünetem van.', ro:'Am pauză.', en:'I have a break.' }] ] }
 ];
+// a tanult nyelv kezdő csomagja: a német itt fent, a többi a kezdo.<nyelv>.js-ben (KZ_SETS)
+window.KZ_SETS = window.KZ_SETS || {};
+KZ_SETS.de = { pron:KZ_PRON_DE, wm:KZ_WM_DE, words:KZ_DE, low:true, langs:['hu','ro','en'] };
+const KZ_SET = KZ_SETS[TGT] || null;
+const KZ_PRON = KZ_SET ? KZ_SET.pron : KZ_PRON_DE, KZ_WM = KZ_SET ? KZ_SET.wm : KZ_WM_DE, KZ = KZ_SET ? KZ_SET.words : KZ_DE;
 const KZ_STEPS = [1, 3, 7, 21];                          // ismétlés: ennyi nap múlva jön vissza egy szó
 const DAY = 86400000;
 const kzToday = () => { const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
-const kzL = () => (LANG === 'hu' || LANG === 'ro' ? LANG : 'en');   // a kezdő rész szövegei: magyar, román, angol (a többi nyelv egyelőre angolul)
+const kzL = () => (KZ_SET && KZ_SET.langs.includes(LANG)) ? LANG : (KZ_SET && KZ_SET.langs.includes('en') && TGT !== 'en') ? 'en' : 'hu';   // a kezdő rész szövegei: magyar, román, angol (a többi nyelv egyelőre angolul)
 
 function K(){
   if(!S.k) S.k = { w:{}, ex:{}, day:kzToday(), newToday:0, revToday:0 };
@@ -64,7 +69,7 @@ function K(){
 }
 // a kezdő rész csak annak jár, akinek még nincs Gyakorlóban tanult szava (régi mentésnél a tanult szavai ne bújjanak a kezdő rész mögé)
 const kzOldWords = () => !!(S.g && S.g.words && Object.values(S.g.words).filter(v => v.done).length >= 4);
-const kzActive = () => !!(IS_DE && S.profile && S.profile.level != null && S.profile.level <= 1 && !(S.k && S.k.grad) && !kzOldWords());
+const kzActive = () => !!(KZ_SET && S.profile && S.profile.level != null && S.profile.level <= 1 && !(S.k && S.k.grad) && !kzOldWords());
 const kzDaily = () => (S.premium ? 3 : 2) + xMore();   // + teszt-ráadás prémiumban (gyakorlo.js: xMore)
 const kzNewLeft = () => Math.max(0, kzDaily() - K().newToday);
 const kzNextNew = () => KZ.filter(w => !K().w[w.id]);
@@ -76,6 +81,7 @@ const kzTabs = show => {};   // a fülsor helyett menüoldal van (index.html: ho
 function kzSent(s){
   const name = (S.profile && S.profile.name) || 'Anna', home = KZ_HOME();
   const fill = x => x.replace('{N}', name).replace('{HOME}', home);
+  if(!IS_DE) return { p:[fill(s[0]), fill(s[1]), fill(s[2])], nat:s[3][kzL()].replace('{N}', name) };
   const nat = s[3][kzL()].replace('{N}', name).replace('{HOMEHU}', LANG === 'ro' ? 'Romániából' : 'Magyarországról').replace('{HOMERO}', LANG === 'ro' ? 'din România' : 'din Ungaria').replace('{HOMEEN}', (KZ_FROM[LANG] || KZ_FROM.en)[1]);
   return { p:[fill(s[0]), fill(s[1]), fill(s[2])], nat };
 }
@@ -136,7 +142,7 @@ function kzIntro(w, next, known){
     <div class="kzcard">
       <div class="big"><span class="mslot" data-size="70" data-mood="happy"></span></div>
       <div class="kzw">${esc(w.show)}</div><div class="kzm">${esc(w.m[L])}</div>
-      <table class="kzt">${w.forms.map(([p,f])=>`<tr><td>${esc(KZ_PRON[L][p])}</td><td><b>${esc(p.toLowerCase())} ${esc(f)}</b></td><td class="mut">${esc(kzMeaning(f)||'')}</td></tr>`).join('')}</table>
+      <table class="kzt">${w.forms.map(([p,f])=>`<tr><td>${esc(KZ_PRON[L][p])}</td><td><b>${esc(KZ_SET && !KZ_SET.low ? p : p.toLowerCase())} ${esc(f)}</b></td><td class="mut">${esc(kzMeaning(f)||'')}</td></tr>`).join('')}</table>
       <div class="kzex"><b>${esc(ex.p.join(' '))}.</b><br><span class="mut">${esc(ex.nat)}</span></div>
       <div class="tip">💬 ${esc(w.when[L])}</div>
     </div>

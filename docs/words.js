@@ -17,13 +17,14 @@ WORD_BANDS.push(`die Redewendung|das Sprichwort|die Anspielung|anspielen|die Iro
 // a sávok határai (a szólista hányadik szavánál kezdődik a sáv) a G() számolja; a lista ismétlés nélkül
 const W_ART = (typeof IS_DE !== 'undefined' && !IS_DE) ? new RegExp('^(?:' + ((TGT_CFG.art || []).join('|') || '\\u0000') + ")\\s+|^l'", 'i') : /^(der|die|das)\s+/i;
 const WORDS = (()=>{ const seen = new Set(), out = [];
-  const bands = (typeof IS_DE !== 'undefined' && !IS_DE && typeof WORDS_X !== 'undefined' && WORDS_X[TGT]) ? [WORDS_X[TGT]].concat((()=>{ try{ return JSON.parse(localStorage.getItem('oko.wx.' + TGT)) || []; }catch(e){ return []; } })()) : WORD_BANDS;   // nem német: kezdő lista + az AI által utántöltött szavak
+  const own = typeof IS_DE !== 'undefined' && !IS_DE && window.WORD_BANDS_T && WORD_BANDS_T[TGT];   // a tanult nyelv saját, teljes szólistája (pl. angol)
+  const bands = own ? WORD_BANDS_T[TGT].concat((()=>{ try{ return JSON.parse(localStorage.getItem('oko.wx.' + TGT)) || []; }catch(e){ return []; } })()) : (typeof IS_DE !== 'undefined' && !IS_DE && typeof WORDS_X !== 'undefined' && WORDS_X[TGT]) ? [WORDS_X[TGT]].concat((()=>{ try{ return JSON.parse(localStorage.getItem('oko.wx.' + TGT)) || []; }catch(e){ return []; } })()) : WORD_BANDS;   // nem német: kezdő lista + az AI által utántöltött szavak
   for(const b of bands) for(const w of b.split('|').map(s=>s.trim()).filter(Boolean)){ const k = wKey(w); if(!seen.has(k)){ seen.add(k); out.push(w); } }
   return out; })();
 // összehasonlító kulcs: névelő nélkül, kisbetűvel (a mondatban jelölt „Küche” = „die Küche”)
 function wKey(w){ return String(w).replace(W_ART,'').replace(/[.,!?;:]/g,'').trim().toLowerCase(); }
 // a besorolt szinthez a kezdőpont a listában: az alacsonyabb sávok gyakori szavait feltehetően ismeri
-function wordStart(lv){ const a = [0,0,60,150,260,400,560,760,980,1200,1450][Math.max(0,Math.min(10,lv))]; return (typeof IS_DE !== 'undefined' && !IS_DE) ? Math.min(a, Math.max(0, WORDS.length - 40)) : a; }
+function wordStart(lv){ const a = [0,0,60,150,260,400,560,760,980,1200,1450][Math.max(0,Math.min(10,lv))]; return (typeof IS_DE !== 'undefined' && !IS_DE && !(window.WORD_BANDS_T && WORD_BANDS_T[TGT])) ? Math.min(a, Math.max(0, WORDS.length - 40)) : a; }
 // tanulónként más sorrend: a szint első 40 szava teljesen megkeverve, utána 10-es csoportokon belül keverve
 // (a gyakori szavak elöl maradnak, de mindenkinek más szóval indul, és senki nem hagy ki szót)
 function wordQueue(lv, skip){

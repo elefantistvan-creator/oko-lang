@@ -144,7 +144,7 @@ function onboard(){
       done();
     });
     $('oDk').onclick = ()=>{
-      if(!IS_DE){ S.profile = { name:P.name, level:1, at:Date.now() }; S.placed = true; return done(); }   // a szintfelmérő szövegei csak németül vannak: óvatos kezdés, a gyors emelés feljebb visz
+      if(!fmHas()){ S.profile = { name:P.name, level:1, at:Date.now() }; S.placed = true; return done(); }   // ennek a nyelvnek még nincs felmérő szövege: óvatos kezdés, a gyors emelés feljebb visz
       P.step = 4; P.fm = { t:0, unk:[], known:[] }; save(); onboard();
     };
     return;
@@ -185,17 +185,20 @@ const FM_TH = [
   [[0.35,8],[0.23,9],[0,10]]
 ];
 const fmClean = w => w.replace(/[.,!?;:]/g, '');
+// a tanult nyelv felmérő csomagja: német itt fent, a többi az fm.<nyelv>.js-ben
+const FM_CUR = TGT === 'de' ? { texts:FM_TEXTS, names:FM_NAMES, fakes:FM_FAKES, chk:FM_CHK } : (window.FM_PACKS && FM_PACKS[TGT]) || null;
+const fmHas = () => !!FM_CUR;
 function felmeres(P, done){
-  const F = P.fm, L = (LANG === 'hu' || LANG === 'ro') ? LANG : 'en';
+  const F = P.fm, C = FM_CUR, L = Object.values(C.chk)[0][LANG] ? LANG : (LANG === 'hu' || LANG === 'ro') ? LANG : 'en';
   const finish = lv => {
     // ellenőrzés: kitalált szó + 2 gyors kérdés az ismertnek jelölt szavakból
     let pen = F.fakes || 0;
     // a legnehezebb elért szöveg ismertnek jelölt szavaiból kérdezünk (az árul el a legtöbbet)
-    const cand = F.known.filter(([w]) => FM_CHK[w]).sort((a,b)=> b[1]-a[1] || Math.random()-0.5).slice(0, 2).map(([w])=>w);
+    const cand = F.known.filter(([w]) => C.chk[w]).sort((a,b)=> b[1]-a[1] || Math.random()-0.5).slice(0, 2).map(([w])=>w);
     const ask = ()=>{
       if(!cand.length){ S.profile = { name:P.name, level:Math.max(0, Math.min(10, lv - pen)), at:Date.now() }; S.placed = true; done(); return; }
-      const w = cand.shift(), right = FM_CHK[w][L];
-      const wrong = Object.values(FM_CHK).map(x=>x[L]).filter(x => x !== right).sort(()=>Math.random()-0.5).slice(0, 2);
+      const w = cand.shift(), right = C.chk[w][L];
+      const wrong = Object.values(C.chk).map(x=>x[L]).filter(x => x !== right).sort(()=>Math.random()-0.5).slice(0, 2);
       const opts = [right, ...wrong].sort(()=>Math.random()-0.5);
       app.innerHTML = onbBg() + `<div class="onb"><div class="big"><span class="mslot" data-size="70" data-mood="think"></span></div>
         <p class="center">${T('Mit jelent?')}</p><div class="wordq">${esc(w)}</div>
@@ -204,18 +207,18 @@ function felmeres(P, done){
     };
     ask();
   };
-  const txt = FM_TEXTS[F.t], words = txt.split(' ');
+  const txt = C.texts[F.t], words = txt.split(' ');
   app.innerHTML = onbBg() + `<div class="onb"><div class="big"><span class="mslot" data-size="70" data-mood="think"></span></div>
     <p class="center">${T('Koppints azokra a szavakra, amiket <b>nem</b> ismersz.')}</p>
     <p class="center mut" style="font-size:14px">${T('Légy őszinte: ebből mérjük fel, honnan kezdjünk. Nincs pont, nincs jegy.')}</p>
-    <div class="ftext">${words.map((w,i)=>FM_NAMES[fmClean(w)] ? esc(w) : `<span class="fw" data-i="${i}">${esc(w)}</span>`).join(' ')}</div>
+    <div class="ftext">${words.map((w,i)=>C.names[fmClean(w)] ? esc(w) : `<span class="fw" data-i="${i}">${esc(w)}</span>`).join(' ')}</div>
     <div class="row"><button class="pri" id="fOk">${T('Kész')}</button>${F.t === 0 ? `<button class="ghost" id="fNone">${T('Semmit nem ismerek')}</button>` : ''}</div></div>`;
   app.querySelectorAll('.fw').forEach(s=>s.onclick = ()=>s.classList.toggle('x'));
   if($('fNone')) $('fNone').onclick = ()=>{ S.profile = { name:P.name, level:0, at:Date.now() }; S.placed = true; done(); };
   $('fOk').onclick = ()=>{
     const all = [...app.querySelectorAll('.fw')].map(s=>({ w:fmClean(s.textContent), x:s.classList.contains('x') }));
     const uniq = {}; all.forEach(o=>{ if(!(o.w in uniq) || o.x) uniq[o.w] = o.x; });
-    Object.keys(FM_FAKES).forEach(f=>{ if(f in uniq){ if(!uniq[f]) F.fakes = (F.fakes || 0) + 1; delete uniq[f]; } });
+    Object.keys(C.fakes).forEach(f=>{ if(f in uniq){ if(!uniq[f]) F.fakes = (F.fakes || 0) + 1; delete uniq[f]; } });
     const ws = Object.keys(uniq), u = ws.filter(w=>uniq[w]).length / Math.max(1, ws.length);
     F.known.push(...ws.filter(w=>!uniq[w]).map(w=>[w, F.t]));
     save();

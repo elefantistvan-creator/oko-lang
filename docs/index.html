@@ -261,9 +261,15 @@ main{padding-top:8px}
 <script src="reader.js"></script>
 <script src="reader.ro.js"></script>
 <script src="reader.en.js"></script>
+<script src="rd.en.js"></script>
 <script src="adapt.js"></script>
 <script src="mascot.js"></script>
 <script src="words.x.js"></script>
+<script src="words.en.js"></script>
+<script src="kezdo.en.js"></script>
+<script src="fm.en.js"></script>
+<script src="ny.en.js"></script>
+<script src="tx.js"></script>
 <script src="words.js"></script>
 <script src="nyelvtan.js"></script>
 <script src="nyelvtan.en.js"></script>
@@ -348,7 +354,8 @@ const FAM = [['ich','du','er','sie','wir'],['habe','hast','hat','haben'],['bin',
 const DIRS = ['rauf','runter','rein','raus','weg','ein','aus','auf'];
 const NOUNS = new Set();
 LESSONS.forEach(l=>l.s.forEach(([,de])=>tokens(de).forEach((t,i)=>{ if(i>0 && /^[A-ZÄÖÜ]/.test(t)) NOUNS.add(t); })));
-const tileText = (t,i) => (i===0 && !NOUNS.has(t)) ? t[0].toLowerCase()+t.slice(1) : t;
+// az első szó kisbetűs lesz a kirakóban (különben elárulná, melyik kezd) – kivéve a német főneveket, az angol „I”-t és a neveket
+const tileText = (t,i,nat) => (i===0 && (IS_DE ? !NOUNS.has(t) : !(t === 'I' || /^I'/.test(t) || (nat && new RegExp('(^|[^\\p{L}])' + t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '([^\\p{L}]|$)', 'u').test(nat))))) ? t[0].toLowerCase()+t.slice(1) : t;
 
 function siblings(t, lesson){
   const w = lc(t), out = new Set();
@@ -373,7 +380,7 @@ function makeTiles(de, lesson, maxExtra){
   ans.forEach(t=>siblings(t,lesson).forEach(x=>{ if(!used.has(x)) cand.push(x); }));
   (lesson.extra||[]).forEach(x=>{ if(!used.has(lc(x))) cand.push(x); });
   cand = shuffle([...new Set(cand)]).slice(0, maxExtra == null ? 4 : maxExtra);
-  const tiles = ans.map((t,i)=>tileText(t,i)).concat(cand);
+  const tiles = ans.map((t,i)=>tileText(t,i,((lesson.s||[]).find(x=>x[1]===de)||[])[0])).concat(cand);
   return shuffle(tiles.map((t,i)=>({t, id:i})));
 }
 
@@ -1190,7 +1197,7 @@ function settings(){
     <label><input type="checkbox" id="okq" ${S.okoQuiet?'checked':''}> 🤫 ${T('Oko csendben (nem szól közbe)')}</label>
     <label><input type="checkbox" id="q" ${S.quick?'checked':''}> ⚡ ${T('Próba mód (12 óra helyett 1 perc a tesztek között)')}</label>
     <p class="mut">${T('A próba mód csak a kipróbáláshoz kell. Tanuláshoz kapcsold ki.')}</p>
-    ${IS_DE ? `<p><button id="pl">${T('Szintfelmérő újra')}</button></p>` : ''}
+    ${fmHas() ? `<p><button id="pl">${T('Szintfelmérő újra')}</button></p>` : ''}
     <p><button id="ex">📤 ${T('Haladás mentése')}</button> <button id="im">📥 ${T('Haladás betöltése')}</button></p>
     <div id="exBox"></div>
     <p><button id="rs">${T('Haladás törlése')}</button></p>
@@ -1226,6 +1233,18 @@ function settings(){
 document.getElementById('setBtn').onclick = settings;
 
 // ================= OLVASÓ =================
+// a tanult nyelv olvasója: német a reader.js-ben, a többi az rd.<nyelv>.js-ben (RD_T); román jelentés kézzel, más anyanyelven fordítás (tx.js)
+const RD_CUR = TGT === 'de' ? null : (window.RD_T && RD_T[TGT]) || null;
+if(RD_CUR){
+  window.TEXTS = RD_CUR.texts.map(t => Object.assign({}, t, { dict: LANG === 'ro' ? Object.fromEntries(Object.entries(t.dict).map(([k,v]) => [k, [t.ro && t.ro[k] ? t.ro[k] : v[0], v[1]]])) : Object.assign({}, t.dict) }));
+  window.NOTES = LANG === 'hu' ? RD_CUR.notes || {} : {}; window.STEIR = {}; window.PARTS = new Set(); window.CAST = RD_CUR.cast || {};
+}
+function rdHas(){ return TGT === 'de' || !!RD_CUR; }
+async function rdPrep(t){
+  if(!RD_CUR || LANG === 'hu' || LANG === 'ro' || t.txd) return;
+  const firsts = Object.values(t.dict).map(v => v[0][0]);
+  if(await txBatch(firsts)){ Object.keys(t.dict).forEach(k => { const v = t.dict[k]; t.dict[k] = [[txs(v[0][0])], v[1]]; }); t.txd = true; }
+}
 function R(){ if(!S.reader) S.reader = {}; TEXTS.forEach(t=>{ if(!S.reader[t.id]) S.reader[t.id] = { read:false, words:{} }; }); return S.reader; }
 function textOpen(t){ const i = TEXTS.indexOf(t); return i===0 || textDone(TEXTS[i-1]); }
 function remaining(t){ return Object.values(R()[t.id].words).filter(w=>w.n<5); }
@@ -1243,7 +1262,7 @@ function homeR(){
     return `<div class="lesson ${open?'':'locked'}" data-id="${t.id}"><div class="ic">${t.scene.split(' ')[0]}</div>
       <div class="nm"><b>${t.id}. ${t.title}</b><span>${T('{n} gyűjtött szó', {n:Object.keys(r.words).length})}</span></div><span class="chip ${cls}">${chip}</span></div>`;
   }).join('');
-  app.querySelectorAll('.lesson').forEach(el=>el.onclick=()=>{ const t = TEXTS.find(x=>x.id==+el.dataset.id); if(textOpen(t)) readText(t); });
+  app.querySelectorAll('.lesson').forEach(el=>el.onclick=()=>{ const t = TEXTS.find(x=>x.id==+el.dataset.id); if(textOpen(t)) rdPrep(t).then(()=>readText(t)); });
 }
 
 function readText(t){
@@ -1383,13 +1402,15 @@ function drill(t){
 }
 
 const PREMIUM_TABS = { t:'🎯 Téma', m:'🗂 Privát', o:'💬 Oko' };
+// melyik menüpontnak van tartalma a tanult nyelven (nyelvtan, olvasó: nyelvenként kézzel írt; Privát: a régi német leckék)
+function tgtHas(k){ return k === 'n' ? nyHas() : k === 'r' ? rdHas() : k === 'm' ? IS_DE : true; }
 function home(){
   premSync();   // teszt-kapcsoló vagy ajándék/előfizetés
   // első belépés: név → nyelv → szint (0–10)
   if(!S.profile || S.onb){ onboard(); return; }
   // „Nem tudom” után: a szintfelmérő eredményéből lesz a 0–10
   if(S.profile.level == null && S.placed){ S.profile.level = levelFromPlacement(); delete S.g; save(); S.tab = 'g'; }
-  if(!S.tab || (!IS_DE && 'nrm'.includes(S.tab))) S.tab = 'g';
+  if(!S.tab || !tgtHas(S.tab)) S.tab = 'g';
   document.querySelectorAll('.tabs button').forEach(b=>{ b.classList.toggle('on', b.dataset.t===S.tab); b.classList.toggle('prem', !S.premium && !!PREMIUM_TABS[b.dataset.t]); });
   if(!S.premium && PREMIUM_TABS[S.tab]){ premiumLock(T(PREMIUM_TABS[S.tab])); return; }
   // a Privát fülön első alkalommal a régi szintfelmérő (kihagyható)
@@ -1400,7 +1421,7 @@ function home(){
   S.tab==='g' ? homeG() : S.tab==='d' ? homeD() : S.tab==='n' ? homeN() : S.tab==='r' ? homeR() : S.tab==='p' ? homeP() : S.tab==='f' ? homeF() : S.tab==='t' ? homeT() : S.tab==='o' ? homeO() : homeM();
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.t; save(); home(); });
-if(!IS_DE){ document.querySelectorAll('.tabs button[data-t="n"],.tabs button[data-t="r"],.tabs button[data-t="m"]').forEach(b=>b.remove()); }   // a nyelvtan, az olvasó és a Privát leckéi kézzel írtak, csak németül vannak
+document.querySelectorAll('.tabs button').forEach(b=>{ if(!tgtHas(b.dataset.t)) b.remove(); });   // a nyelvtan, az olvasó és a Privát leckéi kézzel írtak, csak németül vannak
 // menüoldal: indításkor ez fogad; a fejléc ☰ gombja és a cím mindenhonnan visszavisz
 const toMenu = ()=>{ if(window.speechSynthesis) try{ speechSynthesis.cancel(); }catch(e){} S.tab = 'menu'; save(); home(); };
 $('mnBtn').onclick = toMenu; $('hTitle').onclick = toMenu;

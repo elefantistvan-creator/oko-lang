@@ -1,7 +1,7 @@
 // Okoling – Reader in English: the German texts are the same, only the meanings (and notes) are in English.
 // Format: word -> [accepted English meanings]; the first is shown, the others are accepted too.
 (function(){
-  if(window.LANG === 'hu' || window.LANG === 'ro' || !window.TEXTS) return;   // a többi anyanyelv egyelőre az angolt kapja
+  if((window.TGT && window.TGT !== 'de') || window.LANG === 'hu' || window.LANG === 'ro' || !window.TEXTS) return;   // a többi anyanyelv egyelőre az angolt kapja
   const AUX = ['auxiliary verb','auxiliary','past','past tense','has','have','is','was'];
   const EN = {
   1:{

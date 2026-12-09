@@ -214,7 +214,7 @@ function homeMenu(){
   const name = S.profile ? esc(S.profile.name) : '';
   app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="wave"></span><span id="mHi">${T('Szia, {n}!', {n:name})}</span></div>
     <button class="pri kzgo mgo" id="mGo">${T('Folytatás')}</button>
-    <div class="mgrid">${MENU.filter(([k])=>IS_DE || !'nrm'.includes(k)).map(([k,ic,lb])=>`<button class="mtile${!S.premium && PREMIUM_TABS[k] ? ' prem' : ''}" data-k="${k}"><span class="mic">${ic}</span><span>${T(lb)}</span></button>`).join('')}</div>`;
+    <div class="mgrid">${MENU.filter(([k])=>tgtHas(k)).map(([k,ic,lb])=>`<button class="mtile${!S.premium && PREMIUM_TABS[k] ? ' prem' : ''}" data-k="${k}"><span class="mic">${ic}</span><span>${T(lb)}</span></button>`).join('')}</div>`;
   $('mGo').onclick = menuGo;
   // prémium: a feloldás célja, az ajándék vagy a hátralévő idő – egy sor a gomb alatt
   premCheckUnlock();
