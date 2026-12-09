@@ -592,4 +592,9 @@ I18N.de = {
 "Persze, azt mondom, hogy …":"Natürlich sage ich, dass …",
 "Hova kerül az ige?":"Wohin kommt das Verb?",
 "Megkérdezem, hogy …":"Ich frage, ob …",
+"Alapok":"Grundlagen",
+"Középhaladó":"Mittelstufe",
+"Haladó":"Fortgeschritten",
+"{a}–{b}. szint":"Stufe {a}–{b}",
+"itt tartasz":"hier bist du",
 };

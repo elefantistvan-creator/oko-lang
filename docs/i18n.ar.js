@@ -592,4 +592,9 @@ I18N.ar = {
 "Persze, azt mondom, hogy …":"طبعًا أقول إنّ …",
 "Hova kerül az ige?":"أين يذهب الفعل؟",
 "Megkérdezem, hogy …":"أسأل هل …",
+"Alapok":"الأساسيات",
+"Középhaladó":"متوسط",
+"Haladó":"متقدّم",
+"{a}–{b}. szint":"المستويات {a}–{b}",
+"itt tartasz":"أنت هنا",
 };

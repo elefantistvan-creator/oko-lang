@@ -592,4 +592,9 @@ I18N.uk = {
 "Persze, azt mondom, hogy …":"Звісно, я кажу, що …",
 "Hova kerül az ige?":"Куди йде дієслово?",
 "Megkérdezem, hogy …":"Я питаю, чи …",
+"Alapok":"Основи",
+"Középhaladó":"Середній",
+"Haladó":"Просунутий",
+"{a}–{b}. szint":"рівні {a}–{b}",
+"itt tartasz":"ти тут",
 };

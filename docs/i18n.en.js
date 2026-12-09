@@ -592,4 +592,9 @@ I18N.en = {
 "Persze, azt mondom, hogy …":"Of course I say that …",
 "Hova kerül az ige?":"Where does the verb go?",
 "Megkérdezem, hogy …":"I ask whether …",
+"Alapok":"Basics",
+"Középhaladó":"Intermediate",
+"Haladó":"Advanced",
+"{a}–{b}. szint":"levels {a}–{b}",
+"itt tartasz":"you are here",
 };

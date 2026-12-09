@@ -592,4 +592,9 @@ I18N.es = {
 "Persze, azt mondom, hogy …":"Claro, digo que …",
 "Hova kerül az ige?":"¿Dónde va el verbo?",
 "Megkérdezem, hogy …":"Pregunto si …",
+"Alapok":"Básico",
+"Középhaladó":"Intermedio",
+"Haladó":"Avanzado",
+"{a}–{b}. szint":"niveles {a}–{b}",
+"itt tartasz":"estás aquí",
 };

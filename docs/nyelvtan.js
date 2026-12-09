@@ -188,6 +188,18 @@ function nyChips(f){
     : c[0]==='@' ? `<span class="nyc lbl">${esc(nyLbl(c.slice(1)))}</span>`
     : c.includes('*') ? `<span class="nyc">${esc(c.split('*')[0])}<b>${esc(c.split('*')[1])}</b></span>` : `<span class="nyc">${esc(c)}</span>`).join('')}</div>`;
 }
+// témák három szintcsoportban; a tanuló saját szintjének csoportja nyitva, „itt tartasz” jellel, a többi összecsukva
+const NY_GR = [['Alapok', 0, 3], ['Középhaladó', 4, 6], ['Haladó', 7, 10]];
+function nyGroups(L){
+  const me = Math.min(10, Math.floor((G().sub || 0) / 10));
+  return NY_GR.map(([nm, a, b]) => {
+    const list = NY_CUR.filter(tp => { const x = parseInt(tp.lv) || 0; return x >= a && x <= b; });
+    if(!list.length) return '';
+    const here = me >= a && me <= b;
+    return `<details class="nygr"${here ? ' open' : ''}><summary><b>${T(nm)}</b> <span class="mut">(${T('{a}–{b}. szint', {a, b:Math.min(b, 9)})})</span>${here ? ` <span class="nyhere">📍 ${T('itt tartasz')}</span>` : ''}</summary>
+      ${list.map(tp=>`<div class="nyrow" data-id="${tp.id}"><span>${esc(nyT(tp.t, L))}</span><span class="mut">${T('{n}. szint', {n:tp.lv})}</span></div>`).join('')}</details>`;
+  }).join('');
+}
 function homeN(){
   app.classList.remove('clean');
   const L = nyL(), st = nyStats(30), wk = nyStats(7);
@@ -199,7 +211,7 @@ function homeN(){
     <div class="sec"><h3>⭐ ${T('Saját hibáim')}</h3>${ mine
       ? mine + `<button class="ghost nyown" id="nyOwn">${T('Gyakorold a hibás mondataidat')} (${Math.min(5, own)})</button>`
       : `<p class="mut">${T('Itt jelennek meg a gyakorlásban sűrűn előforduló hibáid. Még nincs ilyen.')}</p>`}</div>
-    <div class="sec"><h3>${T('Témák')}</h3>${NY_CUR.map(tp=>`<div class="nyrow" data-id="${tp.id}"><span>${esc(nyT(tp.t, L))}</span><span class="mut">${T('{n}. szint', {n:tp.lv})}</span></div>`).join('')}</div>`;
+    <div class="sec"><h3>${T('Témák')}</h3>${nyGroups(L)}</div>`;
   app.querySelectorAll('.nyrow').forEach(e=>e.onclick=()=>nyTopic(e.dataset.id));
   if($('nyOwn')) $('nyOwn').onclick = nyOwnPractice;
 }

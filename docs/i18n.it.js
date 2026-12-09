@@ -592,4 +592,9 @@ I18N.it = {
 "Persze, azt mondom, hogy …":"Certo, dico che …",
 "Hova kerül az ige?":"Dove va il verbo?",
 "Megkérdezem, hogy …":"Chiedo se …",
+"Alapok":"Basi",
+"Középhaladó":"Intermedio",
+"Haladó":"Avanzato",
+"{a}–{b}. szint":"livelli {a}–{b}",
+"itt tartasz":"sei qui",
 };

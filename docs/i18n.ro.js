@@ -479,4 +479,9 @@ I18N.ro = {
 "Persze, azt mondom, hogy …":"Desigur, spun că …",
 "Hova kerül az ige?":"Unde merge verbul?",
 "Megkérdezem, hogy …":"Întreb dacă …",
+"Alapok":"Baza",
+"Középhaladó":"Intermediar",
+"Haladó":"Avansat",
+"{a}–{b}. szint":"nivelul {a}–{b}",
+"itt tartasz":"aici ești",
 };

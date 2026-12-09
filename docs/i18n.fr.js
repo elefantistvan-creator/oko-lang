@@ -592,4 +592,9 @@ I18N.fr = {
 "Persze, azt mondom, hogy …":"Bien sûr, je dis que …",
 "Hova kerül az ige?":"Où va le verbe ?",
 "Megkérdezem, hogy …":"Je demande si …",
+"Alapok":"Les bases",
+"Középhaladó":"Intermédiaire",
+"Haladó":"Avancé",
+"{a}–{b}. szint":"niveaux {a}–{b}",
+"itt tartasz":"tu es ici",
 };
