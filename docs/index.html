@@ -581,7 +581,7 @@ function ask(o){
   const t0 = performance.now();
   const mq = $('qm')._m = Mascot($('qm'), { size:o.clean ? 46 : 62, style:'line' });
   if(o.clean && !o.calm && typeof okoHint === 'function') okoHint(de);   // cinkos súgás visszatérő hibánál
-  if(o.clean && !o.calm){ const q = $('qm'); q.classList.add('okotap'); q.onclick = ()=>okoSheet({ de, hu });   // koppintás Okóra: kérdezés (prémium)
+  if(o.clean && !o.calm){ const q = $('qm'); q.classList.add('okotap'); q.style.pointerEvents = 'auto'; q.onclick = ()=>okoSheet({ de, hu });   // a kabala alapból átengedi a koppintást (pointer-events:none) – itt visszakapcsoljuk   // koppintás Okóra: kérdezés (prémium)
     if(S.premium && typeof okoSay === 'function') setTimeout(()=>okoSay('f_tapme', T('Ha elakadsz, koppints rám, és kérdezz!'), 'first', { sel:'#qm' }), 900); }
   const draw = ()=>{
     $('ans').innerHTML = picked.map((t,i)=>`<span class="tile" data-i="${i}">${t.t}</span>`).join('');
