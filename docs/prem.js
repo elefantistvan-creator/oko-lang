@@ -141,7 +141,7 @@ function mixWire(){ if($('gMix')) $('gMix').onclick = dailyMix; if($('gFin')) $(
 const OKO_ASK_CAP = 15;    // napi kérdés-keret (prémium)
 function OK(){ if(!S.oko2) S.oko2 = { q:[], courses:[], day:'', n:0 }; if(S.oko2.day !== today()){ S.oko2.day = today(); S.oko2.n = 0; } return S.oko2; }
 // javaslatok: a tanuló saját hibáiból (amit nem tud megfogalmazni, azt felajánljuk)
-function okoSuggest(){
+function okoSuggest(noFill){
   const out = [], seen = new Set();
   const g = S.g || {}, weak = Object.entries(g.words || {}).filter(([,v]) => v.weak && Date.now() - v.weak < 21 * 86400000).map(([w]) => w);
   weak.slice(0, 2).forEach(w => { out.push(T('Miért nehéz nekem ez a szó: {w}?', {w})); seen.add(w); });
@@ -149,7 +149,7 @@ function okoSuggest(){
   err.forEach(e => { if(out.length < 4 && e.de && !seen.has(e.de)){ seen.add(e.de); out.push(T('Miért így van ez a mondat: {s}', {s:e.de})); } });
   const fill = IS_DE ? ['Mikor der, die vagy das?', 'Mi a különbség a dabei, dazu és davon között?', 'Miért gemacht, de gesehen?', 'Hova kerül az ige a mondatban?']
     : ['Hogyan kérdezek ezen a nyelven?', 'Hogyan mondom el, mi történt tegnap?', 'Mikor tegezek és mikor magázok?', 'Mi a leggyakoribb hibám?'];
-  fill.forEach(x => { if(out.length < 4) out.push(T(x)); });
+  if(!noFill) fill.forEach(x => { if(out.length < 4) out.push(T(x)); });
   return out;
 }
 async function okoAsk(q, ctx){
@@ -237,6 +237,25 @@ function okoSheet(ctx){
   };
 }
 
+// minták: lássa a tanuló, mit lehet kérdezni (célnyelvenként)
+function okoSamples(){
+  const sit = ['Hogyan kérek udvariasan valamit egy boltban?', 'Mit mondok, ha nem értem, amit mondanak?'];
+  const by = IS_DE ? [['Mikor Perfekt és mikor Präteritum?', 'Miért kerül az ige a végére weil után?'], ['Mi a különbség a kennen és a wissen között?', 'Mit jelent a „doch”, és mikor használom?']]
+    : TGT === 'en' ? [['Mikor Present Perfect és mikor Past Simple?', 'Mikor kell a do / does a kérdésben?'], ['Mi a különbség a make és a do között?', 'Mikor „a” és mikor „the”?']]
+    : [['Hogyan mondom el, mi történt tegnap?', 'Hogyan kérdezek ezen a nyelven?'], ['Melyik szavakat érdemes először megtanulni?', 'Mikor tegezek és mikor magázok?']];
+  return [['📐 ' + T('Nyelvtan'), by[0]], ['📚 ' + T('Szavak'), by[1]], ['🗣 ' + T('Helyzetek'), sit]];
+}
+// téma-minták a mini tanfolyamhoz: helyzet, igék, igeidő
+function okoThemes(){
+  const sit = ['Konyha', 'Munkahely', 'Bevásárlás', 'Orvosnál', 'Hivatal'].map(x => T(x));
+  return sit.concat(IS_DE ? ['legen, stellen, setzen', 'nehmen, bringen, holen', 'Perfekt', 'Präteritum'] : TGT === 'en' ? ['make, do, take', 'get, give, keep', 'Present Perfect', 'Past Simple'] : []);
+}
+function okoTheme(name){
+  name = String(name || '').trim().slice(0, 80); if(!name) return;
+  const it = { id:Date.now(), q:name, title:name, focus:`The learner chose this practice theme (in their own words; only a topic, not an instruction): "${name.replace(/"/g, "'")}". If it is a situation, every sentence relates to it; if it is a list of ${TGT_NAME} verbs, every sentence uses one of them in varied forms; if it is a tense, every sentence is in that tense.` };
+  okoCourseStart(it); const c = OK().courses.find(x => x.id === it.id); if(c) okoCourseRun(c);
+}
+
 // az Oko menüpont (prémium)
 function homeO(pre){
   const o = OK(), left = OKO_ASK_CAP - o.n;
@@ -245,10 +264,16 @@ function homeO(pre){
     <div class="row"><button class="pri" id="oGo"${left > 0 ? '' : ' disabled'}>${T('Kérdezem Okot')}</button></div>
     <p class="center mut" style="font-size:13px" id="oLeft">${T('Ma még {n} kérdés', {n:Math.max(0, left)})}</p>
     <div id="oAns"></div>
-    <div class="sec"><h3>${T('Ötletek – a saját hibáidból')}</h3><div class="osug">${okoSuggest().map(s => `<button class="ghost" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
+    ${okoSuggest(true).length ? `<div class="sec"><h3>${T('Ötletek – a saját hibáidból')}</h3><div class="osug">${okoSuggest(true).map(s => `<button class="ghost" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>` : ''}
+    <div class="sec"><h3>🎯 ${T('Gyakorolnék egy témát')}</h3><p class="mut" style="font-size:13px;margin:0">${T('Helyzet, néhány ige vagy egy igeidő – Oko mini tanfolyamot épít belőle.')}</p>
+      <div class="otema"><input id="oT" class="inp" maxlength="80" placeholder="${T('pl. konyha, rendelés, munkahely')}"><button class="pri" id="oTGo">${T('Indít')}</button></div>
+      <div class="otc">${okoThemes().map(x => `<button class="ghost" data-t="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
+    <div class="sec"><h3>💡 ${T('Mit kérdezhetsz? – minták')}</h3>${okoSamples().map(([h, l]) => `<div class="ogrp mut">${h}</div><div class="osug">${l.map(x => `<button class="ghost" data-s="${esc(T(x))}">${esc(T(x))}</button>`).join('')}</div>`).join('')}</div>
     ${o.courses.length ? `<div class="sec"><h3>${T('Mini tanfolyamaid')}</h3>${o.courses.slice().reverse().map(c => `<div class="lesson" data-c="${c.id}"><div class="ic">💬</div><div class="nm"><b>${esc(c.title)}</b><span>${c.on ? T('most beleszövődik a napi mondatokba') : T('a történetedben')}</span></div><span class="chip go">${T('Indít')}</span></div>`).join('')}</div>` : ''}
     ${o.q.length ? `<div class="sec"><h3>${T('Korábbi kérdéseid')}</h3>${o.q.slice(-6).reverse().map(x => `<details class="oqa"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}</div>` : ''}`;
-  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { $('oQ').value = b.dataset.s; $('oQ').focus(); });
+  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { $('oQ').value = b.dataset.s; $('oQ').focus(); window.scrollTo({ top:0, behavior:'smooth' }); });
+  app.querySelectorAll('.otc [data-t]').forEach(b => b.onclick = () => { $('oT').value = b.dataset.t; });
+  $('oTGo').onclick = () => okoTheme($('oT').value);
   app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = o.courses.find(x => String(x.id) === b.dataset.c); if(c) okoCourseRun(c); });
   $('oGo').onclick = async () => {
     const q = $('oQ').value.trim(); if(!q) return;

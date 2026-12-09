@@ -208,7 +208,7 @@ function dNewBook(next){
 }
 
 // ---------- menüoldal (a fülsor helyett) ----------
-const MENU = [ ['g','🧩','Gyakorló'], ['o','💬','Oko'], ['j','🎮','Szójáték'], ['d','📚','Szótár'], ['n','📐','Nyelvtan'], ['r','📖','Olvasó'], ['f','🌍','Fordító'], ['t','🎯','Téma'], ['m','🗂','Privát'], ['p','📊','Saját'] ];
+const MENU = [ ['g','🧩','Gyakorló'], ['o','💬','Oko'], ['j','🎮','Szójáték'], ['d','📚','Szótár'], ['n','📐','Nyelvtan'], ['r','📖','Olvasó'], ['f','🌍','Fordító'], ['m','🗂','Privát'], ['p','📊','Saját'] ];
 function homeMenu(){
   app.classList.remove('clean');
   const name = S.profile ? esc(S.profile.name) : '';
