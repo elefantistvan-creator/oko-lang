@@ -2,6 +2,11 @@
 // Kulcs = a magyar szöveg. {n} jellegű helyek a T(szöveg, {n:…}) hívásban kapnak értéket.
 // A nyelv: ?lang=xx az URL-ben → mentett választás → a telefon nyelve → magyar.
 'use strict';
+// Tesztpult: időeltolás (napok előretekerése) – csak teszthez. A Date-et eltolja, így minden napi szabály (ismétlés, ajándék, 7 nap) kipróbálható.
+(function(){ let sh = 0; try{ sh = +localStorage.getItem('oko.tshift') || 0; }catch(e){}
+  if(!sh) return; const RD = Date, N = RD.now.bind(RD);
+  class D extends RD { constructor(...a){ if(a.length) super(...a); else super(N() + sh); } static now(){ return N() + sh; } }
+  window.Date = D; })();
 (function(){
   const SUPPORTED = ['hu', 'ro', 'en', 'de', 'uk', 'ar', 'es', 'it', 'fr'];
   // a tanuló anyanyelvének neve (a Claude-nak szóló kérésekhez) és a hozzá tartozó beszédkód

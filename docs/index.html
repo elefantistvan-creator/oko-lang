@@ -65,6 +65,7 @@ main{padding:14px 16px 40px;max-width:640px;margin:0 auto}
 .adov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center}.adbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 34px;text-align:center;position:relative;min-width:220px}.adsec{font-size:44px;font-weight:700;margin:10px 0}.adbox #adX{position:absolute;top:6px;right:6px;padding:2px 9px}
 .osh{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.oshb{background:var(--bg);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:12px 16px 18px;width:100%;max-width:560px;max-height:85vh;overflow:auto}.oshh{display:flex;align-items:center;gap:10px}.oshh b{flex:1}.okotap,#kOko{cursor:pointer}.okotap svg,#kOko svg{pointer-events:auto}
 .osug{display:flex;flex-direction:column;gap:6px}.osug button{text-align:left;font-size:14px}.oans{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.5}.oqa{margin:6px 0}.oqa summary{cursor:pointer}.oqa p{color:var(--mut);margin:6px 0 0}.mprem{margin:6px 0 2px}textarea.inp{width:100%;box-sizing:border-box;font:inherit;resize:vertical}
+.tpult p{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.tpult .ghost{padding:4px 9px;font-size:13px}
 .lpick{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0}.lpick button{padding:7px 11px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:14px}.lpick button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .pair{display:flex;justify-content:center;align-items:center;gap:14px;font-size:24px;margin:14px 0 18px}.pair span{color:var(--mut)}
 .scale{display:flex;gap:4px;margin-top:12px}.scale button{flex:1 1 0;min-width:0;font-size:17px;padding:12px 0}
@@ -1205,12 +1206,27 @@ function settings(){
     <p><button id="ex">📤 ${T('Haladás mentése')}</button> <button id="im">📥 ${T('Haladás betöltése')}</button></p>
     <div id="exBox"></div>
     <p><button id="rs">${T('Haladás törlése')}</button></p>
+    <div class="sec tpult"><h3>🧪 Tesztpult</h3>
+      <p class="mut" style="font-size:13px">Csak teszteléshez: ugrás, előretekerés. Most: szint ${S.profile && S.profile.level != null ? S.profile.level : '–'} (lépcső ${S.g ? S.g.sub || 0 : 0}/100) · ${tpLearned()} tanult szó${tpShift() ? ` · ⏩ +${Math.round(tpShift()/86400000)} nap` : ''}</p>
+      <p>Szint: ${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="ghost tpl" data-lv="${n}">${n}</button>`).join('')}</p>
+      <p>Tanult szavak: <button class="ghost" data-w="10">+10</button><button class="ghost" data-w="50">+50</button><button class="ghost" data-w="200">+200</button></p>
+      <p>Idő: <button class="ghost" data-d="1">+1 nap</button><button class="ghost" data-d="7">+7 nap</button><button class="ghost" data-d="30">+30 nap</button><button class="ghost" id="tp0">vissza a mai napra</button></p>
+      <p><button class="ghost" id="tpOko">Oko első üzenetei újra</button></p>
+    </div>
     <p class="mut">${T('Hang')}: ${NATIVE ? T('a telefon felolvasója (app)') : (voice?voice.name+' ('+voice.lang+')':T('ehhez a nyelvhez nincs hang a telefonon')) + ' · ' + T('hangok a telefonon') + ': '+deVoices.length}</p>
     <p><button class="pri" id="bk">${T('Vissza')}</button></p></div>`;
   $('q').onchange = ()=>{ S.quick = $('q').checked; save(); };
   $('okq').onchange = ()=>{ S.okoQuiet = $('okq').checked; save(); };
   $('prem').onchange = ()=>{ S.premTest = $('prem').checked; premSync(); save(); };
-  $('unl').onchange = ()=>{ S.unl = $('unl').checked; save(); };   // teszthez: nincs napi szó-, ismétlés- és mix-korlát
+  $('unl').onchange = ()=>{ S.unl = $('unl').checked; save(); };
+  // tesztpult
+  app.querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{ const g = G(), lv = +b.dataset.lv; g.sub = lv * 10; g.win = []; if(!S.profile) S.profile = { name:'Teszt', at:Date.now() }; S.profile.level = lv; S.placed = true; delete S.onb; save(); settings(); });
+  app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ const g = G(); let n = +b.dataset.w;
+    while(n-- > 0 && g.queue.length){ const w = g.queue.shift(); g.words[w] = { items:[], n:0, m:'(teszt)', done:Date.now() - n*60000, st:0, due:dayN() + 1, test:1 }; }
+    save(); settings(); });
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ try{ localStorage.setItem('oko.tshift', tpShift() + b.dataset.d * 86400000); }catch(e){} save(); location.reload(); });
+  $('tp0').onclick = ()=>{ try{ localStorage.removeItem('oko.tshift'); }catch(e){} save(); location.reload(); };
+  $('tpOko').onclick = ()=>{ if(S.oko){ S.oko.seen = {}; S.oko.td = {}; } save(); okoShow('Rendben, újra elmondom az első üzeneteimet.', 'happy'); };   // teszthez: nincs napi szó-, ismétlés- és mix-korlát
   if($('balBtn')) $('balBtn').onclick = ()=>{ const v = $('balIn').value; if(v !== '' && NATIVE.setBalance){ NATIVE.setBalance(String(v)); settings(); } };
   if($('keyBtn')) $('keyBtn').onclick = ()=>nativeCall('openKeyDialog').then(()=>settings(), ()=>settings());
   $('reOnb').onclick = ()=>{ S.onb = { step:1, name:S.profile && S.profile.name }; delete S.profile; delete S.g; save(); home(); };
@@ -1409,6 +1425,8 @@ function drill(t){
 const PREMIUM_TABS = { t:'🎯 Téma', m:'🗂 Privát', o:'💬 Oko' };
 // melyik menüpontnak van tartalma a tanult nyelven (nyelvtan, olvasó: nyelvenként kézzel írt; Privát: a régi német leckék)
 function tgtHas(k){ return k === 'n' ? nyHas() : k === 'r' ? rdHas() : k === 'm' ? IS_DE : true; }
+const tpShift = () => { try{ return +localStorage.getItem('oko.tshift') || 0; }catch(e){ return 0; } };
+const tpLearned = () => Object.values((S.g && S.g.words) || {}).filter(v=>v.done && !v.known).length;
 function home(){
   premSync();   // teszt-kapcsoló vagy ajándék/előfizetés
   // első belépés: név → nyelv → szint (0–10)

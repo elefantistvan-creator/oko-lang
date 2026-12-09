@@ -571,6 +571,9 @@ function gCloze(w, rec, o){
 
 // ---------- időzített ismétlés (1, 3, 7, 21, 60 nap) ----------
 // Szimulációval választva: hibánál a szó 1 napra esik vissza; naponta legfeljebb 35 ismétlés; új szó csak ha kész a mai ismétlés.
+// REV_LV_W: az ismétlés súlya a szintben. 0 = nem számít. A tanuló-szimuláció (tools/tanulo-szimulacio.js) szerint 2-es súllyal
+// a felejtés lehúzta a szintet: a szorgalmas kezdő 180 nap után a 3. lépcsőn állt, miközben valójában a 46.-on volt.
+const REV_LV_W = 0;
 const SRS_LAD = [1, 3, 7, 21, 60], REV_CAP = 35, REV_SESSION = 10;   // 35: szimuláció szerint így alig marad el az új szavak száma a korlátlantól
 const dayN = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
 const revLeft = () => S.unl ? 999 : Math.max(0, REV_CAP - (G().revToday || 0));
@@ -613,7 +616,7 @@ function review(){
       done: ok=>{ queue.shift();
         if(!again.has(x.w)){ n++; if(ok) okFirst++; g.revToday = (g.revToday || 0) + 1;
           srsGrade(x.rec, ok); if(ok) delete x.rec.weak;
-          lvRecord(ok, x.rec.done && Date.now() - x.rec.done > 12*3600000 ? 2 : 1); save(); }   // másnapi ismétlés: kétszeres súly
+          if(REV_LV_W) lvRecord(ok, REV_LV_W); save(); }   // az ismétlés (felejtés) nem mozgatja a nehézségi szintet – lásd REV_LV_W
         if(!ok && !again.has(x.w)){ again.add(x.w); queue.push(x); } next(); } });
   };
   const end = ()=>{
