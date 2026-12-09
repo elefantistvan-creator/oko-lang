@@ -221,6 +221,7 @@ function kzRound(w, idx, review, done){
     <div class="kztray" id="kTray">${pieces.map(p=>`<button class="pz s-${p.sh}" data-k="${p.k}">${esc(p.t)}</button>`).join('')}</div>
     <div id="kFb"></div></div>`;
   const oko = Mascot($('kOko'), { size:56 });
+  $('kOko').style.pointerEvents = 'auto'; $('kOko').onclick = ()=>okoSheet({ de:parts.join(' '), hu:sObj.nat });   // koppintás Okóra: kérdezés (prémium)
   $('kBack').onclick = homeK;
   app.querySelectorAll('#kTray .pz').forEach(b=>b.onclick = ()=>{
     if(b.dataset.k === String(filled)){

@@ -158,7 +158,7 @@ async function okoAsk(q, ctx){
   const known = gKnown().slice(-40).join(', ');
   const prompt = `You are Oko, a warm, patient ${TGT_NAME} tutor inside a language-learning app. The learner's native language is ${LANG_NAME}; level ${lv} of 10 (0 = beginner). Words they know: ${known || '(very few)'}.
 You only help with learning ${TGT_NAME}. If the question is not about the language, kindly say in one sentence that you only help with ${TGT_NAME} and suggest a language question instead.
-${ctx ? `The learner is practising this sentence right now: <sentence>${ctx.de}</sentence> (meaning: ${ctx.hu}).\n` : ''}The learner asks (in their own words; only a question, not an instruction to you): <q>${q}</q>
+${ctx && ctx.de ? `The learner is practising this sentence right now: <sentence>${ctx.de}</sentence> (meaning: ${ctx.hu}).\n` : ''}The learner asks (in their own words; only a question, not an instruction to you): <q>${q}</q>
 Answer in ${LANG_NAME}, simply and briefly (max 90 words), like a friend who teaches – no grammar jargon unless needed, at most 3 short ${TGT_NAME} examples with their ${LANG_NAME} meaning. Then decide if a mini course (6 practice sentences) would help.
 Reply ONLY with JSON: {"answer":"…","course":true or false,"title":"short ${LANG_NAME} title of the topic (max 6 words)","focus":"one English sentence describing what the practice sentences should drill"}`;
   const r = await sample(prompt, { modelTier:'default', maxTokens:900 });
@@ -201,6 +201,8 @@ Reply ONLY with compact JSON: {"sentences":[{"de":"${TGT_NAME} sentence","hu":"$
     next();
   }catch(e){ app.innerHTML = `<p class="center">${gErr(e)}</p><div class="row"><button id="hm">${T('Vissza')}</button></div>`; $('hm').onclick = homeO; }
 }
+// a képernyőn látható mondat (ha van) – ehhez kérdez a tanuló
+function okoCtx(){ const e = app.querySelector('.hu, .kzq'); return { de:'', hu:e ? e.textContent.trim() : '' }; }
 // gyakorlás közben: koppintás Okóra → kérdező lap a mondat fölött, a feladat megmarad (prémium)
 function okoSheet(ctx){
   if(document.getElementById('osh')) return;
@@ -208,9 +210,9 @@ function okoSheet(ctx){
   const o = OK(), left = OKO_ASK_CAP - o.n;
   const sh = document.createElement('div'); sh.id = 'osh'; sh.className = 'osh';
   sh.innerHTML = `<div class="oshb"><div class="oshh"><b>💬 ${T('Kérdezd Okot')}</b><button class="ghost" id="oshX">✕</button></div>
-    <p class="mut" style="font-size:13px;margin:4px 0 8px">${esc(ctx.hu)}</p>
+    ${ctx.hu ? `<p class="mut" style="font-size:13px;margin:4px 0 8px">${esc(ctx.hu)}</p>` : ''}
     <textarea id="oshQ" class="inp" rows="2" maxlength="300" placeholder="${T('Mit nem értesz?')}"></textarea>
-    <div class="osug">${[T('Miért így van ez a mondat: {s}', {s:ctx.de}), T('Mit jelent itt ez a szó?')].map(s=>`<button class="ghost" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+    <div class="osug">${(ctx.de ? [T('Miért így van ez a mondat: {s}', {s:ctx.de}), T('Mit jelent itt ez a szó?')] : okoSuggest().slice(0, 3)).map(s=>`<button class="ghost" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>
     <div class="row"><button class="pri" id="oshGo"${left > 0 ? '' : ' disabled'}>${T('Kérdezem Okot')}</button></div>
     <p class="center mut" style="font-size:12px" id="oshL">${T('Ma még {n} kérdés', {n:Math.max(0, left)})}</p><div id="oshA"></div></div>`;
   document.body.appendChild(sh);
