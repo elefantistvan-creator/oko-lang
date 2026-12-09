@@ -67,6 +67,13 @@ main{padding:14px 16px 40px;max-width:640px;margin:0 auto}
 .osug{display:flex;flex-direction:column;gap:6px}.osug button{text-align:left;font-size:14px}.oans{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.5}.oqa{margin:6px 0}.oqa summary{cursor:pointer}.oqa p{color:var(--mut);margin:6px 0 0}.mprem{margin:6px 0 2px}textarea.inp{width:100%;box-sizing:border-box;font:inherit;resize:vertical}
 .tpult p{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.tpult .ghost{padding:4px 9px;font-size:13px}
 .shr{text-align:left}.shrl{font-size:13px;line-height:1.4;margin:3px 0;color:var(--tx)}
+.jq{text-align:center;font-size:30px;font-weight:700;margin:26px 0 12px}.jbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:0 0 18px}.jbar i{display:block;height:100%;width:100%;background:var(--acc)}
+.jopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.jo{padding:16px 6px;font-size:18px;border-radius:14px}.jo.ok{background:var(--ok,#2e7d4f);color:#fff}.jo.bad{background:var(--bad,#b3403a);color:#fff}
+.jt{position:relative;height:58vh;max-height:520px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;border:1px solid var(--line);border-radius:12px;padding:4px;touch-action:none;overflow:hidden;transition:background .2s}
+.jt.hit{background:rgba(60,170,110,.18)}.jt.miss{background:rgba(200,70,60,.18)}.jtc{display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.jtb,.jfb{border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.1;padding:0 4px;box-sizing:border-box;word-break:break-word;overflow:hidden}
+.tg{background:var(--acc);color:#fff}.nt{background:#e0a030;color:#1a1a1a}
+.jfb{position:absolute;width:calc(33.333% - 6px);margin-left:3px}.jctl button{font-size:22px;padding:10px 22px}
 .lpick{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0}.lpick button{padding:7px 11px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:14px}.lpick button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .pair{display:flex;justify-content:center;align-items:center;gap:14px;font-size:24px;margin:14px 0 18px}.pair span{color:var(--mut)}
 .scale{display:flex;gap:4px;margin-top:12px}.scale button{flex:1 1 0;min-width:0;font-size:17px;padding:12px 0}
@@ -144,7 +151,7 @@ button.ghost{background:transparent;border-color:transparent;color:var(--mut);te
 .mkw button{padding:8px 12px;font-size:17px;border:1.5px solid var(--line);border-radius:10px}.mkw button.on{border-color:var(--bad);color:var(--bad)}
 .mkall{border-color:var(--ok);color:var(--ok);font-weight:700}
 .mgo{margin:8px 0 18px}.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mtile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 8px;font-size:16px;border-radius:14px}.mtile .mic{font-size:28px}.mtile.prem{opacity:.6}
+.mtile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 8px;font-size:15px;border-radius:14px}.mtile .mic{font-size:22px}.mtile.prem{opacity:.6}
 .dtop{margin:4px 0 12px}.dshelf{width:100%;padding:14px;font-size:18px}.ddot{color:#c9a46a;font-size:24px;line-height:0}
 .dsort{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.dsort button{padding:6px 10px;font-size:14px;margin-left:4px}.dsort button.on{border-color:var(--acc);color:var(--acc)}
 .dtag{font-size:12px}
@@ -280,6 +287,7 @@ main{padding-top:8px}
 <script src="gyakorlo.js"></script>
 <script src="kezdo.js"></script>
 <script src="prem.js"></script>
+<script src="jatek.js"></script>
 <script>
 'use strict';
 const HOUR = 3600e3;
@@ -1555,7 +1563,7 @@ function home(){
   app.classList.remove('clean');
   if(S.tab==='menu'){ homeMenu(); return; }
   if(S.tab==='g' && kzActive()){ homeK(); return; }
-  S.tab==='g' ? homeG() : S.tab==='d' ? homeD() : S.tab==='n' ? homeN() : S.tab==='r' ? homeR() : S.tab==='p' ? homeP() : S.tab==='f' ? homeF() : S.tab==='t' ? homeT() : S.tab==='o' ? homeO() : homeM();
+  S.tab==='g' ? homeG() : S.tab==='d' ? homeD() : S.tab==='n' ? homeN() : S.tab==='r' ? homeR() : S.tab==='p' ? homeP() : S.tab==='f' ? homeF() : S.tab==='t' ? homeT() : S.tab==='o' ? homeO() : S.tab==='j' ? homeJ() : homeM();
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.t; save(); home(); });
 document.querySelectorAll('.tabs button').forEach(b=>{ if(!tgtHas(b.dataset.t)) b.remove(); });   // a nyelvtan, az olvasó és a Privát leckéi kézzel írtak, csak németül vannak
