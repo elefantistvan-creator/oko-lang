@@ -73,8 +73,8 @@ main{padding:14px 16px 40px;max-width:640px;margin:0 auto}
 .meter{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}.meter .bar{grid-column:1/-1;margin:0}
 .mark{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 12px}.mark button{padding:5px 9px;font-size:15px}.mark button.on{background:#3d3416;border-color:var(--warn)}
 .tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-.rtext{font-size:26px;line-height:1.7;margin:8px 0 20px}
-.rtext p{margin:0 0 18px}
+.rtext{font-size:19px;line-height:1.6;margin:8px 0 20px}
+.rtext p{margin:0 0 14px}
 .w{border-radius:6px;padding:1px 2px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background-image:linear-gradient(var(--acc),var(--acc));background-repeat:no-repeat;background-size:0% 100%}
 .w.press{background-size:100% 100%;transition:background-size 2s linear;color:#fff}
 .w.got{border-bottom:3px solid var(--warn)}
@@ -1232,7 +1232,7 @@ async function tPractice(t){
 }
 
 function settings(){
-  app.innerHTML = `<h2>${T('Beállítások')}</h2><div class="set">
+  app.innerHTML = `<div class="top"><button class="ghost bkc" id="bkTop">←</button><span>${T('Beállítások')}</span><span></span></div><div class="set">
     <p>🌐 ${T('Nyelv')}:</p><div class="lpick">${LANGS.map(l=>`<button data-lang="${l}" class="${l===LANG?'on':''}">${LANG_NATIVE[l]}</button>`).join('')}</div>
     <p>🎓 ${T('Ezt tanulod')}:</p><div class="lpick">${Object.keys(TGTS).filter(t=>t!==LANG).map(t=>`<button data-tgt="${t}" class="${t===TGT?'on':''}">${langIn(t)}</button>`).join('')}</div>
     <p class="mut" style="font-size:13px">${T('Minden tanult nyelvnek saját haladása van – váltáskor semmi nem vész el.')}</p>
@@ -1259,7 +1259,7 @@ function settings(){
       <p><button class="ghost" id="tpOko">Oko első üzenetei újra</button></p>
     </div>
     <p class="mut">${T('Hang')}: ${NATIVE ? T('a telefon felolvasója (app)') : (voice?voice.name+' ('+voice.lang+')':T('ehhez a nyelvhez nincs hang a telefonon')) + ' · ' + T('hangok a telefonon') + ': '+deVoices.length}</p>
-    <p><button class="pri" id="bk">${T('Vissza')}</button></p></div>`;
+    </div>`;
   $('q').onchange = ()=>{ S.quick = $('q').checked; save(); };
   $('okq').onchange = ()=>{ S.okoQuiet = $('okq').checked; save(); };
   $('prem').onchange = ()=>{ S.premTest = $('prem').checked; premSync(); save(); };
@@ -1294,7 +1294,7 @@ function settings(){
     };
   };
   $('rs').onclick = ()=>box(T('Minden haladás törlődik (a válasz-napló is). Biztos?'), ()=>{ try{ localStorage.removeItem(KEY); }catch(e){} S = loadState(); AD.init(S); unlock(); home(); });
-  $('bk').onclick = home;
+  $('bkTop').onclick = home;
 }
 document.getElementById('setBtn').onclick = settings;
 
