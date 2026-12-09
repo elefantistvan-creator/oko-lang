@@ -543,4 +543,5 @@ I18N.ro = {
 "Ezeken csúsztál el":"Aici te-ai împiedicat",
 "Gyakorold ezeket":"Exersează-le",
 "Összes szavam ({n}) → Szótár":"Toate cuvintele mele ({n}) → Dicționar",
+"Más áll elöl":"Altceva în față",
 };

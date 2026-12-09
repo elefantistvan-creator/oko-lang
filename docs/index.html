@@ -83,7 +83,7 @@ main{padding:14px 16px 40px;max-width:640px;margin:0 auto}
 .jtb,.jfb{border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.1;padding:0 4px;box-sizing:border-box;word-break:break-word;overflow:hidden}
 .jtb.tg,.jfb.tg{background:var(--acc);color:#fff}.jtb.nt,.jfb.nt{background:#e0a030;color:#1a1a1a}
 .jfb{position:absolute;width:calc(33.333% - 6px);margin-left:3px}.jctl button{font-size:22px;padding:10px 22px}
-#mnBtn,.bkc,#bk.ghost,#kBack{color:#FF8A1E!important}.mtile.mexit{grid-column:3}
+#mnBtn,.bkc,#bk.ghost,#kBack,#kMenu{color:#FF8A1E!important}.mtile.mexit{grid-column:3}
 .pbig{display:flex;justify-content:space-between;align-items:baseline;font-size:20px}.pbar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:var(--acc)}
 .pst{display:flex;gap:8px}.pst div{flex:1;text-align:center;background:var(--line);border-radius:12px;padding:10px 4px}.pst b{display:block;font-size:22px}.pst span{font-size:12px;color:var(--mut)}.pchip{padding:5px 10px;border-radius:14px;background:var(--line);font-size:14px}
 .pcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:230px;margin:0 auto}.pcal i{aspect-ratio:1;border-radius:6px;background:var(--line)}.pcal i.on{background:var(--acc)}.pcal i.td{outline:2px solid #FF8A1E}
@@ -795,9 +795,14 @@ function satzHelp(de, forms, aiParts){
   // kérdőjel van, de nem az ige áll elöl (pl. „Du kommst morgen?”): szerkezetre ez is kijelentés
   const q = /\?\s*$/.test(de) && !tag && (W_WORDS.includes(first) || !fl.length || fl.includes(first)), end = (forms||[]).length > 1, sub = toks.some(t=>SUB_WORDS.includes(lc(t)));
   const V = t => `<span class="v">${t}</span>`, P = t => `<span>${t}</span>`;
+  // az AI mondatrész-címkéi alapján: ige nélküli mondatnál (Ja, eine Stunde, bitte.) nincs súgó; ha nem az alany áll elöl, az ige akkor is 2., az alany mögé kerül
+  const AL = Array.isArray(aiParts) && aiParts.length ? aiParts.map(p=>p[0]) : null;
+  if(AL ? !AL.includes('V') : (!fl.length && !q)) return '';
+  const inv = !q && AL && AL[0] !== 'S' && AL[0] !== 'C';
   let parts;
   if(q && W_WORDS.includes(first)) parts = [P(T('Kérdőszó')), V(T('IGE')), P(T('ki?')), P(T('többi'))];
   else if(q) parts = [V(T('IGE')), P(T('ki?')), P(T('többi'))];
+  else if(inv) parts = [P(T('Más áll elöl')), V(T('IGE') + ' <small>' + T('2. hely') + '</small>'), P(T('Ki? / Mi?')), P(T('többi'))];
   else parts = [P(T('Ki? / Mi?')), V(T('IGE') + ' <small>' + T('2. hely') + '</small>'), P(T('többi'))];
   if(end) parts.push(V(T('ige vége')));
   const name = q && W_WORDS.includes(first) ? T('Kérdőszavas kérdés') : q ? T('Igen/nem kérdés') : T('Kijelentés');

@@ -7,7 +7,8 @@
 const xMore = () => S.xDay === today() ? (S.xMore || 0) : 0;
 function xAdd(){ if(S.xDay !== today()){ S.xDay = today(); S.xMore = 0; } S.xMore++; save(); }
 const xBtn = id => S.premium ? `<button class="kzgo" id="${id}">${T('Még egy szó (teszt)')}</button>` : '';
-const DAILY = () => S.unl ? 999 : (S.premium ? 3 : 2) + xMore();   // S.unl = korlátlan tanulás (teszt)            // napi új szavak: ingyenes 2, prémium 3
+const kzNewT = () => S.k && S.k.day === today() ? (S.k.newToday || 0) : 0;   // a kezdő rész aznapi új szavai is beleszámítanak a napi adagba
+const DAILY = () => S.unl ? 999 : Math.max(0, (S.premium ? 3 : 2) + xMore() - kzNewT());   // S.unl = korlátlan tanulás (teszt)            // napi új szavak: ingyenes 2, prémium 3
 const PER_WORD = 5;                                // mondat szavanként
 const today = () => { const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
 
@@ -542,7 +543,7 @@ function runWord(w){
     // felidézés: kipontozott mondat – ha nem megy, a szó holnap biztosan visszajön (gyenge jellel)
     gCloze(w, rec, { head:T('Emlékszel?'), onQuit: home, done: ok=>{ if(!ok){ rec.weak = Date.now(); rec.due = dayN() + 1; } else delete rec.weak; save();
       const last = !g.queue.length || DAILY() - g.newToday <= 0 || (S.unl && g.newToday % 2 === 0);   // a nap utolsó új szava (korlátlan tesztben minden 2. szó után): párosító helyett beírós ellenőrzés
-      if(last && gWriteRows().length >= 3) gWrite(gWriteRows(), ()=>dNewBook(summary));
+      if(last && gWriteRows().length >= 2) gWrite(gWriteRows(), ()=>dNewBook(summary));
       else gMatch(gMatchPairs(w), ()=>dNewBook(summary)); } });   // utána párosító, és ha megvan a következő 20 szó, új könyv a polcon
   };
   const summary = ()=>{
@@ -770,7 +771,9 @@ function gWriteRows(){
   const g = G(), L = Object.entries(g.words).filter(([,v]) => v.done && v.m).sort((a,b) => b[1].done - a[1].done);
   const fresh = L.filter(([,v]) => Date.now() - v.done < 20 * 3600000).slice(0, 2), rest = L.filter(e => !fresh.includes(e)).slice(0, 6 - fresh.length);
   return fresh.map(([w,v]) => ({ w, m:String(v.m).split(/[;/]/)[0].trim(), miss:'t' }))
-    .concat(rest.map(([w,v]) => ({ w, m:String(v.m).split(/[;/]/)[0].trim(), miss:Math.random() < .5 ? 't' : 'n' }))).sort(() => Math.random() - .5);
+    .concat(rest.map(([w,v]) => ({ w, m:String(v.m).split(/[;/]/)[0].trim(), miss:Math.random() < .5 ? 't' : 'n' })))
+    .concat(typeof dLearned === 'function' ? dLearned().filter(x => x.kz && x.m).reverse().slice(0, Math.max(0, 6 - fresh.length - rest.length)).map(x => ({ w:x.de, m:String(x.m).split(/[;/]/)[0].trim(), miss:'t' })) : [])   // a kezdő rész szavai is
+    .sort(() => Math.random() - .5);
 }
 const gwN = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[.,!?;:()"„“”'’-]/g, ' ').replace(/\s+/g, ' ').trim();
 function gwCheck(r, ans){
@@ -785,7 +788,7 @@ function gwCheck(r, ans){
   return { ok:false };
 }
 function gWrite(rows, done){
-  if(rows.length < 3) return done();
+  if(rows.length < 2) return done();
   app.innerHTML = `<div class="kz"><div class="kzbar"><span></span><span class="mut">✍️ ${T('Írd be, ami hiányzik!')}</span><span></span></div>
     <div class="gw">${rows.map((r, i) => `<div class="gwr"><div>${r.miss === 'n' ? `<input class="inp gwi" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false">` : esc(r.m)}</div>
       <div${r.miss === 't' ? ' class="gwt"' : ''}>${r.miss === 't' ? `${(r.w.match(W_ART) || [''])[0].trim() ? `<span class="gwa">${esc(r.w.match(W_ART)[0].trim())}</span>` : ''}<input class="inp gwi" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${TGT_LOCALE}">` : `<b>${esc(r.w)}</b>`}</div></div>`).join('')}</div>

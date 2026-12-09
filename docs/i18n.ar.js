@@ -643,4 +643,5 @@ I18N.ar = {
 "Ezeken csúsztál el":"تعثّرت في هذه",
 "Gyakorold ezeket":"تدرّب عليها",
 "Összes szavam ({n}) → Szótár":"كل كلماتي ({n}) ← القاموس",
+"Más áll elöl":"شيء آخر في البداية",
 };

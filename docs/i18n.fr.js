@@ -643,4 +643,5 @@ I18N.fr = {
 "Ezeken csúsztál el":"Tu as buté sur ceux-ci",
 "Gyakorold ezeket":"Entraîne-toi dessus",
 "Összes szavam ({n}) → Szótár":"Tous mes mots ({n}) → Dictionnaire",
+"Más áll elöl":"Autre chose en tête",
 };

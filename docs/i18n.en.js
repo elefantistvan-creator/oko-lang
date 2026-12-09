@@ -643,4 +643,5 @@ I18N.en = {
 "Ezeken csúsztál el":"You slipped on these",
 "Gyakorold ezeket":"Practise these",
 "Összes szavam ({n}) → Szótár":"All my words ({n}) → Dictionary",
+"Más áll elöl":"Something else first",
 };

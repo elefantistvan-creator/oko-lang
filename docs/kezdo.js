@@ -70,7 +70,7 @@ function K(){
 // a kezdő rész csak annak jár, akinek még nincs Gyakorlóban tanult szava (régi mentésnél a tanult szavai ne bújjanak a kezdő rész mögé)
 const kzOldWords = () => !!(S.g && S.g.words && Object.values(S.g.words).filter(v => v.done).length >= 4);
 const kzActive = () => !!(KZ_SET && S.profile && S.profile.level != null && S.profile.level <= 1 && !(S.k && S.k.grad) && !kzOldWords());
-const kzDaily = () => (S.premium ? 3 : 2) + xMore();   // + teszt-ráadás prémiumban (gyakorlo.js: xMore)
+const kzDaily = () => Math.max(0, (S.premium ? 3 : 2) + xMore() - (S.g && S.g.day === kzToday() ? (S.g.newToday || 0) : 0));   // közös napi adag a Gyakorlóval   // + teszt-ráadás prémiumban (gyakorlo.js: xMore)
 const kzNewLeft = () => S.unl ? 99 : Math.max(0, kzDaily() - K().newToday);
 const kzNextNew = () => KZ.filter(w => !K().w[w.id]);
 const kzDue = () => KZ.filter(w => K().w[w.id] && K().w[w.id].due <= Date.now());

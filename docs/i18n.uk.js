@@ -643,4 +643,5 @@ I18N.uk = {
 "Ezeken csúsztál el":"Тут ти спіткнувся",
 "Gyakorold ezeket":"Потренуй їх",
 "Összes szavam ({n}) → Szótár":"Усі мої слова ({n}) → Словник",
+"Más áll elöl":"Щось інше спереду",
 };

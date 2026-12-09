@@ -643,4 +643,5 @@ I18N.es = {
 "Ezeken csúsztál el":"Aquí tropezaste",
 "Gyakorold ezeket":"Practícalas",
 "Összes szavam ({n}) → Szótár":"Todas mis palabras ({n}) → Diccionario",
+"Más áll elöl":"Otra cosa delante",
 };
