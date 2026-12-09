@@ -231,8 +231,8 @@ function menuGo(){
   S.tab = 'g'; save();
   if(kzActive()){ const k = K(); return (kzNewLeft() && kzNextNew().length) || kzDue().length ? kzSession() : homeK(); }
   const g = G();
-  if(srsDue().length && revLeft()) return review();          // előbb az esedékes ismétlés
-  const left = g.queue.length && !srsDue().length ? Math.max(0, DAILY() - g.newToday) : 0;
+  if(srsDue().length && revLeft() && !S.unl) return review();          // előbb az esedékes ismétlés (korlátlan tesztben nem kötelező)
+  const left = g.queue.length && (S.unl || !srsDue().length) ? Math.max(0, DAILY() - g.newToday) : 0;
   if(left) return learnWord(g.queue[0]);
   if(mixReady() && !mixDone()) return dailyMix();          // utána a napi 10 friss mondat
   homeG();

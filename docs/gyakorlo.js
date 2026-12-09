@@ -355,7 +355,7 @@ async function gWordRefill(){
 
 function homeG(){
   gWordRefill(); premCheckUnlock();
-  const g = G(), due = srsDue().length, gate = due > 0;   // előbb az esedékes ismétlés, utána jöhet új szó (szimuláció: így marad meg a legtöbb)
+  const g = G(), due = srsDue().length, gate = due > 0 && !S.unl;   // korlátlan tesztben az ismétlés nem zárja el az új szót   // előbb az esedékes ismétlés, utána jöhet új szó (szimuláció: így marad meg a legtöbb)
   const left = g.queue.length && !gate ? Math.max(0, DAILY() - g.newToday) : 0;
   const learned = Object.entries(g.words).filter(([,v])=>v.done);
   const pool = Object.values(g.words).flatMap(v=>v.items||[]);
@@ -618,7 +618,7 @@ function review(){
   };
   const end = ()=>{
     g.revT = Date.now(); save();   // ismétlés: a könyvespolc nem porosodik
-    const more = srsDue().length, rl = revLeft(), canNew = !more && g.queue.length && DAILY() - g.newToday > 0, canMix = !more && !canNew && mixReady() && !mixDone();
+    const more = srsDue().length, rl = revLeft(), canNew = (!more || S.unl) && g.queue.length && DAILY() - g.newToday > 0, canMix = !more && !canNew && mixReady() && !mixDone();
     app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${okFirst===N?'happy':'wave'}"></span></div>
       <h2 class="center">${okFirst} / ${N} ${T('elsőre jó')}</h2>
       ${more && rl ? `<p class="center mut">${T('Még {n} szó esedékes ma.', {n:more})}</p>` : !more ? `<p class="center mut">${T('A mai ismétlés kész.')}</p>` : ''}
