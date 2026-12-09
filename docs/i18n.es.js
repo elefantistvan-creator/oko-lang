@@ -534,4 +534,6 @@ I18N.es = {
 "A többi része ebben a sorrendben szokott jönni: hol/hova – mikor.":"El resto suele ir en este orden: dónde/adónde – cuándo.",
 "Tagadás: az ige elé don't / doesn't / didn't, vagy am/is/are/can után not.":"Negación: don't / doesn't / didn't delante del verbo, o not después de am/is/are/can.",
 "„{f}” – ez a {l} alakja: {w}.":"«{f}»: es una forma de {l}: {w}.",
+"Koppints egy szóra: megjelenik a jelentése, és bekerül a szavaid közé. Ha véletlen volt, koppints rá újra. Új szöveg akkor nyílik, ha minden szavad 5-ször eltaláltad.":"Toca una palabra: aparece su significado y se añade a tus palabras. Si fue sin querer, tócala otra vez. Se abre un texto nuevo cuando aciertes cada palabra 5 veces.",
+"kivéve a szavaid közül":"quitada de tus palabras",
 };

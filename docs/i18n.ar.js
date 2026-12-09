@@ -534,4 +534,6 @@ I18N.ar = {
 "A többi része ebben a sorrendben szokott jönni: hol/hova – mikor.":"باقي الجملة يأتي عادة بهذا الترتيب: أين/إلى أين – متى.",
 "Tagadás: az ige elé don't / doesn't / didn't, vagy am/is/are/can után not.":"النفي: don't / doesn't / didn't قبل الفعل، أو not بعد am/is/are/can.",
 "„{f}” – ez a {l} alakja: {w}.":"«{f}» – هذه صيغة من {l}: {w}.",
+"Koppints egy szóra: megjelenik a jelentése, és bekerül a szavaid közé. Ha véletlen volt, koppints rá újra. Új szöveg akkor nyílik, ha minden szavad 5-ször eltaláltad.":"المس كلمة: يظهر معناها وتُضاف إلى كلماتك. إذا كان ذلك خطأً، المسها مرة أخرى. يُفتح نص جديد عندما تصيب كل كلماتك 5 مرات.",
+"kivéve a szavaid közül":"أُزيلت من كلماتك",
 };

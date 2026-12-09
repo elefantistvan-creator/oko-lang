@@ -1320,7 +1320,7 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 
 function homeR(){
   R(); save();
-  app.innerHTML = `<p class="mut">${T('Tartsd az ujjad 2 másodpercig egy szón: megjelenik a jelentése, és bekerül a szavaid közé. Új szöveg akkor nyílik, ha minden szavad 5-ször eltaláltad.')}</p>` +
+  app.innerHTML = `<p class="mut">${T('Koppints egy szóra: megjelenik a jelentése, és bekerül a szavaid közé. Ha véletlen volt, koppints rá újra. Új szöveg akkor nyílik, ha minden szavad 5-ször eltaláltad.')}</p>` +
   TEXTS.map(t=>{
     const r = R()[t.id], rem = remaining(t).length, open = textOpen(t);
     let chip = !open ? '🔒 '+T('zárva') : textDone(t) ? '✓ '+T('kész') : rem ? T('{n} szó hátra', {n:rem}) : r.read ? '✓ '+T('kész') : T('Olvasás');
@@ -1351,16 +1351,22 @@ function readText(t){
   };
   rWords.onclick = ()=>{ if(remaining(t).length) drill(t); else box(T('Nincs gyakorolandó szó ebben a szövegben.')); };
   rDone.onclick = ()=>{ r.read = true; save(); remaining(t).length ? drill(t) : homeR(); };
-  let timer = null, startXY = null, el = null;
-  const cancel = ()=>{ clearTimeout(timer); timer=null; if(el) el.classList.remove('press'); el=null; };
+  // koppintás: jelentés + a szó a Szavaim közé kerül; ugyanarra újra koppintva visszavonja (ha véletlen volt)
   app.querySelectorAll('.w').forEach(w=>{
     w.addEventListener('contextmenu', e=>e.preventDefault());
-    w.addEventListener('pointerdown', e=>{
-      cancel(); el = w; startXY = [e.clientX, e.clientY]; w.classList.add('press');
-      timer = setTimeout(()=>{ const k = w.dataset.k; w.classList.remove('press'); el=null; reveal(t, k, w); }, 2000);
-    });
-    w.addEventListener('pointermove', e=>{ if(el && startXY && Math.hypot(e.clientX-startXY[0], e.clientY-startXY[1])>12) cancel(); });
-    ['pointerup','pointerleave','pointercancel'].forEach(ev=>w.addEventListener(ev, cancel));
+    w.onclick = ()=>{
+      const k = w.dataset.k, r = R()[t.id];
+      if(r.words[k] && !r.words[k].n){
+        delete r.words[k]; save();
+        app.querySelectorAll(`.w[data-k="${k}"]`).forEach(x=>x.classList.remove('got'));
+        rWords.textContent = `${T('Szavaim')} (${Object.keys(r.words).length})`;
+        const old = document.querySelector('.sheet'); if(old) old.remove();
+        const sh = document.createElement('div'); sh.className = 'sheet'; sh.innerHTML = `<b>${esc(w.textContent)}</b> – ${T('kivéve a szavaid közül')}`;
+        document.body.appendChild(sh); setTimeout(()=>sh.remove(), 2000);
+        return;
+      }
+      reveal(t, k, w);
+    };
   });
 }
 
@@ -1403,7 +1409,7 @@ function reveal(t, k, w){
 }
 
 // magyar válasz: ékezet és kis elírás nem számít
-const normHu = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');
+const normHu = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\p{L}]/gu,'');   // minden betű számít (cirill, arab is), az ékezet nem
 function lev(a,b){ const m=[...Array(b.length+1).keys()]; for(let i=1;i<=a.length;i++){ let p=m[0]; m[0]=i; for(let j=1;j<=b.length;j++){ const t=m[j]; m[j]=Math.min(m[j]+1, m[j-1]+1, p+(a[i-1]===b[j-1]?0:1)); p=t; } } return m[b.length]; }
 function huOk(input, meanings){
   const x = normHu(input); if(!x) return false;

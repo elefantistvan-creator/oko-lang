@@ -420,4 +420,6 @@ I18N.ro = {
 "A többi része ebben a sorrendben szokott jönni: hol/hova – mikor.":"Restul vine de obicei în această ordine: unde/încotro – când.",
 "Tagadás: az ige elé don't / doesn't / didn't, vagy am/is/are/can után not.":"Negația: don't / doesn't / didn't înaintea verbului, sau not după am/is/are/can.",
 "„{f}” – ez a {l} alakja: {w}.":"„{f}” – aceasta e o formă a lui {l}: {w}.",
+"Koppints egy szóra: megjelenik a jelentése, és bekerül a szavaid közé. Ha véletlen volt, koppints rá újra. Új szöveg akkor nyílik, ha minden szavad 5-ször eltaláltad.":"Atinge un cuvânt: apare sensul lui și intră în cuvintele tale. Dacă a fost din greșeală, atinge-l din nou. Un text nou se deschide când ai nimerit fiecare cuvânt de 5 ori.",
+"kivéve a szavaid közül":"scos din cuvintele tale",
 };

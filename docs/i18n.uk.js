@@ -534,4 +534,6 @@ I18N.uk = {
 "A többi része ebben a sorrendben szokott jönni: hol/hova – mikor.":"Решта зазвичай іде в такому порядку: де/куди – коли.",
 "Tagadás: az ige elé don't / doesn't / didn't, vagy am/is/are/can után not.":"Заперечення: don't / doesn't / didn't перед дієсловом, або not після am/is/are/can.",
 "„{f}” – ez a {l} alakja: {w}.":"«{f}» – це форма слова {l}: {w}.",
+"Koppints egy szóra: megjelenik a jelentése, és bekerül a szavaid közé. Ha véletlen volt, koppints rá újra. Új szöveg akkor nyílik, ha minden szavad 5-ször eltaláltad.":"Торкнися слова: з'явиться його значення, і воно додасться до твоїх слів. Якщо випадково — торкнися ще раз. Новий текст відкриється, коли кожне слово буде правильним 5 разів.",
+"kivéve a szavaid közül":"прибрано з твоїх слів",
 };

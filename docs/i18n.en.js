@@ -534,4 +534,6 @@ I18N.en = {
 "A többi része ebben a sorrendben szokott jönni: hol/hova – mikor.":"The rest usually comes in this order: where/where to – when.",
 "Tagadás: az ige elé don't / doesn't / didn't, vagy am/is/are/can után not.":"Negation: don't / doesn't / didn't before the verb, or not after am/is/are/can.",
 "„{f}” – ez a {l} alakja: {w}.":"“{f}” – this is a form of {l}: {w}.",
+"Koppints egy szóra: megjelenik a jelentése, és bekerül a szavaid közé. Ha véletlen volt, koppints rá újra. Új szöveg akkor nyílik, ha minden szavad 5-ször eltaláltad.":"Tap a word: its meaning appears and it goes into your words. If it was by mistake, tap it again. A new text opens when you have got each of your words right 5 times.",
+"kivéve a szavaid közül":"removed from your words",
 };
