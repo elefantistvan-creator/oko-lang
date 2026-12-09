@@ -393,4 +393,13 @@ I18N.ro = {
 "Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"Salvat în meniul Oko – îl voi țese în propozițiile tale zilnice.",
 "Ha elakadsz, koppints rám, és kérdezz!":"Dacă te blochezi, atinge-mă și întreabă!",
 "Különleges betűk, ha a billentyűzeteden nincsenek meg:":"Litere speciale, dacă tastatura ta nu le are:",
+"Kit? Mit?":"Pe cine? Ce?",
+"Mikor?":"Când?",
+"Miért?":"De ce?",
+"Hogyan?":"Cum?",
+"Hol? / Hova?":"Unde? / Încotro?",
+"tagadás":"negație",
+"kötőszó":"conjuncție",
+"a végén":"la final",
+"mellékmondat: az ige a végére kerül":"propoziție secundară: verbul merge la final",
 };

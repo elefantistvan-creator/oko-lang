@@ -507,4 +507,13 @@ I18N.ar = {
 "Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"حُفظ في قائمة أوكو – سأنسجه في جملك اليومية.",
 "Ha elakadsz, koppints rám, és kérdezz!":"إذا تعثّرت، المسني واسأل!",
 "Különleges betűk, ha a billentyűzeteden nincsenek meg:":"حروف خاصة، إن لم تكن في لوحة المفاتيح:",
+"Kit? Mit?":"من؟ ماذا؟",
+"Mikor?":"متى؟",
+"Miért?":"لماذا؟",
+"Hogyan?":"كيف؟",
+"Hol? / Hova?":"أين؟ / إلى أين؟",
+"tagadás":"نفي",
+"kötőszó":"أداة ربط",
+"a végén":"في النهاية",
+"mellékmondat: az ige a végére kerül":"جملة فرعية: الفعل يذهب إلى النهاية",
 };

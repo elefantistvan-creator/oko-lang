@@ -507,4 +507,13 @@ I18N.uk = {
 "Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"Збережено в меню Око – вплету це в твої щоденні речення.",
 "Ha elakadsz, koppints rám, és kérdezz!":"Якщо застряг, торкнися мене і запитай!",
 "Különleges betűk, ha a billentyűzeteden nincsenek meg:":"Особливі літери, якщо їх немає на клавіатурі:",
+"Kit? Mit?":"Кого? Що?",
+"Mikor?":"Коли?",
+"Miért?":"Чому?",
+"Hogyan?":"Як?",
+"Hol? / Hova?":"Де? / Куди?",
+"tagadás":"заперечення",
+"kötőszó":"сполучник",
+"a végén":"у кінці",
+"mellékmondat: az ige a végére kerül":"підрядне речення: дієслово йде в кінець",
 };

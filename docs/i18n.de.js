@@ -507,4 +507,13 @@ I18N.de = {
 "Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"Im Oko-Menü gespeichert – ich webe es in deine täglichen Sätze ein.",
 "Ha elakadsz, koppints rám, és kérdezz!":"Wenn du hängst, tipp auf mich und frag!",
 "Különleges betűk, ha a billentyűzeteden nincsenek meg:":"Sonderzeichen, falls deine Tastatur sie nicht hat:",
+"Kit? Mit?":"Wen? Was?",
+"Mikor?":"Wann?",
+"Miért?":"Warum?",
+"Hogyan?":"Wie?",
+"Hol? / Hova?":"Wo? / Wohin?",
+"tagadás":"Verneinung",
+"kötőszó":"Bindewort",
+"a végén":"am Ende",
+"mellékmondat: az ige a végére kerül":"Nebensatz: das Verb geht ans Ende",
 };
