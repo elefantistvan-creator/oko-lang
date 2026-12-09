@@ -502,4 +502,8 @@ I18N.es = {
 "Mikor tegezek és mikor magázok?":"¿Cuándo tuteo y cuándo trato de usted?",
 "Mi a leggyakoribb hibám?":"¿Cuál es mi error más frecuente?",
 "Korlátlan tanulás (teszt)":"Aprendizaje ilimitado (prueba)",
+"Prémiumban gyakorlás közben is kérdezhetsz tőlem: koppints rám.":"En premium también puedes preguntarme mientras practicas: tócame.",
+"Mit jelent itt ez a szó?":"¿Qué significa aquí esta palabra?",
+"Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"Guardado en el menú Oko: lo mezclaré en tus frases diarias.",
+"Ha elakadsz, koppints rám, és kérdezz!":"Si te atascas, tócame y pregunta.",
 };

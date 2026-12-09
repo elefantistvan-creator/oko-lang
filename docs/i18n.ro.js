@@ -388,4 +388,8 @@ I18N.ro = {
 "Mikor tegezek és mikor magázok?":"Când folosesc tu și când dumneavoastră?",
 "Mi a leggyakoribb hibám?":"Care e greșeala mea cea mai frecventă?",
 "Korlátlan tanulás (teszt)":"Învățare nelimitată (test)",
+"Prémiumban gyakorlás közben is kérdezhetsz tőlem: koppints rám.":"În premium mă poți întreba și în timpul exercițiilor: atinge-mă.",
+"Mit jelent itt ez a szó?":"Ce înseamnă aici acest cuvânt?",
+"Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"Salvat în meniul Oko – îl voi țese în propozițiile tale zilnice.",
+"Ha elakadsz, koppints rám, és kérdezz!":"Dacă te blochezi, atinge-mă și întreabă!",
 };

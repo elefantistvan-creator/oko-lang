@@ -502,4 +502,8 @@ I18N.en = {
 "Mikor tegezek és mikor magázok?":"When do I use the informal and when the polite form?",
 "Mi a leggyakoribb hibám?":"What is my most common mistake?",
 "Korlátlan tanulás (teszt)":"Unlimited learning (test)",
+"Prémiumban gyakorlás közben is kérdezhetsz tőlem: koppints rám.":"In premium you can ask me during practice too: just tap me.",
+"Mit jelent itt ez a szó?":"What does this word mean here?",
+"Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"Saved in the Oko menu – I'll weave it into your daily sentences.",
+"Ha elakadsz, koppints rám, és kérdezz!":"If you get stuck, tap me and ask!",
 };

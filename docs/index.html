@@ -63,6 +63,7 @@ main{padding:14px 16px 40px;max-width:640px;margin:0 auto}
 .onb{max-width:420px;margin:0 auto;padding-top:10px}.onblogo{display:block;width:230px;max-width:70%;margin:6px auto 4px}.onb .inp{width:100%;font-size:20px;text-align:center}
 .tg{direction:var(--tdir,ltr)}.czde,.czpool{direction:var(--tdir,ltr)}
 .adov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center}.adbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 34px;text-align:center;position:relative;min-width:220px}.adsec{font-size:44px;font-weight:700;margin:10px 0}.adbox #adX{position:absolute;top:6px;right:6px;padding:2px 9px}
+.osh{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.oshb{background:var(--bg);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:12px 16px 18px;width:100%;max-width:560px;max-height:85vh;overflow:auto}.oshh{display:flex;align-items:center;gap:10px}.oshh b{flex:1}.okotap{cursor:pointer}
 .osug{display:flex;flex-direction:column;gap:6px}.osug button{text-align:left;font-size:14px}.oans{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.5}.oqa{margin:6px 0}.oqa summary{cursor:pointer}.oqa p{color:var(--mut);margin:6px 0 0}.mprem{margin:6px 0 2px}textarea.inp{width:100%;box-sizing:border-box;font:inherit;resize:vertical}
 .lpick{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0}.lpick button{padding:7px 11px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:14px}.lpick button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .pair{display:flex;justify-content:center;align-items:center;gap:14px;font-size:24px;margin:14px 0 18px}.pair span{color:var(--mut)}
@@ -580,6 +581,8 @@ function ask(o){
   const t0 = performance.now();
   const mq = $('qm')._m = Mascot($('qm'), { size:o.clean ? 46 : 62, style:'line' });
   if(o.clean && !o.calm && typeof okoHint === 'function') okoHint(de);   // cinkos súgás visszatérő hibánál
+  if(o.clean && !o.calm){ const q = $('qm'); q.classList.add('okotap'); q.onclick = ()=>okoSheet({ de, hu });   // koppintás Okóra: kérdezés (prémium)
+    if(S.premium && typeof okoSay === 'function') setTimeout(()=>okoSay('f_tapme', T('Ha elakadsz, koppints rám, és kérdezz!'), 'first', { sel:'#qm' }), 900); }
   const draw = ()=>{
     $('ans').innerHTML = picked.map((t,i)=>`<span class="tile" data-i="${i}">${t.t}</span>`).join('');
     $('pool').innerHTML = tiles.map(t=>`<span class="tile ${picked.includes(t)?'used':''}${helpAlways && l.forms.includes(lc(strip(t.t))) ? ' vb' : ''}" data-id="${t.id}">${t.t}</span>`).join('');
@@ -625,9 +628,8 @@ function ask(o){
     $('fb').className = 'fb ' + (ok && g.warns ? 'warn' : fc);
     $('fb').innerHTML = `<b>${head}${ok && g.warns ? ' – ' + T('névelő / im-ins figyelmeztetés'):''}</b>${sub?`<span class="cl">${sub}</span>`:''}<span class="c">${colorDe(de)}</span>`;
     say(de);
-    $('btns').innerHTML = `<button id="snd">🔊</button><button id="flg" title="${T('Furcsa mondat')}">🚩 ${T('Furcsa')}</button>${o.clean && S.premium && !o.calm ? `<button id="why" title="${T('Kérdezd Okot')}">❓</button>` : ''}<button class="pri" id="nx">${T('Tovább')}</button>`;
+    $('btns').innerHTML = `<button id="snd">🔊</button><button id="flg" title="${T('Furcsa mondat')}">🚩 ${T('Furcsa')}</button><button class="pri" id="nx">${T('Tovább')}</button>`;
     $('snd').onclick = ()=>say(de);
-    if($('why')) $('why').onclick = ()=>{ S.tab = 'o'; save(); homeO(T('Miért így van ez a mondat: {s}', {s:de})); };   // prémium Oko: a mondatról kérdez
     $('flg').onclick = ()=>{ AD.flag(k, `${hu} → ${de}`); save(); $('flg').textContent='🚩 '+T('Jelezve'); $('flg').disabled=true; };
     $('nx').onclick = ()=>o.onDone(res);
     // Gyakorló: ismeretlen szó megjelölése – az lesz a következő tanulandó; a többi szó ismertnek számít (2 mondat után, vagy „Mindet ismerem”)

@@ -502,4 +502,8 @@ I18N.uk = {
 "Mikor tegezek és mikor magázok?":"Коли на «ти», а коли на «Ви»?",
 "Mi a leggyakoribb hibám?":"Яка моя найчастіша помилка?",
 "Korlátlan tanulás (teszt)":"Необмежене навчання (тест)",
+"Prémiumban gyakorlás közben is kérdezhetsz tőlem: koppints rám.":"У преміумі можна питати мене і під час вправ: просто торкнися мене.",
+"Mit jelent itt ez a szó?":"Що тут означає це слово?",
+"Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"Збережено в меню Око – вплету це в твої щоденні речення.",
+"Ha elakadsz, koppints rám, és kérdezz!":"Якщо застряг, торкнися мене і запитай!",
 };

@@ -502,4 +502,8 @@ I18N.it = {
 "Mikor tegezek és mikor magázok?":"Quando do del tu e quando del Lei?",
 "Mi a leggyakoribb hibám?":"Qual è il mio errore più frequente?",
 "Korlátlan tanulás (teszt)":"Apprendimento illimitato (test)",
+"Prémiumban gyakorlás közben is kérdezhetsz tőlem: koppints rám.":"Nel premium puoi chiedermi anche durante l'esercizio: toccami.",
+"Mit jelent itt ez a szó?":"Cosa significa qui questa parola?",
+"Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"Salvato nel menu Oko – lo intreccerò nelle tue frasi quotidiane.",
+"Ha elakadsz, koppints rám, és kérdezz!":"Se ti blocchi, toccami e chiedi!",
 };

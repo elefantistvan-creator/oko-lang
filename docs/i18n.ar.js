@@ -502,4 +502,8 @@ I18N.ar = {
 "Mikor tegezek és mikor magázok?":"متى أخاطب بصيغة غير رسمية ومتى بصيغة مهذّبة؟",
 "Mi a leggyakoribb hibám?":"ما أكثر خطأ أرتكبه؟",
 "Korlátlan tanulás (teszt)":"تعلّم بلا حدود (تجربة)",
+"Prémiumban gyakorlás közben is kérdezhetsz tőlem: koppints rám.":"في النسخة المميزة يمكنك سؤالي أثناء التمرين أيضًا: المسني فقط.",
+"Mit jelent itt ez a szó?":"ماذا تعني هذه الكلمة هنا؟",
+"Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"حُفظ في قائمة أوكو – سأنسجه في جملك اليومية.",
+"Ha elakadsz, koppints rám, és kérdezz!":"إذا تعثّرت، المسني واسأل!",
 };

@@ -502,4 +502,8 @@ I18N.de = {
 "Mikor tegezek és mikor magázok?":"Wann duze ich und wann sieze ich?",
 "Mi a leggyakoribb hibám?":"Was ist mein häufigster Fehler?",
 "Korlátlan tanulás (teszt)":"Unbegrenztes Lernen (Test)",
+"Prémiumban gyakorlás közben is kérdezhetsz tőlem: koppints rám.":"Im Premium kannst du mich auch beim Üben fragen: tipp einfach auf mich.",
+"Mit jelent itt ez a szó?":"Was bedeutet dieses Wort hier?",
+"Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"Im Oko-Menü gespeichert – ich webe es in deine täglichen Sätze ein.",
+"Ha elakadsz, koppints rám, és kérdezz!":"Wenn du hängst, tipp auf mich und frag!",
 };

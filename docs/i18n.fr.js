@@ -502,4 +502,8 @@ I18N.fr = {
 "Mikor tegezek és mikor magázok?":"Quand tutoyer et quand vouvoyer ?",
 "Mi a leggyakoribb hibám?":"Quelle est mon erreur la plus fréquente ?",
 "Korlátlan tanulás (teszt)":"Apprentissage illimité (test)",
+"Prémiumban gyakorlás közben is kérdezhetsz tőlem: koppints rám.":"En premium, tu peux aussi me poser des questions pendant l'entraînement : touche-moi.",
+"Mit jelent itt ez a szó?":"Que veut dire ce mot ici ?",
+"Elmentve az Oko menüben – a napi mondataidba is beleszövöm.":"Enregistré dans le menu Oko – je l'intégrerai à tes phrases du jour.",
+"Ha elakadsz, koppints rám, és kérdezz!":"Si tu bloques, touche-moi et demande !",
 };
