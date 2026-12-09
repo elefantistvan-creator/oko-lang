@@ -45,14 +45,33 @@ const LV10_EN = [
   'formal situations: doctor, office, contracts; passive voice',
   'fluent: idioms, Konjunktiv II, nuance'
 ];
+// a többi tanult nyelv szintjei (a német fent); ami nincs itt, az általános leírást kapja
+const LV10_T = {
+  en:[ 'fixed chunks only: greetings, introducing oneself (I am, my name is, I live in)',
+    'a few set sentences and yes/no answers; present simple with I and you, am/is/are',
+    'present simple with I, you, we, they; the most common verbs; a/an/the',
+    'he/she/it with -s; questions and negatives with do/does; wh-questions',
+    'present continuous (am/is/are + -ing); can, must, have to, should',
+    'past simple (regular -ed and the common irregular verbs); will and going to',
+    'present perfect (have/has + past participle); comparatives; prepositions of time and place',
+    'subordinate clauses with because, when, if, that; first conditional',
+    'longer sentences: phone calls, complaints, everyday conversation; phrasal verbs',
+    'formal situations: doctor, office, contracts; passive voice; second conditional',
+    'fluent: idioms, phrasal verbs, nuance, reported speech' ]
+};
+const LV10_GEN = ['fixed chunks only: greetings, introducing oneself','a few set sentences and yes/no answers; present tense, first and second person',
+  'simple present tense, the most common verbs','questions with question words; third person and plural','modal verbs (can, must, want) with an infinitive',
+  'the most common past tense','word order variations, object pronouns, common prepositions','subordinate clauses (because, that)',
+  'longer sentences: phone calls, complaints, everyday conversation','formal situations: doctor, office, contracts; passive voice','fluent: idioms, conditional, nuance'];
+const LV10 = () => TGT === 'de' ? LV10_EN : (LV10_T[TGT] || LV10_GEN);   // a szintek nyelvtana a tanult nyelv szerint
 // a generálási utasítás szintrésze: az új nyelvtan alszintenként egyre több mondatba csöpög be, a mondat hossza apránként nő
 function lvPrompt(sub, n){
   const L = Math.min(10, Math.floor(sub/10)), s = sub % 10;
   const k = Math.max(1, Math.min(n, Math.round(n * (s + 1) / 10)));
   const maxW = Math.round(4 + sub * 0.1), minW = Math.max(3, maxW - 3);
   const gram = L === 0
-    ? `Grammar of this level: ${LV10_EN[0]}. All ${n} sentences stay inside it.`
-    : `New grammar of this level: ${LV10_EN[L]}. Use it in about ${k} of the ${n} sentences; the other sentences use only grammar the learner already knows: ${LV10_EN.slice(0, L).join('; ')}.`;
+    ? `Grammar of this level: ${LV10()[0]}. All ${n} sentences stay inside it.`
+    : `New grammar of this level: ${LV10()[L]}. Use it in about ${k} of the ${n} sentences; the other sentences use only grammar the learner already knows: ${LV10().slice(0, L).join('; ')}.`;
   return `The learner is at level ${L}.${s} of 10 (second number = progress inside the level). ${gram} Every sentence ${minW}–${maxW} words.`;
 }
 // csúszó ablak: az utolsó 30 mondat hibaaránya léptet; az ismétlés (másnap+) hibája kétszeres súlyú
