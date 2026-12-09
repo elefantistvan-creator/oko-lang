@@ -922,7 +922,7 @@ function homeP(){
   const swK = AD.pendingSW();
   const swList = swK.map(k=>{
     if(k[0]==='s'){ const [a,b] = k.slice(1).split('-').map(Number); const l = LESSONS.find(x=>x.id===a); return l ? `${l.s[b][0]}<br><b style="color:var(--acc)">${l.s[b][1]}</b>` : k; }
-    const [tid, w] = k.slice(1).split(/-(.+)/); const t = TEXTS.find(x=>x.id==tid); return t && t.dict[w] ? `<b style="color:var(--acc)">${w}</b> = ${t.dict[w][0][0]}` : k;
+    const [tid, w] = k.slice(1).split(/-(.+)/); const t = rdFind(tid); return t && t.dict[w] ? `<b style="color:var(--acc)">${w}</b> = ${t.dict[w][0][0]}` : k;
   });
   const weak = AD.weakTags().slice(0,8);
   const tNow = AD.tempo('sent', week, Date.now()), tOld = AD.tempo('sent', 0, week);
@@ -1307,28 +1307,81 @@ if(RD_CUR){
 }
 function rdHas(){ return TGT === 'de' || !!RD_CUR; }
 async function rdPrep(t){
-  if(!RD_CUR || LANG === 'hu' || LANG === 'ro' || t.txd) return;
+  if(t.mine || !RD_CUR || LANG === 'hu' || LANG === 'ro' || t.txd) return;   // a napi szöveg eleve az anyanyelven kapja a jelentéseket
   const firsts = Object.values(t.dict).map(v => v[0][0]);
   if(await txBatch(firsts)){ Object.keys(t.dict).forEach(k => { const v = t.dict[k]; t.dict[k] = [[txs(v[0][0])], v[1]]; }); t.txd = true; }
 }
-function R(){ if(!S.reader) S.reader = {}; TEXTS.forEach(t=>{ if(!S.reader[t.id]) S.reader[t.id] = { read:false, words:{} }; }); return S.reader; }
-function textOpen(t){ const i = TEXTS.indexOf(t); return i===0 || textDone(TEXTS[i-1]); }
+// a napi szövegek (AI írja a tanult szavakból) – S.rdT, legújabb elöl; a régi alap szövegek (TEXTS) a Régi szövegek között
+const rdMine = () => S.rdT || (S.rdT = []);
+const allTexts = () => rdMine().concat(TEXTS);
+const rdFind = id => allTexts().find(x => String(x.id) === String(id));
+function R(){ if(!S.reader) S.reader = {}; allTexts().forEach(t=>{ if(!S.reader[t.id]) S.reader[t.id] = { read:false, words:{} }; }); return S.reader; }
+function textOpen(t){ if(t.mine) return true; const i = TEXTS.indexOf(t); return i===0 || textDone(TEXTS[i-1]); }
 function remaining(t){ return Object.values(R()[t.id].words).filter(w=>w.n<5); }
 function textDone(t){ return R()[t.id].read && remaining(t).length===0; }
-const keyOf = w => w.toLowerCase().replace(/[^a-zäöüß]/g,'');
+const keyOf = w => w.toLowerCase().replace(/[^\p{L}]/gu,'');   // minden betű (cirill, arab is), írásjel nélkül
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));   // idézőjel is: attribútumba is kerül (név, szavak)
 
+// Olvasó: napi szöveg a tanult szavakból (ingyen naponta 1; prémiumban téma, több szöveg, folytatásos történet), alatta a régiek
+const RD_DAY_FREE = 1, RD_DAY_PREM = 5;
+const rdToday = () => rdMine().filter(t => t.day === today());
 function homeR(){
   R(); save();
-  app.innerHTML = `<p class="mut">${T('Koppints egy szóra: megjelenik a jelentése, és bekerül a szavaid közé. Ha véletlen volt, koppints rá újra. Új szöveg akkor nyílik, ha minden szavad 5-ször eltaláltad.')}</p>` +
-  TEXTS.map(t=>{
-    const r = R()[t.id], rem = remaining(t).length, open = textOpen(t);
-    let chip = !open ? '🔒 '+T('zárva') : textDone(t) ? '✓ '+T('kész') : rem ? T('{n} szó hátra', {n:rem}) : r.read ? '✓ '+T('kész') : T('Olvasás');
-    let cls = !open ? '' : textDone(t) ? 'done' : 'go';
-    return `<div class="lesson ${open?'':'locked'}" data-id="${t.id}"><div class="ic">${t.scene.split(' ')[0]}</div>
-      <div class="nm"><b>${t.id}. ${t.title}</b><span>${T('{n} gyűjtött szó', {n:Object.keys(r.words).length})}</span></div><span class="chip ${cls}">${chip}</span></div>`;
-  }).join('');
-  app.querySelectorAll('.lesson').forEach(el=>el.onclick=()=>{ const t = TEXTS.find(x=>x.id==+el.dataset.id); if(textOpen(t)) rdPrep(t).then(()=>readText(t)); });
+  const tod = rdToday(), cap = S.premium ? RD_DAY_PREM : RD_DAY_FREE, canNew = tod.length < cap && !!claudeSample;
+  const card = t => { const r = R()[t.id], rem = remaining(t).length, open = textOpen(t);
+    const chip = !open ? '🔒 '+T('zárva') : textDone(t) ? '✓ '+T('kész') : rem ? T('{n} szó hátra', {n:rem}) : r.read ? '✓ '+T('kész') : T('Olvasás');
+    return `<div class="lesson ${open?'':'locked'}" data-id="${t.id}"><div class="ic">${(t.scene||'📖').split(' ')[0]}</div>
+      <div class="nm"><b>${esc(t.title)}</b><span>${t.day ? esc(t.day) + ' · ' : ''}${T('{n} gyűjtött szó', {n:Object.keys(r.words).length})}</span></div><span class="chip ${!open?'':textDone(t)?'done':'go'}">${chip}</span></div>`; };
+  const old = rdMine().filter(t => t.day !== today());
+  const ser = rdMine().find(t => t.ser);
+  app.innerHTML = `<p class="mut">${T('Koppints egy szóra: megjelenik a jelentése, és bekerül a szavaid közé. Ha véletlen volt, koppints rá újra.')}</p>
+    <h3>📖 ${T('Mai szöveg')}</h3>
+    ${tod.map(card).join('') || `<div class="lesson" id="rNew"><div class="ic">✨</div><div class="nm"><b>${T('Mai szöveg')}</b><span>${T('Oko megírja a te szavaidból, néhány újjal')}</span></div><span class="chip go">${T('Indít')}</span></div>`}
+    ${S.premium ? `<div class="sec"><h3>⭐ ${T('Még egy szöveg')}</h3>
+      <input id="rTopic" class="inp" maxlength="60" placeholder="${T('Téma (nem kötelező), pl. munka, orvos, bevásárlás')}">
+      <div class="row"><button class="pri" id="rMore"${canNew ? '' : ' disabled'}>✨ ${T('Új szöveg')}</button>${ser ? `<button id="rCont"${canNew ? '' : ' disabled'}>📚 ${T('Folytatás')}</button>` : ''}</div>
+      <p class="center mut" style="font-size:12px">${T('Ma még {n} szöveg', {n:Math.max(0, cap - tod.length)})}</p></div>`
+      : tod.length ? `<p class="center mut" style="font-size:13px">${T('Holnap jön a következő szöveg.')} ⭐ ${T('Prémiumban témát is választhatsz, és folytatásos történet is van.')}</p>` : ''}
+    <details class="sec"${old.length ? '' : ''}><summary><b>📁 ${T('Régi szövegek')}</b> (${old.length + TEXTS.length})</summary>${old.map(card).join('')}${TEXTS.map(card).join('')}</details>`;
+  app.querySelectorAll('.lesson[data-id]').forEach(el=>el.onclick=()=>{ const t = rdFind(el.dataset.id); if(t && textOpen(t)) rdPrep(t).then(()=>readText(t)); });
+  if($('rNew')) $('rNew').onclick = ()=>rdMake({});
+  if($('rMore')) $('rMore').onclick = ()=>rdMake({ topic:$('rTopic').value.trim(), ser:true });
+  if($('rCont')) $('rCont').onclick = ()=>rdMake({ cont:ser });
+}
+async function rdMake(o){
+  const sample = await claudeSample;
+  if(!sample){ box(T('Ehhez Claude kell: nyisd meg az oldalt a Claude appban vagy a claude.ai-on.')); return; }
+  app.innerHTML = `<div class="masc"><span class="mslot" data-size="56" data-mood="think"></span><span>${T('Oko írja a mai szöveget…')}</span></div>`;
+  const g = G(), known = Object.entries(g.words).filter(([,v]) => v.done).map(([w]) => w);
+  const kz = Object.keys((S.k && S.k.w) || {});
+  const fresh = g.queue.slice(0, 4);
+  const lv = S.profile && S.profile.level != null ? S.profile.level : 3;
+  const prev = o.cont ? `This is the next chapter of a story. Same characters and setting; the previous chapter was: <prev>${o.cont.body.slice(0, 900)}</prev>` : '';
+  const prompt = `Write a short, natural, coherent ${TGT_NAME} reading text for an adult learner (native language ${LANG_NAME}, level ${lv} of 10, 0 = beginner). ${lvPrompt(g.sub || lv * 10, 8)}
+8–10 sentences, 2–3 short paragraphs, everyday life, a small story with 1–3 named people (no kitchen or restaurant work). ${o.topic ? 'Topic: ' + o.topic + '.' : ''} ${prev}
+Use mainly the words the learner knows (any grammatical form): <known>${known.concat(kz).slice(-150).join(', ')}</known>, plus basic function words. Also use these 3–4 new words naturally: <new>${fresh.join(', ')}</new>. ${TGT_CFG.variety}.
+Then give a dictionary for EVERY word of the text: key = the word exactly as in the text, lowercase, without punctuation; value = [[1–3 short ${LANG_NAME} meanings in this context], dictionary form in ${TGT_NAME} or ""].
+Reply ONLY with compact JSON: {"title":"short ${TGT_NAME} title","scene":"2–4 emojis","body":"the text, paragraphs separated by \\n\\n","new":["the new words used, dictionary form"],"dict":{"word":[["meaning"],"dictionary form"]}}`;
+  try{
+    const r = await sample(prompt, { modelTier:'default', maxTokens:3500 });
+    const j = pickJson(r && r.text); if(!j || !j.body || !j.dict) throw { code:'parse' };
+    const dict = {}; Object.entries(j.dict).forEach(([k,v]) => { const kk = keyOf(k); if(kk && Array.isArray(v)) dict[kk] = [Array.isArray(v[0]) ? v[0].map(String) : [String(v[0])], String(v[1] || '')]; });
+    const t = { id:'d' + Date.now().toString(36), mine:true, day:today(), title:String(j.title || T('Mai szöveg')).slice(0, 60), scene:String(j.scene || '📖'), body:String(j.body).replace(/\\n/g, '\n'), dict,
+      fresh:(j.new || []).map(String).slice(0, 5), topic:o.topic || '', ser:!!(o.ser || o.cont) };
+    if(o.cont) delete o.cont.ser;            // a folytatás viszi tovább a történet fonalát
+    rdMine().unshift(t); S.rdT = rdMine().slice(0, 60); R(); save();
+    readText(t);
+  }catch(e){ app.innerHTML = `<p class="center">${gErr(e)}</p><div class="row"><button class="pri" id="rt">${T('Újra')}</button><button id="hm">${T('Vissza')}</button></div>`; $('rt').onclick = ()=>rdMake(o); $('hm').onclick = homeR; }
+}
+// az olvasóban megjelölt ismeretlen szó a Gyakorlóban jön: szövegenként az első az élre, a többi néhány szóval utána
+function rdToQueue(t, k){
+  if(!t.mine) return;
+  const d = t.dict[k], lemma = (d && d[1]) || k, g = G();
+  const hit = Object.keys(g.words).find(w => wKey(w) === wKey(lemma)); if(hit && g.words[hit].done) return;
+  const inQ = (WORDS.find(w => wKey(w) === wKey(lemma))) || lemma;
+  g.queue = g.queue.filter(w => wKey(w) !== wKey(inQ));
+  t.qn = (t.qn || 0) + 1;
+  g.queue.splice(t.qn === 1 ? 0 : Math.min(g.queue.length, 3 + t.qn), 0, inQ); save();
 }
 
 function readText(t){
@@ -1339,7 +1392,7 @@ function readText(t){
     return `${esc(m[1])}<span class="w ${r.words[k]?'got':''} ${isPart(k)?partCls(k):''}" data-k="${k}">${esc(m[2])}</span>${esc(m[3])}`;
   }).join('')+'</p>').join('');
   const n = Object.keys(r.words).length;
-  app.innerHTML = `<div class="scene">${t.scene}</div><h2 class="center">${t.title}</h2>${LEGEND}
+  app.innerHTML = `<div class="scene">${t.scene}</div><div class="masc" style="justify-content:center"><span class="mslot" data-size="34" data-mood="idle"></span><h2 class="center" style="margin:0">${esc(t.title)}</h2></div>${IS_DE ? LEGEND : ''}
     <p class="center" style="margin:0 0 6px"><button id="rRead">🔊 ${T('Felolvasás')}</button></p><div class="rtext">${paras}</div>
     <div class="stickybar"><button id="rBack">${T('Vissza')}</button><button id="rWords">${T('Szavaim')} (${n})</button><button class="pri" id="rDone">${T('Elolvastam')}</button></div>`;
   rBack.onclick = ()=>{ stopSay(); home(); };
@@ -1394,7 +1447,7 @@ function reveal(t, k, w){
   const d = t.dict[k];
   if(navigator.vibrate) navigator.vibrate(30);
   const r = R()[t.id];
-  if(d && !r.words[k]) r.words[k] = { w:w.textContent, n:0 };
+  if(d && !r.words[k]){ r.words[k] = { w:w.textContent, n:0 }; rdToQueue(t, k); }
   // érzékelő: rákérdezett a szóra = most nem tudta
   if(d) AD.record({ k:`w${t.id}-${k}`, ty:'look', ok:null, su:null, ms:0, n:1, g:AD.tagsWord(k, isPart(k)) });
   save();
@@ -1422,7 +1475,7 @@ function drill(t){
     const rem = remaining(t);
     if(!rem.length){
       save();
-      const i = TEXTS.indexOf(t), nx = TEXTS[i+1];
+      const i = TEXTS.indexOf(t), nx = t.mine ? null : TEXTS[i+1];
       app.innerHTML = `<div class="big">🏆</div><h2 class="center">${T('Minden szó megvan')}</h2><p class="center mut">${R()[t.id].read ? (nx?T('Nyílik a következő szöveg:')+' '+nx.title:T('Ez volt az utolsó szöveg.')) : T('Olvasd végig a szöveget, és nyomd meg az „Elolvastam” gombot.')}</p><p class="center"><button class="pri" id="hm">${T('Szövegek')}</button></p>`;
       $('hm').onclick = homeR; return;
     }
