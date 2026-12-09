@@ -1275,8 +1275,9 @@ function settings(){
   // tesztpult
   app.querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{ const g = G(), lv = +b.dataset.lv; g.sub = lv * 10; g.win = []; if(!S.profile) S.profile = { name:'Teszt', at:Date.now() }; S.profile.level = lv; S.placed = true; delete S.onb; save(); settings(); });
   app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ const g = G(); let n = +b.dataset.w;
-    while(n-- > 0 && g.queue.length){ const w = g.queue.shift(); g.words[w] = { items:[], n:0, m:'(teszt)', done:Date.now() - n*60000, st:0, due:dayN() + 1, test:1 }; }
-    save(); settings(); });
+    const added = [];
+    while(n-- > 0 && g.queue.length){ const w = g.queue.shift(); added.push(w); g.words[w] = { items:[], n:0, m:'(teszt)', done:Date.now() - n*60000, st:0, due:dayN() + 1, test:1 }; }
+    save(); settings(); tpMeanings(added); });
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ try{ localStorage.setItem('oko.tshift', tpShift() + b.dataset.d * 86400000); }catch(e){} save(); location.reload(); });
   $('tp0').onclick = ()=>{ try{ localStorage.removeItem('oko.tshift'); }catch(e){} save(); location.reload(); };
   $('tpOko').onclick = ()=>{ if(S.oko){ S.oko.seen = {}; S.oko.td = {}; } save(); okoShow('Rendben, újra elmondom az első üzeneteimet.', 'happy'); };   // teszthez: nincs napi szó-, ismétlés- és mix-korlát
@@ -1538,6 +1539,16 @@ const PREMIUM_TABS = { t:'🎯 Téma', m:'🗂 Privát', o:'💬 Oko' };
 // melyik menüpontnak van tartalma a tanult nyelven (nyelvtan, olvasó: nyelvenként kézzel írt; Privát: a régi német leckék)
 function tgtHas(k){ return k === 'n' ? nyHas() : k === 'r' ? rdHas() : k === 'm' ? IS_DE : true; }
 const tpShift = () => { try{ return +localStorage.getItem('oko.tshift') || 0; }catch(e){ return 0; } };
+// tesztpult: a hozzáadott szavak jelentése egy AI-hívással (hogy a játékok és a szótár használni tudják); AI nélkül „(teszt)” marad
+async function tpMeanings(words){
+  const sample = await claudeSample; if(!sample || !words.length) return;
+  try{
+    const r = await sample(`Give the most common ${LANG_NAME} meaning (1–3 words) of each ${TGT_NAME} word or expression. Reply ONLY with a compact JSON object word → meaning.\n<words>${JSON.stringify(words)}</words>`, { modelTier:'default', maxTokens:3000 });
+    const j = pickJson(r && r.text); if(!j) return;
+    const g = G(); words.forEach(w => { if(j[w] && g.words[w]) g.words[w].m = String(j[w]); }); save();
+    if(typeof okoShow === 'function') okoShow('Tesztpult: ' + words.length + ' szó jelentése megvan.', 'happy');
+  }catch(e){}
+}
 const tpLearned = () => Object.values((S.g && S.g.words) || {}).filter(v=>v.done && !v.known).length;
 // ismert szó új alakja (er kauft, gekauft, die Äpfel…): alakfajtánként egyszer szól Oko – minden igére és főnévre, amit a tanuló már tanult
 function vfNote(vf){

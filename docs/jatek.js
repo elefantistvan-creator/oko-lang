@@ -4,10 +4,10 @@
 const J_FREE = 5;
 function J(){ if(!S.jt) S.jt = { day:'', n:0, best:{ v:0, t:0 } }; if(S.jt.day !== today()){ S.jt.day = today(); S.jt.n = 0; } return S.jt; }
 const jLeft = () => (S.premium || S.unl) ? Infinity : Math.max(0, J_FREE - J().n);
-// a játék szavai: az utolsó 15 tanult szó (célnyelv + jelentés az anyanyelven); a tesztpult kitalált szavai nem
+// a játék szavai: az utolsó 15 tanult vagy „ismerem” szó (célnyelv + jelentés az anyanyelven); jelentés nélküli szó nem
 function jPool(n = 15){
   const g = G();
-  return Object.entries(g.words).filter(([, v]) => v.done && v.m && v.m !== '(teszt)' && !v.known)
+  return Object.entries(g.words).filter(([, v]) => v.done && v.m && v.m !== '(teszt)')
     .sort((a, b) => b[1].done - a[1].done).slice(0, n)
     .map(([w, v]) => ({ t:w, n:String(v.m).split(/[;,/]/)[0].trim() }));
 }
