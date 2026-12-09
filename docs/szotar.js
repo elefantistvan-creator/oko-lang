@@ -208,8 +208,8 @@ function dNewBook(next){
 }
 
 // ---------- menüoldal (a fülsor helyett) ----------
-// 3×3: napi dolgok · segítők · személyes rész
-const MENU = [ ['g','🧩','Gyakorló'], ['j','🎮','Szójáték'], ['r','📖','Olvasó'], ['n','📐','Nyelvtan'], ['d','📚','Szótár'], ['f','🌍','Fordító'], ['o','💬','Oko'], ['m','🗂','Privát'], ['p','📊','Saját'] ];
+// 3×3: napi dolgok · segítők · személyes rész + kilépés a jobb alsó sarokban
+const MENU = [ ['g','🧩','Gyakorló'], ['j','🎮','Szójáték'], ['r','📖','Olvasó'], ['n','📐','Nyelvtan'], ['d','📚','Szótár'], ['f','🌍','Fordító'], ['o','💬','Oko'], ['p','📊','Saját'] ];
 function homeMenu(){
   app.classList.remove('clean');
   const name = S.profile ? esc(S.profile.name) : '';
@@ -218,7 +218,7 @@ function homeMenu(){
     <div class="mgrid">${MENU.filter(([k])=>tgtHas(k)).map(([k,ic,lb])=>`<button class="mtile${!S.premium && PREMIUM_TABS[k] ? ' prem' : ''}" data-k="${k}"><span class="mic">${ic}</span><span>${T(lb)}</span></button>`).join('')}</div>`;
   $('mGo').onclick = menuGo;
   // kilépés az appból (a telefonos appban bezárja; böngészőben csak jelzi)
-  const ex = document.createElement('button'); ex.className = 'ghost mexit'; ex.textContent = '⏻ ' + T('Kilépés'); app.appendChild(ex);
+  const ex = document.createElement('button'); ex.className = 'mtile mexit'; ex.innerHTML = `<span class="mic">⏻</span><span>${T('Kilépés')}</span>`; app.querySelector('.mgrid').appendChild(ex);
   ex.onclick = () => { save(); if(window.OkoApp && OkoApp.exit) OkoApp.exit(); else if(typeof okoShow === 'function') okoShow(T('A telefonos appban ez bezárja az alkalmazást.'), 'calm'); };
   // prémium: a feloldás célja, az ajándék vagy a hátralévő idő – egy sor a gomb alatt
   premCheckUnlock();
@@ -228,7 +228,7 @@ function homeMenu(){
   try{ const t = okoMenuLine(name); if(t) $('mHi').innerHTML = t; }catch(e){}   // Oko egy mondata rólad, belépésenként más
   // a következő szó mondatai már a menüben elkezdenek készülni, így a „Folytatás” után nem kell várni
   try{ if(!kzActive() && typeof gPrefetch === 'function'){ const g = G(); if(g.queue.length && !srsDue().length && DAILY() - g.newToday > 0) gPrefetch(g.queue[0]); } }catch(e){}
-  app.querySelectorAll('.mtile').forEach(b=>b.onclick=()=>{ S.tab = b.dataset.k; save(); home(); });
+  app.querySelectorAll('.mtile[data-k]').forEach(b=>b.onclick=()=>{ S.tab = b.dataset.k; save(); home(); });
 }
 // Folytatás: egyenesen a tanulásba (kezdő rész, új szó, vagy ha mára megvan, ismétlés)
 function menuGo(){
