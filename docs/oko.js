@@ -57,7 +57,9 @@ function okoBlip(kind){
 // Oko, aki a képernyőn van, balra húzódik, és mellette, jobbra jelenik meg a szövegfelhő.
 // Első találkozás: ott marad, amíg rá nem koppintasz. A többi magától eltűnik (és koppintásra is).
 // Ha a képernyőn nincs Oko (pl. párosító), a felhő alul jelenik meg egy kis Okóval.
+let okoLast = null;   // az utolsó üzenet: koppintás Okóra visszahozza
 function okoShow(text, mood, stay, kind){
+  okoLast = { text, mood, t:Date.now() };
   okoHide(true);
   okoBlip(kind);
   const host = [...app.querySelectorAll('#qm, .mslot')].find(e => e.offsetParent !== null);
@@ -79,7 +81,7 @@ function okoShow(text, mood, stay, kind){
   if(stay) el.classList.add('stay');
   el.onclick = e => { e.stopPropagation(); const a = el._act; okoHide(); if(a) a(); };
   okoEl = el;
-  clearTimeout(okoT); if(!stay) okoT = setTimeout(okoHide, Math.max(5000, Math.min(10000, text.length * 85)));
+  clearTimeout(okoT); if(!stay) okoT = setTimeout(okoHide, Math.max(7500, Math.min(15000, text.length * 128)));   // 50%-kal tovább marad (7,5–15 mp)
   return el;
 }
 function okoHide(quiet){

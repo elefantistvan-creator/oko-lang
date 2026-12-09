@@ -207,10 +207,14 @@ function okoCtx(){ const e = app.querySelector('.hu, .kzq'); return { de:'', hu:
 // gyakorlás közben: koppintás Okóra → kérdező lap a mondat fölött, a feladat megmarad (prémium)
 function okoSheet(ctx){
   if(document.getElementById('osh')) return;
-  if(!S.premium){ if(typeof okoShow === 'function') okoShow(T('Prémiumban gyakorlás közben is kérdezhetsz tőlem: koppints rám.') + (premLeftTxt() ? ' ' + premLeftTxt() : ''), 'calm'); return; }
+  const last = typeof okoLast !== 'undefined' && okoLast && Date.now() - okoLast.t < 10 * 60000 && !/koppints rám|tap me|kérdezhetsz tőlem/i.test(okoLast.text) ? okoLast : null;   // az utolsó üzenete (10 percen belül)
+  if(!S.premium){
+    if(last){ okoShow(last.text, last.mood); return; }   // ingyen: újra elmondja az utolsót
+    if(typeof okoShow === 'function') okoShow(T('Prémiumban gyakorlás közben is kérdezhetsz tőlem: koppints rám.') + (premLeftTxt() ? ' ' + premLeftTxt() : ''), 'calm'); return; }
   const o = OK(), left = OKO_ASK_CAP - o.n;
   const sh = document.createElement('div'); sh.id = 'osh'; sh.className = 'osh';
   sh.innerHTML = `<div class="oshb"><div class="oshh"><b>💬 ${T('Kérdezd Okot')}</b><button class="ghost" id="oshX">✕</button></div>
+    ${last ? `<div class="oans" style="margin:8px 0">💬 ${last.text}</div>` : ''}
     ${ctx.hu ? `<p class="mut" style="font-size:13px;margin:4px 0 8px">${esc(ctx.hu)}</p>` : ''}
     <textarea id="oshQ" class="inp" rows="2" maxlength="300" placeholder="${T('Mit nem értesz?')}"></textarea>
     <div class="osug">${(ctx.de ? [T('Miért így van ez a mondat: {s}', {s:ctx.de}), T('Mit jelent itt ez a szó?')] : okoSuggest().slice(0, 3)).map(s=>`<button class="ghost" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>
