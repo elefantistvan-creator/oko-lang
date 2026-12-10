@@ -344,6 +344,8 @@ function salvageJson(t){
   }
   return out.sentences.length && out.meaning ? out : null;
 }
+// ugyanaz a szó kétszer egymás után (pl. „te te”) – az AI elcsúszása; a szándékos ismétlés (pl. „nagyon-nagyon”) kötőjellel jön
+function sentDup(t){ const a = String(t).toLowerCase().split(/[\s,.!?;:¡¿«»"„“”]+/).filter(Boolean); return a.some((x, i) => i && x === a[i - 1]); }
 async function genWord(w, sub, old, count){
   const sample = await claudeSample;
   if(!sample) throw { code:'unavailable' };
@@ -354,7 +356,7 @@ It can be any kind of word: verb, noun, adjective, adverb, small word or a fixed
 Give: its basic meaning in ${LANG_NAME} (1–4 words);${TGT === 'en' ? ' if it is a verb, "irr": [base form, past simple, past participle] (e.g. ["go","went","gone"], ["work","worked","worked"]), otherwise null;' : ''} "type": "verb", "noun", "expr" (fixed expression) or "other"; if it is a verb, its present-tense forms in "conj" (otherwise "conj": null); if it is a noun, "plural" ${IS_DE ? 'with the article (e.g. "die Schlüssel"; "–" if it has no plural, otherwise null)' : '(with the article if the language has one; "–" if it has no plural, otherwise null)'}; and ${n} practice sentences for a word-tile exercise — the learner sees the ${LANG_NAME} sentence and assembles the ${TGT_NAME} one from tiles.
 Every sentence must use the target word (varied forms; a fixed expression may stand as it is, inside a short natural exchange or sentence). ${lvPrompt(sub, n)}
 Vocabulary: the target word is the only new word. Besides it, prefer words the learner already knows: <known>${gKnown().join(', ')}</known>; otherwise use only basic function words (articles, pronouns, prepositions, numbers, yes, no, not, and, but) and the most common everyday words. Situations for these sentences: ${gSituations()} – vary them, every sentence a different moment. ${TGT_CFG.variety}; no quotes or brackets. Check the grammar of every ${TGT_NAME} sentence before answering.
-Write each ${TGT_NAME} sentence FIRST, then translate exactly that sentence into natural ${LANG_NAME}. The translation must mean the same thing and nothing more: same sentence type (question stays a yes/no question, statement stays a statement), same person, same tense, no added or missing ideas or question words. Example: "Möchtest du im Zug arbeiten?" (German) means "Would you like to work on the train?" — NOT "What would you like to work on when you travel by train?". Before answering, re-read every pair and fix any whose ${LANG_NAME} sentence would translate back to a different ${TGT_NAME} sentence.
+Write each ${TGT_NAME} sentence FIRST, then translate exactly that sentence into natural ${LANG_NAME}. The translation must mean the same thing and nothing more: same sentence type (question stays a yes/no question, statement stays a statement), same person, same tense, no added or missing ideas or question words. Example: "Möchtest du im Zug arbeiten?" (German) means "Would you like to work on the train?" — NOT "What would you like to work on when you travel by train?". Before answering, re-read every pair and fix any whose ${LANG_NAME} sentence would translate back to a different ${TGT_NAME} sentence. Proofread the ${LANG_NAME} sentence too: correct grammar, no doubled or missing words.
 ${old.length ? 'Do NOT repeat these: ' + old.join(' | ') : ''}
 ${pvw.length ? `Also give the basic ${LANG_NAME} meaning (1–3 words) of these words in "preview": <pv>${pvw.join(' | ')}</pv>.` : ''}
 Do all checking silently, in your head – do not write any notes, drafts or explanations. The very first character of your reply must be { and the last must be }. Reply ONLY with one compact JSON object, no markdown (the "hu" field holds the ${LANG_NAME} sentence):
@@ -371,7 +373,9 @@ Keep the JSON compact (no spaces, no line breaks).`;
   // ha nem jött használható válasz: egyszer újrapróbálja, kevesebb mondattal (rövidebb válasz)
   if(!j && !count){ return genWord(w, sub, old, 3); }
   if(!j) throw { code:why };
-  const arr = (Array.isArray(j) ? j : (j.sentences||[])).filter(x=>x && x.hu && x.de);
+  const all = (Array.isArray(j) ? j : (j.sentences||[])).filter(x=>x && x.hu && x.de);
+  const arr = all.filter(x => !sentDup(x.hu) && !sentDup(x.de));   // elcsúszott mondat („te te înțeleg”): kimarad
+  if(!arr.length && all.length && !count) return genWord(w, sub, old, 3);
   if(!arr.length) throw { code:'empty' };
   const type = ['verb','noun','expr','other'].includes(j.type) ? j.type : null;
   const preview = {};

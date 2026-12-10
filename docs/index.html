@@ -1219,7 +1219,7 @@ Reply ONLY with a JSON array, nothing else (the "hu" field holds the ${LANG_NAME
   const r = await sample(prompt, { modelTier:'default' });
   const m = (r.text||'').match(/\[[\s\S]*\]/);
   if(!m) throw { code:'parse' };
-  const arr = JSON.parse(m[0]).filter(j=>j && j.hu && j.de);
+  const arr = JSON.parse(m[0]).filter(j=>j && j.hu && j.de && !sentDup(j.hu) && !sentDup(j.de));   // elcsúszott mondat („te te”) kimarad
   if(!arr.length) throw { code:'parse' };
   return arr.map((j,i)=>({ id: Date.now()+i, lv: LV.includes(j.lv) ? j.lv : levels[Math.min(i,levels.length-1)],
     hu:String(j.hu).trim(), de:String(j.de).trim(), forms:Array.isArray(j.verb)?j.verb.map(String):[],
