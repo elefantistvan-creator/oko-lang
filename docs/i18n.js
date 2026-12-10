@@ -25,7 +25,7 @@
     de:{ name:'German', loc:'de-DE', variety:'standard German (Hochdeutsch), not dialect', art:['der','die','das'], chars:'äöüß' },
     en:{ name:'English', loc:'en-GB', variety:'natural, standard everyday English', art:['the','a','an'], chars:'' },
     hu:{ name:'Hungarian', loc:'hu-HU', variety:'natural, standard everyday Hungarian', art:['a','az'], chars:'áéíóöőúüű' },
-    ro:{ name:'Romanian', loc:'ro-RO', variety:'natural, standard everyday Romanian', art:[], chars:'ăâîșț' },
+    ro:{ name:'Romanian', loc:'ro-RO', variety:'natural, standard everyday Romanian', art:['un','o','a'], chars:'ăâîșț' },
     uk:{ name:'Ukrainian', loc:'uk-UA', variety:'natural, standard everyday Ukrainian', art:[], chars:'' },
     ar:{ name:'Arabic', loc:'ar-SA', variety:'Modern Standard Arabic as used in everyday situations', art:[], chars:'', rtl:true },
     es:{ name:'Spanish', loc:'es-ES', variety:'natural, standard everyday Spanish', art:['el','la','los','las'], chars:'áéíóúñü' },

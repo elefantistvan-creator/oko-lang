@@ -134,6 +134,7 @@ function okoInfo(w, rec){
   const s = okoS(); if(s.seen['i_' + w]) return;
   if(TGT === 'en') return okoInfoEn(w, rec, s);
   if(TGT === 'es') return okoInfoEs(w, rec, s);
+  if(TGT === 'ro') return okoInfoRo(w, rec, s);
   if(!IS_DE) return;   // a többi nyelv tudnivalói később
   const bare = x => String(x || '').replace(/^(der|die|das)\s+/i, '').trim(), um = x => (x.match(/[äöü]/gi) || []).length;
   let msg = null, v = {};
@@ -176,6 +177,20 @@ function okoInfoEs(w, rec){
     if(/se$/.test(inf) && rec.conj.p1){ msg = 'Visszaható ige: {y} – a me / te / se az ige elé kerül.'; v = { y:String(rec.conj.p1).trim() }; }
     else if(/(go|zco)$/.test(yo) && !/(go|zco)$/.test(stem + 'o')){ msg = 'Rendhagyó „én” alak: {y}. Ezt külön érdemes megjegyezni.'; v = { y:yo }; }
     else if(yo && (/ie/.test(yo) && !/ie/.test(stem) || /ue/.test(yo) && !/ue/.test(stem))){ msg = 'Szótőváltó ige: {y}, de nosotros {n} – a „mi” alakban nem változik.'; v = { y:yo, n:we }; }
+  }
+  if(msg) setTimeout(() => okoSay('i_' + w, msg, 'info', { v, once:true }), 5200);
+}
+// román tudnivalók: semleges nem (un scaun – două scaune), tőváltós többes (o masă – două mese), -ez/-esc igék, visszaható ige, a fi/a avea
+function okoInfoRo(w, rec){
+  let msg = null, v = {};
+  const m = String(w).trim().match(/^(un|o)\s+([^\s]+)$/i), art = m ? m[1].toLowerCase() : null, sg = m ? m[2] : null, pl = String(rec.pl || '').replace(/^(două|doi|niște)\s+/i, '').trim();
+  if(/^a (fi|avea)$/i.test(w)) msg = 'a fi = lenni (sunt, ești, e), a avea = birtokolni (am, ai, are) – és az éhség: mi-e foame.';
+  else if(art === 'un' && pl && /(e|uri)$/.test(pl) && !/i$/.test(pl)){ msg = 'Semleges nemű: {s}, de többesben nőnemű: două {p}.'; v = { s:'un ' + sg, p:pl }; }
+  else if(art && pl && sg && pl.slice(0, 2) === sg.slice(0, 2) && pl.replace(/(e|i|uri)$/, '') !== sg.replace(/(ă|e|u)$/, '')){ msg = 'Figyelj: a többesben a tő is változik: {s} → {p}.'; v = { s:sg, p:pl }; }
+  else if(rec.type === 'verb' && rec.conj){
+    const inf = String(w).trim().toLowerCase(), eu = String(rec.conj.p1 || '').trim().split(/\s+/).pop().toLowerCase();
+    if(/^a se /.test(inf) && rec.conj.p1){ msg = 'Visszaható ige: {y} – a mă / te / se az ige elé kerül.'; v = { y:String(rec.conj.p1).trim() }; }
+    else if(/(ez|esc)$/.test(eu)){ msg = 'Ez az ige -ez / -esc bővítményt kap: {y}. Szóval együtt érdemes megjegyezni.'; v = { y:eu }; }
   }
   if(msg) setTimeout(() => okoSay('i_' + w, msg, 'info', { v, once:true }), 5200);
 }

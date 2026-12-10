@@ -28,8 +28,9 @@ async function txBatch(list){
       const r = await sample(`Translate each Hungarian text into natural, simple ${LANG_NAME}. They are explanations and example sentences in a language-learning app; keep any ${TGT_NAME} words, symbols and sentence examples inside them unchanged. Where a text compares ${TGT_NAME} with Hungarian, rewrite that comparison for a ${LANG_NAME} speaker (compare with ${LANG_NAME}) or leave it out; Hungarian example words become their ${LANG_NAME} equivalents. Reply ONLY with a JSON array of strings in the same order, nothing else.\n<texts>${JSON.stringify(need)}</texts>`, { modelTier:'default', maxTokens:3000 });
       const t = String((r && r.text) || ''), a = t.indexOf('['), b = t.lastIndexOf(']');
       const arr = a >= 0 ? JSON.parse(t.slice(a, b + 1)) : null;
-      if(Array.isArray(arr)) need.forEach((h, i) => { if(arr[i]) txMem()[h] = String(arr[i]); });
-      txSave(); return true;
+      let got = 0;
+      if(Array.isArray(arr)) need.forEach((h, i) => { if(typeof arr[i] === 'string' && arr[i]){ txMem()[h] = arr[i]; got++; } });
+      txSave(); return got > 0;
     }catch(e){ return false; }
   })();
   txBusy = run; const ok = await run; txBusy = null; return ok;

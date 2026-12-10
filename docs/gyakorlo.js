@@ -69,7 +69,18 @@ const LV10_T = {
     'object pronouns before the verb (lo veo, le doy, se lo digo); subordinate clauses with porque, cuando, que, si',
     'present subjunctive after querer que, para que, ojalá, cuando + future; longer everyday conversation',
     'formal situations (usted): doctor, office, contracts; conditional; passive with se; imperfect subjunctive in si-clauses',
-    'fluent: idioms, all subjunctive uses, nuance, reported speech' ]
+    'fluent: idioms, all subjunctive uses, nuance, reported speech' ],
+  ro:[ 'fixed chunks only: greetings, introducing oneself (sunt, mă numesc, locuiesc în, am)',
+    'a few set sentences and yes/no answers; present tense of a fi, a avea and regular verbs with eu and tu',
+    'present tense, all persons; un/o and the definite article at the end of the noun (casa, câinele); adjective after the noun',
+    'questions with question words (unde, când, ce…); negation with nu; -ez / -esc verbs (lucrez, vorbesc); plurals',
+    'să + subjunctive after vreau, pot, trebuie (vreau să merg); îmi place / îmi plac; reflexive verbs (mă trezesc)',
+    'perfect compus (am mâncat, a venit); viitor with o să; comparatives (mai mare decât)',
+    'object pronouns before the verb and doubling with pe (îl văd pe Ion); dative (îi dau); prepositions în / la / pe',
+    'genitive (casa lui Ion, mașina mamei, al/a/ai/ale); imperfect for background vs perfect compus for events',
+    'conditional (aș vrea, dacă aș avea); longer everyday conversation; subordinate clauses with că, când, dacă',
+    'formal situations (dumneavoastră): doctor, office, contracts; passive with se; vocative',
+    'fluent: idioms, regional nuance, reported speech' ]
 };
 const LV10_GEN = ['fixed chunks only: greetings, introducing oneself','a few set sentences and yes/no answers; present tense, first and second person',
   'simple present tense, the most common verbs','questions with question words; third person and plural','modal verbs (can, must, want) with an infinitive',
