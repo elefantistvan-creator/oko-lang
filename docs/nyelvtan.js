@@ -122,7 +122,7 @@ const NY_LBL = { ro:{ 'Ki?/Mi?':'Cine?/Ce?', 'többi':'restul', 'Kérdőszó':'C
 // a tanult nyelv témái: német itt fent (NY), a többi a ny.<nyelv>.js-ben (NY_T)
 const NY_CUR = TGT === 'de' ? NY : (window.NY_T && NY_T[TGT]) || null;
 const nyHas = () => !!NY_CUR;
-const nyOwnL = () => TGT === 'de' ? ['hu','ro','en'] : ['hu','ro'];      // ezeken az anyanyelveken kézzel írt; a többin fordítás (tx.js)
+const nyOwnL = () => TGT === 'de' ? ['hu','ro','en','uk','ar'] : ['hu','ro'];      // ezeken az anyanyelveken kézzel írt; a többin fordítás (tx.js)
 const nyL = () => nyOwnL().includes(LANG) ? LANG : TGT === 'de' ? 'en' : 'hu';
 const nyTr = () => !nyOwnL().includes(LANG) && TGT !== 'de';            // kell-e AI-fordítás a megjelenítéshez
 const nyT = (o, L) => nyTr() ? txs({ hu:o.hu }) : o[L];
@@ -217,7 +217,7 @@ function homeN(){
 }
 function nyTopic(id){
   const tp = NY_CUR.find(x=>x.id===id), L = nyL(); if(!tp) return homeN();
-  const ex = tp.ex.map((r,i)=>Object.assign(nySplit(r), { en:(tp.exEn||[])[i] || nySplit(r).hu }));
+  const ex = tp.ex.map((r,i)=>Object.assign(nySplit(r), { en:(tp.exEn||[])[i] || nySplit(r).hu }, tp.exT && tp.exT[L] ? { [L]:tp.exT[L][i] } : {}));   // ukrán, arab: nyelvtan.uk.js / .ar.js
   if(nyTr()){ ex.forEach(e=>{ e[L] = txs(e.hu); }); txEnsure([tp.t.hu, tp.x.hu].concat(ex.map(e=>e.hu)).concat(tp.f.filter(c=>c[0]==='@').map(c=>c.slice(1))), ()=>{ if($('nyGo')) nyTopic(id); }); }
   const n = (nyStats(30).find(x=>x[0]===id)||[0,0])[1];
   app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${T('{n}. szint', {n:tp.lv})}</span><span></span></div>
@@ -232,7 +232,7 @@ function nyTopic(id){
   if($('nyJ')) $('nyJ').onclick = () => { if(jLeft() <= 0) return jOut(); (IS_DE ? jIge : TGT === 'es' ? jSer : jAux)(() => nyTopic(id)); };
   app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(ex[+b.dataset.say].de));
   $('nyGo').onclick = async ()=>{
-    const pr = tp.pr.map((r,i)=>Object.assign(nySplit(r), { en:(tp.prEn||[])[i] || nySplit(r).hu }));
+    const pr = tp.pr.map((r,i)=>Object.assign(nySplit(r), { en:(tp.prEn||[])[i] || nySplit(r).hu }, tp.prT && tp.prT[L] ? { [L]:tp.prT[L][i] } : {}));
     if(nyTr()){ $('nyGo').disabled = true; await txBatch(pr.map(s=>s.hu)); pr.forEach(s=>{ s[L] = txs(s.hu); }); }
     nyRun(pr.map(s=>({ de:s.de, hu:s[L], forms:s.forms, extra:s.extra })), nyT(tp.t, L), ()=>nyTopic(id));
   };

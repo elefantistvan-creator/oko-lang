@@ -52,15 +52,41 @@ const KZ_DE = [
         ['Du','hast','Zeit', { hu:'Van időd.', ro:'Ai timp.', en:'You have time.' }],
         ['Ich','habe','Pause', { hu:'Szünetem van.', ro:'Am pauză.', en:'I have a break.' }] ] }
 ];
+// ukrán és arab anyanyelvűeknek (a német kezdő rész az ő nyelvükön is – nem angolul)
+(() => {
+  const P = { uk:{ Ich:'я', Du:'ти' }, ar:{ Ich:'أنا', Du:'أنت' } };
+  const WM = {
+    Ich:['я','أنا'], Du:['ти','أنت'], bin:['є (я)','أكون'], bist:['є (ти)','تكون'], 'müde':['втомлений','متعب'], hier:['тут','هنا'],
+    'heiße':['мене звати','اسمي'], 'heißt':['тебе звати','اسمك'], komme:['приходжу, приїжджаю','آتي'], kommst:['приходиш','تأتي'],
+    'aus Ungarn':['з Угорщини','من المجر'], 'aus Rumänien':['з Румунії','من رومانيا'], 'aus England':['з Англії','من إنجلترا'],
+    'aus der Ukraine':['з України','من أوكرانيا'], 'aus Syrien':['із Сирії','من سوريا'],
+    heute:['сьогодні','اليوم'], morgen:['завтра','غدًا'], habe:['маю','عندي'], hast:['маєш','عندك'], Hunger:['голод','جوع'], Zeit:['час','وقت'], Pause:['перерва','استراحة']
+  };
+  const W = {
+    sein:{ m:['я є','أنا (أكون)'], when:['Цим ти представляєшся і кажеш, який ти. Увага: в українській «є» часто пропускають («Я втомлений»), у німецькій – ніколи: Ich bin müde.','بهذا تقدّم نفسك وتقول كيف حالك. انتبه: في العربية نقول «أنا متعب» بلا فعل، أما في الألمانية فالفعل ضروري: Ich bin müde.'],
+      s:[['Я {N}.','أنا {N}.'],['Я втомлений.','أنا متعب.'],['Ти втомлений.','أنت متعب.'],['Я тут.','أنا هنا.'],['Ти тут.','أنت هنا.']] },
+    'heißen':{ m:['мене звати …','اسمي …'], when:['Так ти кажеш своє ім\'я. Дослівно: «я зовуся».','هكذا تقول اسمك. حرفيًا: «أُسمّى».'],
+      s:[['Мене звати {N}.','اسمي {N}.'],['Тебе звати Анна.','اسمك آنا.'],['Тебе звати Макс.','اسمك ماكس.'],['Мене звати {N}.','اسمي {N}.'],['Тебе звати Том.','اسمك توم.']] },
+    kommen:{ m:['я приходжу / приїжджаю','آتي'], when:['Так ти кажеш, звідки ти, або коли приходиш.','هكذا تقول من أين أنت أو متى تأتي.'],
+      s:[['Я {HOMEN}.','أنا {HOMEN}.'],['Я прийду сьогодні.','سآتي اليوم.'],['Ти прийдеш сьогодні.','ستأتي اليوم.'],['Я прийду завтра.','سآتي غدًا.'],['Ти прийдеш завтра.','ستأتي غدًا.']] },
+    haben:{ m:['я маю','عندي'], when:['У німецькій голод і час «мають»: Ich habe Hunger = я голодний (дослівно «маю голод»).','في الألمانية «تملك» الجوع والوقت: Ich habe Hunger = أنا جائع (حرفيًا «عندي جوع»).'],
+      s:[['Я голодний.','أنا جائع.'],['Ти голодний.','أنت جائع.'],['У мене є час.','عندي وقت.'],['У тебе є час.','عندك وقت.'],['У мене перерва.','عندي استراحة.']] }
+  };
+  ['uk','ar'].forEach((L, n) => {
+    KZ_PRON_DE[L] = P[L];
+    Object.entries(WM).forEach(([k, v]) => { if(!KZ_WM_DE[k]) KZ_WM_DE[k] = {}; KZ_WM_DE[k][L] = v[n]; });
+    KZ_DE.forEach(w => { const x = W[w.id]; if(!x) return; w.m[L] = x.m[n]; w.when[L] = x.when[n]; w.s.forEach((s, i) => { s[3][L] = x.s[i][n]; }); });
+  });
+})();
 // a tanult nyelv kezdő csomagja: a német itt fent, a többi a kezdo.<nyelv>.js-ben (KZ_SETS)
 window.KZ_SETS = window.KZ_SETS || {};
-KZ_SETS.de = { pron:KZ_PRON_DE, wm:KZ_WM_DE, words:KZ_DE, low:true, langs:['hu','ro','en'] };
+KZ_SETS.de = { pron:KZ_PRON_DE, wm:KZ_WM_DE, words:KZ_DE, low:true, langs:['hu','ro','en','uk','ar'] };
 const KZ_SET = KZ_SETS[TGT] || null;
 const KZ_PRON = KZ_SET ? KZ_SET.pron : KZ_PRON_DE, KZ_WM = KZ_SET ? KZ_SET.wm : KZ_WM_DE, KZ = KZ_SET ? KZ_SET.words : KZ_DE;
 const KZ_STEPS = [1, 3, 7, 21];                          // ismétlés: ennyi nap múlva jön vissza egy szó
 const DAY = 86400000;
 const kzToday = () => { const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
-const kzL = () => (KZ_SET && KZ_SET.langs.includes(LANG)) ? LANG : (KZ_SET && KZ_SET.langs.includes('en') && TGT !== 'en') ? 'en' : 'hu';   // a kezdő rész szövegei: magyar, román, angol (a többi nyelv egyelőre angolul)
+const kzL = () => (KZ_SET && KZ_SET.langs.includes(LANG)) ? LANG : (KZ_SET && KZ_SET.langs.includes('en') && TGT !== 'en') ? 'en' : 'hu';   // a kezdő rész szövegei: magyar, román, angol (ukránul és arabul is; a többi nyelv egyelőre angolul)
 
 function K(){
   if(!S.k) S.k = { w:{}, ex:{}, day:kzToday(), newToday:0, revToday:0 };
@@ -82,7 +108,7 @@ function kzSent(s){
   const name = (S.profile && S.profile.name) || 'Anna', home = KZ_HOME();
   const fill = x => x.replace('{N}', name).replace('{HOME}', home);
   if(!IS_DE) return { p:[fill(s[0]), fill(s[1]), fill(s[2])], nat:s[3][kzL()].replace('{N}', name) };
-  const nat = s[3][kzL()].replace('{N}', name).replace('{HOMEHU}', LANG === 'ro' ? 'Romániából' : 'Magyarországról').replace('{HOMERO}', LANG === 'ro' ? 'din România' : 'din Ungaria').replace('{HOMEEN}', (KZ_FROM[LANG] || KZ_FROM.en)[1]);
+  const nat = s[3][kzL()].replace('{N}', name).replace('{HOMEHU}', LANG === 'ro' ? 'Romániából' : 'Magyarországról').replace('{HOMERO}', LANG === 'ro' ? 'din România' : 'din Ungaria').replace('{HOMEEN}', (KZ_FROM[LANG] || KZ_FROM.en)[1]).replace('{HOMEN}', { uk:'з України', ar:'من سوريا' }[LANG] || '');
   return { p:[fill(s[0]), fill(s[1]), fill(s[2])], nat };
 }
 const kzMeaning = w => KZ_WM[w] ? KZ_WM[w][kzL()] : null;

@@ -62,6 +62,11 @@ main{padding:14px 16px 40px;max-width:640px;margin:0 auto}
 .onbg{position:fixed;inset:0;z-index:-1;display:flex;opacity:.16;pointer-events:none}.onbg i{flex:1;display:block;transform:skewX(-8deg) scale(1.2)}
 .onb{max-width:420px;margin:0 auto;padding-top:10px}.onblogo{display:block;width:230px;max-width:70%;margin:6px auto 4px}.onb .inp{width:100%;font-size:20px;text-align:center}
 .tg{direction:var(--tdir,ltr)}.czde,.czpool{direction:var(--tdir,ltr)}
+/* arab (jobbról balra) felületen a tanult nyelv szövegei a saját irányukban maradnak: a pont nem ugrik a mondat elejére, a szórend nem fordul meg */
+html[dir=rtl] :is(.kzex b,.kzw,.kzde,.kzt b,.nyexr b,.jib>span:first-child,.jaok,.li b,.rtext,.gwr b,.pchip,.otc .pchip){direction:var(--tdir,ltr);unicode-bidi:isolate}
+html[dir=rtl] :is(.nyf,.jis,.gwt){direction:var(--tdir,ltr)}
+html[dir=rtl] input[lang]{direction:var(--tdir,ltr)}
+html[dir=rtl] :is(.nyexr .mut,.kzex .mut,.jib .mut,.nyx){unicode-bidi:plaintext}
 .adov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center}.adbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 34px;text-align:center;position:relative;min-width:220px}.adsec{font-size:44px;font-weight:700;margin:10px 0}.adbox #adX{position:absolute;top:6px;right:6px;padding:2px 9px}
 .osh{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.oshb{background:var(--bg);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:12px 16px 18px;width:100%;max-width:560px;max-height:85vh;overflow:auto}.oshh{display:flex;align-items:center;gap:10px}.oshh b{flex:1}.okotap,#kOko{cursor:pointer}.okotap svg,#kOko svg{pointer-events:auto}
 .osug{display:flex;flex-direction:column;gap:6px}.osug button{text-align:left;font-size:14px}.oans{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.5}.oqa{margin:6px 0}.oqa summary{cursor:pointer}.oqa p{color:var(--mut);margin:6px 0 0}.mprem{margin:6px 0 2px}textarea.inp{width:100%;box-sizing:border-box;font:inherit;resize:vertical}
@@ -337,6 +342,8 @@ main{padding-top:8px}
 <script src="words.js"></script>
 <script src="nyelvtan.js"></script>
 <script src="nyelvtan.en.js"></script>
+<script src="nyelvtan.uk.js"></script>
+<script src="nyelvtan.ar.js"></script>
 <script src="szotar.js"></script>
 <script src="gyakorlo.js"></script>
 <script src="kezdo.js"></script>
