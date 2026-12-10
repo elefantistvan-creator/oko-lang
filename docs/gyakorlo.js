@@ -25,6 +25,14 @@ function G(){
     S.g.queue = wordQueue(lv, w => have.has(wKey(w)) || !!known[w]);
     S.g.v = 2; delete S.g.grade;
   }
+  // ha a tanult nyelv közben saját, teljes szólistát kapott (pl. román: a rövid kezdő listáról a 2300 szavasra), a sor abból épül újra; a megtanult szavak maradnak
+  const wsrc = (!IS_DE && window.WORD_BANDS_T && WORD_BANDS_T[TGT]) ? 'T' : 'X';
+  if(!IS_DE && S.g.wsrc !== wsrc){
+    if(S.g.wsrc === 'X' && wsrc === 'T' || !S.g.wsrc && wsrc === 'T' && S.g.queue.length < 400){ const have = new Set(Object.keys(S.g.words).map(wKey)), known = (S.k && S.k.w) || {};
+      const lv = S.profile && S.profile.level != null ? S.profile.level : 3;
+      S.g.queue = wordQueue(lv, w => have.has(wKey(w)) || !!known[w]); }
+    S.g.wsrc = wsrc;
+  }
   // belső szint: 0–100 (szint × 10 + alszint); a felhasználó nem látja
   if(S.g.sub == null){ const lv = S.profile && S.profile.level != null ? S.profile.level : 3; S.g.sub = lv * 10; S.g.win = []; }
   if(S.k && S.k.w && S.g.queue.some(w => S.k.w[w])) S.g.queue = S.g.queue.filter(w => !S.k.w[w]);   // amit a kezdő részben megtanult, nem jön újra
