@@ -24,20 +24,20 @@ window.RD_T = window.RD_T || {};
       jumped:['a sărit'], onto:['pe'], table:['masă'], and:['și'], looked:['s-a uitat','a privit'], at:['la'], birds:['păsări','pasăre'], laughed:['a râs'], evening:['seară'], they:['ei','ele'],
       were:['erau','au fost'], both:['amândoi','amândouă'], tired:['obosit','obosiți'] } },
   { id:2, title:'At the Market', scene:'🧺 🍎 🍞 🍦',
-    body:'Mum and Tom go to the market. Tom carries a big bag. They buy apples, bread and cheese. Tom wants an ice cream. Mum says: "Not today."\n\nAt the bus stop an old woman is waiting. She has a heavy box. Tom helped her. The woman smiled and gave him a sweet.',
+    body:'Mum and Tom go to the market. Tom carries a big bag. They buy apples, bread and cheese. Tom wants an ice cream. Mum says: "Not today."\n\nAt the bus stop an old woman is waiting. She has a heavy box. Tom helps her. The woman smiles and gives him a sweet.',
     dict:{
       mum:[['anya','anyu','mama'],'mum'], and:[['és'],''], tom:[['Tom (név)','tom'],''], go:[['mennek','megy'],'go'], to:[['-ba / -be / -ra / -re','ba','be','felé'],''],
       the:[['a / az (névelő)','a','az'],''], market:[['piac'],'market'], carries:[['visz','cipel'],'carry'], a:[['egy'],''], big:[['nagy'],''], bag:[['táska','szatyor'],'bag'],
       they:[['ők'],''], buy:[['vesznek','vásárolnak'],'buy'], apples:[['almák','alma'],'apple'], bread:[['kenyér'],'bread'], cheese:[['sajt'],'cheese'],
-      wants:[['akar','szeretne'],'want'], an:[['egy'],''], ice:[['jég'],'ice'], cream:[['krém','tejszín'],'cream'], says:[['mondja','mond'],'say'], not:[['nem'],''], today:[['ma'],''],
+      wants:[['akar','szeretne'],'want'], an:[['egy'],''], ice:[['fagylalt (ice cream)','jég','fagyi'],'ice cream'], cream:[['fagylalt (ice cream)','krém','fagyi'],'ice cream'], says:[['mondja','mond'],'say'], not:[['nem'],''], today:[['ma'],''],
       at:[['-nál / -nél','nál','nél'],''], bus:[['busz'],'bus'], stop:[['megálló'],'stop'], old:[['öreg','idős'],''], woman:[['nő','asszony'],'woman'],
       is:[['(folyamatos alak segédigéje)'].concat(AUX),'be'], waiting:[['vár','várakozik'],'wait'], she:[['ő'],''], has:[['van neki','neki van'],'have'], heavy:[['nehéz'],''],
-      box:[['doboz'],'box'], helped:[['segített'],'help'], her:[['neki','őt'],''], smiled:[['mosolygott'],'smile'], gave:[['adott'],'give'], him:[['neki','őt'],''], sweet:[['cukorka','édesség'],'sweet']
+      box:[['doboz'],'box'], helps:[['segít'],'help'], her:[['neki','őt'],''], smiles:[['mosolyog'],'smile'], gives:[['ad'],'give'], him:[['neki','őt'],''], sweet:[['cukorka','édesség'],'sweet']
     },
     ro:{ mum:['mama','mamă'], and:['și'], tom:['Tom (nume)','tom'], go:['merg','merge'], to:['la','spre'], the:['articol hotărât','articol'], market:['piață'], carries:['duce','cară'], a:['un','o'],
-      big:['mare'], bag:['geantă','sacoșă'], they:['ei','ele'], buy:['cumpără'], apples:['mere','măr'], bread:['pâine'], cheese:['brânză'], wants:['vrea'], an:['un','o'], ice:['gheață'], cream:['cremă','smântână'],
+      big:['mare'], bag:['geantă','sacoșă'], they:['ei','ele'], buy:['cumpără'], apples:['mere','măr'], bread:['pâine'], cheese:['brânză'], wants:['vrea'], an:['un','o'], ice:['înghețată (ice cream)','gheață'], cream:['înghețată (ice cream)','cremă'],
       says:['spune'], not:['nu'], today:['azi','astăzi'], at:['la'], bus:['autobuz'], stop:['stație'], old:['bătrân','bătrână'], woman:['femeie'], is:['(auxiliar)','este'], waiting:['așteaptă'],
-      she:['ea'], has:['are'], heavy:['greu','grea'], box:['cutie'], helped:['a ajutat'], her:['pe ea','ei'], smiled:['a zâmbit'], gave:['a dat'], him:['lui','pe el'], sweet:['bomboană','dulce'] } },
+      she:['ea'], has:['are'], heavy:['greu','grea'], box:['cutie'], helps:['ajută'], her:['pe ea','ei'], smiles:['zâmbește'], gives:['dă'], him:['lui','pe el'], sweet:['bomboană','dulce'] } },
   { id:3, title:'The First Snow', scene:'❄️ ⛄ 🧤 ☕',
     body:'In the morning Anna looks out of the window. Everything is white! It snowed in the night. Anna puts on her warm coat and her gloves.\n\nOutside, Max and his little sister are building a snowman. Anna helps them. Later they drink hot chocolate at Grandma\'s house. Grandma reads them a story.',
     dict:{
