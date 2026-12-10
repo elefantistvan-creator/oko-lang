@@ -25,12 +25,14 @@ function homeJ(){
     ${pool.length < 6 ? `<p class="center">${T('Ehhez legalább 6 tanult szó kell. Most {n} van.', {n:pool.length})}</p>` : `
     <div class="lesson" id="jV"><div class="ic">⚡</div><div class="nm"><b>${T('Villámjáték')}</b><span>${T('Gyorsan nyomd meg a jó párt!')} · ${T('legjobb')}: ${j.best.v || 0}</span></div><span class="chip go">${T('Indít')}</span></div>
     <div class="lesson" id="jT"><div class="ic">🧱</div><div class="nm"><b>${T('Szó-tetrisz')}</b><span>${T('Húzd a téglát a párja fölé!')} · ${T('legjobb')}: ${j.best.t || 0}</span></div><span class="chip go">${T('Indít')}</span></div>`}
+    ${TGT === 'en' ? `<div class="lesson" id="jA"><div class="ic">🦘</div><div class="nm"><b>${T('A segédige ugrik')}</b><span>${T('Do, does, did – vagy maga az ige ugrik?')} · ${T('legjobb')}: ${j.best.a || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
     ${IS_DE ? `<div class="lesson" id="jI"><div class="ic">🔀</div><div class="nm"><b>${T('Az ige vándorol')}</b><span>${T('Tedd az igét a helyére!')} · ${T('legjobb')}: ${j.best.g || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
     <p class="center mut" style="font-size:13px">${left === Infinity ? '⭐ ' + T('Korlátlan játék') : T('Ma még {n} kör', {n:left})}</p>`;
   const go = f => () => { if(jLeft() <= 0) return jOut(); f(pool); };
   if($('jV')) $('jV').onclick = go(jVillam);
   if($('jT')) $('jT').onclick = go(jTetris);
   if($('jI')) $('jI').onclick = () => { if(jLeft() <= 0) return jOut(); jIge(null); };
+  if($('jA')) $('jA').onclick = () => { if(jLeft() <= 0) return jOut(); jAux(null); };
 }
 function jOut(){
   app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="calm"></span></div><h2 class="center">${T('Mára ennyi játék, holnap folytatjuk!')}</h2>
@@ -43,8 +45,8 @@ function jEnd(kind, score, extra){
     <h2 class="center">${extra}</h2><p class="center">${T('Pont')}: <b>${score}</b> · ${T('legjobb')}: ${j.best[kind]}</p>
     <p class="center mut">${jLeft() === Infinity ? '' : T('Ma még {n} kör', {n:jLeft()})}</p>
     <div class="row">${jLeft() > 0 ? `<button class="pri" id="ag">${T('Még egy kör')}</button>` : ''}<button id="hm">${T('Vissza')}</button></div>`;
-  if($('ag')) $('ag').onclick = () => kind === 'g' ? jIge() : (kind === 'v' ? jVillam : jTetris)(jPool());
-  $('hm').onclick = () => (kind === 'g' && jBack || homeJ)();
+  if($('ag')) $('ag').onclick = () => kind === 'g' ? jIge() : kind === 'a' ? jAux() : (kind === 'v' ? jVillam : jTetris)(jPool());
+  $('hm').onclick = () => ((kind === 'g' || kind === 'a') && jBack || homeJ)();
 }
 
 // ---------- Villámjáték ----------
@@ -273,6 +275,94 @@ function jIge(back){
       };
     };
     render();
+  };
+  step();
+}
+
+// ---------- A segédige ugrik (angol célnyelv) ----------
+// A tanuló mentett angol mondataiból. Egy kártya kérdést vagy tagadást kér; a játékos kiválasztja a segédigét
+// (Do / Does / Did, vagy maga az is / can „ugrik”), utána a teljes helyes mondat jelenik meg. Nincs időzítő.
+const JA_BE = { am:"am not", is:"isn't", are:"aren't", was:"wasn't", were:"weren't", can:"can't", could:"couldn't", will:"won't", would:"wouldn't", should:"shouldn't", must:"mustn't", may:"may not", might:"might not" };
+const JA_PAST = { went:'go', saw:'see', took:'take', came:'come', got:'get', made:'make', said:'say', knew:'know', thought:'think', gave:'give', found:'find', told:'tell', became:'become', left:'leave', felt:'feel', brought:'bring', began:'begin', kept:'keep', held:'hold', wrote:'write', stood:'stand', heard:'hear', met:'meet', ran:'run', paid:'pay', sat:'sit', spoke:'speak', grew:'grow', lost:'lose', fell:'fall', sent:'send', built:'build', understood:'understand', drew:'draw', broke:'break', spent:'spend', drove:'drive', bought:'buy', wore:'wear', chose:'choose', ate:'eat', forgot:'forget', slept:'sleep', sold:'sell', won:'win', sang:'sing', swam:'swim', drank:'drink', flew:'fly', threw:'throw', caught:'catch', taught:'teach', fought:'fight', woke:'wake', had:'have', did:'do', learnt:'learn', meant:'mean' };
+const JA_LOW = new Set('the a an my your his her its our their this that these those he she it we you they some many'.split(' '));
+const jaLow = s => { const [a, ...r] = s.split(' '); return [a !== 'I' && JA_LOW.has(a.toLowerCase()) ? a.toLowerCase() : a, ...r].join(' '); };
+function jaKnown(){ if(!jaKnown.s){ jaKnown.s = new Set(WORDS.map(w => wKey(w).replace(/^to /, ''))); } return jaKnown.s; }
+// az ige elemzése: be/modális (maga ugrik), vagy do / does / did + alapalak
+function jaVerb(V, S, key){
+  const v = V.toLowerCase(), s = S.toLowerCase(), ok = x => x && (jaKnown().has(x) || x === key);
+  if(JA_BE[v]) return { aux:'jump', base:V };
+  if(JA_PAST[v]) return { aux:'Did', base:JA_PAST[v] };
+  if(/ed$/.test(v)){ for(const c of [v.slice(0, -2), v.slice(0, -1), v.replace(/ied$/, 'y'), v.slice(0, -3)]) if(c.length > 1 && ok(c) && (c !== v.slice(0, -3) || v[v.length - 3] === v[v.length - 4])) return { aux:'Did', base:c }; return null; }
+  const pl = ['i', 'you', 'we', 'they'].includes(s) || /^(the |my |your |our |their |these |those )?\w+s$/.test(s) && !/ss$/.test(s);
+  if(v === 'has') return { aux:'Does', base:'have' };
+  if(v === 'does') return { aux:'Does', base:'do' };
+  if(/s$/.test(v) && !pl){ for(const c of [v.replace(/ies$/, 'y'), v.slice(0, -2), v.slice(0, -1)]) if(c !== v && ok(c)) return { aux:'Does', base:c }; return null; }
+  if(pl && ok(v)) return { aux:'Do', base:v };
+  return null;
+}
+function jaPool(){
+  const out = [], seen = new Set();
+  Object.entries(G().words || {}).forEach(([key, v]) => (v.items || []).forEach(it => {
+    const p = it.parts, de = String(it.de || '').trim();
+    if(!Array.isArray(p) || p.length < 2 || !/\.$/.test(de) || /[,;:"]/.test(de) || seen.has(de)) return;
+    if(p[0][0] !== 'S' || p[1][0] !== 'V' || p.filter(x => x[0] === 'V').length !== 1 || p.some(x => ['Q', 'C', 'N'].includes(x[0]))) return;
+    if(p[1][1].includes(' ') || /^there$/i.test(p[0][1]) || /n't$/i.test(p[1][1])) return;
+    if(p.map(x => x[1]).join(' ') !== de.replace(/\.$/, '').trim()) return;
+    const a = jaVerb(p[1][1], p[0][1], wKey(key).replace(/^to /, '')); if(!a) return;
+    seen.add(de); out.push({ p, de, hu:it.hu, ...a });
+  }));
+  return out.sort(() => Math.random() - .5);
+}
+const JA_RULE = {
+  Do:'I / you / we / they mellett do (don\'t) kell, az ige alapalakban marad.',
+  Does:'He / she / it mellett does (doesn\'t) kell, és az ige elveszti az -s-t.',
+  Did:'Múlt időben did (didn\'t) kell, és az ige visszaáll alapalakba.',
+  jump:'Az is / are / was / can típusú ige maga ugrik előre, vagy maga kapja a not-ot – nem kell do.'
+};
+function jaMake(s, kind){
+  const S0 = jaLow(s.p[0][1]), rest = s.p.slice(2).map(x => x[1]).join(' '), V = s.p[1][1];
+  if(kind === 'q'){
+    const ans = s.aux === 'jump' ? jiCap(V) : s.aux, full = `${ans} ${S0}${s.aux === 'jump' ? '' : ' ' + s.base}${rest ? ' ' + rest : ''}?`;
+    const opts = ['Do', 'Does', 'Did', s.aux === 'jump' ? jiCap(V) : jiCap(V)].map(x => x === jiCap(V) ? '⤴ ' + x : x);
+    return { s, card:'❓ ' + T('Kérdés lesz belőle'), shape:`<b class="jagap">▢</b> ${esc(S0)} <span class="mut">…</span>${rest ? ' ' + esc(rest) : ''}?`, ans:s.aux === 'jump' ? '⤴ ' + jiCap(V) : s.aux, opts, full, rule:T(JA_RULE[s.aux]) };
+  }
+  const negs = { Do:"don't", Does:"doesn't", Did:"didn't" }, ans = s.aux === 'jump' ? JA_BE[V.toLowerCase()] : negs[s.aux];
+  const full = `${jiCap(S0)} ${s.aux === 'jump' ? ans : ans + ' ' + s.base}${rest ? ' ' + rest : ''}.`;
+  const opts = ["don't", "doesn't", "didn't", s.aux === 'jump' ? JA_BE[V.toLowerCase()] : 'not'];
+  return { s, card:'🚫 ' + T('Tagadás lesz belőle'), shape:`${esc(jiCap(S0))} <b class="jagap">▢</b> <span class="mut">…</span>${rest ? ' ' + esc(rest) : ''}.`, ans, opts, full,
+    rule:T(JA_RULE[s.aux]), notRule:T('Angolban a not nem állhat egyedül az ige előtt: don\'t / doesn\'t / didn\'t kell.') };
+}
+function jAux(back){
+  if(back !== undefined) jBack = back;
+  const pool = jaPool();
+  if(pool.length < 3){
+    app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="calm"></span></div><p class="center">${T('Ehhez még több mentett mondat kell. Tanulj még néhány szót!')}</p><div class="row"><button class="pri" id="hm">${T('Vissza')}</button></div>`;
+    $('hm').onclick = jBack || homeJ; return;
+  }
+  const tasks = []; for(let i = 0; tasks.length < JI_N && i < pool.length * 3; i++){ const t = jaMake(pool[i % pool.length], Math.random() < .55 ? 'q' : 'n'); if(!tasks.length || tasks[tasks.length - 1].full !== t.full) tasks.push(t); }
+  let k = 0, score = 0, streak = 0;
+  const step = () => {
+    if(k >= tasks.length) return jEnd('a', score, score >= tasks.length * .85 ? T('Segédige-mester!') : score >= tasks.length / 2 ? T('Szép kör!') : T('Kör vége'));
+    const tk = tasks[k], V = tk.s.p[1][1]; let miss = false;
+    app.innerHTML = `<div class="top"><button class="ghost bkc" id="jx">←</button><span>🦘 ${k + 1} / ${tasks.length}</span><span>${score} ✓${streak >= 3 ? ' 🔥' + streak : ''}</span></div>
+      <div class="jib"><span>${tk.s.p.map(x => x[0] === 'V' ? `<b>${esc(x[1])}</b>` : esc(x[1])).join(' ')}.</span><span class="mut">${esc(tk.s.hu || '')}</span></div>
+      <div class="jicard">${esc(tk.card)}<div class="jiq">${T('Melyik segédige kell?')}</div></div>
+      <div class="jis jash" id="jaS">${tk.shape}</div>
+      <div class="jopts jaop">${tk.opts.map(o => `<button class="jo" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+      <p class="center mut jir" id="jir"></p><div class="row" id="jnR"></div>`;
+    $('jx').onclick = () => (jBack || homeJ)();
+    app.querySelectorAll('.jo').forEach(b => b.onclick = () => {
+      if(b.dataset.o === tk.ans){
+        if(!miss){ score++; streak++; } else streak = 0;
+        app.querySelectorAll('.jo').forEach(x => { x.disabled = true; x.classList.toggle('ok', x === b); });
+        $('jaS').innerHTML = `<span class="jaok">${esc(tk.full)}</span>`; $('jir').textContent = '💡 ' + tk.rule; $('jir').classList.add('rule');
+        try{ say(tk.full); }catch(e){}
+        $('jnR').innerHTML = `<button class="pri" id="jn">${T('Tovább')}</button>`; $('jn').onclick = () => { k++; step(); };
+      } else {
+        miss = true; streak = 0; b.disabled = true; b.classList.add('bad'); b.classList.remove('wig'); void b.offsetWidth; b.classList.add('wig');
+        $('jir').textContent = '💡 ' + (b.dataset.o === 'not' && tk.notRule ? tk.notRule : T('Jelen idő: I / you / we / they → do, he / she / it → does. Múlt idő → did. Az is / are / was / can maga ugrik.')); $('jir').classList.add('rule');
+      }
+    });
   };
   step();
 }

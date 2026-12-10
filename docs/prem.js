@@ -148,6 +148,7 @@ function okoSuggest(noFill){
   const err = (S.nyErr || []).slice(-6).reverse();
   err.forEach(e => { if(out.length < 4 && e.de && !seen.has(e.de)){ seen.add(e.de); out.push(T('Miért így van ez a mondat: {s}', {s:e.de})); } });
   const fill = IS_DE ? ['Mikor der, die vagy das?', 'Mi a különbség a dabei, dazu és davon között?', 'Miért gemacht, de gesehen?', 'Hova kerül az ige a mondatban?']
+    : TGT === 'en' ? ['Mikor kell a do / does a kérdésben?', 'Mikor Present Perfect és mikor Past Simple?', 'Hova kerül az always, often, never?', 'Mi a leggyakoribb hibám?']
     : ['Hogyan kérdezek ezen a nyelven?', 'Hogyan mondom el, mi történt tegnap?', 'Mikor tegezek és mikor magázok?', 'Mi a leggyakoribb hibám?'];
   if(!noFill) fill.forEach(x => { if(out.length < 4) out.push(T(x)); });
   return out;

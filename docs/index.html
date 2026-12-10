@@ -70,6 +70,7 @@ main{padding:14px 16px 40px;max-width:640px;margin:0 auto}
 .jq{text-align:center;font-size:30px;font-weight:700;margin:26px 0 12px}.jbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:0 0 18px}.jbar i{display:block;height:100%;width:100%;background:var(--acc)}
 .nygr{margin:6px 0}.nygr summary{padding:10px 4px;cursor:pointer;font-size:16px}.nyhere{font-size:13px;color:var(--acc);font-weight:600;margin-left:6px}
 .otema{display:flex;gap:8px;margin-top:6px}.otema .inp{flex:1;margin:0;text-align:left;font-size:16px}.otc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.otc button.ghost{padding:6px 12px;font-size:14px;border-radius:16px;background:var(--line);text-decoration:none;color:inherit}.ogrp{font-size:13px;margin:10px 0 4px}
+.jis.jash{display:block;text-align:center;font-size:21px}.jagap{color:var(--acc);padding:0 4px}.jaok{color:var(--ok,#3fb27f);font-weight:600}.jaop .jo{font-size:18px}.jo.bad{opacity:.45}
 .jib{display:flex;flex-direction:column;align-items:center;gap:2px;margin:16px 0 0;font-size:16px;text-align:center}.jib b{color:var(--acc)}.jib .mut{font-size:13px}
 .jiq{font-size:15px;font-weight:600;margin-top:6px;color:var(--acc)}
 .jicard{text-align:center;font-size:17px;font-weight:700;margin:22px 0 14px;padding:10px;border-radius:12px;background:var(--card,#0001)}
@@ -401,12 +402,19 @@ const SOFT = [['der','die','das','den','dem','des'],['in','im','ins'],['zu','zum
 // múlt idejű igenév színezése: -t zöld (szabályos), -en narancs (rendhagyó)
 const PART_SET = new Set();
 LESSONS.forEach(l=>{ const p = l.forms.find(f=>/^ge/.test(f)); if(p){ PART_SET.add(p); ['rauf','runter','rein','raus','weg','ein','aus','auf'].forEach(d=>PART_SET.add(d+p)); } });
-const isPart = w => { const k = w.toLowerCase().replace(/[^a-zäöüß]/g,''); return PART_SET.has(k) || (window.PARTS && PARTS.has(k)); };
-const partCls = w => /en[^a-zäöüß]*$/i.test(w) ? 'pe' : 'pt';
-function colorDe(text){ if(!IS_DE) return text; return text.split(/(\s+)/).map(t=> isPart(t) ? `<span class="${partCls(t)}">${t}</span>` : t).join(''); }
+// angol: rendhagyó múlt idejű / 3. alakok (went, gone…) narancs, a szabályos -ed zöld
+const EN_IRR = new Set('was were been went gone had did done said made took taken came got gotten saw seen knew known thought gave given found told became left felt brought began begun kept held wrote written stood heard let meant set met ran paid sat spoke spoken lay led read grew grown lost fell fallen sent built understood drew drawn broke broken spent cut rose risen drove driven bought wore worn chose chosen ate eaten forgot forgotten slept sold won hit put shut hurt cost sang sung swam swum drank drunk rang rung flew flown threw thrown caught taught fought sought hung hid hidden shook shaken woke woken froze frozen stole stolen bit bitten hold fed fled dug stuck struck swept wept lent bent bound found ground wound sank sunk shot shone lit slid spun split spread quit bet'.split(' '));
+EN_IRR.delete('hold');
+const EN_NOT_ED = new Set('bed red need seed feed speed weed bleed breed shed sled hundred sacred naked wicked wretched rugged ragged kindred indeed ed fed led shed wed'.split(' '));
+const isPart = w => { const k = w.toLowerCase().replace(/[^a-zäöüß']/g,'');
+  if(TGT === 'en') return EN_IRR.has(k) || (k.length > 4 && /ed$/.test(k) && !EN_NOT_ED.has(k));
+  return PART_SET.has(k) || (window.PARTS && PARTS.has(k)); };
+const partCls = w => TGT === 'en' ? (EN_IRR.has(w.toLowerCase().replace(/[^a-z']/g,'')) ? 'pe' : 'pt') : /en[^a-zäöüß]*$/i.test(w) ? 'pe' : 'pt';
+function colorDe(text){ if(!IS_DE && TGT !== 'en') return text; return text.split(/(\s+)/).map(t=> isPart(t) ? `<span class="${partCls(t)}">${t}</span>` : t).join(''); }
 // adapt.js témacímkéi magyarul tárolódnak (a naplóban kulcsok) – kiíráskor fordítjuk
 const tagName = t => { const m = t.match(/^(irány|személy|ige): (.+)$/); return m ? T(m[1]) + ': ' + m[2] : T(t); };
-const LEGEND = '<div class="legend"><span class="pt">-t</span> = ' + T('szabályos múlt') + ' · <span class="pe">-en</span> = ' + T('rendhagyó múlt') + '</div>';
+const LEGEND = TGT === 'en' ? '<div class="legend"><span class="pt">-ed</span> = ' + T('szabályos múlt') + ' · <span class="pe">went, seen</span> = ' + T('rendhagyó múlt') + '</div>'
+  : '<div class="legend"><span class="pt">-t</span> = ' + T('szabályos múlt') + ' · <span class="pe">-en</span> = ' + T('rendhagyó múlt') + '</div>';
 const softGroup = w => SOFT.findIndex(g=>g.includes(lc(w)));
 const FAM = [['ich','du','er','sie','wir'],['habe','hast','hat','haben'],['bin','bist','ist','sind'],
   ['rauf','runter','rein','raus','weg'],['der','die','das','den','dem'],['in','im','ins'],['zu','zum','zur'],
@@ -1003,7 +1011,7 @@ function homeP(){
       <p class="mut" style="font-size:14px;margin:8px 0 0">${T('Az elmúlt 4 hétben: {n} nap', {n:act28})}${streak > 1 ? ' · 🔥 ' + T('{n} nap egymás után', {n:streak}) : ''}</p></div>
     ${typeof nyHas === 'function' && nyHas() ? `<div class="sec"><h3>📐 ${T('Nyelvtan – itt hibázol a legtöbbet')}</h3>${ny || `<p class="mut">${T('Még nincs ilyen. 👍')}</p>`}</div>` : ''}
     <div class="sec"><h3>🎮 ${T('Játékrekordok')}</h3>
-      <div class="pst"><div><b>${jb.v || 0}</b><span>⚡ ${T('Villámjáték')}</span></div><div><b>${jb.t || 0}</b><span>🧱 ${T('Szó-tetrisz')}</span></div>${IS_DE ? `<div><b>${jb.g || 0}</b><span>🔀 ${T('Az ige vándorol')}</span></div>` : ''}</div></div>
+      <div class="pst"><div><b>${jb.v || 0}</b><span>⚡ ${T('Villámjáték')}</span></div><div><b>${jb.t || 0}</b><span>🧱 ${T('Szó-tetrisz')}</span></div>${IS_DE ? `<div><b>${jb.g || 0}</b><span>🔀 ${T('Az ige vándorol')}</span></div>` : TGT === 'en' ? `<div><b>${jb.a || 0}</b><span>🦘 ${T('A segédige ugrik')}</span></div>` : ''}</div></div>
     <div class="sec"><h3>🚩 ${T('Furcsa mondatok')} (${fl.length})</h3>
       ${fl.length ? fl.map(f=>`<div class="li">${esc(f.text)}</div>`).join('') + `<p class="center"><button id="cp">${T('Másolás')}</button> <button id="fclr">${T('Lista törlése')}</button></p>` : '<p class="mut">'+T('Amit furcsának jelölsz, itt gyűlik – egyben átküldheted.')+'</p>'}</div>`;
   app.querySelectorAll('.nyrow').forEach(e => e.onclick = () => { S.tab = 'n'; save(); nyTopic(e.dataset.id); });
@@ -1467,7 +1475,7 @@ function readText(t){
     return `${esc(m[1])}<span class="w ${r.words[k]?'got':''} ${isPart(k)?partCls(k):''}" data-k="${k}">${esc(m[2])}</span>${esc(m[3])}`;
   }).join('')+'</p>').join('');
   const n = Object.keys(r.words).length;
-  app.innerHTML = `<div class="scene">${t.scene}</div><div class="masc" style="justify-content:center"><span class="mslot" data-size="34" data-mood="idle"></span><h2 class="center" style="margin:0">${esc(t.title)}</h2></div>${IS_DE && /class="w [^"]*\b(pt|pe)\b/.test(paras) ? LEGEND : ''}
+  app.innerHTML = `<div class="scene">${t.scene}</div><div class="masc" style="justify-content:center"><span class="mslot" data-size="34" data-mood="idle"></span><h2 class="center" style="margin:0">${esc(t.title)}</h2></div>${(IS_DE || TGT === 'en') && /class="w [^"]*\b(pt|pe)\b/.test(paras) ? LEGEND : ''}
     <p class="center" style="margin:0 0 6px"><button id="rRead">🔊 ${T('Felolvasás')}</button></p><div class="rtext">${paras}</div>
     <div class="stickybar"><button id="rBack">${T('Vissza')}</button><button id="rWords">${T('Szavaim')} (${n})</button><button class="pri" id="rDone">${T('Elolvastam')}</button></div>`;
   rBack.onclick = ()=>{ stopSay(); home(); };

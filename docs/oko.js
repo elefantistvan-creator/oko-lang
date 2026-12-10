@@ -131,7 +131,9 @@ new MutationObserver(ms => {
 
 // a szóhoz kötött tudnivaló (a kártya adataiból, csak ahol tényleg van mit mondani)
 function okoInfo(w, rec){
-  const s = okoS(); if(!IS_DE || s.seen['i_' + w]) return;   // a tudnivalók német szabályok
+  const s = okoS(); if(s.seen['i_' + w]) return;
+  if(TGT === 'en') return okoInfoEn(w, rec, s);
+  if(!IS_DE) return;   // a többi nyelv tudnivalói később
   const bare = x => String(x || '').replace(/^(der|die|das)\s+/i, '').trim(), um = x => (x.match(/[äöü]/gi) || []).length;
   let msg = null, v = {};
   if(rec.type === 'noun'){
@@ -144,6 +146,18 @@ function okoInfo(w, rec){
     if(sep.length === 2 && /^(auf|an|mit|aus|ein|ab|zu|zurück|vor|weg|fern|her|hin|los|nach)$/.test(sep[1])) { msg = 'Elváló ige: a(z) „{p}” a mondat végére vándorol – ich {i} … {p}.'; v = { p:sep[1], i:sep[0] }; }
     else if(du && um(du.split(' ')[0]) > um(wKey(w)) || /ie/.test(du) && !/ie/.test(wKey(w))) { msg = 'Figyelj: du {d}, er {e} – itt a magánhangzó is megváltozik.'; v = { d:du, e:er }; }
   }
+  if(msg) setTimeout(() => okoSay('i_' + w, msg, 'info', { v, once:true }), 5200);
+}
+// angol tudnivalók: rendhagyó ige (go – went – gone), he/she/it alak, rendhagyó többes szám
+function okoInfoEn(w, rec){
+  let msg = null, v = {};
+  const base = String(w).replace(/^to\s+/i, '').trim().toLowerCase(), reg = x => /(ed|d)$/.test(x) && x.slice(0, 2) === base.slice(0, 2);
+  if(rec.type === 'verb' && rec.irr && !(reg(String(rec.irr[1]).toLowerCase()) && reg(String(rec.irr[2]).toLowerCase()))){ msg = 'Rendhagyó ige: {a} – {b} – {c}. Ezt a hármat együtt érdemes megtanulni.'; v = { a:rec.irr[0], b:rec.irr[1], c:rec.irr[2] }; }
+  else if(rec.type === 'verb' && rec.conj){ const e = String(rec.conj.p3 || '').trim().split(/\s+/).pop().toLowerCase();
+    if(e && e !== base + 's' && e !== base) { msg = 'Figyelj: he / she / it {e} – itt nem csak egy -s kerül a végére.'; v = { e }; } }
+  else if(rec.type === 'noun' && rec.pl && rec.pl !== '–'){ const sg = base.replace(/^(a|an|the)\s+/, ''), pl = String(rec.pl).replace(/^(the)\s+/i, '').trim();
+    if(!/s$/i.test(pl)) { msg = 'Rendhagyó többes szám: {s} → {p}.'; v = { s:sg, p:pl }; }
+    else if(pl.toLowerCase() !== sg + 's' && pl.toLowerCase() !== sg + 'es') { msg = 'A(z) {s} többese {p}: a végződés is változik.'; v = { s:sg, p:pl }; } }
   if(msg) setTimeout(() => okoSay('i_' + w, msg, 'info', { v, once:true }), 5200);
 }
 // súgás a következő mondat előtt, ha ugyanaz a hiba 14 napon belül legalább 3×
