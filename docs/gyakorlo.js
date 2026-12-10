@@ -58,7 +58,18 @@ const LV10_T = {
     'subordinate clauses with because, when, if, that; first conditional',
     'longer sentences: phone calls, complaints, everyday conversation; phrasal verbs',
     'formal situations: doctor, office, contracts; passive voice; second conditional',
-    'fluent: idioms, phrasal verbs, nuance, reported speech' ]
+    'fluent: idioms, phrasal verbs, nuance, reported speech' ],
+  es:[ 'fixed chunks only: greetings, introducing oneself (soy, me llamo, vivo en, tengo)',
+    'a few set sentences and yes/no answers; present tense of regular -ar/-er/-ir verbs with yo and tú; ser for who/where from',
+    'present tense, all persons; el/la and gender agreement; ser vs estar (estar for states and location); hay',
+    'questions with question words (qué, dónde, cuándo…); negation with no; stem-changing verbs (quiero, puedo); irregular yo forms (tengo, hago, voy)',
+    'me gusta / me gustan; reflexive verbs (me levanto); ir a + infinitive; tener que, poder, querer + infinitive',
+    'pretérito perfecto (he comido) for today/this week; pretérito indefinido for regular verbs (comí, habló); comparatives',
+    'irregular indefinido (fui, tuve, hice, dije); imperfecto for background and habits vs indefinido for events; por vs para',
+    'object pronouns before the verb (lo veo, le doy, se lo digo); subordinate clauses with porque, cuando, que, si',
+    'present subjunctive after querer que, para que, ojalá, cuando + future; longer everyday conversation',
+    'formal situations (usted): doctor, office, contracts; conditional; passive with se; imperfect subjunctive in si-clauses',
+    'fluent: idioms, all subjunctive uses, nuance, reported speech' ]
 };
 const LV10_GEN = ['fixed chunks only: greetings, introducing oneself','a few set sentences and yes/no answers; present tense, first and second person',
   'simple present tense, the most common verbs','questions with question words; third person and plural','modal verbs (can, must, want) with an infinitive',
@@ -209,7 +220,7 @@ const FM_TH = [
   [[0.36,5],[0.27,6],[0.18,7]],
   [[0.35,8],[0.23,9],[0,10]]
 ];
-const fmClean = w => w.replace(/[.,!?;:]/g, '');
+const fmClean = w => w.replace(/[.,!?;:¡¿«»"„“”]/g, '');
 // a tanult nyelv felmérő csomagja: német itt fent, a többi az fm.<nyelv>.js-ben
 const FM_CUR = TGT === 'de' ? { texts:FM_TEXTS, names:FM_NAMES, fakes:FM_FAKES, chk:FM_CHK } : (window.FM_PACKS && FM_PACKS[TGT]) || null;
 const fmHas = () => !!FM_CUR;

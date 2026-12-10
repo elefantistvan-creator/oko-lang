@@ -133,6 +133,7 @@ new MutationObserver(ms => {
 function okoInfo(w, rec){
   const s = okoS(); if(s.seen['i_' + w]) return;
   if(TGT === 'en') return okoInfoEn(w, rec, s);
+  if(TGT === 'es') return okoInfoEs(w, rec, s);
   if(!IS_DE) return;   // a többi nyelv tudnivalói később
   const bare = x => String(x || '').replace(/^(der|die|das)\s+/i, '').trim(), um = x => (x.match(/[äöü]/gi) || []).length;
   let msg = null, v = {};
@@ -158,6 +159,24 @@ function okoInfoEn(w, rec){
   else if(rec.type === 'noun' && rec.pl && rec.pl !== '–'){ const sg = base.replace(/^(a|an|the)\s+/, ''), pl = String(rec.pl).replace(/^(the)\s+/i, '').trim();
     if(!/s$/i.test(pl)) { msg = 'Rendhagyó többes szám: {s} → {p}.'; v = { s:sg, p:pl }; }
     else if(pl.toLowerCase() !== sg + 's' && pl.toLowerCase() !== sg + 'es') { msg = 'A(z) {s} többese {p}: a végződés is változik.'; v = { s:sg, p:pl }; } }
+  if(msg) setTimeout(() => okoSay('i_' + w, msg, 'info', { v, once:true }), 5200);
+}
+// spanyol tudnivalók: kivételes nem (el problema, la mano, el agua), szótőváltó és rendhagyó „én” alak, visszaható ige, ser/estar
+function okoInfoEs(w, rec){
+  let msg = null, v = {};
+  const m = String(w).trim().match(/^(el|la|los|las)\s+(.+)$/i), noun = m ? m[2] : null, art = m ? m[1].toLowerCase() : null;
+  const FEM_EL = ['agua','águila','alma','arma','hambre','hacha','aula','área','ave'];
+  if(/^(ser|estar)$/i.test(w)){ msg = 'A spanyolban két „lenni” van: ser = ki, mi, milyen, honnan; estar = hogy van, hol van.'; }
+  else if(noun && art === 'el' && FEM_EL.includes(noun.toLowerCase())){ msg = 'Az {w} nőnemű – csak a hangsúlyos a- miatt kap el-t (pl. el agua fría).'; v = { w }; }
+  else if(noun && art === 'el' && /a$/.test(noun)){ msg = 'Figyelj: {w} hímnemű, pedig -a a vége. Névelővel együtt érdemes megjegyezni.'; v = { w }; }
+  else if(noun && art === 'la' && /o$/.test(noun)){ msg = 'Figyelj: {w} nőnemű, pedig -o a vége. Névelővel együtt érdemes megjegyezni.'; v = { w }; }
+  else if(noun && art === 'la' && /(ción|sión|dad|tad|tud)$/.test(noun)){ msg = 'A -ción, -dad, -tad végű szavak mindig nőneműek: {w}.'; v = { w }; }
+  else if(rec.type === 'verb' && rec.conj){
+    const inf = String(w).trim().toLowerCase(), stem = inf.replace(/(se)$/, '').slice(0, -2), yo = String(rec.conj.p1 || '').trim().split(/\s+/).pop().toLowerCase(), we = String(rec.conj.p4 || '').trim().split(/\s+/).pop().toLowerCase();
+    if(/se$/.test(inf) && rec.conj.p1){ msg = 'Visszaható ige: {y} – a me / te / se az ige elé kerül.'; v = { y:String(rec.conj.p1).trim() }; }
+    else if(/(go|zco)$/.test(yo) && !/(go|zco)$/.test(stem + 'o')){ msg = 'Rendhagyó „én” alak: {y}. Ezt külön érdemes megjegyezni.'; v = { y:yo }; }
+    else if(yo && (/ie/.test(yo) && !/ie/.test(stem) || /ue/.test(yo) && !/ue/.test(stem))){ msg = 'Szótőváltó ige: {y}, de nosotros {n} – a „mi” alakban nem változik.'; v = { y:yo, n:we }; }
+  }
   if(msg) setTimeout(() => okoSay('i_' + w, msg, 'info', { v, once:true }), 5200);
 }
 // súgás a következő mondat előtt, ha ugyanaz a hiba 14 napon belül legalább 3×

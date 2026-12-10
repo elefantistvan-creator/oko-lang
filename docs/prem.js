@@ -148,6 +148,7 @@ function okoSuggest(noFill){
   const err = (S.nyErr || []).slice(-6).reverse();
   err.forEach(e => { if(out.length < 4 && e.de && !seen.has(e.de)){ seen.add(e.de); out.push(T('Miért így van ez a mondat: {s}', {s:e.de})); } });
   const fill = IS_DE ? ['Mikor der, die vagy das?', 'Mi a különbség a dabei, dazu és davon között?', 'Miért gemacht, de gesehen?', 'Hova kerül az ige a mondatban?']
+    : TGT === 'es' ? ['Mikor ser és mikor estar?', 'Mi a különbség a por és a para között?', 'Mikor kell subjuntivo?', 'Mi a leggyakoribb hibám?']
     : TGT === 'en' ? ['Mikor kell a do / does a kérdésben?', 'Mikor Present Perfect és mikor Past Simple?', 'Hova kerül az always, often, never?', 'Mi a leggyakoribb hibám?']
     : ['Hogyan kérdezek ezen a nyelven?', 'Hogyan mondom el, mi történt tegnap?', 'Mikor tegezek és mikor magázok?', 'Mi a leggyakoribb hibám?'];
   if(!noFill) fill.forEach(x => { if(out.length < 4) out.push(T(x)); });
@@ -243,13 +244,14 @@ function okoSamples(){
   const sit = ['Hogyan kérek udvariasan valamit egy boltban?', 'Mit mondok, ha nem értem, amit mondanak?'];
   const by = IS_DE ? [['Mikor Perfekt és mikor Präteritum?', 'Miért kerül az ige a végére weil után?'], ['Mi a különbség a kennen és a wissen között?', 'Mit jelent a „doch”, és mikor használom?']]
     : TGT === 'en' ? [['Mikor Present Perfect és mikor Past Simple?', 'Mikor kell a do / does a kérdésben?'], ['Mi a különbség a make és a do között?', 'Mikor „a” és mikor „the”?']]
+    : TGT === 'es' ? [['Mikor ser és mikor estar?', 'Mi a különbség a por és a para között?'], ['Miért el problema, ha -a a vége?', 'Mikor gusta és mikor gustan?']]
     : [['Hogyan mondom el, mi történt tegnap?', 'Hogyan kérdezek ezen a nyelven?'], ['Melyik szavakat érdemes először megtanulni?', 'Mikor tegezek és mikor magázok?']];
   return [['📐 ' + T('Nyelvtan'), by[0]], ['📚 ' + T('Szavak'), by[1]], ['🗣 ' + T('Helyzetek'), sit]];
 }
 // téma-minták a mini tanfolyamhoz: helyzet, igék, igeidő
 function okoThemes(){
   const sit = ['Konyha', 'Munkahely', 'Bevásárlás', 'Orvosnál', 'Hivatal'].map(x => T(x));
-  return sit.concat(IS_DE ? ['legen, stellen, setzen', 'nehmen, bringen, holen', 'Perfekt', 'Präteritum'] : TGT === 'en' ? ['make, do, take', 'get, give, keep', 'Present Perfect', 'Past Simple'] : []);
+  return sit.concat(IS_DE ? ['legen, stellen, setzen', 'nehmen, bringen, holen', 'Perfekt', 'Präteritum'] : TGT === 'en' ? ['make, do, take', 'get, give, keep', 'Present Perfect', 'Past Simple'] : TGT === 'es' ? ['ser, estar, tener', 'querer, poder, pedir', 'Pretérito perfecto', 'Indefinido / imperfecto'] : []);
 }
 function okoTheme(name){
   name = String(name || '').trim().slice(0, 80); if(!name) return;

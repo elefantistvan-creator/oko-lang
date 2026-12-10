@@ -321,6 +321,7 @@ main{padding-top:8px}
 <script src="reader.ro.js"></script>
 <script src="reader.en.js"></script>
 <script src="rd.en.js"></script>
+<script src="rd.es.js"></script>
 <script src="adapt.js"></script>
 <script src="mascot.js"></script>
 <script src="words.x.js"></script>
@@ -328,6 +329,10 @@ main{padding-top:8px}
 <script src="kezdo.en.js"></script>
 <script src="fm.en.js"></script>
 <script src="ny.en.js"></script>
+<script src="words.es.js"></script>
+<script src="kezdo.es.js"></script>
+<script src="fm.es.js"></script>
+<script src="ny.es.js"></script>
 <script src="tx.js"></script>
 <script src="words.js"></script>
 <script src="nyelvtan.js"></script>
@@ -776,9 +781,20 @@ const SH_RULES = {
     co:'and, but, or után a sorrend nem változik.',
     tkml:'A többi része ebben a sorrendben szokott jönni: hol/hova – mikor.',
     neg:'Tagadás: az ige elé don\'t / doesn\'t / didn\'t, vagy am/is/are/can után not.'
+  },
+  es:{
+    v2:'Kijelentés: általában ki – ige – többi; az alany (yo, tú…) el is maradhat, mert az ige vége megmutatja.',
+    yn:'Igen/nem kérdés: ugyanaz a sorrend, mint a kijelentésben – csak a ¿…? és a hanglejtés jelzi a kérdést.',
+    wq:'Kérdőszavas kérdés: elöl az ékezetes kérdőszó (qué, dónde…), utána az ige, aztán az alany.',
+    br:'Összetett igealak (he comido, voy a comer, puedo ir): a részek együtt maradnak, nem válnak szét.',
+    sub:'porque, que, cuando, si… után is ki – ige – többi a sorrend (a que után néha subjuntivo jön).',
+    co:'y, pero, o után a sorrend nem változik.',
+    tkml:'A többi része általában: kit/mit – hol/hova – mikor; a mikor elöl is állhat.',
+    neg:'Tagadás: a no közvetlenül az ige elé kerül (a névmás elé is: no lo sé).',
+    pron:'A lo, la, le, me, te, se a ragozott ige ELÉ kerül: lo veo, me llamo.'
   }
 };
-const SUB_C = { de:['weil','dass','wenn','ob','als','obwohl','damit','nachdem','bevor','während','bis','seit','sodass','falls','da'], en:['because','that','if','when','while','although','before','after','until','since','so'] };
+const SUB_C = { de:['weil','dass','wenn','ob','als','obwohl','damit','nachdem','bevor','während','bis','seit','sodass','falls','da'], en:['because','that','if','when','while','although','before','after','until','since','so'], es:['porque','que','cuando','si','aunque','mientras','donde','como'] };
 function satzRules(de, parts){
   const R = SH_RULES[TGT]; if(!R || !parts || !parts.length) return null;
   const norm = x => tokens(x).map(t=>lc(strip(t))).filter(Boolean).join(' ');
@@ -792,6 +808,7 @@ function satzRules(de, parts){
   if(cos.length) out.push(R.co);
   if(['T','K','M','L'].filter(x=>L.includes(x)).length >= 2) out.push(R.tkml);
   if(L.includes('N')) out.push(R.neg);
+  if(R.pron){ const toks = parts.flatMap(p => tokens(p[1]).map(t => [p[0], lc(strip(t))])); if(toks.some((t, i) => ['lo','la','le','les','los','las','me','te','se','nos','os'].includes(t[1]) && toks[i + 1] && toks[i + 1][0] === 'V')) out.push(R.pron); }
   return `<div class="sh shr"><div class="shn">${T('Szabályok ehhez a mondathoz')}</div>${out.map(r=>`<div class="shrl">• ${esc(T(r))}</div>`).join('')}</div>`;
 }
 function satzHelp(de, forms, aiParts){
@@ -1011,7 +1028,7 @@ function homeP(){
       <p class="mut" style="font-size:14px;margin:8px 0 0">${T('Az elmúlt 4 hétben: {n} nap', {n:act28})}${streak > 1 ? ' · 🔥 ' + T('{n} nap egymás után', {n:streak}) : ''}</p></div>
     ${typeof nyHas === 'function' && nyHas() ? `<div class="sec"><h3>📐 ${T('Nyelvtan – itt hibázol a legtöbbet')}</h3>${ny || `<p class="mut">${T('Még nincs ilyen. 👍')}</p>`}</div>` : ''}
     <div class="sec"><h3>🎮 ${T('Játékrekordok')}</h3>
-      <div class="pst"><div><b>${jb.v || 0}</b><span>⚡ ${T('Villámjáték')}</span></div><div><b>${jb.t || 0}</b><span>🧱 ${T('Szó-tetrisz')}</span></div>${IS_DE ? `<div><b>${jb.g || 0}</b><span>🔀 ${T('Az ige vándorol')}</span></div>` : TGT === 'en' ? `<div><b>${jb.a || 0}</b><span>🦘 ${T('A segédige ugrik')}</span></div>` : ''}</div></div>
+      <div class="pst"><div><b>${jb.v || 0}</b><span>⚡ ${T('Villámjáték')}</span></div><div><b>${jb.t || 0}</b><span>🧱 ${T('Szó-tetrisz')}</span></div>${IS_DE ? `<div><b>${jb.g || 0}</b><span>🔀 ${T('Az ige vándorol')}</span></div>` : TGT === 'en' ? `<div><b>${jb.a || 0}</b><span>🦘 ${T('A segédige ugrik')}</span></div>` : TGT === 'es' ? `<div><b>${jb.s || 0}</b><span>⚖️ ${T('ser vagy estar?')}</span></div>` : ''}</div></div>
     <div class="sec"><h3>🚩 ${T('Furcsa mondatok')} (${fl.length})</h3>
       ${fl.length ? fl.map(f=>`<div class="li">${esc(f.text)}</div>`).join('') + `<p class="center"><button id="cp">${T('Másolás')}</button> <button id="fclr">${T('Lista törlése')}</button></p>` : '<p class="mut">'+T('Amit furcsának jelölsz, itt gyűlik – egyben átküldheted.')+'</p>'}</div>`;
   app.querySelectorAll('.nyrow').forEach(e => e.onclick = () => { S.tab = 'n'; save(); nyTopic(e.dataset.id); });
