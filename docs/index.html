@@ -130,7 +130,7 @@ main{padding:14px 16px 40px;max-width:640px;margin:0 auto}
 .tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 .rtext{font-size:19px;line-height:1.6;margin:8px 0 20px}
 .rtext p{margin:0 0 14px}
-.w{border-radius:6px;padding:1px 2px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background-image:linear-gradient(var(--acc),var(--acc));background-repeat:no-repeat;background-size:0% 100%}
+.w{border-radius:6px;padding:1px 2px;margin:0 -2px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background-image:linear-gradient(var(--acc),var(--acc));background-repeat:no-repeat;background-size:0% 100%}
 .w.press{background-size:100% 100%;transition:background-size 2s linear;color:#fff}
 .w.got{border-bottom:3px solid var(--warn)}
 .sheet{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));pointer-events:none;background:#0e151e;border:1px solid var(--acc);border-radius:16px;padding:16px 18px;font-size:24px;z-index:9;box-shadow:0 10px 40px #000a}
@@ -1423,7 +1423,16 @@ async function rdMake(o){
   const fresh = g.queue.slice(0, 4);
   const lv = S.profile && S.profile.level != null ? S.profile.level : 3;
   const prev = o.cont ? `This is the next chapter of a story. Same characters and setting; the previous chapter was: <prev>${o.cont.body.slice(0, 900)}</prev>` : '';
+  // változatosság: a helyzetet és a neveket a program sorsolja, és a legutóbbi szövegeket is megkapja, hogy ne ismételje őket
+  const SIT = ['a train or bus ride','a rainy afternoon at home','a birthday','a visit to the doctor','a lost key','a market on Saturday','a phone call with a friend','a walk in the park with a dog','a broken bicycle','a letter or postcard','cooking for guests','a day at the lake','a new neighbour','a football match','a cinema evening','a trip to the mountains','a problem at the supermarket checkout','a child’s first school day','a cold winter morning','moving to a new flat','a holiday plan','a visit to grandparents'];
+  const NAMES = ['Max','Paul','Jonas','Felix','Ben','Leon','Tim','Karl','Emma','Mia','Sophie','Laura','Julia','Sara','Marie','Clara','Frau Weber','Herr Braun','Oma Rosa','Opa Hans'];
+  const old = rdMine().filter(x => !x.ser || !o.cont).slice(0, 5);
+  const usedSit = old.map(x => x.sit).filter(Boolean), pool = SIT.filter(x => !usedSit.includes(x));
+  const sit = o.topic || o.cont ? '' : pool[Math.floor(Math.random() * pool.length)] || SIT[0];
+  const nm = NAMES.filter(n => !old.some(x => String(x.body).includes(n))).sort(() => Math.random() - .5).slice(0, 2);
+  const vary = o.cont ? '' : `Situation for this text: ${sit || 'the topic below'}. Use these character names: ${nm.join(' and ')}. Do NOT start with a self-introduction (no "Hallo, ich bin/heiße …"); start right inside the situation.${old.length ? ` It must be clearly different from the learner's earlier texts (different situation, people, plot and first sentence): <earlier>${old.map(x => `${x.title}: ${String(x.body).slice(0, 120)}`).join(' | ')}</earlier>` : ''}`;
   const prompt = `Write a short, natural, coherent ${TGT_NAME} reading text for an adult learner (native language ${LANG_NAME}, level ${lv} of 10, 0 = beginner). ${lvPrompt(g.sub || lv * 10, 8)}
+${vary}
 8–10 sentences, 2–3 short paragraphs. FIRST make it a real little story that makes sense: ONE situation (e.g. a morning, a visit, a shopping trip, a phone call), 1–2 named people, a clear beginning, something that happens, and an ending; every sentence follows from the one before. No lists of unrelated facts.${o.topic ? ' Topic chosen by the learner: ' + o.topic + '.' : ' No kitchen or restaurant work.'} ${prev}
 Words: build it mostly from the words the learner knows (any grammatical form): <known>${known.concat(kz).slice(-150).join(', ')}</known>, plus basic function words, and use these 3–4 new words naturally: <new>${fresh.join(', ')}</new>. If the story needs it, you may add a few more very common, simple words (about 1 in 10 words) – the learner can tap any word to see its meaning. A coherent story matters more than using only known words. ${TGT_CFG.variety}.
 Then give a dictionary for EVERY word of the text: key = the word exactly as in the text, lowercase, without punctuation; value = [[1–3 short ${LANG_NAME} meanings in this context], dictionary form in ${TGT_NAME} or ""].
@@ -1433,7 +1442,7 @@ Reply ONLY with compact JSON: {"title":"short ${TGT_NAME} title","scene":"2–4 
     const j = pickJson(r && r.text); if(!j || !j.body || !j.dict) throw { code:'parse' };
     const dict = {}; Object.entries(j.dict).forEach(([k,v]) => { const kk = keyOf(k); if(kk && Array.isArray(v)) dict[kk] = [Array.isArray(v[0]) ? v[0].map(String) : [String(v[0])], String(v[1] || '')]; });
     const t = { id:'d' + Date.now().toString(36), mine:true, day:today(), title:String(j.title || T('Mai szöveg')).slice(0, 60), scene:String(j.scene || '📖'), body:String(j.body).replace(/\\n/g, '\n'), dict,
-      fresh:(j.new || []).map(String).slice(0, 5), topic:o.topic || '', ser:!!(o.ser || o.cont) };
+      fresh:(j.new || []).map(String).slice(0, 5), topic:o.topic || '', ser:!!(o.ser || o.cont), sit };
     if(o.cont) delete o.cont.ser;            // a folytatás viszi tovább a történet fonalát
     rdMine().unshift(t); S.rdT = rdMine().slice(0, 60); R(); save();
     readText(t);
@@ -1458,7 +1467,7 @@ function readText(t){
     return `${esc(m[1])}<span class="w ${r.words[k]?'got':''} ${isPart(k)?partCls(k):''}" data-k="${k}">${esc(m[2])}</span>${esc(m[3])}`;
   }).join('')+'</p>').join('');
   const n = Object.keys(r.words).length;
-  app.innerHTML = `<div class="scene">${t.scene}</div><div class="masc" style="justify-content:center"><span class="mslot" data-size="34" data-mood="idle"></span><h2 class="center" style="margin:0">${esc(t.title)}</h2></div>${IS_DE ? LEGEND : ''}
+  app.innerHTML = `<div class="scene">${t.scene}</div><div class="masc" style="justify-content:center"><span class="mslot" data-size="34" data-mood="idle"></span><h2 class="center" style="margin:0">${esc(t.title)}</h2></div>${IS_DE && /class="w [^"]*\b(pt|pe)\b/.test(paras) ? LEGEND : ''}
     <p class="center" style="margin:0 0 6px"><button id="rRead">🔊 ${T('Felolvasás')}</button></p><div class="rtext">${paras}</div>
     <div class="stickybar"><button id="rBack">${T('Vissza')}</button><button id="rWords">${T('Szavaim')} (${n})</button><button class="pri" id="rDone">${T('Elolvastam')}</button></div>`;
   rBack.onclick = ()=>{ stopSay(); home(); };
