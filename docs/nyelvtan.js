@@ -186,7 +186,7 @@ function nyStats(days){
 function nyChips(f){
   return `<div class="nyf">${f.map(c=> c==='·' ? '<span class="nysep"></span>' : c==='→' ? '<span class="mut">→</span>'
     : c[0]==='@' ? `<span class="nyc lbl">${esc(nyLbl(c.slice(1)))}</span>`
-    : c.includes('*') ? `<span class="nyc">${esc(c.split('*')[0])}<b>${esc(c.split('*')[1])}</b></span>` : `<span class="nyc">${esc(c)}</span>`).join('')}</div>`;
+    : c.includes('*') ? `<span class="nyc">${esc(c.split('*')[0])}<b>${esc(c.split('*')[1] === 'ige' ? T('ige') : c.split('*')[1])}</b></span>` : `<span class="nyc">${esc(c)}</span>`).join('')}</div>`;   // a „*ige” címke is fordul (a többi kiemelt rész célnyelvi szó)
 }
 // témák három szintcsoportban; a tanuló saját szintjének csoportja nyitva, „itt tartasz” jellel, a többi összecsukva
 const NY_GR = [['Alapok', 0, 3], ['Középhaladó', 4, 6], ['Haladó', 7, 10]];
