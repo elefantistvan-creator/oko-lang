@@ -265,7 +265,7 @@ function dNewBook(next){
 
 // ---------- menüoldal (a fülsor helyett) ----------
 // 3×3: napi dolgok · segítők · személyes rész + kilépés a jobb alsó sarokban
-const MENU = [ ['g','🧩','Gyakorló'], ['j','🎮','Szójáték'], ['r','📖','Olvasó'], ['n','📐','Nyelvtan'], ['d','📚','Szótár'], ['f','🌍','Fordító'], ['o','💬','Oko'], ['p','📊','Saját'] ];
+const MENU = [ ['g','🧩','Gyakorló'], ['j','🎮','Szójáték'], ['r','📖','Olvasó'], ['n','📐','Nyelvtan'], ['d','📚','Szótár'], ['f','🌍','Fordító'], ['o','💬','Oko'], ['p','📊','Saját'], ['v','✉️','Visszajelzés'] ];
 function homeMenu(){
   app.classList.remove('clean');
   const name = S.profile ? esc(S.profile.name) : '';
