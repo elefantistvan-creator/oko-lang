@@ -88,6 +88,17 @@ const LV10_T = {
     'genitive (casa lui Ion, mașina mamei, al/a/ai/ale); imperfect for background vs perfect compus for events',
     'conditional (aș vrea, dacă aș avea); longer everyday conversation; subordinate clauses with că, când, dacă',
     'formal situations (dumneavoastră): doctor, office, contracts; passive with se; vocative',
+    'fluent: idioms, regional nuance, reported speech' ],
+  it:[ 'fixed chunks only: greetings, introducing oneself (sono, mi chiamo, abito a, ho)',
+    'a few set sentences and yes/no answers; present tense of essere, avere and regular -are verbs with io and tu',
+    'present tense, all persons, -are/-ere/-ire; il/lo/la/l\' and un/uno/una; adjective after the noun; c\'è / ci sono',
+    'questions with question words (dove, quando, che cosa…); negation with non; plurals (-i, -e); irregular andare, fare, venire',
+    'mi piace / mi piacciono; reflexive verbs (mi alzo); articulated prepositions (nel, al, dal, sul, del)',
+    'passato prossimo with avere (ho mangiato) and essere for motion verbs (sono andato, è arrivata); futuro; comparatives (più … di)',
+    'object pronouns before the verb (lo vedo, gli scrivo, l\'ho visto); stare + gerundio; imperfetto for background',
+    'condizionale (vorrei, potrei); congiuntivo after penso che / spero che; longer everyday conversation',
+    'se + congiuntivo imperfetto + condizionale (se avessi tempo, verrei); subordinate clauses with perché, quando, mentre',
+    'formal situations (Lei): doctor, office, contracts; passive and si impersonale',
     'fluent: idioms, regional nuance, reported speech' ]
 };
 const LV10_GEN = ['fixed chunks only: greetings, introducing oneself','a few set sentences and yes/no answers; present tense, first and second person',

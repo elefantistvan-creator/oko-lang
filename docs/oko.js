@@ -135,6 +135,7 @@ function okoInfo(w, rec){
   if(TGT === 'en') return okoInfoEn(w, rec, s);
   if(TGT === 'es') return okoInfoEs(w, rec, s);
   if(TGT === 'ro') return okoInfoRo(w, rec, s);
+  if(TGT === 'it') return okoInfoIt(w, rec, s);
   if(!IS_DE) return;   // a többi nyelv tudnivalói később
   const bare = x => String(x || '').replace(/^(der|die|das)\s+/i, '').trim(), um = x => (x.match(/[äöü]/gi) || []).length;
   let msg = null, v = {};
@@ -177,6 +178,25 @@ function okoInfoEs(w, rec){
     if(/se$/.test(inf) && rec.conj.p1){ msg = 'Visszaható ige: {y} – a me / te / se az ige elé kerül.'; v = { y:String(rec.conj.p1).trim() }; }
     else if(/(go|zco)$/.test(yo) && !/(go|zco)$/.test(stem + 'o')){ msg = 'Rendhagyó „én” alak: {y}. Ezt külön érdemes megjegyezni.'; v = { y:yo }; }
     else if(yo && (/ie/.test(yo) && !/ie/.test(stem) || /ue/.test(yo) && !/ue/.test(stem))){ msg = 'Szótőváltó ige: {y}, de nosotros {n} – a „mi” alakban nem változik.'; v = { y:yo, n:we }; }
+  }
+  if(msg) setTimeout(() => okoSay('i_' + w, msg, 'info', { v, once:true }), 5200);
+}
+// olasz tudnivalók: lo / l' névelő, rendhagyó nem (il problema, la mano), rendhagyó többes (l'uomo – gli uomini), -isc- igék, visszaható ige, essere/avere
+function okoInfoIt(w, rec){
+  let msg = null, v = {};
+  const t = String(w).trim(), m = t.match(/^(il|lo|la|l')\s*(.+)$/i), art = m ? m[1].toLowerCase() : null, noun = m ? m[2] : null, pl = String(rec.pl || '').trim();
+  const M_A = ['problema','sistema','programma','tema','clima','cinema','pianeta','papà','poeta','dramma','schema'], F_O = ['mano','radio','foto','moto','auto'];
+  if(/^(essere|avere)$/i.test(t)) msg = 'essere = lenni (sono, sei, è), avere = birtokolni (ho, hai, ha – a h néma). A múlt időben mindkettő segédige: ho mangiato, sono andato.';
+  else if(noun && art === 'lo') { msg = 'Lo, mert s+mássalhangzóval, z-vel vagy ps-sel kezdődik: {w} – többesben gli.'; v = { w:t }; }
+  else if(noun && art === 'il' && M_A.includes(noun.toLowerCase())){ msg = 'Figyelj: {w} hímnemű, pedig -a a vége. Névelővel együtt érdemes megjegyezni.'; v = { w:t }; }
+  else if(noun && art === 'la' && F_O.includes(noun.toLowerCase())){ msg = 'Figyelj: {w} nőnemű, pedig -o a vége. Névelővel együtt érdemes megjegyezni.'; v = { w:t }; }
+  else if(noun && pl && /^(gli|le|i)\s/.test(pl) && !new RegExp('^(gli|le|i)\\s+' + noun.slice(0, Math.max(2, noun.length - 2))).test(pl)){ msg = 'Rendhagyó többes szám: {s} → {p}.'; v = { s:t, p:pl }; }
+  else if(rec.type === 'verb' && rec.conj){
+    const inf = t.toLowerCase(), io = String(rec.conj.p1 || '').trim().split(/\s+/).pop().toLowerCase();
+    if(/(arsi|irsi)$/.test(inf) && rec.conj.p1){ msg = 'Visszaható ige: {y} – a mi / ti / si az ige elé kerül, és a múlt időben essere jár: mi sono {p}.'; v = { y:String(rec.conj.p1).trim(), p:inf.replace(/arsi$/, 'ato').replace(/irsi$/, 'ito') }; }
+    else if(/ersi$/.test(inf) && rec.conj.p1){ msg = 'Visszaható ige: {y} – a mi / ti / si az ige elé kerül, és a múlt időben essere jár.'; v = { y:String(rec.conj.p1).trim() }; }
+    else if(/isco$/.test(io) && /ire$/.test(inf)){ msg = 'Ez az ige -isc- betoldást kap: {y}, de noi {n}.'; v = { y:io, n:String(rec.conj.p4 || '').trim().split(/\s+/).pop() }; }
+    else if(/^(andare|venire|arrivare|partire|uscire|tornare|restare|rimanere|entrare|nascere|morire|diventare|cadere|salire|scendere)$/.test(inf)){ msg = 'Mozgást vagy változást jelent, ezért a múlt ideje essere-vel megy: sono {p} (nő: {f}).'; const IRR = { venire:'venuto', nascere:'nato', morire:'morto', rimanere:'rimasto', scendere:'sceso' }, p = IRR[inf] || inf.replace(/are$/, 'ato').replace(/ere$/, 'uto').replace(/ire$/, 'ito'); v = { p, f:p.replace(/o$/, 'a') }; }
   }
   if(msg) setTimeout(() => okoSay('i_' + w, msg, 'info', { v, once:true }), 5200);
 }

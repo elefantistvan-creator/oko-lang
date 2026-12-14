@@ -24,7 +24,7 @@ window.RD_T = window.RD_T || {};
       ventana:['fereastră'], 'saltó':['a sărit'], a:['pe','la'], mesa:['masă'], y:['și'], 'miró':['s-a uitat','a privit'], los:['articol (plural)'], 'pájaros':['păsări','pasăre'],
       se:['(reflexiv)'], rio:['a râs'], por:['(seara/noaptea)','prin'], noche:['seară','noapte'], dos:['doi','amândoi'], estaban:['erau'], cansados:['obosiți','obosit'] } },
   { id:2, title:'En el mercado', scene:'🧺 🍎 🍞 🍦',
-    body:'Mamá y Pablo van al mercado. Pablo lleva una bolsa grande. Compran manzanas, pan y queso. Pablo quiere un helado. Mamá dice: «Hoy no».\n\nEn la parada del autobús espera una señora mayor. Tiene una caja pesada. Pablo la ayudó. La señora sonrió y le dio un caramelo.',
+    body:'Mamá y Pablo van al mercado. Pablo lleva una bolsa grande. Compran manzanas, pan y queso. Pablo quiere un helado. Mamá dice: «Hoy no».\n\nEn la parada del autobús espera una señora mayor. Tiene una caja pesada. Pablo la ayuda. La señora sonríe y le da un caramelo.',
     dict:{
       'mamá':[['anya','anyu'],'la mamá'], y:[['és'],''], pablo:[['Pablo (név)','pablo'],''], van:[['mennek','megy'],'ir'], al:[['-ba / -be (a + el)','ba','be'],''],
       mercado:[['piac'],'el mercado'], lleva:[['visz','cipel'],'llevar'], una:[['egy (nőnem)','egy'],''], bolsa:[['táska','szatyor'],'la bolsa'], grande:[['nagy'],''],
@@ -32,13 +32,13 @@ window.RD_T = window.RD_T || {};
       quiere:[['akar','szeretne'],'querer'], un:[['egy'],''], helado:[['fagyi','fagylalt'],'el helado'], dice:[['mondja','mond'],'decir'], hoy:[['ma'],''], no:[['nem'],''],
       en:[['-on / -en / -ban','on','en','ban'],''], la:[['a / az (nőnemű névelő)','a','az'],''], parada:[['megálló'],'la parada'], del:[['-nak a …-ja (de + el)','a'],''],
       'autobús':[['busz'],'el autobús'], espera:[['vár'],'esperar'], 'señora':[['hölgy','asszony'],'la señora'], mayor:[['idős','idősebb'],''],
-      tiene:[['van neki','neki van'],'tener'], caja:[['doboz'],'la caja'], pesada:[['nehéz'],'pesado'], 'ayudó':[['segített'],'ayudar'],
-      'sonrió':[['mosolygott'],'sonreír'], le:[['neki'],''], dio:[['adott'],'dar'], caramelo:[['cukorka'],'el caramelo']
+      tiene:[['van neki','neki van'],'tener'], caja:[['doboz'],'la caja'], pesada:[['nehéz'],'pesado'], ayuda:[['segít'],'ayudar'],
+      'sonríe':[['mosolyog'],'sonreír'], le:[['neki'],''], da:[['ad'],'dar'], caramelo:[['cukorka'],'el caramelo']
     },
     ro:{ 'mamá':['mama','mamă'], y:['și'], pablo:['Pablo (nume)','pablo'], van:['merg'], al:['la (a + el)'], mercado:['piață'], lleva:['duce','cară'], una:['o'], bolsa:['geantă','sacoșă'], grande:['mare'],
       compran:['cumpără'], manzanas:['mere','măr'], pan:['pâine'], queso:['brânză'], quiere:['vrea'], un:['un'], helado:['înghețată'], dice:['spune'], hoy:['azi','astăzi'], no:['nu'],
       en:['în','la'], la:['articol hotărât (feminin)','articol'], parada:['stație'], del:['a (de + el)'], 'autobús':['autobuz'], espera:['așteaptă'], 'señora':['doamnă'], mayor:['în vârstă','bătrână'],
-      tiene:['are'], caja:['cutie'], pesada:['grea'], 'ayudó':['a ajutat'], 'sonrió':['a zâmbit'], le:['îi'], dio:['a dat'], caramelo:['bomboană'] } },
+      tiene:['are'], caja:['cutie'], pesada:['grea'], ayuda:['ajută'], 'sonríe':['zâmbește'], le:['îi'], da:['dă'], caramelo:['bomboană'] } },
   { id:3, title:'La primera nieve', scene:'❄️ ⛄ 🧤 ☕',
     body:'Por la mañana Ana mira por la ventana. ¡Todo está blanco! Ha nevado por la noche. Ana se pone el abrigo y los guantes.\n\nFuera, Pablo y su hermana pequeña hacen un muñeco de nieve. Ana los ayuda. Más tarde toman chocolate caliente en casa de la abuela. La abuela les lee un cuento.',
     dict:{

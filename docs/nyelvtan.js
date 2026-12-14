@@ -126,7 +126,8 @@ const nyOwnL = () => TGT === 'de' ? ['hu','ro','en','uk','ar'] : ['hu','ro'];   
 const nyL = () => nyOwnL().includes(LANG) ? LANG : TGT === 'de' ? 'en' : 'hu';
 const nyTr = () => !nyOwnL().includes(LANG) && TGT !== 'de';            // kell-e AI-fordítás a megjelenítéshez
 const nyT = (o, L) => nyTr() ? txs({ hu:o.hu }) : o[L];
-const nyLbl = s => { const t = (NY_CUR && NY_CUR.lbl) || NY_LBL; return (t[nyL()] && t[nyL()][s]) || (nyTr() ? txs(s) : s); };
+// címke: a tanult nyelv saját címkéi → a német nyelvtan kézzel fordított címkéi (en, ro, uk, ar – sok közös: Ki?/Mi?, többi, Kérdőszó) → AI-fordítás
+const nyLbl = s => { const t = (NY_CUR && NY_CUR.lbl) || NY_LBL, L = nyL(); return (t[L] && t[L][s]) || (NY_LBL[LANG] && NY_LBL[LANG][s]) || (nyTr() ? txs(s) : s); };
 const nySplit = r => { const p = r.split('|'); return { de:p[0], hu:p[1], ro:p[2], forms:(p[3]||'').split(',').filter(Boolean), extra:(p[4]||'').split(',').filter(Boolean) }; };
 
 // ---------- hibák felismerése a kirakósnál: melyik témához tartozik a hiba ----------
@@ -227,9 +228,9 @@ function nyTopic(id){
     <div class="nyex">${ex.map((s,i)=>`<div class="nyexr"><span><b>${esc(s.de)}</b><br><span class="mut">${esc(s[L])}</span></span><button class="ghost" data-say="${i}" aria-label="${T('Felolvasás')}">🔊</button></div>`).join('')}</div>
     ${n ? `<p class="mut center" style="font-size:14px">${T('Ebben a témában {n}× hibáztál az elmúlt 30 napban.', {n})}</p>` : ''}
     <button class="pri kzgo" id="nyGo">${T('Próbáld ki – 5 mondat')}</button>
-    ${IS_DE && ['rend', 'kerdes', 'weil'].includes(id) || TGT === 'en' && ['kerdes', 'tagad', 'be', 'mult'].includes(id) || TGT === 'es' && ['sereste'].includes(id) || TGT === 'ro' && ['articol', 'gen', 'plural'].includes(id) ? `<button class="kzgo" id="nyJ">${IS_DE ? '🔀' : TGT === 'es' ? '⚖️' : TGT === 'ro' ? '📌' : '🦘'} ${T('Gyakorold játékkal')}</button>` : ''}</div>`;
+    ${IS_DE && ['rend', 'kerdes', 'weil'].includes(id) || TGT === 'en' && ['kerdes', 'tagad', 'be', 'mult'].includes(id) || TGT === 'es' && ['sereste'].includes(id) || TGT === 'ro' && ['articol', 'gen', 'plural'].includes(id) || TGT === 'it' && ['passato', 'essereavere'].includes(id) ? `<button class="kzgo" id="nyJ">${IS_DE ? '🔀' : TGT === 'es' ? '⚖️' : TGT === 'ro' ? '📌' : TGT === 'it' ? '🧭' : '🦘'} ${T('Gyakorold játékkal')}</button>` : ''}</div>`;
   $('bk').onclick = homeN;
-  if($('nyJ')) $('nyJ').onclick = () => { if(jLeft() <= 0) return jOut(); (IS_DE ? jIge : TGT === 'es' ? jSer : TGT === 'ro' ? jRo : jAux)(() => nyTopic(id)); };
+  if($('nyJ')) $('nyJ').onclick = () => { if(jLeft() <= 0) return jOut(); (IS_DE ? jIge : TGT === 'es' ? jSer : TGT === 'ro' ? jRo : TGT === 'it' ? jIt : jAux)(() => nyTopic(id)); };
   app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(ex[+b.dataset.say].de));
   $('nyGo').onclick = async ()=>{
     const pr = tp.pr.map((r,i)=>Object.assign(nySplit(r), { en:(tp.prEn||[])[i] || nySplit(r).hu }, tp.prT && tp.prT[L] ? { [L]:tp.prT[L][i] } : {}));

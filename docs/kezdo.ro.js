@@ -30,7 +30,7 @@ window.KZ_SETS = window.KZ_SETS || {};
           ['Eu','sunt','obosit', L8('Fáradt vagyok.','Ich bin müde.','Я втомлений.','أنا متعب.','I am tired.','Estoy cansado.','Sono stanco.','Je suis fatigué.')],
           ['Tu','ești','obosit', L8('Fáradt vagy.','Du bist müde.','Ти втомлений.','أنت متعب.','You are tired.','Estás cansado.','Sei stanco.','Tu es fatigué.')],
           ['Eu','sunt','aici', L8('Itt vagyok.','Ich bin hier.','Я тут.','أنا هنا.','I am here.','Estoy aquí.','Sono qui.','Je suis ici.')],
-          ['Eu','sunt','din Ungaria', L8('Magyarországról jöttem.','Ich bin aus Ungarn.','Я з Угорщини.','أنا من المجر.','I am from Hungary.','Soy de Hungría.','Sono dell\'Ungheria.','Je suis de Hongrie.')] ] },
+          ['Eu','sunt','din Ungaria', L8('Magyarországról jöttem.','Ich bin aus Ungarn.','Я з Угорщини.','أنا من المجر.','I am from Hungary.','Soy de Hungría.','Vengo dall\'Ungheria.','Je viens de Hongrie.')] ] },
     { id:'a se numi', show:'mă numesc', m:L8('a nevem …','ich heiße …','мене звати …','اسمي …','my name is …','me llamo …','mi chiamo …','je m\'appelle …'),
       when:L8('Így mondod meg a neved. Szó szerint: „nevezem magam”.','So sagst du deinen Namen. Wörtlich: „ich nenne mich”.','Так ти кажеш своє ім\'я. Дослівно: «я себе називаю».','هكذا تقول اسمك. حرفيًا: «أُسمّي نفسي».','This is how you say your name. Literally: “I call myself”.','Así dices tu nombre, igual que «me llamo».','Così dici il tuo nome, come «mi chiamo».','C\'est comme « je m\'appelle ».'),
       forms:[['Eu','mă numesc'],['Tu','te numești']],
