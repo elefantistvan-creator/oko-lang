@@ -8,10 +8,10 @@
   class D extends RD { constructor(...a){ if(a.length) super(...a); else super(N() + sh); } static now(){ return N() + sh; } }
   window.Date = D; })();
 (function(){
-  const SUPPORTED = ['hu', 'ro', 'en', 'de', 'uk', 'ar', 'es', 'it', 'fr'];
+  const SUPPORTED = ['hu', 'ro', 'en', 'de', 'uk', 'ar', 'es', 'it', 'fr', 'pl'];
   // a tanuló anyanyelvének neve (a Claude-nak szóló kérésekhez) és a hozzá tartozó beszédkód
-  const NAMES = { hu:'Hungarian', ro:'Romanian', en:'English', de:'German', uk:'Ukrainian', ar:'Arabic', es:'Spanish', it:'Italian', fr:'French' };
-  const LOCALES = { hu:'hu-HU', ro:'ro-RO', en:'en-GB', de:'de-DE', uk:'uk-UA', ar:'ar-SA', es:'es-ES', it:'it-IT', fr:'fr-FR' };
+  const NAMES = { hu:'Hungarian', ro:'Romanian', en:'English', de:'German', uk:'Ukrainian', ar:'Arabic', es:'Spanish', it:'Italian', fr:'French', pl:'Polish' };
+  const LOCALES = { hu:'hu-HU', ro:'ro-RO', en:'en-GB', de:'de-DE', uk:'uk-UA', ar:'ar-SA', es:'es-ES', it:'it-IT', fr:'fr-FR', pl:'pl-PL' };
   let saved = null; try{ saved = localStorage.getItem('oko.lang'); }catch(e){}
   const q = new URLSearchParams(location.search).get('lang');
   const phone = (navigator.language || 'hu').slice(0, 2).toLowerCase();
@@ -50,7 +50,7 @@
   window.LANG_LOCALE = LOCALES[lang];
   window.setLang = l => { if(!SUPPORTED.includes(l)) return; try{ localStorage.setItem('oko.lang', l); }catch(e){} location.replace(location.pathname + location.search.replace(/([?&])lang=[^&]*&?/, '$1').replace(/[?&]$/, '')); };
   window.I18N = window.I18N || {};
-  window.LANG_NATIVE = { hu:'Magyar', ro:'Română', en:'English', de:'Deutsch', uk:'Українська', ar:'العربية', es:'Español', it:'Italiano', fr:'Français' };
+  window.LANG_NATIVE = { hu:'Magyar', ro:'Română', en:'English', de:'Deutsch', uk:'Українська', ar:'العربية', es:'Español', it:'Italiano', fr:'Français', pl:'Polski' };
   // adatokban (szavak, mondatok) a hu/ro/en mezők mellé: ha az adott nyelv hiányzik, az angol szöveg kerül oda
   window.LANG_FILL = function fill(o, extra){
     if(!o || typeof o !== 'object') return o;

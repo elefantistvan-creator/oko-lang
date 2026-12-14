@@ -493,7 +493,7 @@ function jRo(back){
 // A tanuló mentett mondataiból és a Nyelvtan két témájának mondataiból: a segédige helyén üres hely, két lehetőség (ugyanaz a személy).
 const JI_AUX = { ho:'sono', hai:'sei', ha:'è', abbiamo:'siamo', avete:'siete', hanno:'sono', sono:null, sei:'hai', 'è':'ha', siamo:'abbiamo', siete:'avete' };
 const JI_PART = w => /(ato|ata|ati|ate|uto|uta|uti|ute|ito|ita|iti|ite)$/.test(w) || ['fatto','detto','visto','preso','scritto','letto','stato','stata','stati','messo','rimasto','rimasta','rimasti','venuto','venuta','venuti','nato','nata','morto','morta','aperto','chiuso','riso','perso','vinto','corso','sceso','scesa','scesi','preso','bevuto','vissuto','successo'].includes(w);
-function jiPool(){
+function jitPool(){
   const out = [], seen = new Set(), cl = t => t.toLowerCase().replace(/[¿?¡!.,;:«»]/g, '');
   const add = (de, hu) => {
     de = String(de || '').trim(); if(!de || seen.has(de)) return;
@@ -522,7 +522,7 @@ function jiPool(){
 }
 function jIt(back){
   if(back !== undefined) jBack = back;
-  const pool = jiPool();
+  const pool = jitPool();
   if(pool.length < 3){
     app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="calm"></span></div><p class="center">${T('Ehhez még több mentett mondat kell. Tanulj még néhány szót!')}</p><div class="row"><button class="pri" id="hm">${T('Vissza')}</button></div>`;
     $('hm').onclick = jBack || homeJ; return;

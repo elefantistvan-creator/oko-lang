@@ -12,10 +12,10 @@ import java.util.Map;
 /**
  * A tanuló nyelve (amiről/amire a német fordul). Alapból a telefon nyelve; ha a weboldal Beállításaiban
  * másikat választ, a webes rész a hídon (OkoApp.setLang) elmenti ide, így a Gyors fordító is azt használja.
- * Új nyelv: CODES + ML Kit nyelv + beszédkód + a TX tábla egy oszlopa.
+ * Új nyelv: CODES (a sorrend = a TX oszlopai) + ML Kit nyelv + beszédkód + a TX tábla egy oszlopa.
  */
 final class Lang {
-    static final String[] CODES = { "hu", "ro", "en", "de", "uk", "ar", "es", "it", "fr" };
+    static final String[] CODES = { "hu", "ro", "en", "de", "uk", "ar", "es", "it", "fr", "pl" };
 
     static String get(Context c) {
         String saved = c.getSharedPreferences("sg", Context.MODE_PRIVATE).getString("lang", null);
@@ -52,6 +52,7 @@ final class Lang {
             case "es": return TranslateLanguage.SPANISH;
             case "it": return TranslateLanguage.ITALIAN;
             case "fr": return TranslateLanguage.FRENCH;
+            case "pl": return TranslateLanguage.POLISH;
             default:   return TranslateLanguage.HUNGARIAN;
         }
     }
@@ -66,6 +67,7 @@ final class Lang {
             case "es": return "es-ES";
             case "it": return "it-IT";
             case "fr": return "fr-FR";
+            case "pl": return "pl-PL";
             default:   return "hu-HU";
         }
     }
@@ -79,6 +81,7 @@ final class Lang {
             case "es": return new Locale("es", "ES");
             case "it": return Locale.ITALIAN;
             case "fr": return Locale.FRENCH;
+            case "pl": return new Locale("pl", "PL");
             default:   return new Locale("hu", "HU");
         }
     }
@@ -86,7 +89,7 @@ final class Lang {
     static String english(String code) {
         switch (code) {
             case "ro": return "Romanian"; case "en": return "English"; case "de": return "German"; case "uk": return "Ukrainian";
-            case "ar": return "Arabic"; case "es": return "Spanish"; case "it": return "Italian"; case "fr": return "French";
+            case "ar": return "Arabic"; case "es": return "Spanish"; case "it": return "Italian"; case "fr": return "French"; case "pl": return "Polish";
             default: return "Hungarian";
         }
     }
@@ -95,7 +98,7 @@ final class Lang {
         switch (code) {
             case "de": return "Sag es auf Deutsch…"; case "en": return "Say it in English…"; case "hu": return "Mondd magyarul…";
             case "ro": return "Spune în română…"; case "uk": return "Скажи українською…"; case "ar": return "قلها بالعربية…";
-            case "es": return "Dilo en español…"; case "it": return "Dillo in italiano…"; case "fr": return "Dis-le en français…";
+            case "es": return "Dilo en español…"; case "it": return "Dillo in italiano…"; case "fr": return "Dis-le en français…"; case "pl": return "Powiedz to po polsku…";
             default: return "…";
         }
     }
@@ -103,9 +106,11 @@ final class Lang {
 
     // ---------- felület szövegei: kulcs -> { magyar, román, angol } ----------
     private static final Map<String, String[]> TX = new HashMap<>();
-    private static void t(String k, String hu, String ro, String en) { TX.put(k, new String[]{ hu, ro, en, null, null, null, null, null, null }); }
+    private static void t(String k, String hu, String ro, String en) { TX.put(k, new String[]{ hu, ro, en, null, null, null, null, null, null, null }); }
     /** a további anyanyelvek oszlopai: de, uk, ar, es, it, fr (ami hiányzik, angolul marad) */
     private static void x(String k, String de, String uk, String ar, String es, String it, String fr) { String[] v = TX.get(k); if (v == null) return; v[3] = de; v[4] = uk; v[5] = ar; v[6] = es; v[7] = it; v[8] = fr; }
+    /** lengyel oszlop */
+    private static void y(String k, String pl) { String[] v = TX.get(k); if (v != null) v[9] = pl; }
     static {
         t("title", "Gyors fordító", "Traducător rapid", "Quick translator");
         t("say", "🎤  Mondd", "🎤  Spune", "🎤  Speak");
@@ -164,6 +169,34 @@ final class Lang {
         x("histTip", "Tippen: holt es zurück (mit 🔊 vorlesbar) · Lange drücken: kopieren (%s)", "Дотик: повертає (можна прочитати 🔊) · Довге натискання: копіювати (%s)", "لمسة: يعيده (يمكن قراءته بـ 🔊) · ضغطة طويلة: نسخ (%s)", "Toca: lo recupera (se lee con 🔊) · Pulsación larga: copiar (%s)", "Tocca: lo riprende (leggibile con 🔊) · Pressione lunga: copia (%s)", "Toucher : le rappelle (lisible avec 🔊) · Appui long : copier (%s)");
         x("langName", "Deutsch", "українська", "العربية", "español", "italiano", "français");
         x("offlineNote", "Offline-Übersetzung (schwächer) – Claude war gerade nicht erreichbar.", "Офлайн-переклад (слабший) – Claude зараз був недоступний.", "ترجمة دون اتصال (أضعف) – لم يكن Claude متاحًا الآن.", "Traducción sin conexión (más débil): Claude no estaba disponible ahora.", "Traduzione offline (più debole) – Claude ora non era disponibile.", "Traduction hors ligne (plus faible) – Claude n'était pas disponible à l'instant.");
+        y("title", "Szybki tłumacz");
+        y("say", "🎤  Mów");
+        y("listening", "⏹  Słucham…");
+        y("go", "Przetłumacz");
+        y("read", "🔊 Czytaj");
+        y("copy", "📋 Kopiuj");
+        y("hist", "Historia");
+        y("practice", "🧩 Ćwicz w aplikacji");
+        y("hint", "Powiedz lub napisz po polsku…");
+        y("speakNow", "Mów po polsku…");
+        y("prep", "Przygotowuję tłumacza… (przy pierwszym uruchomieniu pobiera pakiet językowy, ok. 30 MB)");
+        y("prepFail", "Pakiet tłumaczenia się nie pobrał. Przy pierwszym uruchomieniu potrzebny jest internet.");
+        y("ready", "Gotowe. Od teraz tłumaczy też bez internetu.");
+        y("working", "Tłumaczę…");
+        y("fail", "Nie udało się. Za pierwszym razem pakiet językowy potrzebuje internetu.");
+        y("micLocked", "Mikrofon raz potrzebuje zgody: odblokuj telefon i otwórz aplikację.");
+        y("noRecog", "Telefon nie ma rozpoznawania mowy. Wpisz tekst.");
+        y("processing", "Przetwarzam…");
+        y("noMatch", "Nie zrozumiałem. Naciśnij jeszcze raz 🎤.");
+        y("needNet", "Rozpoznawanie mowy potrzebuje teraz internetu.");
+        y("noPerm", "Brak zgody na mikrofon.");
+        y("recogErr", "Rozpoznawanie mowy zgłosiło błąd (%d). Spróbuj ponownie.");
+        y("typeOnly", "Bez mikrofonu możesz tylko pisać.");
+        y("copied", "Skopiowano");
+        y("empty", "Jeszcze nie ma tłumaczeń.");
+        y("histTip", "Dotknij: przywraca (można przeczytać 🔊) · Długie naciśnięcie: kopiuj (%s)");
+        y("langName", "polski");
+        y("offlineNote", "Tłumaczenie offline (słabsze) – Claude nie był teraz dostępny.");
     }
     static String tx(String code, String key) {
         String[] v = TX.get(key); if (v == null) return key;

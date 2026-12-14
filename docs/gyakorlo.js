@@ -169,7 +169,7 @@ const LNAME = window.LANG_NATIVE || { hu:'Magyar', ro:'Română', en:'English' }
 // egy nyelv neve a felület nyelvén (pl. magyar felületen: „spanyol”) – a böngésző tudja
 function langIn(code, mid){ try{ const n = new Intl.DisplayNames([LANG], { type:'language' }).of(code); return mid ? n : n.charAt(0).toUpperCase() + n.slice(1); }catch(e){ return (window.TGTS && TGTS[code] && TGTS[code].name) || code; } }
 // zászlók a nyelvválasztóhoz (az arab a beszédhang/helyi beállítás szerint szaúdi)
-const FLAG = { hu:'🇭🇺', ro:'🇷🇴', en:'🇬🇧', de:'🇩🇪', uk:'🇺🇦', ar:'🇸🇦', es:'🇪🇸', it:'🇮🇹', fr:'🇫🇷' };
+const FLAG = { hu:'🇭🇺', ro:'🇷🇴', en:'🇬🇧', de:'🇩🇪', uk:'🇺🇦', ar:'🇸🇦', es:'🇪🇸', it:'🇮🇹', fr:'🇫🇷', pl:'🇵🇱' };
 const PHONE_LANG = (navigator.language || '').slice(0, 2).toLowerCase();
 function onbBg(){ return ''; }   // a zászlós háttér kikerült (kérésre); a hívások maradnak, hogy később könnyű legyen mást tenni ide
 function onboard(){

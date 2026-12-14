@@ -6,7 +6,7 @@
 'use strict';
 
 const KZ_PRON_DE = { hu:{ Ich:'én', Du:'te' }, ro:{ Ich:'eu', Du:'tu' }, en:{ Ich:'I', Du:'you' } };
-const KZ_FROM = { hu:['aus Ungarn','from Hungary'], ro:['aus Rumänien','from Romania'], en:['aus England','from England'], uk:['aus der Ukraine','from Ukraine'], ar:['aus Syrien','from Syria'], es:['aus Spanien','from Spain'], it:['aus Italien','from Italy'], fr:['aus Frankreich','from France'] };
+const KZ_FROM = { hu:['aus Ungarn','from Hungary'], ro:['aus Rumänien','from Romania'], en:['aus England','from England'], uk:['aus der Ukraine','from Ukraine'], ar:['aus Syrien','from Syria'], es:['aus Spanien','from Spain'], it:['aus Italien','from Italy'], fr:['aus Frankreich','from France'], pl:['aus Polen','from Poland'] };
 const KZ_HOME = () => (KZ_FROM[LANG] || KZ_FROM.hu)[0];
 // szavak jelentése a buborékhoz / szólistához
 const KZ_WM_DE = {
@@ -108,7 +108,7 @@ function kzSent(s){
   const name = (S.profile && S.profile.name) || 'Anna', home = KZ_HOME();
   const fill = x => x.replace('{N}', name).replace('{HOME}', home);
   if(!IS_DE) return { p:[fill(s[0]), fill(s[1]), fill(s[2])], nat:s[3][kzL()].replace('{N}', name) };
-  const nat = s[3][kzL()].replace('{N}', name).replace('{HOMEHU}', LANG === 'ro' ? 'Romániából' : 'Magyarországról').replace('{HOMERO}', LANG === 'ro' ? 'din România' : 'din Ungaria').replace('{HOMEEN}', (KZ_FROM[LANG] || KZ_FROM.en)[1]).replace('{HOMEN}', { uk:'з України', ar:'من سوريا' }[LANG] || '');
+  const nat = s[3][kzL()].replace('{N}', name).replace('{HOMEHU}', LANG === 'ro' ? 'Romániából' : 'Magyarországról').replace('{HOMERO}', LANG === 'ro' ? 'din România' : 'din Ungaria').replace('{HOMEEN}', (KZ_FROM[LANG] || KZ_FROM.en)[1]).replace('{HOMEN}', { uk:'з України', ar:'من سوريا', pl:'z Polski' }[LANG] || '');
   return { p:[fill(s[0]), fill(s[1]), fill(s[2])], nat };
 }
 const kzMeaning = w => KZ_WM[w] ? KZ_WM[w][kzL()] : null;

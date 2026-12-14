@@ -122,7 +122,7 @@ const NY_LBL = { ro:{ 'Ki?/Mi?':'Cine?/Ce?', 'többi':'restul', 'Kérdőszó':'C
 // a tanult nyelv témái: német itt fent (NY), a többi a ny.<nyelv>.js-ben (NY_T)
 const NY_CUR = TGT === 'de' ? NY : (window.NY_T && NY_T[TGT]) || null;
 const nyHas = () => !!NY_CUR;
-const nyOwnL = () => TGT === 'de' ? ['hu','ro','en','uk','ar'] : ['hu','ro'];      // ezeken az anyanyelveken kézzel írt; a többin fordítás (tx.js)
+const nyOwnL = () => TGT === 'de' ? ['hu','ro','en','uk','ar','pl'] : ['hu','ro'];      // ezeken az anyanyelveken kézzel írt; a többin fordítás (tx.js)
 const nyL = () => nyOwnL().includes(LANG) ? LANG : TGT === 'de' ? 'en' : 'hu';
 const nyTr = () => !nyOwnL().includes(LANG) && TGT !== 'de';            // kell-e AI-fordítás a megjelenítéshez
 const nyT = (o, L) => nyTr() ? txs({ hu:o.hu }) : o[L];
