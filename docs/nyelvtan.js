@@ -85,7 +85,7 @@ const NY = [
    x:{ hu:'Néhány igéhez kell egy „magát” szó: sich freuen (örül), sich setzen (leül), sich beeilen (siet). Ez személy szerint változik: ich freue mich, du freust dich, er freut sich.', ro:'Unele verbe cer un pronume reflexiv: sich freuen (a se bucura), sich setzen (a se așeza), sich beeilen (a se grăbi). Se schimbă după persoană: ich freue mich, du freust dich, er freut sich.' },
    f:['ich … *mich','du … *dich','er … *sich','wir … *uns'],
    ex:['Ich freue mich.|Örülök.|Mă bucur.','Setz dich bitte.|Ülj le, kérlek.|Așază-te, te rog.','Wir müssen uns beeilen.|Sietnünk kell.|Trebuie să ne grăbim.'],
-   pr:['Ich wasche mich.|Megmosakszom.|Mă spăl.|wasche|dich,sich','Er freut sich sehr.|Nagyon örül.|Se bucură mult.|freut|mich,dich','Beeil dich bitte.|Siess, kérlek.|Grăbește-te, te rog.|beeil|mich,sich','Wir treffen uns morgen.|Holnap találkozunk.|Ne întâlnim mâine.|treffen|sich,euch','Ich setze mich hier.|Ide ülök le.|Mă așez aici.|setze|dich,sich'] },
+   pr:['Ich wasche mich.|Megmosakszom.|Mă spăl.|wasche|dich,sich','Er freut sich sehr.|Nagyon örül.|Se bucură mult.|freut|mich,dich','Beeil dich bitte.|Siess, kérlek.|Grăbește-te, te rog.|beeil|mich,sich','Wir treffen uns morgen.|Holnap találkozunk.|Ne întâlnim mâine.|treffen|sich,euch','Ich setze mich hierhin.|Ide ülök le.|Mă așez aici.|setze|dich,sich'] },
  { id:'hasonlit', lv:'6',
    t:{ hu:'Hasonlítás (nagyobb, legnagyobb)', ro:'Comparația (mai mare, cel mai mare)' },
    x:{ hu:'-er = -bb (größer, billiger), am …-sten = a leg… (am größten). „Mint” = als: größer als ich. Rendhagyók: gut – besser – am besten, gern – lieber – am liebsten, viel – mehr – am meisten.', ro:'-er = mai (größer, billiger), am …-sten = cel mai (am größten). „Decât” = als: größer als ich. Neregulate: gut – besser – am besten, gern – lieber – am liebsten, viel – mehr – am meisten.' },
@@ -119,8 +119,15 @@ const NY = [
 ];
 // cimke-szótár a képlethez (@-os címkék)
 const NY_LBL = { ro:{ 'Ki?/Mi?':'Cine?/Ce?', 'többi':'restul', 'Kérdőszó':'Cuvânt interogativ', 'Ki?':'Cine?', 'Hol?':'Unde?', 'Hová?':'Încotro?', 'Kinek?':'Cui?', 'ha':'dacă', 'amikor (régen)':'când (în trecut)', '-e':'dacă' } };
-const nyL = () => LANG === 'ro' ? 'ro' : 'hu';
-const nyLbl = s => (NY_LBL[nyL()] && NY_LBL[nyL()][s]) || s;
+// a tanult nyelv témái: német itt fent (NY), a többi a ny.<nyelv>.js-ben (NY_T)
+const NY_CUR = TGT === 'de' ? NY : (window.NY_T && NY_T[TGT]) || null;
+const nyHas = () => !!NY_CUR;
+const nyOwnL = () => TGT === 'de' ? ['hu','ro','en','uk','ar','pl'] : ['hu','ro'];      // ezeken az anyanyelveken kézzel írt; a többin fordítás (tx.js)
+const nyL = () => nyOwnL().includes(LANG) ? LANG : TGT === 'de' ? 'en' : 'hu';
+const nyTr = () => !nyOwnL().includes(LANG) && TGT !== 'de';            // kell-e AI-fordítás a megjelenítéshez
+const nyT = (o, L) => nyTr() ? txs({ hu:o.hu }) : o[L];
+// címke: a tanult nyelv saját címkéi → a német nyelvtan kézzel fordított címkéi (en, ro, uk, ar – sok közös: Ki?/Mi?, többi, Kérdőszó) → AI-fordítás
+const nyLbl = s => { const t = (NY_CUR && NY_CUR.lbl) || NY_LBL, L = nyL(); return (t[L] && t[L][s]) || (NY_LBL[LANG] && NY_LBL[LANG][s]) || (nyTr() ? txs(s) : s); };
 const nySplit = r => { const p = r.split('|'); return { de:p[0], hu:p[1], ro:p[2], forms:(p[3]||'').split(',').filter(Boolean), extra:(p[4]||'').split(',').filter(Boolean) }; };
 
 // ---------- hibák felismerése a kirakósnál: melyik témához tartozik a hiba ----------
@@ -165,7 +172,8 @@ function nyDiag(picked, de, forms){
 }
 // rögzítés: hibatémák és a hibás mondat (a „Saját hibáim” ezt hozza vissza)
 function nyRecord(picked, de, hu, l){
-  const top = nyDiag(picked, de, l.forms);
+  if(!NY_CUR) return;
+  const top = TGT === 'de' ? nyDiag(picked, de, l.forms) : NY_CUR.diag(picked, de, l.forms);
   if(!top.length) return;
   S.nyErr = (S.nyErr || []).concat([{ t:Date.now(), top, de, hu, forms:l.forms||[], extra:l.extra||[] }]).slice(-80);
 }
@@ -179,36 +187,56 @@ function nyStats(days){
 function nyChips(f){
   return `<div class="nyf">${f.map(c=> c==='·' ? '<span class="nysep"></span>' : c==='→' ? '<span class="mut">→</span>'
     : c[0]==='@' ? `<span class="nyc lbl">${esc(nyLbl(c.slice(1)))}</span>`
-    : c.includes('*') ? `<span class="nyc">${esc(c.split('*')[0])}<b>${esc(c.split('*')[1])}</b></span>` : `<span class="nyc">${esc(c)}</span>`).join('')}</div>`;
+    : c.includes('*') ? `<span class="nyc">${esc(c.split('*')[0])}<b>${esc(c.split('*')[1] === 'ige' ? T('ige') : c.split('*')[1])}</b></span>` : `<span class="nyc">${esc(c)}</span>`).join('')}</div>`;   // a „*ige” címke is fordul (a többi kiemelt rész célnyelvi szó)
+}
+// témák három szintcsoportban; a tanuló saját szintjének csoportja nyitva, „itt tartasz” jellel, a többi összecsukva
+const NY_GR = [['Alapok', 0, 3], ['Középhaladó', 4, 6], ['Haladó', 7, 10]];
+function nyGroups(L){
+  const me = Math.min(10, Math.floor((G().sub || 0) / 10));
+  return NY_GR.map(([nm, a, b]) => {
+    const list = NY_CUR.filter(tp => { const x = parseInt(tp.lv) || 0; return x >= a && x <= b; });
+    if(!list.length) return '';
+    const here = me >= a && me <= b;
+    return `<details class="nygr"${here ? ' open' : ''}><summary><b>${T(nm)}</b> <span class="mut">(${T('{a}–{b}. szint', {a, b:Math.min(b, 9)})})</span>${here ? ` <span class="nyhere">📍 ${T('itt tartasz')}</span>` : ''}</summary>
+      ${list.map(tp=>`<div class="nyrow" data-id="${tp.id}"><span>${esc(nyT(tp.t, L))}</span><span class="mut">${T('{n}. szint', {n:tp.lv})}</span></div>`).join('')}</details>`;
+  }).join('');
 }
 function homeN(){
   app.classList.remove('clean');
   const L = nyL(), st = nyStats(30), wk = nyStats(7);
-  const mine = st.slice(0,3).map(([k,n])=>{ const tp = NY.find(x=>x.id===k); const w = (wk.find(x=>x[0]===k)||[0,0])[1];
-    return tp ? `<div class="nyrow" data-id="${k}"><span>${esc(tp.t[L])}</span><span class="mut">${w ? T('{n}× a héten', {n:w}) : T('{n}× a hónapban', {n})}</span></div>` : ''; }).join('');
+  if(nyTr()) txEnsure(NY_CUR.map(tp=>tp.t.hu), ()=>{ if(S.tab === 'n' && document.querySelector('.nyrow')) homeN(); });
+  const mine = st.slice(0,3).map(([k,n])=>{ const tp = NY_CUR.find(x=>x.id===k); const w = (wk.find(x=>x[0]===k)||[0,0])[1];
+    return tp ? `<div class="nyrow" data-id="${k}"><span>${esc(nyT(tp.t, L))}</span><span class="mut">${w ? T('{n}× a héten', {n:w}) : T('{n}× a hónapban', {n})}</span></div>` : ''; }).join('');
   const own = (S.nyErr||[]).length;
   app.innerHTML = `<div class="masc"><span class="mslot" data-size="44" data-mood="wave"></span><span>${T('A nyelvtan útközben ragad. Itt bármikor visszanézheted.')}</span></div>
     <div class="sec"><h3>⭐ ${T('Saját hibáim')}</h3>${ mine
       ? mine + `<button class="ghost nyown" id="nyOwn">${T('Gyakorold a hibás mondataidat')} (${Math.min(5, own)})</button>`
       : `<p class="mut">${T('Itt jelennek meg a gyakorlásban sűrűn előforduló hibáid. Még nincs ilyen.')}</p>`}</div>
-    <div class="sec"><h3>${T('Témák')}</h3>${NY.map(tp=>`<div class="nyrow" data-id="${tp.id}"><span>${esc(tp.t[L])}</span><span class="mut">${T('{n}. szint', {n:tp.lv})}</span></div>`).join('')}</div>`;
+    <div class="sec"><h3>${T('Témák')}</h3>${nyGroups(L)}</div>`;
   app.querySelectorAll('.nyrow').forEach(e=>e.onclick=()=>nyTopic(e.dataset.id));
   if($('nyOwn')) $('nyOwn').onclick = nyOwnPractice;
 }
 function nyTopic(id){
-  const tp = NY.find(x=>x.id===id), L = nyL(); if(!tp) return homeN();
-  const ex = tp.ex.map(nySplit);
+  const tp = NY_CUR.find(x=>x.id===id), L = nyL(); if(!tp) return homeN();
+  const ex = tp.ex.map((r,i)=>Object.assign(nySplit(r), { en:(tp.exEn||[])[i] || nySplit(r).hu }, tp.exT && tp.exT[L] ? { [L]:tp.exT[L][i] } : {}));   // ukrán, arab: nyelvtan.uk.js / .ar.js
+  if(nyTr()){ ex.forEach(e=>{ e[L] = txs(e.hu); }); txEnsure([tp.t.hu, tp.x.hu].concat(ex.map(e=>e.hu)).concat(tp.f.filter(c=>c[0]==='@').map(c=>c.slice(1))), ()=>{ if($('nyGo')) nyTopic(id); }); }
   const n = (nyStats(30).find(x=>x[0]===id)||[0,0])[1];
   app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${T('{n}. szint', {n:tp.lv})}</span><span></span></div>
-    <h2>${esc(tp.t[L])}</h2>
-    <p class="nyx">${esc(tp.x[L])}</p>
+    <h2>${esc(nyT(tp.t, L))}</h2>
+    <p class="nyx">${esc(nyT(tp.x, L))}</p>
     ${nyChips(tp.f)}
     <div class="nyex">${ex.map((s,i)=>`<div class="nyexr"><span><b>${esc(s.de)}</b><br><span class="mut">${esc(s[L])}</span></span><button class="ghost" data-say="${i}" aria-label="${T('Felolvasás')}">🔊</button></div>`).join('')}</div>
     ${n ? `<p class="mut center" style="font-size:14px">${T('Ebben a témában {n}× hibáztál az elmúlt 30 napban.', {n})}</p>` : ''}
-    <button class="pri kzgo" id="nyGo">${T('Próbáld ki – 5 mondat')}</button></div>`;
+    <button class="pri kzgo" id="nyGo">${T('Próbáld ki – 5 mondat')}</button>
+    ${IS_DE && ['rend', 'kerdes', 'weil'].includes(id) || TGT === 'en' && ['kerdes', 'tagad', 'be', 'mult'].includes(id) || TGT === 'es' && ['sereste'].includes(id) || TGT === 'ro' && ['articol', 'gen', 'plural'].includes(id) || TGT === 'it' && ['passato', 'essereavere'].includes(id) || TGT === 'fr' && ['passe', 'etre'].includes(id) ? `<button class="kzgo" id="nyJ">${IS_DE ? '🔀' : TGT === 'es' ? '⚖️' : TGT === 'ro' ? '📌' : TGT === 'it' ? '🧭' : TGT === 'fr' ? '🗝️' : '🦘'} ${T('Gyakorold játékkal')}</button>` : ''}</div>`;
   $('bk').onclick = homeN;
+  if($('nyJ')) $('nyJ').onclick = () => { if(jLeft() <= 0) return jOut(); (IS_DE ? jIge : TGT === 'es' ? jSer : TGT === 'ro' ? jRo : TGT === 'it' ? jIt : TGT === 'fr' ? jFr : jAux)(() => nyTopic(id)); };
   app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(ex[+b.dataset.say].de));
-  $('nyGo').onclick = ()=>nyRun(tp.pr.map(nySplit).map(s=>({ de:s.de, hu:s[L], forms:s.forms, extra:s.extra })), tp.t[L], ()=>nyTopic(id));
+  $('nyGo').onclick = async ()=>{
+    const pr = tp.pr.map((r,i)=>Object.assign(nySplit(r), { en:(tp.prEn||[])[i] || nySplit(r).hu }, tp.prT && tp.prT[L] ? { [L]:tp.prT[L][i] } : {}));
+    if(nyTr()){ $('nyGo').disabled = true; await txBatch(pr.map(s=>s.hu)); pr.forEach(s=>{ s[L] = txs(s.hu); }); }
+    nyRun(pr.map(s=>({ de:s.de, hu:s[L], forms:s.forms, extra:s.extra })), nyT(tp.t, L), ()=>nyTopic(id));
+  };
 }
 function nyOwnPractice(){
   const seen = new Set(), list = [];

@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Okoling</string>
+    <string name="quick_name">Traductor rápido</string>
+    <string name="tile">Traducir</string>
+</resources>

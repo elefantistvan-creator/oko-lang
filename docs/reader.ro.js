@@ -1,7 +1,7 @@
 // OkO – Olvasó románul: a német szövegek ugyanazok, csak a jelentések (és a megjegyzések) románul.
 // Formátum: szó -> [elfogadott román jelentések]; az első látszik, a többit is elfogadja (ékezet nélkül is).
 (function(){
-  if(window.LANG !== 'ro' || !window.TEXTS) return;
+  if((window.TGT && window.TGT !== 'de') || window.LANG !== 'ro' || !window.TEXTS) return;
   const AUX = ['verb auxiliar','auxiliar','trecut','timpul trecut','este','a fost'];
   const RO = {
   1:{

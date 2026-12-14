@@ -125,26 +125,27 @@ final class Claude {
     /** A kulcs beírása saját (nem webes) ablakban – a kulcs így a weboldalhoz sem jut el. */
     static void keyDialog(Activity a, Runnable after) {
         String L = Lang.get(a);
-        boolean ro = "ro".equals(L);
+        boolean ro = "ro".equals(L), en = "en".equals(L);
         LinearLayout box = new LinearLayout(a); box.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (18 * a.getResources().getDisplayMetrics().density); box.setPadding(pad, pad / 2, pad, 0);
         TextView info = new TextView(a);
         info.setText(ro ? "Lipește aici cheia API Claude (sk-ant-…). Rămâne doar pe acest telefon."
+                   : en ? "Paste your Claude API key here (sk-ant-…). It stays only on this phone."
                         : "Illeszd be ide a Claude API kulcsot (sk-ant-…). Csak ezen a telefonon tárolódik.");
         EditText in = new EditText(a);
         in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         in.setHint(hasKey(a) ? masked(a) : "sk-ant-…");
         box.addView(info); box.addView(in);
         new AlertDialog.Builder(a)
-            .setTitle(ro ? "Cheie Claude" : "Claude kulcs")
+            .setTitle(ro ? "Cheie Claude" : en ? "Claude key" : "Claude kulcs")
             .setView(box)
-            .setPositiveButton(ro ? "Salvează" : "Mentés", (d, w) -> {
+            .setPositiveButton(ro ? "Salvează" : en ? "Save" : "Mentés", (d, w) -> {
                 String k = in.getText().toString().trim();
                 if (k.startsWith("sk-")) p(a).edit().putString("apiKey", k).apply();
                 if (after != null) after.run();
             })
-            .setNeutralButton(ro ? "Șterge" : "Törlés", (d, w) -> { p(a).edit().remove("apiKey").apply(); if (after != null) after.run(); })
-            .setNegativeButton(ro ? "Anulează" : "Mégse", null)
+            .setNeutralButton(ro ? "Șterge" : en ? "Delete" : "Törlés", (d, w) -> { p(a).edit().remove("apiKey").apply(); if (after != null) after.run(); })
+            .setNegativeButton(ro ? "Anulează" : en ? "Cancel" : "Mégse", null)
             .show();
     }
 }

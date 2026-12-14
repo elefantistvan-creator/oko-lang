@@ -41,7 +41,9 @@ const D_SMALL = {
  wer:['ki','cine'], was:['mi, mit','ce'], wo:['hol','unde'], wann:['mikor','când'], wie:['hogyan, milyen; mint','cum; ca'], warum:['miért','de ce'], woher:['honnan','de unde'], wohin:['hová','încotro'],
  man:['az ember (általános alany)','se, omul'], alles:['minden','tot'], nichts:['semmi','nimic'], etwas:['valami','ceva']
 };
-const dSmall = k => { const e = D_SMALL[k]; return e ? e[LANG === 'ro' ? 1 : 0] : ''; };
+const D_SMALL_EN = {"der": "the (masculine)", "die": "the (feminine, plural)", "das": "the (neuter); this, that", "den": "the (object, masculine)", "dem": "the (to/with …)", "des": "of the", "ein": "a, an", "eine": "a, an", "einen": "a, an (object)", "einem": "a, an (to/with …)", "einer": "a, an (to/with …, feminine); one", "kein": "no, not a", "keine": "no, not any", "keinen": "no, not a (object)", "ich": "I", "du": "you", "er": "he", "sie": "she; they; you (polite)", "es": "it", "wir": "we", "ihr": "you (plural); to her; her", "mich": "me", "dich": "you (object)", "mir": "to me", "dir": "to you", "ihm": "to him", "ihn": "him", "uns": "us, to us", "euch": "you, to you (plural)", "sich": "oneself, themselves", "mein": "my", "meine": "my", "dein": "your", "deine": "your", "sein": "to be; his", "seine": "his", "unser": "our", "euer": "your (plural)", "bin": "am", "bist": "are (du)", "ist": "is", "sind": "are", "seid": "are (ihr)", "war": "was", "waren": "were", "habe": "have", "hast": "have (du)", "hat": "has", "haben": "have; to have", "hatte": "had", "wird": "will be, becomes", "werden": "will be; to become", "kann": "can", "muss": "must, has to", "will": "wants", "und": "and", "oder": "or", "aber": "but", "denn": "because; then", "weil": "because", "dass": "that", "wenn": "if, when", "als": "when; than", "ob": "whether", "sondern": "but (rather)", "nicht": "not", "ja": "yes; after all", "nein": "no", "auch": "also, too", "noch": "still, yet", "schon": "already", "nur": "only", "sehr": "very", "so": "so, like this", "dann": "then", "hier": "here", "da": "there, here; since", "dort": "there", "jetzt": "now", "heute": "today", "morgen": "tomorrow; morning", "gestern": "yesterday", "immer": "always", "gern": "gladly, like to", "gerne": "gladly, like to", "viel": "a lot, much", "mal": "once; times", "in": "in; into", "im": "in the (in dem)", "ins": "into the (in das)", "an": "on, at; to", "am": "on the, at the (an dem); on (a day)", "auf": "on, onto", "aus": "from, out of", "bei": "at, near, with", "mit": "with", "nach": "after; to (town, home)", "von": "from; of, about", "vom": "from the (von dem)", "zu": "to; too", "zum": "to the (zu dem)", "zur": "to the (zu der)", "für": "for", "um": "around; at (time)", "über": "over; about", "unter": "under", "vor": "before, in front of", "hinter": "behind", "neben": "next to", "ohne": "without", "bis": "until", "seit": "since, for", "wer": "who", "was": "what", "wo": "where", "wann": "when", "wie": "how; like", "warum": "why", "woher": "where from", "wohin": "where to", "man": "one, you (in general)", "alles": "everything", "nichts": "nothing", "etwas": "something"};   // angolul beszélőknek
+
+const dSmall = k => { const e = D_SMALL[k]; if(!e) return ''; return LANG === 'hu' ? e[0] : LANG === 'ro' ? e[1] : (D_SMALL_EN[k] || e[0]); };
 
 // ---------- szólisták ----------
 function dLearned(){   // ténylegesen megtanult szavak, tanulási sorrendben (a kezdő rész szavaival)
@@ -81,7 +83,7 @@ function dList(which){
   app.classList.remove('clean');
   S.dSort = S.dSort || 'learn';
   const base = which === 'learn' ? dAll().filter(x=>x.tag==='b') : dAll();
-  const list = S.dSort === 'abc' ? base.slice().sort((a,b)=>wKey(a.de).localeCompare(wKey(b.de), 'de')) : base;
+  const list = S.dSort === 'abc' ? base.slice().sort((a,b)=>wKey(a.de).localeCompare(wKey(b.de), TGT)) : base;
   app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${which === 'learn' ? T('Tanult szavaim') : T('Összes szó')}</span><span></span></div>
     <div class="dsort"><span class="mut">${T('{n} szó', {n:base.length})}</span>
       <span><button class="${S.dSort==='learn'?'on':''}" data-s="learn">${T('Tanulási sorrend')}</button><button class="${S.dSort==='abc'?'on':''}" data-s="abc">${T('ABC')}</button></span></div>
@@ -94,29 +96,90 @@ function dList(which){
 
 // ---------- könyvespolc ----------
 // 20 szó = egy kopottas könyv; 10 könyv (200 szó) = egy szebb, összekötött kötet és szebb polc
+// gyors első eredmény: 60 szóig minden 10 szó után egy füzet; a második 10 szóval a füzetből könyv lesz (20 szó)
+const D_FUZ_UNTIL = 60;
+const dFuzIdx = n => n < D_FUZ_UNTIL && n % 20 >= 10 ? Math.floor(n / 20) : null;   // a félkész könyv sorszáma, ha most füzet áll a polcon
+const dNextAt = n => n < D_FUZ_UNTIL ? (Math.floor(n / 10) + 1) * 10 : (Math.floor(n / 20) + 1) * 20;
 function dDust(){
   const g = S.g; if(!g || dLearned().length < 20 || !srsDue().length) return 0;   // por = esedékes ismétlés, ami pár napja vár
   const last = Math.max(g.dustT || 0, g.revT || 0, g.bookT || 0);
   const days = (Date.now() - last) / 86400000;
   return days >= 7 ? 2 : days >= 3 ? 1 : 0;
 }
+// könyvgerinc: szín, magasság, vastagság a sorszámból (mindig ugyanaz), a gerincen a könyv egyik szava
+const BC_COL = ['#7a3f2e','#2f4e63','#4c5e33','#86622c','#5b3f6b','#2c5852','#6e2f3f','#3d4a6b'];
+function bcWord(i, fz){
+  const ws = dLearned().slice(i*20, i*20 + (fz ? 10 : 20)).map(x => String(x.de).replace(W_ART, '').trim()).filter(w => w && w.length <= 9);
+  return ws.length ? ws[(i * 7) % ws.length] : '';
+}
+function bcSpine(i, kind, extra){
+  const h = n => ((i * 2654435761 + n * 97) >>> 0) % 1000 / 1000;
+  if(kind === 'v') return `<button class="bcvol" data-b="v${i}"${extra || ''}><i class="bcrib" style="top:9px"></i><i class="bcrib" style="top:20px"></i><span class="bclab"><b>${esc(T('Szavaim').toUpperCase())}</b><em>${i*200+1} – ${i*200+200}</em></span><i class="bcorn">❦</i><i class="bcrib" style="bottom:20px"></i><i class="bcrib" style="bottom:9px"></i></button>`;
+  const fz = kind === 'f', w = fz ? 22 : 25 + Math.round(h(1) * 8), ht = fz ? 82 : 88 + Math.round(h(2) * 16), col = BC_COL[i % BC_COL.length];
+  const g2 = h(3) > .5;
+  return `<button class="bcbk${fz ? ' fz' : ''}" data-b="${fz ? 'f' : ''}${i}" style="width:${w}px;height:${ht}px;background:${col}"${extra || ''}>
+    ${fz ? '' : `<i class="bcg" style="top:8px"></i>${g2 ? '<i class="bcg" style="top:12px"></i>' : ''}`}
+    <span>${esc(bcWord(i, fz))}</span><small>${i*20+1}</small>${fz ? '' : `<i class="bcg" style="bottom:7px"></i>${g2 ? '' : '<i class="bcg" style="bottom:11px"></i>'}`}</button>`;
+}
 function dShelf(){
   app.classList.remove('clean');
-  const n = dLearned().length, books = Math.floor(n / 20), vols = Math.floor(books / 10), small = books % 10;
-  const tier = Math.min(2, vols), dust = dDust();
+  const n = dLearned().length, books = Math.floor(n / 20), vols = Math.floor(books / 10), small = books % 10, dust = dDust();
   const items = [];
-  for(let v = 0; v < vols; v++) items.push(`<button class="dvol" data-b="v${v}"><span>${T('Szavaim')}<br>${v*200+1}–${v*200+200}</span></button>`);
-  for(let b = 0; b < small; b++){ const i = vols*10 + b; items.push(`<button class="dbook c${i%5}" data-b="${i}"><span>${i*20+1}–${i*20+20}</span></button>`); }
+  for(let v = 0; v < vols; v++) items.push({ u:2, h:bcSpine(v, 'v') });
+  for(let b = 0; b < small; b++) items.push({ u:1, h:bcSpine(vols*10 + b, 'b') });
+  const fi = dFuzIdx(n); if(fi !== null) items.push({ u:1, h:bcSpine(fi, 'f') });
+  // polcokra osztás: egy polcon 8 egység (kötet = 2), az első polcon a növény, a másodikon Oko foglal egyet
+  const CAP = [7, 7, 8], shelves = [];
+  let cur = [], used = 0, k = 0;
+  items.forEach(it => { if(used + it.u > (CAP[Math.min(k, 2)])){ shelves.push(cur); cur = []; used = 0; k++; } cur.push(it); used += it.u; });
+  shelves.push(cur);
+  while(shelves.length < 3) shelves.push([]);
+  const html = shelves.map((sh, si) => {
+    const cap = CAP[Math.min(si, 2)], u = sh.reduce((a, x) => a + x.u, 0);
+    const parts = sh.map((x, j) => (j === sh.length - 1 && u < cap && x.u === 1) ? x.h.replace('class="bcbk', 'class="bcbk bctilt') : x.h);
+    for(let e = u; e < cap; e++) parts.push('<i class="bcem"></i>');
+    const deco = si === 0 ? `<span class="bcpot${dust > 1 ? ' wilt' : ''}"><i class="bclf" style="left:2px;top:-30px;--r:-28deg"></i><i class="bclf" style="left:10px;top:-36px;--r:-2deg"></i><i class="bclf" style="left:18px;top:-29px;--r:26deg"></i><i class="bcpt"></i></span>`
+      : si === 1 ? `<span class="bcoko"><b></b><b></b></span>` : '';
+    return `<div class="bcsh" data-s="${si}">${parts.join('')}${deco}${dust ? '<i class="bcdl"></i>' : ''}</div>`;
+  }).join('');
   app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${T('Könyvespolc')}</span><span></span></div>
-    <div class="dsh t${tier}${dust ? ' dust d'+dust : ''}" id="dsh">
-      <div class="dshrow">${items.join('') || `<span class="mut dempty">${T('Az első könyv 20 tanult szó után kerül ide.')}</span>`}</div>
-      <div class="dplank"></div>
-      ${dust ? `<div class="dustcap">🧹 ${T('Poros a polc – koppints rá, és porold le!')}</div>` : ''}
-    </div>
-    <p class="center mut" style="font-size:14px">${books ? T('{n} könyv · {w} tanult szó', {n:books, w:n}) : T('Még {n} szó az első könyvig', {n:20 - n})}</p></div>`;
+    <div class="bccase${dust ? ' dust' + dust : ''}" id="dsh">${html}</div>
+    <p class="center mut" style="font-size:14px;margin-top:10px">${books ? T('{n} könyv · {w} tanult szó', {n:books, w:n}) : (n < 10 ? T('Még {n} szó az első füzetig', {n:10 - n}) : T('Még {n} szó az első könyvig', {n:20 - n}))}</p>
+    ${dust ? `<div class="bctip">🧹 ${T('Poros a polc – koppints rá, és porold le!')}</div>` : ''}</div>`;
   $('bk').onclick = homeD;
-  app.querySelectorAll('[data-b]').forEach(b=>b.onclick = e=>{ e.stopPropagation(); const v = b.dataset.b; v[0]==='v' ? dVolume(+v.slice(1)) : dBook(+v); });
-  if(dust) $('dsh').onclick = dDusting;
+  app.querySelectorAll('[data-b]').forEach(b => b.onclick = e => { e.stopPropagation(); if(dust) return dDusting();
+    b.classList.add('pull'); const v = b.dataset.b; setTimeout(() => v[0] === 'v' ? dVolume(+v.slice(1)) : v[0] === 'f' ? dFuzet(+v.slice(1)) : dBook(+v), 260); });
+  if(dust){ $('dsh').onclick = dDusting; bcWebs(dust); }
+}
+// pókhálók: sugárirányú szálak + belógó körök, minden alkalommal kicsit másképp; 7 nap után pók is
+function bcWebs(level){
+  const NS = 'http://www.w3.org/2000/svg', sh = [...document.querySelectorAll('.bcsh')];
+  const mk = (host, w, h, x, y) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'bcweb'); s.setAttribute('width', w); s.setAttribute('height', h); s.style.left = x + 'px'; s.style.top = y + 'px'; host.appendChild(s); return s; };
+  const path = (s, d, op, sw) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('stroke', `rgba(236,236,232,${op})`); p.setAttribute('stroke-width', sw); p.setAttribute('fill', 'none'); s.appendChild(p); };
+  const web = (host, x, y, r, a0, a1, sp, rings, sag) => {
+    const pad = r + 6, s = mk(host, pad*2, pad*2, x - pad, y - pad), cx = pad, cy = pad, A = [], L = [];
+    for(let i = 0; i < sp; i++){ A.push(a0 + (a1 - a0) * i / (sp - 1) + (Math.random() - .5) * .12); L.push(r * (.82 + Math.random() * .25)); }
+    path(s, A.map((a, i) => `M${cx} ${cy}L${cx + Math.cos(a)*L[i]} ${cy + Math.sin(a)*L[i]}`).join(''), .55, .7);
+    let d = '';
+    for(let k = 1; k <= rings; k++){ const f = k / (rings + .6);
+      for(let i = 0; i < sp - 1; i++){ if(Math.random() < .08) continue;
+        const r1 = L[i]*f*(.95 + Math.random()*.1), r2 = L[i+1]*f*(.95 + Math.random()*.1), x1 = cx + Math.cos(A[i])*r1, y1 = cy + Math.sin(A[i])*r1, x2 = cx + Math.cos(A[i+1])*r2, y2 = cy + Math.sin(A[i+1])*r2, ma = (A[i] + A[i+1]) / 2, g = sag*f*r*.12;
+        d += `M${x1} ${y1}Q${(x1+x2)/2 - Math.cos(ma)*g} ${(y1+y2)/2 - Math.sin(ma)*g + g*.5} ${x2} ${y2}`; } }
+    path(s, d, .42, .55);
+  };
+  const strand = (host, x1, y1, x2, y2, sg) => { const s = mk(host, Math.abs(x2 - x1) + 8, Math.abs(y2 - y1) + sg + 12, Math.min(x1, x2) - 4, Math.min(y1, y2) - 4), a = x1 - Math.min(x1, x2) + 4, b = y1 - Math.min(y1, y2) + 4, c = x2 - Math.min(x1, x2) + 4, dd = y2 - Math.min(y1, y2) + 4;
+    path(s, `M${a} ${b}Q${(a+c)/2} ${(b+dd)/2 + sg} ${c} ${dd}M${a} ${b+3}Q${(a+c)/2} ${(b+dd)/2 + sg + 5} ${c} ${dd+2}`, .38, .6); };
+  const W = sh[0].clientWidth, H = sh[0].clientHeight;
+  web(sh[0], W, 0, level > 1 ? 46 : 30, Math.PI*.5, Math.PI, 8, level > 1 ? 7 : 5, 1);
+  if(level < 2) return;
+  web(sh[0], 0, 0, 30, 0, Math.PI*.5, 6, 5, 1); strand(sh[0], W*.3, 6, W*.4, 10, 8);
+  web(sh[1], W, 0, 58, Math.PI*.5, Math.PI, 9, 8, 1.2); web(sh[1], W*.17, H, 34, -Math.PI*.95, -Math.PI*.05, 8, 5, -1); strand(sh[1], 0, 4, 40, 2, 10);
+  const l = sh[sh.length - 1];
+  web(l, 0, 0, 52, 0, Math.PI*.5, 9, 8, 1); web(l, W, H, 44, Math.PI, Math.PI*1.5, 8, 6, -1); web(l, W*.55, 0, 38, Math.PI*.15, Math.PI*.85, 9, 6, 1.1); strand(l, W*.22, 0, W*.47, 0, 16);
+  const sp = mk(l, 24, 60, W*.55 - 12, 4), len = 46;
+  let legs = ''; [-1, 1].forEach(sx => [-6, -2, 2, 6].forEach((o, i) => { legs += `M12 ${len+5}q${sx*5} ${o-3} ${sx*9} ${o + (i < 2 ? -1 : 3)}`; }));
+  sp.innerHTML = `<path d="M12 0V${len}" stroke="rgba(236,236,232,.5)" stroke-width=".6"/><path d="${legs}" stroke="#1a120c" stroke-width="1.1" fill="none"/><ellipse cx="12" cy="${len+3}" rx="2.6" ry="2.4" fill="#22170f"/><ellipse cx="12" cy="${len+8}" rx="3.6" ry="4.2" fill="#2a1c12"/>`;
+  let t = 0; const swing = () => { if(!sp.isConnected) return; t += .05; sp.style.transform = `translateY(${Math.sin(t)*3}px)`; requestAnimationFrame(swing); }; swing();
 }
 // leporolás: 10 szópár a legrégebben ismételt tanult szavakból (szópárosító, hiba nem számít)
 function dDusting(){
@@ -139,6 +202,14 @@ function dBook(i){
   app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
   if($('dGen')) $('dGen').onclick = ()=>dMakeText(i, ()=>dBook(i));
 }
+function dFuzet(i){
+  const ws = dLearned().slice(i*20, i*20 + 10);
+  app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${T('Füzet')} ${i*20+1}–${i*20+10}</span><span></span></div>
+    <div class="sec">${ws.map(x=>`<div class="kzli"><span><b>${esc(x.de)}</b>${x.m ? ' – '+esc(x.m) : ''}</span><button class="ghost" data-say="${esc(x.de)}">🔊</button></div>`).join('')}</div>
+    <p class="center mut">${T('Még 10 szó, és a füzetből könyv lesz, saját szöveggel.')}</p></div>`;
+  $('bk').onclick = dShelf;
+  app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
+}
 function dVolume(v){
   const ws = dLearned().slice(v*200, v*200 + 200);
   app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${T('Szavaim')} ${v*200+1}–${v*200+200}</span><span></span></div>
@@ -157,9 +228,9 @@ async function dMakeText(i, done){
   try{
     const sample = await claudeSample; if(!sample) throw { code:'unavailable' };
     const words = dLearned().slice(0, i*20 + 20).map(x=>x.de), n = 5 + i, sub = (S.g && S.g.sub) || 0;
-    const prompt = `Write a short, simple, coherent German text (an everyday scene or a tiny story) of exactly ${n} sentences for a learner whose native language is ${LANG_NAME}.
-Use ONLY these German words the learner knows (any grammatical form is fine): <words>${words.join(', ')}</words>, plus basic function words (articles, pronouns, prepositions, numbers, und, aber, nicht, ja, nein, sein, haben). Use as many of the listed words as fit naturally, mixing older and newer ones. ${lvPrompt(sub, n).replace(/Every sentence[^.]*\./,'')} Keep every sentence short.
-Write the German first, then a faithful ${LANG_NAME} translation of each sentence.
+    const prompt = `Write a short, simple, coherent ${TGT_NAME} text (an everyday scene or a tiny story) of exactly ${n} sentences for a learner whose native language is ${LANG_NAME}.
+Use ONLY these ${TGT_NAME} words the learner knows (any grammatical form is fine): <words>${words.join(', ')}</words>, plus basic function words (articles, pronouns, prepositions, numbers, and, but, not, yes, no, to be, to have). Use as many of the listed words as fit naturally, mixing older and newer ones. ${lvPrompt(sub, n).replace(/Every sentence[^.]*\./,'')} Keep every sentence short.
+Write the ${TGT_NAME} first, then a faithful ${LANG_NAME} translation of each sentence.
 Reply ONLY with compact JSON: {"de":["sentence 1", ...],"tr":["translation 1", ...]}`;
     const r = await sample(prompt, { modelTier:'default' }); const j = pickJson(r && r.text);
     if(!j || !Array.isArray(j.de) || !j.de.length) throw { code:'parse' };
@@ -169,12 +240,23 @@ Reply ONLY with compact JSON: {"de":["sentence 1", ...],"tr":["translation 1", .
 }
 // új könyv a polcon: minden 20. tanult szó után (a szó végi összegzés előtt)
 function dNewBook(next){
-  const g = G(), n = dLearned().length, books = Math.floor(n / 20);
+  const g = G(), n = dLearned().length, books = Math.floor(n / 20), fi = dFuzIdx(n);
+  if(g.fz == null) g.fz = Math.floor(n / 20) - (n % 20 >= 10 ? 0 : 1);   // régi mentés: a már elért füzetekért nincs utólagos ünnep
+  if(fi !== null && g.fz < fi){
+    g.fz = fi; g.bookT = Date.now(); if(typeof okoLater === 'function') okoLater('fuzet'); save();
+    app.innerHTML = `<div class="dnew">${bcSpine(fi, 'f', ' tabindex="-1"').replace('class="bcbk', 'class="bcbk dfly')}</div>
+      <h2 class="center">📒 ${T('Új füzet került a polcodra!')}</h2>
+      <p class="center mut">${T('Még 10 szó, és a füzetből könyv lesz, saját szöveggel.')}</p>
+      <div class="row"><button class="pri" id="dSee">${T('Megnézem')}</button><button id="dLater">${T('Később')}</button></div>`;
+    $('dSee').onclick = ()=>{ dFuzet(fi); const b = $('bk'); if(b) b.onclick = next; };
+    $('dLater').onclick = next;
+    return;
+  }
   if(!books || (g.bk || 0) >= books) return next();
-  g.bk = books; g.bookT = Date.now(); save();
+  g.bk = books; g.bookT = Date.now(); if(typeof okoLater === 'function') okoLater('book'); save();
   const i = books - 1, vol = books % 10 === 0;
-  app.innerHTML = `<div class="dnew"><div class="dbook c${i%5} dfly"><span>${i*20+1}–${i*20+20}</span></div></div>
-    <h2 class="center">📚 ${vol ? T('Megvan 10 könyv! Szebb polcot és egy összekötött kötetet kapsz.') : T('Új könyv került a polcodra!')}</h2>
+  app.innerHTML = `<div class="dnew">${(vol ? bcSpine(books/10 - 1, 'v', ' tabindex="-1"').replace('class="bcvol', 'class="bcvol dfly') : bcSpine(i, 'b', ' tabindex="-1"').replace('class="bcbk', 'class="bcbk dfly'))}</div>
+    <h2 class="center">📚 ${vol ? T('Megvan 10 könyv! Szebb polcot és egy összekötött kötetet kapsz.') : (books * 20 <= D_FUZ_UNTIL ? T('A füzetből könyv lett!') : T('Új könyv került a polcodra!'))}</h2>
     <p class="center mut">${T('Szavaim')} ${i*20+1}–${i*20+20}</p>
     <div class="row"><button class="pri" id="dRead">${T('Elolvasom a szövegemet')}</button><button id="dLater">${T('Később')}</button></div>`;
   $('dRead').onclick = ()=>dMakeText(i, ()=>{ dBook(i); const b = $('bk'); if(b) b.onclick = next; });
@@ -182,25 +264,36 @@ function dNewBook(next){
 }
 
 // ---------- menüoldal (a fülsor helyett) ----------
-const MENU = [ ['g','🧩','Gyakorló'], ['d','📚','Szótár'], ['n','📐','Nyelvtan'], ['r','📖','Olvasó'], ['f','🌍','Fordító'], ['t','🎯','Téma'], ['m','🗂','Privát'], ['p','📊','Saját'] ];
+// 3×3: napi dolgok · segítők · személyes rész + kilépés a jobb alsó sarokban
+const MENU = [ ['g','🧩','Gyakorló'], ['j','🎮','Szójáték'], ['r','📖','Olvasó'], ['n','📐','Nyelvtan'], ['d','📚','Szótár'], ['f','🌍','Fordító'], ['o','💬','Oko'], ['p','📊','Saját'], ['v','✉️','Visszajelzés'] ];
 function homeMenu(){
   app.classList.remove('clean');
   const name = S.profile ? esc(S.profile.name) : '';
-  app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="wave"></span><span>${T('Szia, {n}!', {n:name})}</span></div>
+  app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="wave"></span><span id="mHi">${T('Szia, {n}!', {n:name})}</span></div>
     <button class="pri kzgo mgo" id="mGo">${T('Folytatás')}</button>
-    <div class="mgrid">${MENU.map(([k,ic,lb])=>`<button class="mtile${!S.premium && PREMIUM_TABS[k] ? ' prem' : ''}" data-k="${k}"><span class="mic">${ic}</span><span>${T(lb)}</span></button>`).join('')}</div>`;
+    <div class="mgrid">${MENU.filter(([k])=>tgtHas(k)).map(([k,ic,lb])=>`<button class="mtile${!S.premium && PREMIUM_TABS[k] ? ' prem' : ''}" data-k="${k}"><span class="mic">${ic}</span><span>${T(lb)}</span></button>`).join('')}</div>`;
   $('mGo').onclick = menuGo;
+  // kilépés az appból (a telefonos appban bezárja; böngészőben csak jelzi)
+  const ex = document.createElement('button'); ex.className = 'kzgo mgo mexitw'; ex.textContent = T('Kilépés'); app.querySelector('.mgrid').after(ex);
+  ex.onclick = () => { save(); if(window.OkoApp && OkoApp.exit) OkoApp.exit(); else if(typeof okoShow === 'function') okoShow(T('A telefonos appban ez bezárja az alkalmazást.'), 'calm'); };
+  // prémium: a feloldás célja, az ajándék vagy a hátralévő idő – egy sor a gomb alatt
+  premCheckUnlock();
+  const pl = S.gift && S.gift.avail ? `<button class="ghost" id="mGift">🎁 ${T('3 nap prémium ajándék – indítás')}</button>` : giftLeftTxt() ? `<span>⭐ ${giftLeftTxt()}</span>` : '';
+  if(pl){ const d = document.createElement('p'); d.className = 'center mut mprem'; d.innerHTML = pl; $('mGo').after(d); if($('mGift')) $('mGift').onclick = ()=>{ giftStart(); homeMenu(); }; }
+  if(typeof okoVisit === 'function') okoVisit();
+  try{ const t = okoMenuLine(name); if(t) $('mHi').innerHTML = t; }catch(e){}   // Oko egy mondata rólad, belépésenként más
   // a következő szó mondatai már a menüben elkezdenek készülni, így a „Folytatás” után nem kell várni
   try{ if(!kzActive() && typeof gPrefetch === 'function'){ const g = G(); if(g.queue.length && !srsDue().length && DAILY() - g.newToday > 0) gPrefetch(g.queue[0]); } }catch(e){}
-  app.querySelectorAll('.mtile').forEach(b=>b.onclick=()=>{ S.tab = b.dataset.k; save(); home(); });
+  app.querySelectorAll('.mtile[data-k]').forEach(b=>b.onclick=()=>{ S.tab = b.dataset.k; save(); home(); });
 }
 // Folytatás: egyenesen a tanulásba (kezdő rész, új szó, vagy ha mára megvan, ismétlés)
 function menuGo(){
   S.tab = 'g'; save();
   if(kzActive()){ const k = K(); return (kzNewLeft() && kzNextNew().length) || kzDue().length ? kzSession() : homeK(); }
   const g = G();
-  if(srsDue().length && revLeft()) return review();          // előbb az esedékes ismétlés
-  const left = g.queue.length && !srsDue().length ? Math.max(0, DAILY() - g.newToday) : 0;
+  if(srsDue().length && revLeft() && !S.unl) return review();          // előbb az esedékes ismétlés (korlátlan tesztben nem kötelező)
+  const left = g.queue.length && (S.unl || !srsDue().length) ? Math.max(0, DAILY() - g.newToday) : 0;
   if(left) return learnWord(g.queue[0]);
+  if(mixReady() && !mixDone()) return dailyMix();          // utána a napi 10 friss mondat
   homeG();
 }

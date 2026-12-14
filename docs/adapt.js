@@ -142,7 +142,7 @@ window.AD = (function(){
     return a.length>=3 ? a[a.length>>1] : null;
   }
 
-  function flag(k, text){ if(!S.flags.some(f=>f.k===k)) S.flags.push({ k, text, t:Date.now() }); }
+  function flag(k, text){ if(!S.flags.some(f=>f.k===k)){ S.flags.push({ k, text, t:Date.now() }); if(typeof fbAdd === 'function') fbAdd({ kind:'flag', cat:'nyelv', text, ctx:k }); } }
 
   return { init, record, hist, last, cls, score, tagsSent, tagsWord, tagWeak, weakTags, grid, pendingSW, todayCount, tempo, flag, isSlow };
 })();
