@@ -160,6 +160,8 @@ function kzSession(){
   run();
 }
 
+// a szavak összefűzése: aposztróf után nincs szóköz (francia J'habite, J'ai)
+const kzJ = a => a.join(' ').replace(/'\s+/g, "'");
 // ---------- bemutató kártya ----------
 function kzIntro(w, next, known){
   kzTabs(false);
@@ -168,13 +170,13 @@ function kzIntro(w, next, known){
     <div class="kzcard">
       <div class="big"><span class="mslot" data-size="70" data-mood="happy"></span></div>
       <div class="kzw">${esc(w.show)}</div><div class="kzm">${esc(w.m[L])}</div>
-      <table class="kzt">${w.forms.map(([p,f])=>`<tr><td>${esc(KZ_PRON[L][p])}</td><td><b>${esc(KZ_SET && !KZ_SET.low ? p : p.toLowerCase())} ${esc(f)}</b></td><td class="mut">${esc(kzMeaning(f)||'')}</td></tr>`).join('')}</table>
-      <div class="kzex"><b>${esc(ex.p.join(' '))}.</b><br><span class="mut">${esc(ex.nat)}</span></div>
+      <table class="kzt">${w.forms.map(([p,f])=>`<tr><td>${esc(KZ_PRON[L][p])}</td><td><b>${esc(kzJ([KZ_SET && !KZ_SET.low ? p : p.toLowerCase(), f]))}</b></td><td class="mut">${esc(kzMeaning(f)||'')}</td></tr>`).join('')}</table>
+      <div class="kzex"><b>${esc(kzJ(ex.p))}.</b><br><span class="mut">${esc(ex.nat)}</span></div>
       <div class="tip">💬 ${esc(w.when[L])}</div>
     </div>
     <div class="row"><button id="kSnd" aria-label="${T('Felolvasás')}">🔊</button>${known ? `<button class="mkall" id="kKnown">${T('Ismerem a szót')}</button>` : ''}<button class="pri" id="kStart">${T('Kezdjük')}</button></div></div>`;
   $('kBack').onclick = homeK;
-  $('kSnd').onclick = ()=>say(w.forms.map(([p,f])=>p+' '+f).join('. ') + '. ' + ex.p.join(' '));
+  $('kSnd').onclick = ()=>say(w.forms.map(([p,f])=>kzJ([p,f])).join('. ') + '. ' + kzJ(ex.p));
   $('kStart').onclick = next;
   if(known) $('kKnown').onclick = known;
 }
@@ -247,7 +249,7 @@ function kzRound(w, idx, review, done){
     <div class="kztray" id="kTray">${pieces.map(p=>`<button class="pz s-${p.sh}" data-k="${p.k}">${esc(p.t)}</button>`).join('')}</div>
     <div id="kFb"></div></div>`;
   const oko = Mascot($('kOko'), { size:56 });
-  $('kOko').style.pointerEvents = 'auto'; $('kOko').onclick = ()=>okoSheet({ de:parts.join(' '), hu:sObj.nat });   // koppintás Okóra: kérdezés (prémium)
+  $('kOko').style.pointerEvents = 'auto'; $('kOko').onclick = ()=>okoSheet({ de:kzJ(parts), hu:sObj.nat });   // koppintás Okóra: kérdezés (prémium)
   $('kBack').onclick = homeK;
   app.querySelectorAll('#kTray .pz').forEach(b=>b.onclick = ()=>{
     if(b.dataset.k === String(filled)){
@@ -269,7 +271,7 @@ function kzRound(w, idx, review, done){
     parts.forEach((t,i)=>{ if(i === 2 && KZ_WM[t]) k.ex[t] = 1; });     // új „többi” szavak (müde, hier, heute…) a szólistába
     save();
     const tray = $('kTray'); if(tray) tray.style.display = 'none';
-    const de = parts.join(' ') + '.';
+    const de = kzJ(parts) + '.';
     const wm = parts.map(t=>{ const m = kzMeaning(t); return m ? `<b>${esc(t)}</b> = ${esc(m)}` : `<b>${esc(t)}</b>`; }).join(' · ');
     $('kFb').innerHTML = `<div class="kzok"><div class="kzde">${esc(de)} <button id="kS2" aria-label="${T('Felolvasás')}">🔊</button></div><div class="kzwm">${wm}</div></div>
       <button class="pri kzgo" id="kNx">${T('Tovább')}</button>`;

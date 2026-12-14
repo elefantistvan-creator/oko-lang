@@ -99,7 +99,18 @@ const LV10_T = {
     'condizionale (vorrei, potrei); congiuntivo after penso che / spero che; longer everyday conversation',
     'se + congiuntivo imperfetto + condizionale (se avessi tempo, verrei); subordinate clauses with perché, quando, mentre',
     'formal situations (Lei): doctor, office, contracts; passive and si impersonale',
-    'fluent: idioms, regional nuance, reported speech' ]
+    'fluent: idioms, regional nuance, reported speech' ],
+  fr:[ 'fixed chunks only: greetings, introducing oneself (je suis, je m\'appelle, j\'habite à, j\'ai)',
+    'a few set sentences and yes/no answers; present tense of être, avoir and regular -er verbs with je and tu; the subject is never dropped',
+    'present tense, all persons, -er verbs; le/la/l\'/les and un/une/des; adjective after the noun and its agreement; il y a',
+    'questions (intonation, est-ce que, question words); negation ne … pas; partitive du / de la / des and pas de; aller, faire, prendre',
+    'reflexive verbs (je me lève); au / aux / du; à / en with towns and countries; futur proche (je vais + infinitive)',
+    'passé composé with avoir (j\'ai mangé) and être for motion verbs (je suis allé, elle est arrivée); comparatives (plus … que)',
+    'object pronouns before the verb (je le vois, je lui parle, je l\'ai vu); y and en; imparfait for background',
+    'conditionnel (je voudrais, je pourrais); futur simple; subjonctif after il faut que / je veux que; longer everyday conversation',
+    'si + imparfait + conditionnel (si j\'avais le temps, je viendrais); subordinate clauses with parce que, quand, pendant que',
+    'formal situations (vous): doctor, office, contracts; passive voice and on',
+    'fluent: idioms, register (spoken vs written), reported speech' ]
 };
 const LV10_GEN = ['fixed chunks only: greetings, introducing oneself','a few set sentences and yes/no answers; present tense, first and second person',
   'simple present tense, the most common verbs','questions with question words; third person and plural','modal verbs (can, must, want) with an infinitive',
@@ -405,7 +416,9 @@ Keep the JSON compact (no spaces, no line breaks).`;
   // ha nem jött használható válasz: egyszer újrapróbálja, kevesebb mondattal (rövidebb válasz)
   if(!j && !count){ return genWord(w, sub, old, 3); }
   if(!j) throw { code:why };
-  const all = (Array.isArray(j) ? j : (j.sentences||[])).filter(x=>x && x.hu && x.de);
+  // francia tipográfia: a „ ?” / „ !” előtti szóköz külön (üres) csempét adna – a jel a szóhoz tapad
+  const all = (Array.isArray(j) ? j : (j.sentences||[])).filter(x=>x && x.hu && x.de).map(x => ({ ...x, de:String(x.de).replace(/\s+([?!:;»])/g, '$1').replace(/«\s+/g, '«'),
+    alt:Array.isArray(x.alt) ? x.alt.map(a => String(a).replace(/\s+([?!:;»])/g, '$1').replace(/«\s+/g, '«')) : x.alt }));
   const clean = all.filter(x => !sentDup(x.hu) && !sentDup(x.de));   // elcsúszott mondat („te te înțeleg”): kimarad
   // a mondatban benne kell lennie a tanult szónak (essen → a mondat nem csak „evésről” szólhat, az essen-nek is ott kell lennie)
   const arr = clean.filter(x => sentHasWord(w, x, j));

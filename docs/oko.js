@@ -136,6 +136,7 @@ function okoInfo(w, rec){
   if(TGT === 'es') return okoInfoEs(w, rec, s);
   if(TGT === 'ro') return okoInfoRo(w, rec, s);
   if(TGT === 'it') return okoInfoIt(w, rec, s);
+  if(TGT === 'fr') return okoInfoFr(w, rec, s);
   if(!IS_DE) return;   // a többi nyelv tudnivalói később
   const bare = x => String(x || '').replace(/^(der|die|das)\s+/i, '').trim(), um = x => (x.match(/[äöü]/gi) || []).length;
   let msg = null, v = {};
@@ -197,6 +198,27 @@ function okoInfoIt(w, rec){
     else if(/ersi$/.test(inf) && rec.conj.p1){ msg = 'Visszaható ige: {y} – a mi / ti / si az ige elé kerül, és a múlt időben essere jár.'; v = { y:String(rec.conj.p1).trim() }; }
     else if(/isco$/.test(io) && /ire$/.test(inf)){ msg = 'Ez az ige -isc- betoldást kap: {y}, de noi {n}.'; v = { y:io, n:String(rec.conj.p4 || '').trim().split(/\s+/).pop() }; }
     else if(/^(andare|venire|arrivare|partire|uscire|tornare|restare|rimanere|entrare|nascere|morire|diventare|cadere|salire|scendere)$/.test(inf)){ msg = 'Mozgást vagy változást jelent, ezért a múlt ideje essere-vel megy: sono {p} (nő: {f}).'; const IRR = { venire:'venuto', nascere:'nato', morire:'morto', rimanere:'rimasto', scendere:'sceso' }, p = IRR[inf] || inf.replace(/are$/, 'ato').replace(/ere$/, 'uto').replace(/ire$/, 'ito'); v = { p, f:p.replace(/o$/, 'a') }; }
+  }
+  if(msg) setTimeout(() => okoSay('i_' + w, msg, 'info', { v, once:true }), 5200);
+}
+// francia tudnivalók: rendhagyó nem (le problème, la plage), -al → -aux, visszaható ige, être-vel képzett múlt, -ger / -cer igék
+function okoInfoFr(w, rec){
+  let msg = null, v = {};
+  const t = String(w).trim(), m = t.match(/^(le|la|l')\s*(.+)$/i), art = m ? m[1].toLowerCase() : null, noun = m ? m[2] : null, pl = String(rec.pl || '').trim();
+  const M_E = ['problème','système','programme','thème','musée','lycée','silence','groupe','modèle','manque','sourire','verre','légume','beurre'], F_X = ['plage','page','image','eau','fin','main','mer','nuit','dent','forêt','fois','clé','croix'];
+  if(/^(être|avoir)$/i.test(t)) msg = 'être = lenni (je suis, tu es, il est), avoir = birtokolni (j\'ai, tu as, il a). A múlt időben mindkettő segédige: j\'ai mangé, je suis allé.';
+  else if(noun && art === 'le' && M_E.includes(noun.toLowerCase())){ msg = 'Figyelj: {w} hímnemű, pedig -e a vége. Névelővel együtt érdemes megjegyezni.'; v = { w:t }; }
+  else if(noun && art === 'la' && F_X.includes(noun.toLowerCase())){ msg = 'Figyelj: {w} nőnemű. Névelővel együtt érdemes megjegyezni.'; v = { w:t }; }
+  else if(noun && art === "l'"){ msg = 'Az l\' nem mutatja a nemet: {w} – nézd meg, hímnemű vagy nőnemű (un / une).'; v = { w:t }; }
+  else if(noun && pl && /aux$/.test(pl) && !/aux$/.test(noun)){ msg = 'Rendhagyó többes szám: {s} → {p}.'; v = { s:t, p:pl }; }
+  else if(rec.type === 'verb' && rec.conj){
+    const inf = t.toLowerCase().replace(/^(se |s')/, ''), refl = /^(se |s')/.test(t.toLowerCase());
+    if(refl && rec.conj.p1){ msg = 'Visszaható ige: {y} – a me / te / se az ige elé kerül, és a múlt időben être jár.'; v = { y:String(rec.conj.p1).trim() }; }
+    else if(/^(aller|venir|arriver|partir|entrer|sortir|monter|descendre|rester|tomber|naître|mourir|retourner|rentrer|devenir|revenir)$/.test(inf)){
+      const IRR = { venir:'venu', naître:'né', mourir:'mort', descendre:'descendu', devenir:'devenu', revenir:'revenu', partir:'parti', sortir:'sorti' }, p = IRR[inf] || inf.replace(/er$/, 'é');
+      msg = 'Mozgást vagy változást jelent, ezért a múlt ideje être-vel megy: je suis {p} (nő: {f}).'; v = { p, f:p + 'e' }; }
+    else if(/ger$/.test(inf)){ msg = 'Figyelj a „nous” alakra: nous {n} – a g után e marad, hogy lágy maradjon a hang.'; v = { n:inf.replace(/er$/, 'eons') }; }
+    else if(/cer$/.test(inf)){ msg = 'Figyelj a „nous” alakra: nous {n} – a c-ből ç lesz, hogy sz maradjon a hang.'; v = { n:inf.replace(/cer$/, 'çons') }; }
   }
   if(msg) setTimeout(() => okoSay('i_' + w, msg, 'info', { v, once:true }), 5200);
 }
