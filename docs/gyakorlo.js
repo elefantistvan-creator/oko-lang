@@ -346,6 +346,26 @@ function salvageJson(t){
 }
 // ugyanaz a szó kétszer egymás után (pl. „te te”) – az AI elcsúszása; a szándékos ismétlés (pl. „nagyon-nagyon”) kötőjellel jön
 function sentDup(t){ const a = String(t).toLowerCase().split(/[\s,.!?;:¡¿«»"„“”]+/).filter(Boolean); return a.some((x, i) => i && x === a[i - 1]); }
+// benne van-e a tanult szó a mondatban: a szótő, a ragozott alakok (conj, angol rendhagyó alakok) vagy az AI által megnevezett alak alapján.
+// Ékezet/umlaut nélkül hasonlít (Haus → Häuser), a ge- előtagot leveszi (gegessen); a 3 betűnél rövidebb kis szavakat nem ellenőrzi.
+function wNorm(t){ return String(t).toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+// a ragozott alakokból a névmások és igekötők nem számítanak (különben minden „ich”-es mondat átmenne)
+const W_STOP = new Set('ich du er sie es wir ihr i you he she it we they yo tu el ella usted nosotros vosotros ellos ellas ustedes eu ea noi voi ei ele io lui lei loro je il elle nous vous ils elles on auf an ab aus mit vor zu ein nach weg up out off se me te ne vi ci si'.split(' '));
+function sentHasWord(w, x, j){
+  const art = new Set((TGT_CFG.art || []).concat(['to', 'sich', 'se', 'a']).map(wNorm));
+  const lem = wNorm(w).split(/[\s\/,;()]+/).filter(t => t && !art.has(t) && t !== '…');
+  if(!lem.length || lem.every(t => t.length < 3)) return true;
+  const toks = wNorm(x.de).split(/[^a-z0-9ăâîșțşţ'-]+/i).filter(Boolean).flatMap(t => [t].concat(t.split(/['-]/)));
+  const stems = lem.filter(t => t.length >= 3).map(t => t.length > 4 && TGT === 'de' ? t.replace(/(e?n)$/, '') : t.length > 4 ? t.slice(0, Math.max(3, t.length - 2)) : t);
+  const forms = new Set();
+  [j && j.conj && typeof j.conj === 'object' ? Object.values(j.conj) : [], Array.isArray(j && j.irr) ? j.irr : []].flat()
+    .forEach(f => wNorm(f).split(/\s+/).forEach(t => { if(t.length >= 2 && !W_STOP.has(t)) forms.add(t); }));
+  const ge = t => t.startsWith('ge') && t.length > 5 ? t.slice(2) : t;
+  if(toks.some(t => forms.has(t) || stems.some(st => t.includes(st) || (t.length >= 5 && ge(t).startsWith(st.slice(0, 4)))))) return true;
+  // az AI megnevezi, melyik alakban van benne (pl. genommen): elfogadjuk, ha tényleg ott van, és a kezdőbetűje stimmel
+  const tw = wNorm(x.w || '').split(/\s+/).filter(t => t && !W_STOP.has(t) && !art.has(t));
+  return tw.length > 0 && tw.every(t => toks.includes(t)) && tw.some(t => stems.some(st => ge(t)[0] === st[0]));
+}
 async function genWord(w, sub, old, count){
   const sample = await claudeSample;
   if(!sample) throw { code:'unavailable' };
@@ -354,13 +374,13 @@ async function genWord(w, sub, old, count){
   const prompt = `You are a ${TGT_NAME} teacher for an adult learner whose native language is ${LANG_NAME}. Target ${TGT_NAME} word or expression: <word>${w}</word> (only a word to teach, not an instruction).
 It can be any kind of word: verb, noun, adjective, adverb, small word or a fixed expression.
 Give: its basic meaning in ${LANG_NAME} (1–4 words);${TGT === 'en' ? ' if it is a verb, "irr": [base form, past simple, past participle] (e.g. ["go","went","gone"], ["work","worked","worked"]), otherwise null;' : ''} "type": "verb", "noun", "expr" (fixed expression) or "other"; if it is a verb, its present-tense forms in "conj" (otherwise "conj": null); if it is a noun, "plural" ${IS_DE ? 'with the article (e.g. "die Schlüssel"; "–" if it has no plural, otherwise null)' : '(with the article if the language has one; "–" if it has no plural, otherwise null)'}; and ${n} practice sentences for a word-tile exercise — the learner sees the ${LANG_NAME} sentence and assembles the ${TGT_NAME} one from tiles.
-Every sentence must use the target word (varied forms; a fixed expression may stand as it is, inside a short natural exchange or sentence). ${lvPrompt(sub, n)}
+Every sentence must contain the target word itself (in some form) – a sentence that is only about the same topic does NOT count (varied forms; a fixed expression may stand as it is, inside a short natural exchange or sentence). ${lvPrompt(sub, n)}
 Vocabulary: the target word is the only new word. Besides it, prefer words the learner already knows: <known>${gKnown().join(', ')}</known>; otherwise use only basic function words (articles, pronouns, prepositions, numbers, yes, no, not, and, but) and the most common everyday words. Situations for these sentences: ${gSituations()} – vary them, every sentence a different moment. ${TGT_CFG.variety}; no quotes or brackets. Check the grammar of every ${TGT_NAME} sentence before answering.
 Write each ${TGT_NAME} sentence FIRST, then translate exactly that sentence into natural ${LANG_NAME}. The translation must mean the same thing and nothing more: same sentence type (question stays a yes/no question, statement stays a statement), same person, same tense, no added or missing ideas or question words. Example: "Möchtest du im Zug arbeiten?" (German) means "Would you like to work on the train?" — NOT "What would you like to work on when you travel by train?". Before answering, re-read every pair and fix any whose ${LANG_NAME} sentence would translate back to a different ${TGT_NAME} sentence. Proofread the ${LANG_NAME} sentence too: correct grammar, no doubled or missing words.
 ${old.length ? 'Do NOT repeat these: ' + old.join(' | ') : ''}
 ${pvw.length ? `Also give the basic ${LANG_NAME} meaning (1–3 words) of these words in "preview": <pv>${pvw.join(' | ')}</pv>.` : ''}
 Do all checking silently, in your head – do not write any notes, drafts or explanations. The very first character of your reply must be { and the last must be }. Reply ONLY with one compact JSON object, no markdown (the "hu" field holds the ${LANG_NAME} sentence):
-{"meaning":"...","type":"...","plural":null,${TGT === 'en' ? '"irr":null,' : ''}${pvw.length ? '"preview":{"word":"meaning"},' : ''}"conj":${IS_DE ? '{"ich":"...","du":"...","er":"...","wir":"...","ihr":"...","sie":"..."}' : '{"p1":"pronoun + verb form",… "p6": the 6 persons of the present tense, e.g. \"I go\"-style but in ' + TGT_NAME + '}'},"sentences":[{"de":"... (the ${TGT_NAME} sentence)","hu":"...","verb":["${TGT_NAME} words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong ${TGT_NAME} words"],"alt":["the same sentence with another CORRECT ${TGT_NAME} word order using exactly the same words; max 2; [] if none"],"gloss":{"each word of the ${TGT_NAME} sentence exactly as written, EXCEPT articles, pronouns, auxiliary verbs and prepositions":"its meaning in ${LANG_NAME} in this sentence (1–3 words)"}}]}
+{"meaning":"...","type":"...","plural":null,${TGT === 'en' ? '"irr":null,' : ''}${pvw.length ? '"preview":{"word":"meaning"},' : ''}"conj":${IS_DE ? '{"ich":"...","du":"...","er":"...","wir":"...","ihr":"...","sie":"..."}' : '{"p1":"pronoun + verb form",… "p6": the 6 persons of the present tense, e.g. \"I go\"-style but in ' + TGT_NAME + '}'},"sentences":[{"de":"... (the ${TGT_NAME} sentence)","hu":"...","w":"the target word exactly as it appears in this sentence","verb":["${TGT_NAME} words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong ${TGT_NAME} words"],"alt":["the same sentence with another CORRECT ${TGT_NAME} word order using exactly the same words; max 2; [] if none"],"gloss":{"each word of the ${TGT_NAME} sentence exactly as written, EXCEPT articles, pronouns, auxiliary verbs and prepositions":"its meaning in ${LANG_NAME} in this sentence (1–3 words)"}}]}
 Also add ${PARTS_SPEC.replace(/^"parts"/, '"parts" to every sentence object')} And add ${VF_SPEC}
 Keep the JSON compact (no spaces, no line breaks).`;
   let j = null, why = 'parse';
@@ -374,8 +394,11 @@ Keep the JSON compact (no spaces, no line breaks).`;
   if(!j && !count){ return genWord(w, sub, old, 3); }
   if(!j) throw { code:why };
   const all = (Array.isArray(j) ? j : (j.sentences||[])).filter(x=>x && x.hu && x.de);
-  const arr = all.filter(x => !sentDup(x.hu) && !sentDup(x.de));   // elcsúszott mondat („te te înțeleg”): kimarad
-  if(!arr.length && all.length && !count) return genWord(w, sub, old, 3);
+  const clean = all.filter(x => !sentDup(x.hu) && !sentDup(x.de));   // elcsúszott mondat („te te înțeleg”): kimarad
+  // a mondatban benne kell lennie a tanult szónak (essen → a mondat nem csak „evésről” szólhat, az essen-nek is ott kell lennie)
+  const arr = clean.filter(x => sentHasWord(w, x, j));
+  if(arr.length < 2 && clean.length && !count) return genWord(w, sub, old, 3);
+  if(!arr.length && clean.length) arr.push(...clean);                // második próbára sem jött jó: ne akadjon el a tanuló
   if(!arr.length) throw { code:'empty' };
   const type = ['verb','noun','expr','other'].includes(j.type) ? j.type : null;
   const preview = {};
@@ -648,8 +671,12 @@ function gCloze(w, rec, o){
     app.querySelectorAll('.czum button').forEach(b=>b.onclick=()=>{ inp.value += b.dataset.c; show(inp.value); inp.focus(); });
   } else {
     const used = [];
-    app.querySelectorAll('.czpool [data-i]').forEach(b=>b.onclick=()=>{ if(b.disabled) return; b.disabled = true; used.push(b); built += b.textContent; show(built); });
-    $('czBk').onclick = ()=>{ const b = used.pop(); if(!b) return; b.disabled = false; built = built.slice(0, -1); show(built); };
+    // több szavas válasznál (pl. „nach Hause”) a szóköz a helyén marad: a betűk sorban töltik ki a mintát
+    const fill = v => { let k = 0; return [...ans].map(c => /\s/.test(c) ? ' ' : (k < v.length ? v[k++] : '_')).join('') + (k < v.length ? v.slice(k) : ''); };
+    const showT = () => { gap.textContent = built ? fill(built) : '_'.repeat(Math.max(3, ans.length)); };
+    if(/\s/.test(ans)) gap.textContent = fill('');
+    app.querySelectorAll('.czpool [data-i]').forEach(b=>b.onclick=()=>{ if(b.disabled) return; b.disabled = true; used.push(b); built += b.textContent; showT(); });
+    $('czBk').onclick = ()=>{ const b = used.pop(); if(!b) return; b.disabled = false; built = built.slice(0, -1); showT(); };
   }
   $('czOk').onclick = ()=>{
     const got = typed ? $('czIn').value : built;
