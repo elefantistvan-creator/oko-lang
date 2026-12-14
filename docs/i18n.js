@@ -32,15 +32,18 @@
     it:{ name:'Italian', loc:'it-IT', variety:'natural, standard everyday Italian', art:['il','lo','la','i','gli','le'], chars:'àèéìòù' },
     fr:{ name:'French', loc:'fr-FR', variety:'natural, standard everyday French', art:['le','la','les'], chars:'àâçéèêëîïôûùœ' }
   };
+  // tanulható nyelvek (2026-12-14 döntés): angol, német, spanyol, olasz, francia. A román/magyar/ukrán/arab célnyelv kódja megmarad, csak nem választható.
+  const LEARNABLE = ['de', 'en', 'es', 'it', 'fr'];
+  window.LEARNABLE = LEARNABLE;
   let tgt = null; try{ tgt = localStorage.getItem('oko.target'); }catch(e){}
   const qt = new URLSearchParams(location.search).get('target');
-  if(qt && TGTS[qt]){ tgt = qt; try{ localStorage.setItem('oko.target', qt); }catch(e){} }
-  if(!TGTS[tgt] || tgt === lang) tgt = lang === 'de' ? 'en' : 'de';
+  if(qt && LEARNABLE.includes(qt)){ tgt = qt; try{ localStorage.setItem('oko.target', qt); }catch(e){} }
+  if(!LEARNABLE.includes(tgt) || tgt === lang) tgt = lang === 'de' ? 'en' : 'de';
   window.TGT = tgt; window.TGTS = TGTS; window.TGT_CFG = TGTS[tgt];
   window.TGT_NAME = TGTS[tgt].name; window.TGT_LOCALE = TGTS[tgt].loc;
   window.IS_DE = tgt === 'de';
   document.documentElement.style.setProperty('--tdir', TGTS[tgt].rtl ? 'rtl' : 'ltr');   // a tanult nyelv szövegének iránya (arab: jobbról balra), a felülettől függetlenül      // a kézzel írt német részek (kezdő út, nyelvtan, olvasó, szintfelmérő szövegek) csak itt vannak
-  window.setTarget = t => { if(!TGTS[t] || t === lang) return; try{ localStorage.setItem('oko.target', t); }catch(e){} location.replace(location.pathname + location.search.replace(/([?&])target=[^&]*&?/, '$1').replace(/[?&]$/, '')); };
+  window.setTarget = t => { if(!LEARNABLE.includes(t) || t === lang) return; try{ localStorage.setItem('oko.target', t); }catch(e){} location.replace(location.pathname + location.search.replace(/([?&])target=[^&]*&?/, '$1').replace(/[?&]$/, '')); };
   window.LANG = lang;
   window.LANGS = SUPPORTED;
   window.LANG_NAME = NAMES[lang];

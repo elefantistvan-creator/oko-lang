@@ -174,7 +174,7 @@ function onboard(){
       <select class="lsel" id="oL">${LANGS.map(l=>`<option value="${l}"${l===LANG?' selected':''}>${FLAG[l]}  ${LNAME[l]}</option>`).join('')}</select>
       ${LANG === PHONE_LANG ? `<p class="center mut lsn">📱 ${T('A telefonod nyelve – ha kell, változtasd meg.')}</p>` : ''}
       <label class="lsl">${T('Ezt tanulnád:')}</label>
-      <select class="lsel" id="oT">${Object.keys(TGTS).filter(t=>t!==LANG).map(t=>`<option value="${t}"${t===(P.tgt||TGT)?' selected':''}>${FLAG[t]}  ${langIn(t)}</option>`).join('')}</select>
+      <select class="lsel" id="oT">${LEARNABLE.filter(t=>t!==LANG).map(t=>`<option value="${t}"${t===(P.tgt||TGT)?' selected':''}>${FLAG[t]}  ${langIn(t)}</option>`).join('')}</select>
       <div class="pair"><b>${FLAG[LANG]} ${LNAME[LANG]}</b><span>→</span><b id="oTg">${FLAG[P.tgt||TGT]} ${langIn(P.tgt||TGT)}</b></div>
       <div class="row"><button class="pri" id="oYes">${T('Tovább')}</button></div></div>`;
     $('oYes').onclick = ()=>{

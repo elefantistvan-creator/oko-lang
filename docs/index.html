@@ -1348,7 +1348,7 @@ async function tPractice(t){
 function settings(){
   app.innerHTML = `<div class="top"><button class="ghost bkc" id="bkTop">←</button><span>${T('Beállítások')}</span><span></span></div><div class="set">
     <p>🌐 ${T('Nyelv')}:</p><div class="lpick">${LANGS.map(l=>`<button data-lang="${l}" class="${l===LANG?'on':''}">${LANG_NATIVE[l]}</button>`).join('')}</div>
-    <p>🎓 ${T('Ezt tanulod')}:</p><div class="lpick">${Object.keys(TGTS).filter(t=>t!==LANG).map(t=>`<button data-tgt="${t}" class="${t===TGT?'on':''}">${langIn(t)}</button>`).join('')}</div>
+    <p>🎓 ${T('Ezt tanulod')}:</p><div class="lpick">${LEARNABLE.filter(t=>t!==LANG).map(t=>`<button data-tgt="${t}" class="${t===TGT?'on':''}">${langIn(t)}</button>`).join('')}</div>
     <p class="mut" style="font-size:13px">${T('Minden tanult nyelvnek saját haladása van – váltáskor semmi nem vész el.')}</p>
     <label><input type="checkbox" id="prem" ${S.premTest?'checked':''}> ⭐ ${T('Prémium mód (teszt)')}</label>
     <label><input type="checkbox" id="unl" ${S.unl?'checked':''}> ♾️ ${T('Korlátlan tanulás (teszt)')}</label>
