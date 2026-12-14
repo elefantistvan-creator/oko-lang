@@ -312,9 +312,10 @@ function gAlt(de, alt, verb){
   if(!Array.isArray(alt)) return [];
   const key = s => tokens(String(s)).map(t=>lc(strip(t))).sort().join(' '), k0 = key(de), vf = (verb||[]).map(v=>lc(strip(String(v))));
   // biztonsági szűrő kijelentő mondatra: a ragozott ige nem állhat az elején, és (rövid mondatot kivéve) nem a legvégén
-  const verbOk = a => { if(/[?,]/.test(a) || !vf.length) return true; const t = tokens(a).map(x=>lc(strip(x))), i = t.findIndex(x=>vf.includes(x));
+  // csak a németnél (az ige a 2. helyen áll); a szabadabb szórendű nyelveknél (magyar, román, spanyol…) az ige elöl és a végén is lehet
+  const verbOk = a => { if(!IS_DE || /[?,]/.test(a) || !vf.length) return true; const t = tokens(a).map(x=>lc(strip(x))), i = t.findIndex(x=>vf.includes(x));
     return i > 0 && (i < t.length - 1 || t.length <= 2); };
-  return alt.map(String).filter(a => a.trim() && key(a) === k0 && lc(strip(a)) !== lc(strip(de)) && verbOk(a)).slice(0, 2);
+  return alt.map(String).filter(a => a.trim() && key(a) === k0 && lc(strip(a)) !== lc(strip(de)) && verbOk(a)).filter((a, i, arr) => arr.findIndex(b => lc(strip(b)) === lc(strip(a))) === i).slice(0, 6);
 }
 
 // a válaszból a JSON kiszedése: kódkerítés le, az első { … utolsó } közötti rész
@@ -380,7 +381,7 @@ Write each ${TGT_NAME} sentence FIRST, then translate exactly that sentence into
 ${old.length ? 'Do NOT repeat these: ' + old.join(' | ') : ''}
 ${pvw.length ? `Also give the basic ${LANG_NAME} meaning (1–3 words) of these words in "preview": <pv>${pvw.join(' | ')}</pv>.` : ''}
 Do all checking silently, in your head – do not write any notes, drafts or explanations. The very first character of your reply must be { and the last must be }. Reply ONLY with one compact JSON object, no markdown (the "hu" field holds the ${LANG_NAME} sentence):
-{"meaning":"...","type":"...","plural":null,${TGT === 'en' ? '"irr":null,' : ''}${pvw.length ? '"preview":{"word":"meaning"},' : ''}"conj":${IS_DE ? '{"ich":"...","du":"...","er":"...","wir":"...","ihr":"...","sie":"..."}' : '{"p1":"pronoun + verb form",… "p6": the 6 persons of the present tense, e.g. \"I go\"-style but in ' + TGT_NAME + '}'},"sentences":[{"de":"... (the ${TGT_NAME} sentence)","hu":"...","w":"the target word exactly as it appears in this sentence","verb":["${TGT_NAME} words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong ${TGT_NAME} words"],"alt":["the same sentence with another CORRECT ${TGT_NAME} word order using exactly the same words; max 2; [] if none"],"gloss":{"each word of the ${TGT_NAME} sentence exactly as written, EXCEPT articles, pronouns, auxiliary verbs and prepositions":"its meaning in ${LANG_NAME} in this sentence (1–3 words)"}}]}
+{"meaning":"...","type":"...","plural":null,${TGT === 'en' ? '"irr":null,' : ''}${pvw.length ? '"preview":{"word":"meaning"},' : ''}"conj":${IS_DE ? '{"ich":"...","du":"...","er":"...","wir":"...","ihr":"...","sie":"..."}' : '{"p1":"pronoun + verb form",… "p6": the 6 persons of the present tense, e.g. \"I go\"-style but in ' + TGT_NAME + '}'},"sentences":[{"de":"... (the ${TGT_NAME} sentence)","hu":"...","w":"the target word exactly as it appears in this sentence","verb":["${TGT_NAME} words of the sentence belonging to the verb, exactly as written"],"distractors":["3 similar but wrong ${TGT_NAME} words"],"alt":["EVERY other grammatically correct and natural ${TGT_NAME} word order of the same sentence, using exactly the same words (in languages with free word order there are often several – list them all, max 6; never list an order that breaks a ${TGT_NAME} word-order rule; [] if none)"],"gloss":{"each word of the ${TGT_NAME} sentence exactly as written, EXCEPT articles, pronouns, auxiliary verbs and prepositions":"its meaning in ${LANG_NAME} in this sentence (1–3 words)"}}]}
 Also add ${PARTS_SPEC.replace(/^"parts"/, '"parts" to every sentence object')} And add ${VF_SPEC}
 Keep the JSON compact (no spaces, no line breaks).`;
   let j = null, why = 'parse';
