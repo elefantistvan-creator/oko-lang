@@ -274,7 +274,7 @@ function homeMenu(){
     <div class="mgrid">${MENU.filter(([k])=>tgtHas(k)).map(([k,ic,lb])=>`<button class="mtile${!S.premium && PREMIUM_TABS[k] ? ' prem' : ''}" data-k="${k}"><span class="mic">${ic}</span><span>${T(lb)}</span></button>`).join('')}</div>`;
   $('mGo').onclick = menuGo;
   // kilépés az appból (a telefonos appban bezárja; böngészőben csak jelzi)
-  const ex = document.createElement('button'); ex.className = 'mtile mexit'; ex.innerHTML = `<span class="mic">⏻</span><span>${T('Kilépés')}</span>`; app.querySelector('.mgrid').appendChild(ex);
+  const ex = document.createElement('button'); ex.className = 'kzgo mgo mexitw'; ex.textContent = T('Kilépés'); app.querySelector('.mgrid').after(ex);
   ex.onclick = () => { save(); if(window.OkoApp && OkoApp.exit) OkoApp.exit(); else if(typeof okoShow === 'function') okoShow(T('A telefonos appban ez bezárja az alkalmazást.'), 'calm'); };
   // prémium: a feloldás célja, az ajándék vagy a hátralévő idő – egy sor a gomb alatt
   premCheckUnlock();
