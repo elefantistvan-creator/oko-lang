@@ -70,6 +70,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        Notify.opened(this);                    // reakció: újra napi értesítés, és megjegyzi, mikor szokta használni
         // visszatéréskor (pl. a Gyors fordítóból) frissül a Fordító fül, hogy az új mondatok bekerüljenek
         web.evaluateJavascript("try{ if(window.S && S.tab==='f' && typeof home==='function') home(); }catch(e){}", null);
     }
@@ -79,6 +80,16 @@ public class MainActivity extends Activity {
         for (Translator t : trs.values()) t.close();
         web.destroy();
         super.onDestroy();
+    }
+
+    /** Android 13-tól az értesítéshez egyszer engedélyt kell kérni: akkor kérjük, amikor már van miről kérdezni. */
+    void askNotifyPermission() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return;
+        if (checkSelfPermission("android.permission.POST_NOTIFICATIONS") == android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+        android.content.SharedPreferences p = getSharedPreferences("nt", MODE_PRIVATE);
+        if (p.getBoolean("asked", false)) return;
+        p.edit().putBoolean("asked", true).apply();
+        runOnUiThread(() -> requestPermissions(new String[]{ "android.permission.POST_NOTIFICATIONS" }, 41));
     }
 
     void callback(String id, boolean ok, String data) {
@@ -163,6 +174,14 @@ public class MainActivity extends Activity {
             getSharedPreferences("sg", MODE_PRIVATE).edit().putString("tts", tag).apply();
             runOnUiThread(() -> { if (tts != null) tts.setLanguage(Locale.forLanguageTag(tag)); });
         }
+
+        /** Oko kérdése: a szókészlet az értesítéshez (az utolsó 5 tanult + a következő szavak, 3 válasszal). */
+        @JavascriptInterface public void notifyPool(String json) {
+            Notify.setPool(MainActivity.this, json);
+            askNotifyPermission();
+        }
+        /** Az értesítésben adott válaszok (egyszer adja ki, utána törli). */
+        @JavascriptInterface public String notifyAnswers() { return Notify.takeAnswers(MainActivity.this); }
 
         @JavascriptInterface public void openQuick() {
             runOnUiThread(() -> startActivity(new Intent(MainActivity.this, QuickActivity.class)));

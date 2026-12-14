@@ -197,6 +197,26 @@ final class Lang {
         y("histTip", "Dotknij: przywraca (można przeczytać 🔊) · Długie naciśnięcie: kopiuj (%s)");
         y("langName", "polski");
         y("offlineNote", "Tłumaczenie offline (słabsze) – Claude nie był teraz dostępny.");
+
+        // Oko kérdése (értesítés)
+        t("nChan", "Oko kérdése", "Întrebarea lui Oko", "Oko's question");
+        x("nChan", "Okos Frage", "Питання Око", "سؤال أوكو", "La pregunta de Oko", "La domanda di Oko", "La question d'Oko");
+        y("nChan", "Pytanie Oko");
+        t("nAsk", "Mit jelent: %s?", "Ce înseamnă: %s?", "What does %s mean?");
+        x("nAsk", "Was heißt %s?", "Що означає %s?", "ما معنى %s؟", "¿Qué significa %s?", "Che cosa significa %s?", "Que veut dire %s ?");
+        y("nAsk", "Co znaczy %s?");
+        t("nNew", "Új szó! Mit jelenthet: %s?", "Cuvânt nou! Ce poate însemna: %s?", "New word! What might %s mean?");
+        x("nNew", "Neues Wort! Was könnte %s heißen?", "Нове слово! Що може означати %s?", "كلمة جديدة! ماذا قد تعني %s؟", "¡Palabra nueva! ¿Qué puede significar %s?", "Parola nuova! Che cosa può significare %s?", "Nouveau mot ! Que peut vouloir dire %s ?");
+        y("nNew", "Nowe słowo! Co może znaczyć %s?");
+        t("nOpen", "Okoling megnyitása", "Deschide Okoling", "Open Okoling");
+        x("nOpen", "Okoling öffnen", "Відкрити Okoling", "افتح Okoling", "Abrir Okoling", "Apri Okoling", "Ouvrir Okoling");
+        y("nOpen", "Otwórz Okoling");
+        t("nRight", "✓ Helyes!", "✓ Corect!", "✓ Correct!");
+        x("nRight", "✓ Richtig!", "✓ Правильно!", "✓ صحيح!", "✓ ¡Correcto!", "✓ Giusto!", "✓ Exact !");
+        y("nRight", "✓ Dobrze!");
+        t("nWrong", "✗ Nem ez", "✗ Nu e asta", "✗ Not quite");
+        x("nWrong", "✗ Nicht ganz", "✗ Не зовсім", "✗ ليس تمامًا", "✗ No exactamente", "✗ Non proprio", "✗ Pas tout à fait");
+        y("nWrong", "✗ Nie całkiem");
     }
     static String tx(String code, String key) {
         String[] v = TX.get(key); if (v == null) return key;
