@@ -199,12 +199,13 @@
 
   function Mascot(host, o={}){
     const size = o.size || 48, R = Math.max(12, Math.round(size*SCALE));
-    const W = Math.ceil(R*4), H = Math.ceil(R*2.75);
     host.innerHTML = '';
     host.style.display = 'inline-block'; host.style.position = 'relative'; host.style.verticalAlign = 'middle';
-    host.style.width = W+'px'; host.style.height = H+'px'; host.style.flex = 'none';
+    host.style.flex = 'none';
     const inner = document.createElement('div'); host.appendChild(inner);
     const oko = Oko(inner, { size:R, rim:true, lowfx:true });
+    const W = Math.ceil(R*4), H = oko.H || Math.ceil(R*2.75), CY = oko.CY || R*1.2;   // a 3D-s Oko szűkebb dobozt kér
+    host.style.width = W+'px'; host.style.height = H+'px';
     let base = o.mood || 'idle', temp = null, tempUntil = 0, seq = null, look = null, glance = null, glanceUntil = 0, shown = '';
     let ponder = null, drowsy = false;
     const moods = () => (window.Oko && Oko.MOODS) || MOODS;
@@ -226,7 +227,7 @@
         if(!inner.isConnected){ live.delete(me); return; }
         if(drowsy && now - inAt < 400){ drowsy = false; temp = 'surprised'; tempUntil = now + 700; seq = null; }   // felébred
         apply(want(now));
-        const r = inner.getBoundingClientRect(), ox = r.left + W/2, oy = r.top + R*1.2;
+        const r = inner.getBoundingClientRect(), ox = r.left + W/2, oy = r.top + CY;
         let target;
         const a = document.activeElement;
         if(me.w) target = me.w;
@@ -246,7 +247,7 @@
           if(now > glanceUntil){ glance = Math.random() < 0.3 ? { x:ox + (Math.random()*2-1)*R*5, y:oy + (Math.random()*2-1)*R*3 } : null; glanceUntil = now + 2500 + Math.random()*3500; }
           target = glance || { x:ox, y:oy };
         }
-        oko.update({ cx:W/2, floor:oko.floorFor(R*1.2), target, origin:{ x:ox, y:oy } });
+        oko.update({ cx:W/2, floor:oko.floorFor(CY), target, origin:{ x:ox, y:oy } });
       },
       react(name, ms=2200){
         const now = performance.now();

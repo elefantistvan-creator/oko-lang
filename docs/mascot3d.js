@@ -123,7 +123,7 @@
     const shc = document.createElement('canvas'); shc.width = shc.height = 128;
     { const g = shc.getContext('2d'), gr = g.createRadialGradient(64,64,0,64,64,64); gr.addColorStop(0,'rgba(0,0,0,.5)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0,0,128,128); }
     const shadow = new T3.Mesh(new T3.PlaneGeometry(1,1), new T3.MeshBasicMaterial({ map:new T3.CanvasTexture(shc), transparent:true, depthWrite:false }));
-    shadow.position.set(0,-1.32,-2); shadow.scale.set(1.7,.3,1); scene.add(shadow);
+    shadow.position.set(0,-1.12,-2); shadow.scale.set(1.7,.3,1); scene.add(shadow);
     const cam = new T3.OrthographicCamera(-1,1,1,-1,.1,30); cam.position.set(0,0,10);
     let bw = 0, bh = 0;
     // egy Oko képe: a közös rajzolón elkészül, aztán átmásoljuk a saját vásznára
@@ -139,7 +139,8 @@
 
   function Oko3D(host, o={}){
     const G = engine();
-    const R = o.size || 60, W = Math.ceil(R*4), H = Math.ceil(R*2.75), cx = W/2, cy = R*1.2, shadowY = cy + R*1.32;
+    // szűk doboz: a fej teteje és az árnyék alja között nincs fölös hely (régen 2.75R magas volt, ettől kellett görgetni)
+    const R = o.size || 60, W = Math.ceil(R*4), H = Math.ceil(R*2.3), cx = W/2, cy = R*1.02, shadowY = cy + R*1.12;
     host.style.position = 'absolute'; host.style.width = W+'px'; host.style.height = H+'px'; host.style.pointerEvents = 'none';
     const cv = document.createElement('canvas'), pw = Math.ceil(W*G.PR), ph = Math.ceil(H*G.PR);
     cv.width = pw; cv.height = ph; cv.style.cssText = `width:${W}px;height:${H}px;display:block`; cv.setAttribute('aria-hidden','true');
@@ -227,7 +228,7 @@
       if(cv.isConnected) G.renderTo(ctx, pw, ph);
     }
     return {
-      update, DEF, R,
+      update, DEF, R, H, CY:cy,
       setExpr(x){ T = { ...DEF, ...(x||{}) }; for(const k in T) if(!(k in DEF)) delete T[k];
         const p = (x && x.pose) || null; if(p !== pose){ pose = p; poseSince = performance.now(); } },
       floorFor(centerY){ return centerY - cy + shadowY; },

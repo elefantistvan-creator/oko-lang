@@ -681,7 +681,7 @@ function ask(o){
     ${o.clean ? '<p id="dkRow"></p>' : `<p class="center" id="dkRow"><button id="clr">${T('Törlés')}</button> <button class="ghost" id="bDk">${T('Nem tudom')}</button></p>
     <p class="center"><button id="quit" style="margin-top:12px">${T('Kilépés')}</button></p>`}`;
   const t0 = performance.now();
-  const mq = $('qm')._m = Mascot($('qm'), { size:o.clean ? 66 : 76, style:'line' });
+  const mq = $('qm')._m = Mascot($('qm'), { size:o.clean ? 56 : 66, style:'line' });
   mq.read(app.querySelector('.hu'));   // új feladat: Oko végigolvassa, aztán gondolkodik
   if(o.clean && !o.calm && typeof okoHint === 'function') okoHint(de);   // cinkos súgás visszatérő hibánál
   if(o.clean && !o.calm && l.vf) vfNote(l.vf);   // egy ismert ige új alakja: Oko egyszer szól róla
@@ -1710,7 +1710,7 @@ function drill(t){
       <p class="center"><button id="quit" style="margin-top:12px">${T('Vissza a szöveghez')}</button></p>`;
     $('huIn').focus();
     const t0 = performance.now();
-    const mq = Mascot($('qm'), { size:70, style:'line' }); mq.read(app.querySelector('.ctx'));
+    const mq = Mascot($('qm'), { size:60, style:'line' }); mq.read(app.querySelector('.ctx'));
     $('snd').onclick = ()=>say(item.w);
     $('quit').onclick = ()=>readText(t);
     const check = su=>{
