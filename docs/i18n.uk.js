@@ -787,4 +787,6 @@ I18N.uk = {
 "Figyelj a „nous” alakra: nous {n} – a g után e marad, hogy lágy maradjon a hang.":"Зверни увагу на форму «nous»: nous {n} – після g лишається e, щоб звук був м’яким.",
 "Figyelj a „nous” alakra: nous {n} – a c-ből ç lesz, hogy sz maradjon a hang.":"Зверни увагу на форму «nous»: nous {n} – c стає ç, щоб звучало як «с».",
 "Ezt írtad:":"Ти написав:",
+"Válaszolj Okonak, vagy kérdezz tovább…":"Відповідай Око або запитай далі…",
+"Új kérdés":"Нове запитання",
 };

@@ -787,4 +787,6 @@ I18N.fr = {
 "Figyelj a „nous” alakra: nous {n} – a g után e marad, hogy lágy maradjon a hang.":"Attention à la forme « nous » : nous {n} – le e reste après le g pour garder le son doux.",
 "Figyelj a „nous” alakra: nous {n} – a c-ből ç lesz, hogy sz maradjon a hang.":"Attention à la forme « nous » : nous {n} – le c devient ç pour garder le son s.",
 "Ezt írtad:":"Tu as écrit :",
+"Válaszolj Okonak, vagy kérdezz tovább…":"Réponds à Oko ou pose une autre question…",
+"Új kérdés":"Nouvelle question",
 };

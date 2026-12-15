@@ -687,4 +687,6 @@ I18N.ro = {
 "Figyelj a „nous” alakra: nous {n} – a g után e marad, hogy lágy maradjon a hang.":"Atenție la forma „nous”: nous {n} – după g rămâne e, ca sunetul să rămână moale.",
 "Figyelj a „nous” alakra: nous {n} – a c-ből ç lesz, hogy sz maradjon a hang.":"Atenție la forma „nous”: nous {n} – c devine ç, ca să rămână sunetul s.",
 'Ezt írtad:':'Ai scris:',
+'Válaszolj Okonak, vagy kérdezz tovább…':'Răspunde-i lui Oko sau întreabă mai departe…',
+'Új kérdés':'Întrebare nouă',
 };

@@ -787,4 +787,6 @@ I18N.en = {
 "Figyelj a „nous” alakra: nous {n} – a g után e marad, hogy lágy maradjon a hang.":"Watch the “nous” form: nous {n} – the e stays after g to keep the soft sound.",
 "Figyelj a „nous” alakra: nous {n} – a c-ből ç lesz, hogy sz maradjon a hang.":"Watch the “nous” form: nous {n} – c becomes ç to keep the s sound.",
 "Ezt írtad:":"You wrote:",
+"Válaszolj Okonak, vagy kérdezz tovább…":"Reply to Oko, or ask another question…",
+"Új kérdés":"New question",
 };

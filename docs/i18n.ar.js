@@ -787,4 +787,6 @@ I18N.ar = {
 "Figyelj a „nous” alakra: nous {n} – a g után e marad, hogy lágy maradjon a hang.":"انتبه لصيغة «nous»: nous {n} – يبقى e بعد g ليبقى الصوت ليّناً.",
 "Figyelj a „nous” alakra: nous {n} – a c-ből ç lesz, hogy sz maradjon a hang.":"انتبه لصيغة «nous»: nous {n} – يصبح c حرف ç ليبقى صوت السين.",
 "Ezt írtad:":"كتبتَ:",
+"Válaszolj Okonak, vagy kérdezz tovább…":"أجب أوكو أو اسأل سؤالًا آخر…",
+"Új kérdés":"سؤال جديد",
 };
