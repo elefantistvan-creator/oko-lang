@@ -4,6 +4,11 @@ on:
     branches: [main]
     paths: ['android/**', '.github/workflows/android.yml']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Az APK kerüljön ki az android-build ágra? (nem: csak fordítási próba)'
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -23,6 +28,7 @@ jobs:
             cd android && /tmp/gradle-8.14.3/bin/gradle --no-daemon --stacktrace assembleDebug
           } 2>&1 | tee /tmp/build.log
       - name: Publish the APK on the android-build branch
+        if: github.event_name == 'push' || inputs.publish
         run: |
           mkdir -p /tmp/out
           cp android/app/build/outputs/apk/debug/app-debug.apk /tmp/out/oko-lang.apk

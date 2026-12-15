@@ -110,7 +110,7 @@ function okoSay(key, text, kind, o){
   if(kind === 'first'){ if(s.seen[key]) return false; s.seen[key] = 1; save(); okoQ.push({ text, sel:o && o.sel }); okoNext(); return true; }
   if(s.td[key] || okoEl || okoTyping() || Date.now() - (s.last || 0) < 45000) return false;
   s.td[key] = 1; s.last = Date.now(); if(o && o.once) s.seen[key] = 1; save();
-  const el = okoShow(T(text, o && o.v), kind === 'pos' ? 'happy' : kind === 'hint' ? 'point' : 'nod', false, kind);
+  const el = okoShow(T(text, o && o.v), kind === 'pos' ? 'happy' : kind === 'hint' ? 'tip' : 'nod', false, kind);
   if(o && o.act){ el._act = o.act; el.classList.add('act'); }
   if(kind === 'hint') el.classList.add('hint');
   return true;

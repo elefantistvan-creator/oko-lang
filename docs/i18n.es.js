@@ -786,4 +786,8 @@ I18N.es = {
 "Mozgást vagy változást jelent, ezért a múlt ideje être-vel megy: je suis {p} (nő: {f}).":"Indica movimiento o cambio, así que el pasado va con être: je suis {p} (mujer: {f}).",
 "Figyelj a „nous” alakra: nous {n} – a g után e marad, hogy lágy maradjon a hang.":"Ojo con la forma «nous»: nous {n} – tras la g se mantiene la e para que el sonido siga suave.",
 "Figyelj a „nous” alakra: nous {n} – a c-ből ç lesz, hogy sz maradjon a hang.":"Ojo con la forma «nous»: nous {n} – la c se convierte en ç para mantener el sonido s.",
+"Ezt írtad:":"Escribiste:",
+"Válaszolj Okonak, vagy kérdezz tovább…":"Responde a Oko o sigue preguntando…",
+"Új kérdés":"Pregunta nueva",
+"Folytatjuk ({n} / {t})":"Seguimos ({n} / {t})",
 };

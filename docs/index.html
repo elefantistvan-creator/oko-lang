@@ -68,8 +68,8 @@ html[dir=rtl] :is(.nyf,.jis,.gwt){direction:var(--tdir,ltr)}
 html[dir=rtl] input[lang]{direction:var(--tdir,ltr)}
 html[dir=rtl] :is(.nyexr .mut,.kzex .mut,.jib .mut,.nyx){unicode-bidi:plaintext}
 .adov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center}.adbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 34px;text-align:center;position:relative;min-width:220px}.adsec{font-size:44px;font-weight:700;margin:10px 0}.adbox #adX{position:absolute;top:6px;right:6px;padding:2px 9px}
-.osh{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.oshb{background:var(--bg);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:12px 16px 18px;width:100%;max-width:560px;max-height:85vh;overflow:auto}.oshh{display:flex;align-items:center;gap:10px}.oshh b{flex:1}.okotap,#kOko{cursor:pointer}.okotap svg,#kOko svg{pointer-events:auto}
-.osug{display:flex;flex-direction:column;gap:6px}.osug button{text-align:left;font-size:14px}.oans{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.5}.oqa{margin:6px 0}.oqa summary{cursor:pointer}.oqa p{color:var(--mut);margin:6px 0 0}.mprem{margin:6px 0 2px}textarea.inp{width:100%;box-sizing:border-box;font:inherit;resize:vertical}
+.osh{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.oshb{background:var(--bg);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:12px 16px 18px;width:100%;max-width:560px;max-height:85vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;box-sizing:border-box}.oshh{display:flex;align-items:center;gap:10px}.oshh b{flex:1}.okotap,#kOko{cursor:pointer}.okotap svg,#kOko svg{pointer-events:auto}
+.osug{display:flex;flex-direction:column;gap:6px}.osug button{text-align:left;font-size:14px}.oq{margin:10px 0 0 24%;background:rgba(76,158,255,.14);border:1px solid rgba(76,158,255,.35);border-radius:14px 14px 4px 14px;padding:9px 12px;line-height:1.4}.oans{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.5}.oqa{margin:6px 0}.oqa summary{cursor:pointer}.oqa p{color:var(--mut);margin:6px 0 0}.mprem{margin:6px 0 2px}textarea.inp{width:100%;box-sizing:border-box;font:inherit;resize:vertical}
 .tpult p{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.tpult .ghost{padding:4px 9px;font-size:13px}
 .shr{text-align:left}.shrl{font-size:13px;line-height:1.4;margin:3px 0;color:var(--tx)}
 .jq{text-align:center;font-size:30px;font-weight:700;margin:26px 0 12px}.jbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:0 0 18px}.jbar i{display:block;height:100%;width:100%;background:var(--acc)}
@@ -333,6 +333,8 @@ main{padding-top:8px}
 <script src="rd.fr.js"></script>
 <script src="adapt.js"></script>
 <script src="mascot.js"></script>
+<script src="three.min.js"></script>
+<script src="mascot3d.js"></script>
 <script src="words.x.js"></script>
 <script src="words.en.js"></script>
 <script src="kezdo.en.js"></script>
@@ -377,7 +379,7 @@ const app = document.getElementById('app');
 document.querySelectorAll('[data-i]').forEach(e=>{ e.textContent = T(e.textContent); });
 document.querySelectorAll('[data-ia]').forEach(e=>{ e.setAttribute('aria-label', T(e.getAttribute('aria-label'))); });
 // .mslot helyekre automatikusan kabala kerül (data-size, data-mood)
-new MutationObserver(()=>{ document.querySelectorAll('.mslot:not([data-on])').forEach(h=>{ h.dataset.on=1; (h._m = Mascot(h,{ size:+h.dataset.size||48, style:'line' })).react(h.dataset.mood||'idle', 1800);
+new MutationObserver(()=>{ document.querySelectorAll('.mslot:not([data-on])').forEach(h=>{ h.dataset.on=1; (h._m = Mascot(h,{ size:+h.dataset.size||48, style:'line' })).react(h.dataset.mood||'idle', h.dataset.mood==='wave' ? 3500 : 1800);
   if(!h.closest('.osh')){ h.style.pointerEvents = 'auto'; h.classList.add('okotap'); h.onclick = ()=>okoSheet(okoCtx()); } }); })   // bárhol koppintás Okóra: kérdezés (prémium)
   .observe(app, { childList:true, subtree:true });
 
@@ -679,7 +681,8 @@ function ask(o){
     ${o.clean ? '<p id="dkRow"></p>' : `<p class="center" id="dkRow"><button id="clr">${T('Törlés')}</button> <button class="ghost" id="bDk">${T('Nem tudom')}</button></p>
     <p class="center"><button id="quit" style="margin-top:12px">${T('Kilépés')}</button></p>`}`;
   const t0 = performance.now();
-  const mq = $('qm')._m = Mascot($('qm'), { size:o.clean ? 46 : 62, style:'line' });
+  const mq = $('qm')._m = Mascot($('qm'), { size:o.clean ? 66 : 76, style:'line' });
+  mq.read(app.querySelector('.hu'));   // új feladat: Oko végigolvassa, aztán gondolkodik
   if(o.clean && !o.calm && typeof okoHint === 'function') okoHint(de);   // cinkos súgás visszatérő hibánál
   if(o.clean && !o.calm && l.vf) vfNote(l.vf);   // egy ismert ige új alakja: Oko egyszer szól róla
   if(o.clean && !o.calm){ const q = $('qm'); q.classList.add('okotap'); q.style.pointerEvents = 'auto'; q.onclick = ()=>okoSheet({ de, hu });   // a kabala alapból átengedi a koppintást (pointer-events:none) – itt visszakapcsoljuk   // koppintás Okóra: kérdezés (prémium)
@@ -721,7 +724,7 @@ function ask(o){
       $('nx').onclick = go; setTimeout(go, 1800);
       return;
     }
-    mq.react(MOOD_OF[c], 2600);
+    mq.react(Mascot.ansMood(ok === true, g.warns > 0, c === 'DK'), 2600);
     if(!ok && $('shBox')) $('shBox').style.display = '';
     if(su !== null) $('ans').innerHTML = picked.map((t,i)=>`<span class="tile ${g.res[i]}">${t.t}</span>`).join('');
     $('pool').innerHTML = ''; $('dkRow').innerHTML = '';
@@ -876,7 +879,7 @@ function satzHelp(de, forms, aiParts){
   if(!IS_DE) return '';
   const toks = tokens(de).filter(Boolean), first = lc(toks[0] || '');
   const fl = (forms||[]).map(lc);
-  const tag = /,\s*(oder|oder nicht|nicht|nicht wahr|ja|gell|stimmt's|stimmt|okay|ok)\s*\?\s*$/i.test(de) && !fl.includes(first) && !W_WORDS.includes(first);   // „…, oder?” = „…, ugye?”: a mondat maga kijelentés
+  const tagM = de.match(/,\s*(oder nicht|oder|nicht wahr|nicht|ja|gell|stimmt's|stimmt|okay|ok)\s*\?\s*$/i), tag = !!tagM && !fl.includes(first) && !W_WORDS.includes(first);   // „…, oder?” = „…, ugye?”: a mondat maga kijelentés
   // kérdőjel van, de nem az ige áll elöl (pl. „Du kommst morgen?”): szerkezetre ez is kijelentés
   const q = /\?\s*$/.test(de) && !tag && (W_WORDS.includes(first) || !fl.length || fl.includes(first)), end = (forms||[]).length > 1, sub = toks.some(t=>SUB_WORDS.includes(lc(t)));
   const V = t => `<span class="v">${t}</span>`, P = t => `<span>${t}</span>`;
@@ -891,7 +894,7 @@ function satzHelp(de, forms, aiParts){
   else parts = [P(T('Ki? / Mi?')), V(T('IGE') + ' <small>' + T('2. hely') + '</small>'), P(T('többi'))];
   if(end) parts.push(V(T('ige vége')));
   const name = q && W_WORDS.includes(first) ? T('Kérdőszavas kérdés') : q ? T('Igen/nem kérdés') : T('Kijelentés');
-  return `<div class="sh"><div class="shn">${name}</div><div class="shp">${parts.join('')}</div>${tag ? `<div class="shs">${T('a végén: „, oder?” = „…, ugye?” – a mondat maga kijelentés')}</div>` : ''}${sub ? `<div class="shs">${T('weil, dass, wenn… után az ige a mondatrész végére kerül')}</div>` : ''}</div>`;
+  return `<div class="sh"><div class="shn">${name}</div><div class="shp">${parts.join('')}</div>${tag ? `<div class="shs">${T('a végén: „, oder?” = „…, ugye?” – a mondat maga kijelentés').replace(/,\s*oder\?/, ', ' + tagM[1] + '?')}</div>` : ''}${sub ? `<div class="shs">${T('weil, dass, wenn… után az ige a mondatrész végére kerül')}</div>` : ''}</div>`;
 }
 
 // VÁLASZ réteg: sorrend pontszám szerint (tévhit elöl), kis véletlennel, hogy ne legyen gépies
@@ -1658,7 +1661,7 @@ function drill(t){
       <p class="center"><button id="quit" style="margin-top:12px">${T('Vissza a szöveghez')}</button></p>`;
     $('huIn').focus();
     const t0 = performance.now();
-    const mq = Mascot($('qm'), { size:56, style:'line' });
+    const mq = Mascot($('qm'), { size:70, style:'line' }); mq.read(app.querySelector('.ctx'));
     $('snd').onclick = ()=>say(item.w);
     $('quit').onclick = ()=>readText(t);
     const check = su=>{
@@ -1666,7 +1669,7 @@ function drill(t){
       const ok = su===null ? null : huOk($('huIn').value, d[0]);
       const e = AD.record({ k:wk, ty:'word', ok, su, ms:Math.round(performance.now()-t0), n:1, g:AD.tagsWord(k, isPart(k)) });
       const c = AD.cls(e);
-      mq.react(ok && item.n+1>=5 ? 'happy' : MOOD_OF[c], 2600);
+      mq.react(Mascot.ansMood(ok === true, false, c === 'DK'), 2600);
       item.n = ok ? item.n+1 : 0; save();
       const [fc, head, sub] = { SR:['ok',T('Jó')], SRs:['ok',T('Jó')], UR:['ok',T('Jó!'),T('Nem voltál biztos – visszajön még.')],
         UW:['bad',T('Nem jó – a számláló nulláról indul')], SW:['bad',T('Nem jó – a számláló nulláról indul'),T('Ez a szó gyakrabban jön.')],
@@ -1749,5 +1752,6 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch
 setTimeout(()=>{ const sp = document.getElementById('splash'); if(sp){ sp.classList.add('out'); setTimeout(()=>sp.remove(), 500); } }, 2000);
 </script>
 <script src="oko.js"></script>
+<script src="notify.js"></script>
 </body>
 </html>

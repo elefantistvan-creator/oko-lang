@@ -248,7 +248,7 @@ function kzRound(w, idx, review, done){
     <div class="kzlab">${!review && idx < 2 ? `<span>${T('Ki?')}</span><span>${T('IGE')}</span><span>${T('többi')}</span>` : ''}</div>
     <div class="kztray" id="kTray">${pieces.map(p=>`<button class="pz s-${p.sh}" data-k="${p.k}">${esc(p.t)}</button>`).join('')}</div>
     <div id="kFb"></div></div>`;
-  const oko = Mascot($('kOko'), { size:56 });
+  const oko = Mascot($('kOko'), { size:66 }); oko.read(app.querySelector('.kzq'));
   $('kOko').style.pointerEvents = 'auto'; $('kOko').onclick = ()=>okoSheet({ de:kzJ(parts), hu:sObj.nat });   // koppintás Okóra: kérdezés (prémium)
   $('kBack').onclick = homeK;
   app.querySelectorAll('#kTray .pz').forEach(b=>b.onclick = ()=>{
@@ -259,7 +259,7 @@ function kzRound(w, idx, review, done){
       if(filled === 3) finish();
     } else {
       // hibamentes: nem büntet, csak megmozdul, és a jó darab felvillan
-      mistakes++; oko.react('point', 900);
+      mistakes++; oko.react('sad', 900);
       b.classList.remove('wig'); void b.offsetWidth; b.classList.add('wig');
       const good = app.querySelector(`#kTray .pz[data-k="${filled}"]`);
       if(good){ good.classList.remove('glow'); void good.offsetWidth; good.classList.add('glow'); }

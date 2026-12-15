@@ -156,44 +156,90 @@
   window.Oko = Oko;
 })();
 
-// ---------- Mascot: az app régi kabala-felülete, most Oko-val ----------
-// Mascot(host, {size}) → { react(mood, ms), set(mood), watch(x,y) } – a hívó oldalak változatlanok maradnak.
+// ---------- Mascot: az app kabala-felülete, Oko-val (3D, ha van WebGL; különben 2D) ----------
+// Mascot(host, {size}) → { react(mood, ms), set(mood), watch(x,y), read(elem) }
+//   read(elem): új feladat – Oko végigolvassa a szöveget (a hossza szerint), aztán gondolkodik / alapállás felváltva;
+//               60 mp válasz nélkül álmos; a válasz (react egy válasz-hangulattal) zárja.
+// Közös viselkedés: gépeléskor a beírt szöveget nézi · 3 percnyi csend után elalszik, koppintásra felébred ·
+// ha 10 percnél hosszabb szünet után térsz vissza, meglepődik, aztán integet.
+// Mascot.ansMood(ok, warn, dk): a válasz hangulata (3 jó egymás után: nevet; jó, de nem tökéletes: rövid szomorú, aztán mosoly).
 (function(){
   const MOODS = {
     idle:  {},
-    happy: { open:1.2, smile:0.9, browY:0.35, browTilt:0.2, squeeze:1, hop:1 },
+    happy: { open:1.2, smile:0.9, browY:0.35, browTilt:0.2, squeeze:1 },
     good:  { open:1.1, smile:0.6, browY:0.2 },
-    wave:  { open:1.1, smile:0.5, browY:0.3, hop:1 },
+    wave:  { open:1.1, smile:0.5, browY:0.3 },
     nod:   { smile:0.4 },
     point: { open:1.1, browY:0.3 },
     oops:  { open:1.4, tilt:0.4, browY:1, browTilt:0.4 },
     meh:   { open:0.9, tilt:0.6, browTilt:0.6 },
-    sad:   { open:1.3, smile:0.9, tilt:1, browY:1, browTilt:0.9, squeeze:1 },
+    sad:   { open:0.9, tilt:0.8, browTilt:0.8 },
     dk:    { open:0.95, browY:0.6, browTilt:0.5, squeeze:0.6 },
-    think: { open:0.8, browY:0.4, browTilt:-0.2, look:'up' }
+    think: { open:0.8, browY:0.4, browTilt:-0.2, look:'up' },
+    sleepy:{ open:0.35, browY:-0.2 },
+    sleep: { open:0.05 },
+    surprised:{ open:1.4, browY:1 },
+    laugh: { open:1.2, smile:1, browY:0.4 }
   };
+  const ANSWER = new Set(['happy','good','sad','almost','laugh','dk','meh','oops']);
+  const SCALE = 0.48;   // a gömb sugara a hely méretéhez képest (régen 0.36) – nagyobb, jobban látható Oko
   const live = new Set();
-  let px = null, py = null, pAt = 0;
+  let px = null, py = null, pAt = 0, inAt = performance.now(), keyAt = 0, hiddenAt = 0;
+  const touch = () => { inAt = performance.now(); };
   addEventListener('pointermove', e=>{ px = e.clientX; py = e.clientY; pAt = performance.now(); }, { passive:true });
-  addEventListener('pointerdown', e=>{ px = e.clientX; py = e.clientY; pAt = performance.now(); }, { passive:true });
+  addEventListener('pointerdown', e=>{ px = e.clientX; py = e.clientY; pAt = performance.now(); touch(); }, { passive:true });
+  addEventListener('keydown', ()=>{ keyAt = performance.now(); touch(); }, { passive:true });
+  addEventListener('input', ()=>{ keyAt = performance.now(); touch(); }, { passive:true });
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden){ hiddenAt = Date.now(); return; }
+    if(hiddenAt && Date.now() - hiddenAt > 10*60e3) live.forEach(m=>m.back());
+    hiddenAt = 0; touch();
+  });
+  const SLEEP_MS = 180e3, SLEEPY_MS = 60e3;
 
   function Mascot(host, o={}){
-    const size = o.size || 48, R = Math.max(10, Math.round(size*0.36));
+    const size = o.size || 48, R = Math.max(12, Math.round(size*SCALE));
     const W = Math.ceil(R*4), H = Math.ceil(R*2.75);
     host.innerHTML = '';
     host.style.display = 'inline-block'; host.style.position = 'relative'; host.style.verticalAlign = 'middle';
     host.style.width = W+'px'; host.style.height = H+'px'; host.style.flex = 'none';
     const inner = document.createElement('div'); host.appendChild(inner);
     const oko = Oko(inner, { size:R, rim:true, lowfx:true });
-    let base = o.mood || 'idle', backT = 0, look = null, glance = null, glanceUntil = 0;
-    const apply = name => { const m = MOODS[name] || {}; const { hop, look:lk, ...ex } = m; oko.setExpr(ex); look = lk || null; if(hop) oko.jump(hop); };
-    apply(base);
+    let base = o.mood || 'idle', temp = null, tempUntil = 0, seq = null, look = null, glance = null, glanceUntil = 0, shown = '';
+    let ponder = null, drowsy = false;
+    const moods = () => (window.Oko && Oko.MOODS) || MOODS;
+    const apply = name => { if(name === shown) return; shown = name; const m = moods()[name] || MOODS[name] || {}; const { hop, look:lk, ...ex } = m; oko.setExpr(ex); look = lk || null; if(hop && oko.jump) oko.jump(hop); };
+    function want(now){
+      if(temp && now < tempUntil){ if(seq && now >= seq.at){ temp = seq.then; seq = null; } return temp; }
+      temp = null; seq = null;
+      const quiet = now - inAt;
+      if(quiet > SLEEP_MS){ drowsy = true; return 'sleep'; }
+      if(ponder){
+        if(now < ponder.until) return 'idle';
+        if(quiet > SLEEPY_MS){ drowsy = true; return 'sleepy'; }
+        return ((now - ponder.until) % 7000) < 4000 ? 'think' : 'idle';
+      }
+      return base;
+    }
     const me = {
       tick(now){
         if(!inner.isConnected){ live.delete(me); return; }
+        if(drowsy && now - inAt < 400){ drowsy = false; temp = 'surprised'; tempUntil = now + 700; seq = null; }   // felébred
+        apply(want(now));
         const r = inner.getBoundingClientRect(), ox = r.left + W/2, oy = r.top + R*1.2;
         let target;
+        const a = document.activeElement;
         if(me.w) target = me.w;
+        else if(ponder && now < ponder.until && ponder.el && ponder.el.isConnected){
+          // végigolvassa: soronként balról jobbra
+          const b = ponder.el.getBoundingClientRect(), lh = Math.max(16, parseFloat(getComputedStyle(ponder.el).lineHeight) || 22);
+          const lines = Math.max(1, Math.round(b.height / lh)), p = clamp01((now - ponder.from) / (ponder.until - ponder.from)) * lines;
+          const li = Math.min(lines-1, Math.floor(p));
+          target = { x:b.left + b.width*(0.08 + 0.84*(p - li)), y:b.top + (li + 0.5)*b.height/lines };
+        }
+        else if(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && now - keyAt < 1500){
+          const b = a.getBoundingClientRect(); target = { x:b.left + Math.min(b.width - 10, 12 + (a.value || '').length*9), y:b.top + b.height/2 };
+        }
         else if(px !== null && now - pAt < 3000) target = { x:px, y:py };
         else if(look === 'up') target = { x:ox + R*2, y:oy - R*4 };
         else {
@@ -202,13 +248,36 @@
         }
         oko.update({ cx:W/2, floor:oko.floorFor(R*1.2), target, origin:{ x:ox, y:oy } });
       },
-      react(name, ms=2200){ clearTimeout(backT); apply(name); backT = setTimeout(()=>apply(base), ms); },
-      set(name){ base = name; apply(name); },
-      watch(x, y){ me.w = (x==null) ? null : { x, y }; }
+      react(name, ms=2200){
+        const now = performance.now();
+        if(ANSWER.has(name)) ponder = null;
+        seq = null;
+        if(name === 'almost'){ temp = 'sad'; seq = { at:now + 800, then:'good' }; }          // nem tökéletes: rövid szomorú, aztán biztató mosoly
+        else if(name === 'tip'){ temp = 'wave'; seq = { at:now + 900, then:'point' }; ms = Math.max(ms, 3200); }   // tipp: integet, aztán a tipp felé mutat
+        else temp = name;
+        tempUntil = now + ms;
+      },
+      set(name){ base = name; },
+      watch(x, y){ me.w = (x==null) ? null : { x, y }; },
+      read(el){
+        const now = performance.now(), n = el ? (el.textContent || '').trim().length : 0;
+        ponder = { el, from:now, until:now + Math.max(1200, Math.min(6000, n*60)) };
+        touch();
+      },
+      back(){ const now = performance.now(); temp = 'surprised'; seq = { at:now + 800, then:'wave' }; tempUntil = now + 3200; }
     };
     live.add(me);
     return me;
   }
+  const clamp01 = v => v<0?0:v>1?1:v;
+  let streak = 0;
+  Mascot.ansMood = (ok, warn, dk) => {
+    if(dk){ streak = 0; return 'dk'; }
+    if(!ok){ streak = 0; return 'sad'; }
+    streak++;
+    if(warn) return 'almost';
+    return streak % 3 === 0 ? 'laugh' : 'happy';
+  };
   let lastT = 0;
   (function loop(now){ if(now - lastT >= 33){ lastT = now; live.forEach(m=>m.tick(now)); } requestAnimationFrame(loop); })(0);
   window.Mascot = Mascot;
