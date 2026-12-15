@@ -789,4 +789,5 @@ I18N.uk = {
 "Ezt írtad:":"Ти написав:",
 "Válaszolj Okonak, vagy kérdezz tovább…":"Відповідай Око або запитай далі…",
 "Új kérdés":"Нове запитання",
+"Folytatjuk ({n} / {t})":"Продовжуємо ({n} / {t})",
 };

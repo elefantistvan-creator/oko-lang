@@ -789,4 +789,5 @@ I18N.ar = {
 "Ezt írtad:":"كتبتَ:",
 "Válaszolj Okonak, vagy kérdezz tovább…":"أجب أوكو أو اسأل سؤالًا آخر…",
 "Új kérdés":"سؤال جديد",
+"Folytatjuk ({n} / {t})":"نواصل ({n} / {t})",
 };

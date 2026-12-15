@@ -576,7 +576,7 @@ async function learnWord(w){
       ${rec.pl && rec.pl !== '–' ? `<div class="kzpl"><span class="mut">${T('többes szám')}:</span> <b>${esc(rec.pl)}</b></div>` : gConjRows(rec.conj, rec)}
       <div class="kzex"><b>${esc(ex.de)}</b><br><span class="mut">${esc(ex.hu)}</span></div>
     </div>
-    <div class="row"><button id="snd" aria-label="${T('Felolvasás')}">🔊</button><button class="mkall" id="known">${T('Ismerem a szót')}</button><button class="pri" id="go">${T('Gyakoroljuk')}</button></div></div>`;
+    <div class="row"><button id="snd" aria-label="${T('Felolvasás')}">🔊</button><button class="mkall" id="known">${T('Ismerem a szót')}</button><button class="pri" id="go">${rec.prog && rec.prog.day === dayN() && !rec.done && rec.prog.n ? T('Folytatjuk ({n} / {t})', {n:Math.min(rec.prog.n + 1, Math.min(PER_WORD, rec.items.length)), t:Math.min(PER_WORD, rec.items.length)}) : T('Gyakoroljuk')}</button></div></div>`;
   $('snd').onclick = ()=>say(w + '. ' + ex.de); $('bk').onclick = home;
   $('go').onclick = ()=>runWord(w);
   if(typeof okoInfo === 'function') okoInfo(w, rec);   // Oko: elváló ige, rendhagyó többes szám stb.
@@ -594,6 +594,14 @@ function runWord(w){
   const g = G(), rec = g.words[w];
   let queue = rec.items.slice(0, PER_WORD).map(it=>({ it, l:gLesson(w,it) }));
   const total = queue.length, again = new Set(); let n = 0, okFirst = 0, jumped = false;
+  // félbehagyott szó: ugyanazon a napon onnan folytatja, ahol abbahagyta; másnap elölről (addigra az első mondatok kimennek a fejből)
+  const pg = rec.prog;
+  if(pg && pg.day === dayN() && !rec.done && Array.isArray(pg.left)){
+    const byId = new Map(queue.map(x => [String(x.it.id), x]));
+    const rest = pg.left.map(id => byId.get(String(id))).filter(Boolean);
+    if(rest.length){ queue = rest; n = pg.n || 0; okFirst = pg.ok || 0; (pg.again || []).forEach(id => again.add(id)); }
+  }
+  const keep = () => { rec.prog = { day:dayN(), left:queue.map(x => x.it.id), n, ok:okFirst, again:[...again] }; save(); };
   kzTabs(false);
   if(DAILY() - g.newToday > 1) gPrefetch(g.queue.find(x=>x!==w));     // a következő szó készül, amíg ezt gyakorolod
   const tw = wKey(w).split(/\s+/), stems = tw.map(x=>x.replace(/(en|n|e)$/,'')).filter(x=>x.length >= 3);
@@ -620,10 +628,12 @@ function runWord(w){
       onDone: res=>{ queue.shift();
         if(!again.has(x.it.id)){ n++; if(res.ok) okFirst++; lvRecord(res.ok, 1); }
         if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); }
+        if(queue.length) keep();
         next(); } });
   };
   const end = ()=>{
     // a szint nem egy körből lép: az utolsó 30 mondat hibaaránya dönt (lvRecord)
+    delete rec.prog;
     if(!rec.done){ rec.done = Date.now(); g.newToday++; rec.st = 0; rec.due = dayN() + 1; }
     if(g.marked && g.marked[w]) rec.mark = true;
     g.queue = g.queue.filter(x=>x!==w);

@@ -689,4 +689,5 @@ I18N.ro = {
 'Ezt írtad:':'Ai scris:',
 'Válaszolj Okonak, vagy kérdezz tovább…':'Răspunde-i lui Oko sau întreabă mai departe…',
 'Új kérdés':'Întrebare nouă',
+'Folytatjuk ({n} / {t})':'Continuăm ({n} / {t})',
 };

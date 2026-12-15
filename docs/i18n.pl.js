@@ -789,4 +789,5 @@ I18N.pl = {
 "Ezt írtad:":"Napisałeś:",
 "Válaszolj Okonak, vagy kérdezz tovább…":"Odpowiedz Oko albo zapytaj dalej…",
 "Új kérdés":"Nowe pytanie",
+"Folytatjuk ({n} / {t})":"Kontynuujemy ({n} / {t})",
 };
