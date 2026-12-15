@@ -333,6 +333,8 @@ main{padding-top:8px}
 <script src="rd.fr.js"></script>
 <script src="adapt.js"></script>
 <script src="mascot.js"></script>
+<script src="three.min.js"></script>
+<script src="mascot3d.js"></script>
 <script src="words.x.js"></script>
 <script src="words.en.js"></script>
 <script src="kezdo.en.js"></script>
@@ -377,7 +379,7 @@ const app = document.getElementById('app');
 document.querySelectorAll('[data-i]').forEach(e=>{ e.textContent = T(e.textContent); });
 document.querySelectorAll('[data-ia]').forEach(e=>{ e.setAttribute('aria-label', T(e.getAttribute('aria-label'))); });
 // .mslot helyekre automatikusan kabala kerül (data-size, data-mood)
-new MutationObserver(()=>{ document.querySelectorAll('.mslot:not([data-on])').forEach(h=>{ h.dataset.on=1; (h._m = Mascot(h,{ size:+h.dataset.size||48, style:'line' })).react(h.dataset.mood||'idle', 1800);
+new MutationObserver(()=>{ document.querySelectorAll('.mslot:not([data-on])').forEach(h=>{ h.dataset.on=1; (h._m = Mascot(h,{ size:+h.dataset.size||48, style:'line' })).react(h.dataset.mood||'idle', h.dataset.mood==='wave' ? 3500 : 1800);
   if(!h.closest('.osh')){ h.style.pointerEvents = 'auto'; h.classList.add('okotap'); h.onclick = ()=>okoSheet(okoCtx()); } }); })   // bárhol koppintás Okóra: kérdezés (prémium)
   .observe(app, { childList:true, subtree:true });
 
@@ -679,7 +681,8 @@ function ask(o){
     ${o.clean ? '<p id="dkRow"></p>' : `<p class="center" id="dkRow"><button id="clr">${T('Törlés')}</button> <button class="ghost" id="bDk">${T('Nem tudom')}</button></p>
     <p class="center"><button id="quit" style="margin-top:12px">${T('Kilépés')}</button></p>`}`;
   const t0 = performance.now();
-  const mq = $('qm')._m = Mascot($('qm'), { size:o.clean ? 46 : 62, style:'line' });
+  const mq = $('qm')._m = Mascot($('qm'), { size:o.clean ? 66 : 76, style:'line' });
+  mq.read(app.querySelector('.hu'));   // új feladat: Oko végigolvassa, aztán gondolkodik
   if(o.clean && !o.calm && typeof okoHint === 'function') okoHint(de);   // cinkos súgás visszatérő hibánál
   if(o.clean && !o.calm && l.vf) vfNote(l.vf);   // egy ismert ige új alakja: Oko egyszer szól róla
   if(o.clean && !o.calm){ const q = $('qm'); q.classList.add('okotap'); q.style.pointerEvents = 'auto'; q.onclick = ()=>okoSheet({ de, hu });   // a kabala alapból átengedi a koppintást (pointer-events:none) – itt visszakapcsoljuk   // koppintás Okóra: kérdezés (prémium)
@@ -721,7 +724,7 @@ function ask(o){
       $('nx').onclick = go; setTimeout(go, 1800);
       return;
     }
-    mq.react(MOOD_OF[c], 2600);
+    mq.react(Mascot.ansMood(ok === true, g.warns > 0, c === 'DK'), 2600);
     if(!ok && $('shBox')) $('shBox').style.display = '';
     if(su !== null) $('ans').innerHTML = picked.map((t,i)=>`<span class="tile ${g.res[i]}">${t.t}</span>`).join('');
     $('pool').innerHTML = ''; $('dkRow').innerHTML = '';
@@ -1658,7 +1661,7 @@ function drill(t){
       <p class="center"><button id="quit" style="margin-top:12px">${T('Vissza a szöveghez')}</button></p>`;
     $('huIn').focus();
     const t0 = performance.now();
-    const mq = Mascot($('qm'), { size:56, style:'line' });
+    const mq = Mascot($('qm'), { size:70, style:'line' }); mq.read(app.querySelector('.ctx'));
     $('snd').onclick = ()=>say(item.w);
     $('quit').onclick = ()=>readText(t);
     const check = su=>{
@@ -1666,7 +1669,7 @@ function drill(t){
       const ok = su===null ? null : huOk($('huIn').value, d[0]);
       const e = AD.record({ k:wk, ty:'word', ok, su, ms:Math.round(performance.now()-t0), n:1, g:AD.tagsWord(k, isPart(k)) });
       const c = AD.cls(e);
-      mq.react(ok && item.n+1>=5 ? 'happy' : MOOD_OF[c], 2600);
+      mq.react(Mascot.ansMood(ok === true, false, c === 'DK'), 2600);
       item.n = ok ? item.n+1 : 0; save();
       const [fc, head, sub] = { SR:['ok',T('Jó')], SRs:['ok',T('Jó')], UR:['ok',T('Jó!'),T('Nem voltál biztos – visszajön még.')],
         UW:['bad',T('Nem jó – a számláló nulláról indul')], SW:['bad',T('Nem jó – a számláló nulláról indul'),T('Ez a szó gyakrabban jön.')],
