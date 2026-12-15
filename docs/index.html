@@ -1111,6 +1111,43 @@ if(NATIVE && NATIVE.claude){
     catch(code){ throw { code: code === 'rate_limited' ? 'rate_limited' : String(code||'error') }; }
   });
 }
+// a böngészős (pl. iPhone) változatban: saját Claude-kulcs, ugyanúgy, mint az Android-appban – a kulcs csak ezen a készüléken,
+// a böngésző tárolójában van (külön a haladástól, így a „Haladás mentése” sem viszi magával); napi 400 hívás, költségbecslés
+const WEBKEY = !NATIVE && !(window.claude && window.claude.use) ? (()=>{
+  const MAX = 400, P_IN = 0.10/1e6, P_OUT = 0.50/1e6, K = 'oko.ckey', U = 'oko.cuse';
+  const day = () => { const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
+  const key = () => { try{ return localStorage.getItem(K) || ''; }catch(e){ return ''; } };
+  const use = () => { let u; try{ u = JSON.parse(localStorage.getItem(U)); }catch(e){} u = u || {}; if(u.day !== day()){ u.day = day(); u.n = 0; u.cDay = 0; } u.total = u.total || 0; u.since = u.since || 0; u.bal = u.bal == null ? 5 : u.bal; return u; };
+  const put = u => { try{ localStorage.setItem(U, JSON.stringify(u)); }catch(e){} };
+  return {
+    has: () => key().startsWith('sk-'),
+    setKey(k){ try{ k ? localStorage.setItem(K, k.trim()) : localStorage.removeItem(K); }catch(e){} },
+    claudeInfo(){ const u = use(), k = key(); return JSON.stringify({ has:k.startsWith('sk-'), used:u.n, max:MAX, today:u.cDay, total:u.total, bal:u.bal - u.since, start:u.bal }); },
+    setBalance(v){ const u = use(); u.bal = +v || 0; u.since = 0; put(u); },
+    async ask(prompt, maxTokens){
+      const k = key(); if(!k.startsWith('sk-')) throw { code:'nokey' };
+      const u = use(); if(u.n >= MAX) throw { code:'limit' }; u.n++; put(u);
+      let r;
+      try{
+        r = await fetch('https://api.anthropic.com/v1/messages', { method:'POST', headers:{
+          'content-type':'application/json', 'x-api-key':k, 'anthropic-version':'2023-06-01',
+          'anthropic-dangerous-direct-browser-access':'true' },   // a kulcs a felhasználóé és nála marad – így engedi a böngészőből
+          body: JSON.stringify({ model:'claude-haiku-5-5', max_tokens:Math.min(2000, maxTokens || 1500), thinking:{ type:'disabled' }, messages:[{ role:'user', content:String(prompt) }] }) });
+      }catch(e){ throw { code:'offline' }; }
+      const txt = await r.text();
+      if(r.status === 401 || r.status === 403) throw { code:'auth' };
+      if(r.status === 429) throw { code:'rate_limited' };
+      if(r.status >= 400) throw { code: /credit/i.test(txt) ? 'credit' : 'http'+r.status };
+      let j; try{ j = JSON.parse(txt); }catch(e){ throw { code:'error' }; }
+      if(j.usage){ const c = (j.usage.input_tokens||0)*P_IN + (j.usage.output_tokens||0)*P_OUT, v = use(); v.cDay += c; v.total += c; v.since += c; put(v); }
+      let out = (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
+      if(j.stop_reason === 'max_tokens') out += ' …';
+      return out;
+    }
+  };
+})() : null;
+if(WEBKEY) claudeSample = Promise.resolve(async (prompt, opts) => ({ text: await WEBKEY.ask(prompt, (opts && opts.maxTokens) || 1500) }));
+const CKEY = NATIVE && NATIVE.claudeInfo ? NATIVE : WEBKEY;   // a beállítások kulcs-sora mindkettővel megy
 const fList = () => (S.fordito = S.fordito || []);
 const fLesson = it => ({ id:'T'+it.id, verb:T('saját'), icon:'📝', forms:(it.forms||[]).map(lc), extra:it.extra||[], s:[[it.hu, it.de]] });
 
@@ -1391,7 +1428,7 @@ function settings(){
     <p class="mut" style="font-size:13px">${T('Minden tanult nyelvnek saját haladása van – váltáskor semmi nem vész el.')}</p>
     <label><input type="checkbox" id="prem" ${S.premTest?'checked':''}> ⭐ ${T('Prémium mód (teszt)')}</label>
     <label><input type="checkbox" id="unl" ${S.unl?'checked':''}> ♾️ ${T('Korlátlan tanulás (teszt)')}</label>
-    ${NATIVE && NATIVE.claudeInfo ? (()=>{ let i={}; try{ i=JSON.parse(NATIVE.claudeInfo()); }catch(e){} const usd = v => (typeof v==='number' ? (v < 0.01 && v > 0 ? v.toFixed(4) : v.toFixed(2)) : '–') + ' $';
+    ${CKEY ? (()=>{ let i={}; try{ i=JSON.parse(CKEY.claudeInfo()); }catch(e){} const usd = v => (typeof v==='number' ? (v < 0.01 && v > 0 ? v.toFixed(4) : v.toFixed(2)) : '–') + ' $';
       return `<p>🔑 ${T('Claude kulcs')}: <b>${i.has ? T('beállítva') : T('nincs')}</b>${i.has?` · ${T('ma {n} / {m} hívás', {n:i.used, m:i.max})}`:''} <button id="keyBtn">${i.has ? T('Csere') : T('Megadás')}</button></p>`
         + (i.has && typeof i.total === 'number' ? `<p>💵 ${T('Költség')}: ${T('ma')} ~${usd(i.today)} · ${T('összesen')} ~${usd(i.total)}</p>
         <p>💰 ${T('Egyenleg')}: ~<b>${usd(i.bal)}</b> ${T('maradt a(z) {s}-ból', {s:usd(i.start)})} · <input id="balIn" type="number" step="0.5" min="0" value="${i.start}" style="width:80px"> $ <button id="balBtn">${T('Feltöltöttem')}</button></p>
@@ -1426,8 +1463,20 @@ function settings(){
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ try{ localStorage.setItem('oko.tshift', tpShift() + b.dataset.d * 86400000); }catch(e){} save(); location.reload(); });
   $('tp0').onclick = ()=>{ try{ localStorage.removeItem('oko.tshift'); }catch(e){} save(); location.reload(); };
   $('tpOko').onclick = ()=>{ if(S.oko){ S.oko.seen = {}; S.oko.td = {}; } save(); okoShow('Rendben, újra elmondom az első üzeneteimet.', 'happy'); };   // teszthez: nincs napi szó-, ismétlés- és mix-korlát
-  if($('balBtn')) $('balBtn').onclick = ()=>{ const v = $('balIn').value; if(v !== '' && NATIVE.setBalance){ NATIVE.setBalance(String(v)); settings(); } };
-  if($('keyBtn')) $('keyBtn').onclick = ()=>nativeCall('openKeyDialog').then(()=>settings(), ()=>settings());
+  if($('balBtn')) $('balBtn').onclick = ()=>{ const v = $('balIn').value; if(v !== '' && CKEY.setBalance){ CKEY.setBalance(String(v)); settings(); } };
+  if($('keyBtn')) $('keyBtn').onclick = ()=>{
+    if(!WEBKEY){ nativeCall('openKeyDialog').then(()=>settings(), ()=>settings()); return; }
+    const d = document.createElement('div'); d.className = 'modal';
+    d.innerHTML = `<div class="mbox"><div><b>🔑 ${T('Claude kulcs')}</b></div><p style="font-size:14px">${T('Illeszd be ide a Claude API kulcsot (sk-ant-…). Csak ezen a készüléken tárolódik.')}</p>
+      <input id="wk" type="password" autocomplete="off" placeholder="sk-ant-…" style="width:100%;box-sizing:border-box">
+      <div class="row" style="margin-top:14px">${WEBKEY.has()?`<button id="wkDel">${T('Törlés')}</button>`:''}<button id="mNo">${T('Mégse')}</button><button class="pri" id="mYes">${T('Mentés')}</button></div></div>`;
+    document.body.appendChild(d);
+    const close = ()=>{ d.remove(); settings(); };
+    d.querySelector('#mNo').onclick = ()=>d.remove();
+    if(d.querySelector('#wkDel')) d.querySelector('#wkDel').onclick = ()=>{ WEBKEY.setKey(''); close(); };
+    d.querySelector('#mYes').onclick = ()=>{ const v = d.querySelector('#wk').value.trim(); if(!v.startsWith('sk-')){ d.querySelector('#wk').style.borderColor = '#e5534b'; return; } WEBKEY.setKey(v); close(); };
+    setTimeout(()=>d.querySelector('#wk').focus(), 50);
+  };
   $('reOnb').onclick = ()=>{ S.onb = { step:1, name:S.profile && S.profile.name }; delete S.profile; delete S.g; save(); home(); };
   app.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ if(b.dataset.lang!==LANG) setLang(b.dataset.lang); });
   app.querySelectorAll('[data-tgt]').forEach(b=>b.onclick=()=>{ if(b.dataset.tgt!==TGT){ save(); try{ if(S.profile) localStorage.setItem('oko.onbcarry', JSON.stringify({ step:3, name:S.profile.name, t:b.dataset.tgt })); }catch(e){} setTarget(b.dataset.tgt); } });
