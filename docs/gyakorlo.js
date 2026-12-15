@@ -681,9 +681,11 @@ function czPick(w, rec, prefer){
 function gCloze(w, rec, o){
   const pk = czPick(w, rec, o.item);
   if(!pk) return o.done(true, true);                                   // ha egyik mondatban sem található (ritka), nem kérdezzük
-  const ans = pk.idx.map(i=>strip(pk.toks[i])).join(' ');
+  const parts = pk.idx.map(i=>strip(pk.toks[i])), ans = parts.join(' ');
   const typed = (G().sub || 0) >= 40;                                  // 4. szinttől billentyűzet
-  const shown = pk.toks.map((t,i)=> pk.idx.includes(i) ? (i === pk.idx[0] ? '<span class="czgap" id="czGap">' + '_'.repeat(Math.max(3, ans.length)) + '</span>' : '') : esc(t)).filter(Boolean).join(' ');
+  // minden hiányzó rész a saját helyén: szétváló igénél (Wo ruft er jetzt an?) a „ruft” középen, az „an” a végén, az írásjel a rés után marad
+  const czPre = t => (t.match(/^[^\p{L}\p{N}]*/u) || [''])[0], czPost = t => (t.match(/[^\p{L}\p{N}]*$/u) || [''])[0];
+  const shown = pk.toks.map((t,i)=>{ const k = pk.idx.indexOf(i); return k < 0 ? esc(t) : esc(czPre(t)) + `<span class="czgap" data-k="${k}">${'_'.repeat(Math.max(3, parts[k].length))}</span>` + esc(czPost(t)); }).join(' ');
   let built = '';
   const letters = ans.replace(/\s/g,'').split(''), decoy = 'enrstaliogh'.split('').sort(()=>Math.random()-.5).slice(0, 3);
   const pool = letters.map(c=>lc(c)).concat(decoy).sort(()=>Math.random()-.5);
@@ -699,7 +701,10 @@ function gCloze(w, rec, o){
     <div class="fb" id="czFb"></div>
     <div class="row" id="czBtns"><button class="pri" id="czOk">${T('Ellenőrzés')}</button></div>`;
   $('quit').onclick = o.onQuit || home;
-  const gap = $('czGap'), show = v => { gap.textContent = v || '_'.repeat(Math.max(3, ans.length)); };
+  // a beírt/kirakott szöveg szóközönként a résekbe kerül sorban (a többlet az utolsóba)
+  const gaps = [...app.querySelectorAll('.czgap')];
+  const setGap = (v, cls) => { const ps = v ? String(v).split(' ') : []; gaps.forEach((g, k) => { const t = k === gaps.length - 1 ? ps.slice(k).join(' ') : ps[k]; g.textContent = t ? t : '_'.repeat(Math.max(3, parts[k].length)); if(cls) g.classList.add(cls); }); };
+  const show = v => setGap(v);
   if(typed){
     const inp = $('czIn'); inp.focus(); inp.oninput = ()=>show(inp.value);
     inp.onkeydown = e=>{ if(e.key === 'Enter') $('czOk').click(); };
@@ -708,8 +713,7 @@ function gCloze(w, rec, o){
     const used = [];
     // több szavas válasznál (pl. „nach Hause”) a szóköz a helyén marad: a betűk sorban töltik ki a mintát
     const fill = v => { let k = 0; return [...ans].map(c => /\s/.test(c) ? ' ' : (k < v.length ? v[k++] : '_')).join('') + (k < v.length ? v.slice(k) : ''); };
-    const showT = () => { gap.textContent = built ? fill(built) : '_'.repeat(Math.max(3, ans.length)); };
-    if(/\s/.test(ans)) gap.textContent = fill('');
+    const showT = () => setGap(built ? fill(built) : '');
     app.querySelectorAll('.czpool [data-i]').forEach(b=>b.onclick=()=>{ if(b.disabled) return; b.disabled = true; used.push(b); built += b.textContent; showT(); });
     $('czBk').onclick = ()=>{ const b = used.pop(); if(!b) return; b.disabled = false; built = built.slice(0, -1); showT(); };
   }
@@ -718,7 +722,7 @@ function gCloze(w, rec, o){
     if(!got.trim()) return;
     const a = czN(ans), g2 = czN(got), dist = czLev(a.replace(/ /g,''), g2.replace(/ /g,''));
     const ok = a === g2 || a.replace(/ /g,'') === g2.replace(/ /g,''), near = !ok && a.length >= 4 && dist === 1;
-    gap.classList.add(ok || near ? 'ok' : 'bad'); gap.textContent = ok || near ? ans : got;   // hibánál a résben a tanuló saját válasza marad (pirosan), a helyes alatta
+    setGap(ok || near ? ans : (typed ? got : fill(got)), ok || near ? 'ok' : 'bad');   // hibánál a résben a tanuló saját válasza marad (pirosan), a helyes alatta
     $('czFb').innerHTML = ok ? `<div class="okt">${T('Pontosan!')}</div>`
       : near ? `<div class="okt">${T('Majdnem – egy betű eltérés, elfogadom.')}</div><div class="mut">${T('Ezt írtad:')} <s>${esc(got)}</s> · ${T('Helyesen:')} <b>${esc(ans)}</b></div>`
       : `<div class="badt">${T('Nem ez volt.')}</div><div class="mut">${T('Helyesen:')} <b>${esc(ans)}</b> · ${T('Holnap újra jön.')}</div>`;
