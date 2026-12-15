@@ -786,4 +786,5 @@ I18N.uk = {
 "Mozgást vagy változást jelent, ezért a múlt ideje être-vel megy: je suis {p} (nő: {f}).":"Означає рух або зміну, тому минулий час – з être: je suis {p} (жінка: {f}).",
 "Figyelj a „nous” alakra: nous {n} – a g után e marad, hogy lágy maradjon a hang.":"Зверни увагу на форму «nous»: nous {n} – після g лишається e, щоб звук був м’яким.",
 "Figyelj a „nous” alakra: nous {n} – a c-ből ç lesz, hogy sz maradjon a hang.":"Зверни увагу на форму «nous»: nous {n} – c стає ç, щоб звучало як «с».",
+"Ezt írtad:":"Ти написав:",
 };

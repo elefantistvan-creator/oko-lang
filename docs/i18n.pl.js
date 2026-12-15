@@ -786,4 +786,5 @@ I18N.pl = {
 "Mozgást vagy változást jelent, ezért a múlt ideje être-vel megy: je suis {p} (nő: {f}).":"Oznacza ruch lub zmianę, więc czas przeszły tworzy się z être: je suis {p} (kobieta: {f}).",
 "Figyelj a „nous” alakra: nous {n} – a g után e marad, hogy lágy maradjon a hang.":"Uważaj na formę „nous”: nous {n} – po g zostaje e, żeby dźwięk był miękki.",
 "Figyelj a „nous” alakra: nous {n} – a c-ből ç lesz, hogy sz maradjon a hang.":"Uważaj na formę „nous”: nous {n} – c zmienia się w ç, żeby zostało brzmienie s.",
+"Ezt írtad:":"Napisałeś:",
 };

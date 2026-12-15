@@ -686,4 +686,5 @@ I18N.ro = {
 "Mozgást vagy változást jelent, ezért a múlt ideje être-vel megy: je suis {p} (nő: {f}).":"Exprimă mișcare sau schimbare, deci trecutul se face cu être: je suis {p} (femeie: {f}).",
 "Figyelj a „nous” alakra: nous {n} – a g után e marad, hogy lágy maradjon a hang.":"Atenție la forma „nous”: nous {n} – după g rămâne e, ca sunetul să rămână moale.",
 "Figyelj a „nous” alakra: nous {n} – a c-ből ç lesz, hogy sz maradjon a hang.":"Atenție la forma „nous”: nous {n} – c devine ç, ca să rămână sunetul s.",
+'Ezt írtad:':'Ai scris:',
 };

@@ -710,8 +710,8 @@ function gCloze(w, rec, o){
     const ok = a === g2 || a.replace(/ /g,'') === g2.replace(/ /g,''), near = !ok && a.length >= 4 && dist === 1;
     gap.classList.add(ok || near ? 'ok' : 'bad'); gap.textContent = ans;
     $('czFb').innerHTML = ok ? `<div class="okt">${T('Pontosan!')}</div>`
-      : near ? `<div class="okt">${T('Majdnem – egy betű eltérés, elfogadom.')}</div><div class="mut">${T('Helyesen:')} <b>${esc(ans)}</b></div>`
-      : `<div class="badt">${T('Nem ez volt.')}</div><div class="mut">${T('Helyesen:')} <b>${esc(ans)}</b> · ${T('Holnap újra jön.')}</div>`;
+      : near ? `<div class="okt">${T('Majdnem – egy betű eltérés, elfogadom.')}</div><div class="mut">${T('Ezt írtad:')} <s>${esc(got)}</s> · ${T('Helyesen:')} <b>${esc(ans)}</b></div>`
+      : `<div class="badt">${T('Nem ez volt.')}</div><div class="mut">${T('Ezt írtad:')} <s>${esc(got)}</s></div><div class="mut">${T('Helyesen:')} <b>${esc(ans)}</b> · ${T('Holnap újra jön.')}</div>`;
     $('czBtns').innerHTML = `<button id="czSay" aria-label="${T('Felolvasás')}">🔊</button><button class="pri" id="czNx">${T('Tovább')}</button>`;
     $('czSay').onclick = ()=>say(pk.it.de); $('czNx').onclick = ()=>o.done(ok || near);
     if(typed) $('czIn').disabled = true;
