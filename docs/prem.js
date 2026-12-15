@@ -232,7 +232,11 @@ function okoSheet(ctx){
     <div class="row"><button class="pri" id="oshGo"${left > 0 ? '' : ' disabled'}>${T('Kérdezem Okot')}</button></div>
     <p class="center mut" style="font-size:12px" id="oshL">${T('Ma még {n} kérdés', {n:Math.max(0, left)})}</p></div>`;
   document.body.appendChild(sh);
-  const close = () => sh.remove();
+  // a lap magassága a ténylegesen látható részhez igazodik (nyitott billentyűzetnél is), így végig görgethető
+  const box = sh.querySelector('.oshb'), vv = window.visualViewport;
+  const fit = () => { const h = vv ? vv.height : innerHeight; box.style.maxHeight = Math.round(h * 0.9) + 'px'; sh.style.height = h + 'px'; };
+  fit(); if(vv) vv.addEventListener('resize', fit);
+  const close = () => { if(vv) vv.removeEventListener('resize', fit); sh.remove(); };
   sh.onclick = e => { if(e.target === sh) close(); };
   $('oshX').onclick = close;
   sh.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { $('oshQ').value = b.dataset.s; $('oshQ').focus(); });
@@ -245,6 +249,7 @@ function okoSheet(ctx){
       thr.push(it); $('oshQ').value = ''; $('oshQ').placeholder = T('Válaszolj Okonak, vagy kérdezz tovább…');
       sh.querySelectorAll('.osug').forEach(x => x.remove());
       $('oshA').innerHTML = okoThreadHtml(thr) + (it.course && it.focus ? `<div class="row"><button id="oshC">💬 ${T('Építsünk rá mini tanfolyamot')}</button></div>` : '');
+      $('oshQ').blur(); const lastA = $('oshA').querySelectorAll('.oans'); if(lastA.length) setTimeout(() => lastA[lastA.length - 1].scrollIntoView({ block:'start', behavior:'smooth' }), 250);
       if($('oshC')) $('oshC').onclick = () => { okoCourseStart(it); $('oshC').outerHTML = `<p class="center mut" style="font-size:13px">${T('Elmentve az Oko menüben – a napi mondataidba is beleszövöm.')}</p>`; };
     }catch(e){ $('oshA').innerHTML = okoThreadHtml(thr) + `<p class="center">${e && e.code === 'cap' ? T('Mára elfogyott a kérdés-keret. Holnap folytatjuk!') : gErr(e)}</p>`; }
     $('oshGo').disabled = OKO_ASK_CAP - OK().n <= 0; $('oshL').textContent = T('Ma még {n} kérdés', {n:Math.max(0, OKO_ASK_CAP - OK().n)});
@@ -304,6 +309,7 @@ function homeO(pre){
       const it = await okoAsk(q, null, thr);
       thr.push(it); $('oQ').value = ''; $('oQ').placeholder = T('Válaszolj Okonak, vagy kérdezz tovább…'); $('oNew').style.display = '';
       $('oAns').innerHTML = okoThreadHtml(thr) + (it.course && it.focus ? `<div class="row"><button class="pri" id="oC">💬 ${T('Építsünk rá mini tanfolyamot')}</button></div>` : '');
+      $('oQ').blur(); const lastO = $('oAns').querySelectorAll('.oans'); if(lastO.length) setTimeout(() => lastO[lastO.length - 1].scrollIntoView({ block:'start', behavior:'smooth' }), 250);
       if($('oC')) $('oC').onclick = () => { okoCourseStart(it); const c = OK().courses.find(x => x.id === it.id); if(c) okoCourseRun(c); };
     }catch(e){ $('oAns').innerHTML = okoThreadHtml(thr) + `<p class="center">${e && e.code === 'cap' ? T('Mára elfogyott a kérdés-keret. Holnap folytatjuk!') : gErr(e)}</p>`; }
     $('oGo').disabled = OKO_ASK_CAP - OK().n <= 0; $('oLeft').textContent = T('Ma még {n} kérdés', {n:Math.max(0, OKO_ASK_CAP - OK().n)});
