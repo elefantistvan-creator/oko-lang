@@ -127,7 +127,16 @@
     const cam = new T3.OrthographicCamera(-1,1,1,-1,.1,30); cam.position.set(0,0,10);
     let bw = 0, bh = 0;
     // egy Oko képe: a közös rajzolón elkészül, aztán átmásoljuk a saját vásznára
+    // a hangulat-rendszer (mood.js) Oko színét is hangolja: szürke napon tompább kék, ahogy világosodik, felragyog
+    const tinted = [mBody, mLid, mIris, mRing].map(m => { const hsl = {}; m.color.getHSL(hsl); return { m, hsl }; });
+    let tintSig = '';
+    function applyTint(){
+      const t = window.OKO_TINT; if(!t) return;
+      const sig = t.s.toFixed(3) + t.l.toFixed(3); if(sig === tintSig) return; tintSig = sig;
+      for(const { m, hsl } of tinted) m.color.setHSL(hsl.h, Math.min(1, hsl.s*t.s), Math.min(1, hsl.l*t.l));
+    }
     function renderTo(ctx, w, h){
+      applyTint();
       if(w > bw || h > bh){ bw = Math.max(bw,w); bh = Math.max(bh,h); R.setSize(bw, bh, false); }
       R.setViewport(0, bh-h, w, h);   // a bal felső sarokba rajzol
       R.render(scene, cam);

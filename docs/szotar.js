@@ -285,6 +285,7 @@ function homeMenu(){
   // a következő szó mondatai már a menüben elkezdenek készülni, így a „Folytatás” után nem kell várni
   try{ if(!kzActive() && typeof gPrefetch === 'function'){ const g = G(); if(g.queue.length && !srsDue().length && DAILY() - g.newToday > 0) gPrefetch(g.queue[0]); } }catch(e){}
   app.querySelectorAll('.mtile[data-k]').forEach(b=>b.onclick=()=>{ S.tab = b.dataset.k; save(); home(); });
+  if(typeof guideMenu === 'function') guideMenu();   // Oko bemutató: zárt menük, kinyílás, első „Kezdjük”
 }
 // Folytatás: egyenesen a tanulásba (kezdő rész, új szó, vagy ha mára megvan, ismétlés)
 function menuGo(){

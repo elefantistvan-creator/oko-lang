@@ -281,5 +281,6 @@
   };
   let lastT = 0;
   (function loop(now){ if(now - lastT >= 33){ lastT = now; live.forEach(m=>m.tick(now)); } requestAnimationFrame(loop); })(0);
+  Mascot.each = f => live.forEach(f);   // a hangulat-rendszer tükre használja (pl. visszamosolyog)
   window.Mascot = Mascot;
 })();
