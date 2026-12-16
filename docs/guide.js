@@ -67,15 +67,26 @@ function guideTour(){
   if(app.querySelector('.mtile.lock')) steps.push({ t:T('🔒 A halvány menük később nyílnak ki, ahogy haladsz. Mindegyiknél szólok majd.'), mood:'nod' });
   steps.push({ t:T('Kezdjük? Nyomd meg a nagy gombot.'), mood:'happy', go:true });
   let i = 0;
+  // amíg a séta megy, csak a buborék kattintható (a nagy gomb szürke, felirat nélkül) – a kezdő ne nyomjon mellé
+  document.body.classList.add('gtour');
+  const go0 = $('mGo'); if(go0){ go0.dataset.t = go0.textContent; go0.textContent = ''; go0.disabled = true; }
+  const end = () => {
+    document.body.classList.remove('gtour');
+    app.querySelectorAll('.gfocus').forEach(e=>e.classList.remove('gfocus'));
+    const go = $('mGo'); if(go){ go.disabled = false; go.textContent = T('Kezdjük'); go.classList.add('gpulse'); }
+  };
   const show = () => {
     app.querySelectorAll('.gfocus').forEach(e=>e.classList.remove('gfocus'));
-    const st = steps[i]; if(!st || !app.querySelector('.mgrid')) return;
+    const st = steps[i]; if(!st || !app.querySelector('.mgrid')) return document.body.classList.remove('gtour');
     if(st.k){ const b = app.querySelector(`.mtile[data-k="${st.k}"]`); if(b) b.classList.add('gfocus'); }
-    const go = $('mGo');
-    if(st.go && go){ go.textContent = T('Kezdjük'); go.classList.add('gpulse'); }
+    if(st.go) end();   // utolsó buborék: a gomb aktív „Kezdjük” lesz
     const el = okoShow(st.t, st.mood, true, 'first');
-    if(el && i < steps.length - 1) el._act = () => { i++; setTimeout(show, 250); };
-    else if(el) el._act = () => app.querySelectorAll('.gfocus').forEach(e=>e.classList.remove('gfocus'));
+    if(!el) return end();
+    if(i < steps.length - 1){
+      const t = el.querySelector('.okot') || el;
+      t.insertAdjacentHTML('afterend', `<button class="gnext">${T('Tovább')} ›</button>`);
+      el._act = () => { i++; setTimeout(show, 250); };
+    }
   };
   show();
 }
