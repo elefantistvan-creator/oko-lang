@@ -2,7 +2,8 @@
 // Ingyen naponta 5 kör (villám + tetrisz együtt), prémiumban korlátlan.
 'use strict';
 const J_FREE = 5;
-const T_MIN = 3200;   // tetrisz: a leggyorsabb esés is legalább 3,2 mp a tetejétől az aljáig
+const T_MIN = 3200;   // tetrisz: 30 találatig a leggyorsabb esés 3,2 mp a tetejétől az aljáig
+const T_MIN2 = 1700;  // 30 találat után tovább gyorsul, egészen 1,7 mp-ig (a szót még el lehet olvasni)
 function J(){ if(!S.jt) S.jt = { day:'', n:0, best:{ v:0, t:0 } }; if(S.jt.day !== today()){ S.jt.day = today(); S.jt.n = 0; } return S.jt; }
 const jLeft = () => (S.premium || S.unl) ? Infinity : Math.max(0, J_FREE - J().n);
 // a játék szavai: 10 legutóbb tanult + 5 régebbi (nehéz vagy rég látott) szó, célnyelv + jelentés az anyanyelven; jelentés nélküli szó nem
@@ -70,7 +71,7 @@ function jVillam(pool){
   let k = 0, score = 0, streak = 0, timer = null;
   const step = () => {
     if(k >= N) return jEnd('v', score, score >= 16 ? T('Villámgyors!') : score >= 10 ? T('Szép kör!') : T('Kör vége'));
-    const w = seq[k], stage = Math.min(3, Math.floor(k / 5)), nOpt = 2 + stage, ms = [3000, 2600, 2300, 2100][stage];   // a leggyorsabb is 2,1 mp: 5 választ el kell olvasni
+    const w = seq[k], stage = Math.min(3, Math.floor(k / 5)), nOpt = Math.min(4, 2 + stage), ms = [3000, 2600, 2300, 2100][stage];   // legfeljebb 4 válasz (5 már sok), a leggyorsabb 2,1 mp
     const dir = Math.random() < .5;                         // true: anyanyelvi szó → célnyelvi válasz
     const q = dir ? w.n : w.t, side = dir ? 't' : 'n';
     const opts = [w].concat(jSimilar(w, pool, side, nOpt - 1)).sort(() => Math.random() - .5);
@@ -124,7 +125,7 @@ function jTetris(pool){
   const land = () => {
     const c = fall.col, s = cols[c], top = s[s.length - 1];
     if(top && top.w === fall.w && top.side !== fall.side){
-      s.pop(); score++; speed = Math.max(T_MIN, speed * 0.97);   // lassabban gyorsul, és van felső határ: a szót el kell tudni olvasni
+      s.pop(); score++; speed = score < 30 ? Math.max(T_MIN, speed * 0.97) : Math.max(T_MIN2, speed * 0.95);   // 30 találat után erősebben gyorsul
       if(!s.length){ let w = nextWord(), g = 0; while(onBoard().includes(w) && g++ < 20) w = nextWord(); s.push({ w, side:'t' }); }
       board.classList.add('hit'); setTimeout(() => board.classList.remove('hit'), 180);
     } else {
@@ -147,7 +148,7 @@ function jTetris(pool){
   };
   const move = d => { if(!fall) return; const nc = Math.max(0, Math.min(2, fall.col + d)); const bh = board.clientHeight - 8; if(fall.y + unit(fall.w[fall.side]) * bh / H < bh - height(nc) * bh / H) fall.col = nc; };
   $('jl').onclick = () => move(-1); $('jr').onclick = () => move(1);
-  $('jd').onclick = () => { if(fall) fall.t0 -= speed * 0.35; };
+  $('jd').onclick = () => { if(fall){ fall.t0 -= speed * 0.35; speed = Math.min(5200, speed * 1.03); } };   // lefelé nyíl: ez a szó gyorsabban leér, cserébe a játék egy kicsit visszalassul
   board.onpointerdown = e => { const r = board.getBoundingClientRect(), c = Math.floor((e.clientX - r.left) / r.width * 3); if(fall) move(c - fall.col); };
   $('jx').onclick = () => { over = true; cancelAnimationFrame(raf); homeJ(); };
   draw(); spawn(); raf = requestAnimationFrame(tick);
