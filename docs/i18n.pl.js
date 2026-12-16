@@ -791,3 +791,26 @@ I18N.pl = {
 "Új kérdés":"Nowe pytanie",
 "Folytatjuk ({n} / {t})":"Kontynuujemy ({n} / {t})",
 };
+// Oko bemutató, zárt menük, webes kulcs (2026-12-16)
+Object.assign(I18N.pl, {
+"A második alkalommal nyílik ki.": "Otworzy się przy drugiej wizycie.",
+"A szabályok röviden, példákkal.": "Zasady w skrócie, z przykładami.",
+"Ez a prémium része, később kipróbálhatod.": "To część Premium – wypróbujesz to później.",
+"Ez a {x}.": "To jest {x}.",
+"Gyors játékok a tanult szavaiddal.": "Szybkie gry z wyuczonymi słowami.",
+"Illeszd be ide a Claude API kulcsot (sk-ant-…). Csak ezen a készüléken tárolódik.": "Wklej tutaj klucz API Claude (sk-ant-…). Jest przechowywany tylko na tym urządzeniu.",
+"Itt gyűlnek a szavaid.": "Tutaj zbierają się twoje słowa.",
+"Itt látod, mennyit haladtál.": "Tu widzisz, jak daleko zaszedłeś.",
+"Kezdjük? Nyomd meg a nagy gombot.": "Zaczynamy? Naciśnij duży przycisk.",
+"Kinyílt: {x}!": "Otwarte: {x}!",
+"Látod? Ennyi az egész. Így rakod össze a mondatokat.": "Widzisz? To wszystko. Tak układasz zdania.",
+"Mentés": "Zapisz",
+"Rövid történetek, csak a te szavaidból.": "Krótkie historie tylko z twoich słów.",
+"Szia, {n}! Én Oko vagyok. Egyenként mindent megmutatok, nem kell mindent egyszerre tudnod.": "Cześć, {n}! Jestem Oko. Pokażę ci wszystko po kolei – nie musisz wiedzieć wszystkiego naraz.",
+"{n} tanult szó után nyílik ki – még {m}.": "Otworzy się po {n} wyuczonych słowach – jeszcze {m}.",
+"✉️ Visszajelzés: ha valami furcsa, vagy ötleted van, itt írhatsz nekem. Minden üzenetet elolvasnak.": "✉️ Opinie: jeśli coś wydaje się dziwne albo masz pomysł, napisz do mnie tutaj. Każda wiadomość jest czytana.",
+"🌍 A Fordító: ha gyorsan mondanál valamit, írd be vagy mondd be, és lefordítom. A mondataid el is mentődnek, később gyakorolhatod őket.": "🌍 Tłumacz: jeśli chcesz szybko coś powiedzieć, wpisz to albo powiedz, a ja przetłumaczę. Twoje zdania są zapisywane, możesz je później ćwiczyć.",
+"💬 Oko – vagyis én: kérdezhetsz tőlem bármit a nyelvről, ha valamit nem értesz.": "💬 Oko, czyli ja: możesz mnie pytać o wszystko w sprawie języka, gdy coś jest niejasne.",
+"🔒 A halvány menük később nyílnak ki, ahogy haladsz. Mindegyiknél szólok majd.": "🔒 Wyblakłe menu otworzą się później, w miarę postępów. Za każdym razem dam ci znać.",
+"🧩 A Gyakorló: itt tanulsz. Minden nap pár új szó, mondatokban, lépésről lépésre. A nagy gomb is ide visz.": "🧩 Ćwiczenia: tutaj się uczysz. Codziennie kilka nowych słów, w zdaniach, krok po kroku. Duży przycisk też tu prowadzi."
+});

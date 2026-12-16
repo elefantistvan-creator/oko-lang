@@ -16,8 +16,8 @@
   if(M.day !== dayStr() || Date.now() - (M.last||0) > SESSION_GAP) M = { day:dayStr(), energy:.55, conf:.55, glow:0, n:0, times:M.times||[] };
   const save = () => { M.last = Date.now(); try{ localStorage.setItem(KEY, JSON.stringify(M)); }catch(e){} };
   let testHour = null;   // tesztpult: napszak felülírása (óra, 0–24), null = valódi idő
-  // tesztben: erős, gyors reakció (hogy azonnal látszódjon); a végleges, finom működéshez a tesztpultban kikapcsolható
-  let AMP = true; try{ AMP = localStorage.getItem('oko.moodAmp') !== '0'; }catch(e){}
+  // erős, gyors reakció (teszthez): alapból ki, a tesztpultban bekapcsolható
+  let AMP = false; try{ AMP = localStorage.getItem('oko.moodAmp') === '1'; }catch(e){}
 
   // ---------- 2) tükör: válaszok ----------
   function answer(ok, warn, dk, ms){

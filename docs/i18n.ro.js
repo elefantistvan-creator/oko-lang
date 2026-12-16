@@ -691,3 +691,26 @@ I18N.ro = {
 'Új kérdés':'Întrebare nouă',
 'Folytatjuk ({n} / {t})':'Continuăm ({n} / {t})',
 };
+// Oko bemutató, zárt menük, webes kulcs (2026-12-16)
+Object.assign(I18N.ro, {
+"A második alkalommal nyílik ki.": "Se deschide la a doua vizită.",
+"A szabályok röviden, példákkal.": "Regulile pe scurt, cu exemple.",
+"Ez a prémium része, később kipróbálhatod.": "Face parte din Premium – îl poți încerca mai târziu.",
+"Ez a {x}.": "Aceasta este secțiunea {x}.",
+"Gyors játékok a tanult szavaiddal.": "Jocuri rapide cu cuvintele învățate.",
+"Illeszd be ide a Claude API kulcsot (sk-ant-…). Csak ezen a készüléken tárolódik.": "Lipește aici cheia API Claude (sk-ant-…). Se păstrează doar pe acest dispozitiv.",
+"Itt gyűlnek a szavaid.": "Aici se adună cuvintele tale.",
+"Itt látod, mennyit haladtál.": "Aici vezi cât ai progresat.",
+"Kezdjük? Nyomd meg a nagy gombot.": "Începem? Apasă butonul mare.",
+"Kinyílt: {x}!": "S-a deschis: {x}!",
+"Látod? Ennyi az egész. Így rakod össze a mondatokat.": "Vezi? Asta e tot. Așa construiești propozițiile.",
+"Mentés": "Salvează",
+"Rövid történetek, csak a te szavaidból.": "Povești scurte, doar din cuvintele tale.",
+"Szia, {n}! Én Oko vagyok. Egyenként mindent megmutatok, nem kell mindent egyszerre tudnod.": "Salut, {n}! Eu sunt Oko. Îți arăt totul pe rând – nu trebuie să știi totul deodată.",
+"{n} tanult szó után nyílik ki – még {m}.": "Se deschide după {n} cuvinte învățate – mai ai {m}.",
+"✉️ Visszajelzés: ha valami furcsa, vagy ötleted van, itt írhatsz nekem. Minden üzenetet elolvasnak.": "✉️ Feedback: dacă ceva pare ciudat sau ai o idee, îmi poți scrie aici. Fiecare mesaj este citit.",
+"🌍 A Fordító: ha gyorsan mondanál valamit, írd be vagy mondd be, és lefordítom. A mondataid el is mentődnek, később gyakorolhatod őket.": "🌍 Traducătorul: dacă vrei să spui ceva repede, scrie-l sau spune-l, iar eu îl traduc. Propozițiile tale se salvează, ca să le exersezi mai târziu.",
+"💬 Oko – vagyis én: kérdezhetsz tőlem bármit a nyelvről, ha valamit nem értesz.": "💬 Oko – adică eu: mă poți întreba orice despre limbă, dacă ceva nu e clar.",
+"🔒 A halvány menük később nyílnak ki, ahogy haladsz. Mindegyiknél szólok majd.": "🔒 Meniurile estompate se deschid mai târziu, pe măsură ce avansezi. Îți spun de fiecare dată.",
+"🧩 A Gyakorló: itt tanulsz. Minden nap pár új szó, mondatokban, lépésről lépésre. A nagy gomb is ide visz.": "🧩 Exersare: aici înveți. În fiecare zi câteva cuvinte noi, în propoziții, pas cu pas. Butonul mare te duce tot aici."
+});

@@ -791,3 +791,26 @@ I18N.ar = {
 "Új kérdés":"سؤال جديد",
 "Folytatjuk ({n} / {t})":"نواصل ({n} / {t})",
 };
+// Oko bemutató, zárt menük, webes kulcs (2026-12-16)
+Object.assign(I18N.ar, {
+"A második alkalommal nyílik ki.": "يُفتح في زيارتك الثانية.",
+"A szabályok röviden, példákkal.": "القواعد باختصار، مع أمثلة.",
+"Ez a prémium része, később kipróbálhatod.": "هذا جزء من البريميوم، يمكنك تجربته لاحقًا.",
+"Ez a {x}.": "هذا قسم {x}.",
+"Gyors játékok a tanult szavaiddal.": "ألعاب سريعة بالكلمات التي تعلّمتها.",
+"Illeszd be ide a Claude API kulcsot (sk-ant-…). Csak ezen a készüléken tárolódik.": "الصق هنا مفتاح Claude API ‏(sk-ant-…). يُحفظ على هذا الجهاز فقط.",
+"Itt gyűlnek a szavaid.": "هنا تُجمع كلماتك.",
+"Itt látod, mennyit haladtál.": "هنا ترى مقدار تقدّمك.",
+"Kezdjük? Nyomd meg a nagy gombot.": "هل نبدأ؟ اضغط الزر الكبير.",
+"Kinyílt: {x}!": "فُتح: {x}!",
+"Látod? Ennyi az egész. Így rakod össze a mondatokat.": "أرأيت؟ هذا كل شيء. هكذا تركّب الجمل.",
+"Mentés": "حفظ",
+"Rövid történetek, csak a te szavaidból.": "قصص قصيرة من كلماتك فقط.",
+"Szia, {n}! Én Oko vagyok. Egyenként mindent megmutatok, nem kell mindent egyszerre tudnod.": "مرحبًا يا {n}! أنا أوكو. سأريك كل شيء خطوة بخطوة، لا داعي لأن تعرف كل شيء دفعة واحدة.",
+"{n} tanult szó után nyílik ki – még {m}.": "يُفتح بعد {n} كلمات متعلَّمة، بقي {m}.",
+"✉️ Visszajelzés: ha valami furcsa, vagy ötleted van, itt írhatsz nekem. Minden üzenetet elolvasnak.": "✉️ الملاحظات: إذا بدا لك شيء غريبًا أو كانت لديك فكرة، يمكنك أن تكتب لي هنا. تُقرأ كل رسالة.",
+"🌍 A Fordító: ha gyorsan mondanál valamit, írd be vagy mondd be, és lefordítom. A mondataid el is mentődnek, később gyakorolhatod őket.": "🌍 المترجم: إذا أردت أن تقول شيئًا بسرعة، اكتبه أو قله وسأترجمه. تُحفظ جملك أيضًا لتتدرّب عليها لاحقًا.",
+"💬 Oko – vagyis én: kérdezhetsz tőlem bármit a nyelvről, ha valamit nem értesz.": "💬 أوكو، أي أنا: يمكنك أن تسألني أي شيء عن اللغة إذا لم تفهم شيئًا.",
+"🔒 A halvány menük később nyílnak ki, ahogy haladsz. Mindegyiknél szólok majd.": "🔒 القوائم الباهتة تُفتح لاحقًا مع تقدّمك. سأخبرك في كل مرة.",
+"🧩 A Gyakorló: itt tanulsz. Minden nap pár új szó, mondatokban, lépésről lépésre. A nagy gomb is ide visz.": "🧩 التدريب: هنا تتعلّم. بضع كلمات جديدة كل يوم، في جمل، خطوة بخطوة. والزر الكبير يأخذك إلى هنا أيضًا."
+});

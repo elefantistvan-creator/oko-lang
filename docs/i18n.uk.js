@@ -791,3 +791,26 @@ I18N.uk = {
 "Új kérdés":"Нове запитання",
 "Folytatjuk ({n} / {t})":"Продовжуємо ({n} / {t})",
 };
+// Oko bemutató, zárt menük, webes kulcs (2026-12-16)
+Object.assign(I18N.uk, {
+"A második alkalommal nyílik ki.": "Відкриється під час другого заходу.",
+"A szabályok röviden, példákkal.": "Правила коротко, з прикладами.",
+"Ez a prémium része, később kipróbálhatod.": "Це частина Преміуму – спробуєш пізніше.",
+"Ez a {x}.": "Це розділ «{x}».",
+"Gyors játékok a tanult szavaiddal.": "Швидкі ігри з вивченими словами.",
+"Illeszd be ide a Claude API kulcsot (sk-ant-…). Csak ezen a készüléken tárolódik.": "Встав сюди ключ Claude API (sk-ant-…). Він зберігається лише на цьому пристрої.",
+"Itt gyűlnek a szavaid.": "Тут збираються твої слова.",
+"Itt látod, mennyit haladtál.": "Тут видно, наскільки ти просунувся.",
+"Kezdjük? Nyomd meg a nagy gombot.": "Почнімо? Натисни велику кнопку.",
+"Kinyílt: {x}!": "Відкрито: {x}!",
+"Látod? Ennyi az egész. Így rakod össze a mondatokat.": "Бачиш? Ось і все. Так ти складаєш речення.",
+"Mentés": "Зберегти",
+"Rövid történetek, csak a te szavaidból.": "Короткі історії лише з твоїх слів.",
+"Szia, {n}! Én Oko vagyok. Egyenként mindent megmutatok, nem kell mindent egyszerre tudnod.": "Привіт, {n}! Я Око. Я покажу тобі все по черзі – не треба знати все одразу.",
+"{n} tanult szó után nyílik ki – még {m}.": "Відкриється після {n} вивчених слів – ще {m}.",
+"✉️ Visszajelzés: ha valami furcsa, vagy ötleted van, itt írhatsz nekem. Minden üzenetet elolvasnak.": "✉️ Відгук: якщо щось здається дивним або маєш ідею, напиши мені тут. Кожне повідомлення читають.",
+"🌍 A Fordító: ha gyorsan mondanál valamit, írd be vagy mondd be, és lefordítom. A mondataid el is mentődnek, később gyakorolhatod őket.": "🌍 Перекладач: якщо хочеш швидко щось сказати, напиши або промов це, і я перекладу. Твої речення зберігаються, згодом зможеш їх потренувати.",
+"💬 Oko – vagyis én: kérdezhetsz tőlem bármit a nyelvről, ha valamit nem értesz.": "💬 Око – тобто я: можеш питати мене про мову все, що незрозуміло.",
+"🔒 A halvány menük később nyílnak ki, ahogy haladsz. Mindegyiknél szólok majd.": "🔒 Бліді розділи відкриються згодом, коли просунешся. Я щоразу скажу.",
+"🧩 A Gyakorló: itt tanulsz. Minden nap pár új szó, mondatokban, lépésről lépésre. A nagy gomb is ide visz.": "🧩 Практика: тут ти вчишся. Щодня кілька нових слів, у реченнях, крок за кроком. Велика кнопка теж веде сюди."
+});

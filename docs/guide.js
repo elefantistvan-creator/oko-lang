@@ -50,7 +50,7 @@ function guideMenu(){
 // a nyitott menük, egyenként – mindegyik egy buborék, koppintásra jön a következő; a végén: a többi később nyílik, Kezdjük
 const GUIDE_OPEN = {
   g:'🧩 A Gyakorló: itt tanulsz. Minden nap pár új szó, mondatokban, lépésről lépésre. A nagy gomb is ide visz.',
-  f:'🌍 A Fordító: ha gyorsan mondanál valamit németül, írd be vagy mondd be, és lefordítom. A mondataid el is mentődnek, később gyakorolhatod őket.',
+  f:'🌍 A Fordító: ha gyorsan mondanál valamit, írd be vagy mondd be, és lefordítom. A mondataid el is mentődnek, később gyakorolhatod őket.',
   o:'💬 Oko – vagyis én: kérdezhetsz tőlem bármit a nyelvről, ha valamit nem értesz.',
   v:'✉️ Visszajelzés: ha valami furcsa, vagy ötleted van, itt írhatsz nekem. Minden üzenetet elolvasnak.'
 };
