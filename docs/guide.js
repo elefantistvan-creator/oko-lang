@@ -40,18 +40,44 @@ function guideMenu(){
     b.onclick = () => okoShow(`${u.ic} ${T('Ez a {x}.', { x:T(u.name) })} ${T(u.what)} ${guideWhen(k)}`, 'point');
   });
   save();
-  const go = $('mGo');
-  if(!s.hi){   // legelső menü: bemutatkozás, és egyetlen dolog világít: Kezdjük
-    if(go){ go.textContent = T('Kezdjük'); go.classList.add('gpulse'); }
-    setTimeout(()=>okoShow(T('Szia, {n}! Én Oko vagyok. Mindig csak egy dolgot mutatok, nem kell mindent egyszerre tudnod. Kezdjük?', { n:S.profile ? esc(S.profile.name) : '' }), 'wave', true), 600);
-    s.hi = Date.now(); save();
-    return;
-  }
+  if(!s.hi){ s.hi = Date.now(); save(); setTimeout(guideTour, 600); return; }   // legelső menü: Oko végigmutatja
   if(fresh){
     const b = app.querySelector(`.mtile[data-k="${fresh}"]`); if(b) b.classList.add('mnew');
     const u = GUIDE[fresh];
     setTimeout(()=>okoShow(`${u.ic} ${T('Kinyílt: {x}!', { x:T(u.name) })} ${T(u.what)}`, 'happy', true), 600);
   }
+}
+// a nyitott menük, egyenként – mindegyik egy buborék, koppintásra jön a következő; a végén: a többi később nyílik, Kezdjük
+const GUIDE_OPEN = {
+  g:'🧩 A Gyakorló: itt tanulsz. Minden nap pár új szó, mondatokban, lépésről lépésre. A nagy gomb is ide visz.',
+  f:'🌍 A Fordító: ha gyorsan mondanál valamit németül, írd be vagy mondd be, és lefordítom. A mondataid el is mentődnek, később gyakorolhatod őket.',
+  o:'💬 Oko – vagyis én: kérdezhetsz tőlem bármit a nyelvről, ha valamit nem értesz.',
+  v:'✉️ Visszajelzés: ha valami furcsa, vagy ötleted van, itt írhatsz nekem. Minden üzenetet elolvasnak.'
+};
+function guideTour(){
+  if(!app.querySelector('.mgrid')) return;
+  const name = S.profile ? esc(S.profile.name) : '';
+  const steps = [{ t:T('Szia, {n}! Én Oko vagyok. Egyenként mindent megmutatok, nem kell mindent egyszerre tudnod.', { n:name }), mood:'wave' }];
+  app.querySelectorAll('.mtile[data-k]').forEach(b=>{
+    const k = b.dataset.k; if(!GUIDE_OPEN[k] || b.classList.contains('lock')) return;
+    let t = T(GUIDE_OPEN[k]);
+    if(typeof PREMIUM_TABS !== 'undefined' && PREMIUM_TABS[k] && !S.premium) t += ' ' + T('Ez a prémium része, később kipróbálhatod.');
+    steps.push({ t, k, mood: k === 'o' ? 'wave' : 'point' });
+  });
+  if(app.querySelector('.mtile.lock')) steps.push({ t:T('🔒 A halvány menük később nyílnak ki, ahogy haladsz. Mindegyiknél szólok majd.'), mood:'nod' });
+  steps.push({ t:T('Kezdjük? Nyomd meg a nagy gombot.'), mood:'happy', go:true });
+  let i = 0;
+  const show = () => {
+    app.querySelectorAll('.gfocus').forEach(e=>e.classList.remove('gfocus'));
+    const st = steps[i]; if(!st || !app.querySelector('.mgrid')) return;
+    if(st.k){ const b = app.querySelector(`.mtile[data-k="${st.k}"]`); if(b) b.classList.add('gfocus'); }
+    const go = $('mGo');
+    if(st.go && go){ go.textContent = T('Kezdjük'); go.classList.add('gpulse'); }
+    const el = okoShow(st.t, st.mood, true, 'first');
+    if(el && i < steps.length - 1) el._act = () => { i++; setTimeout(show, 250); };
+    else if(el) el._act = () => app.querySelectorAll('.gfocus').forEach(e=>e.classList.remove('gfocus'));
+  };
+  show();
 }
 // első feladat: egy kéz rámutat arra, amire koppintani kell (csak egyszer, az első feladatnál)
 function guideHandWanted(){ return !guideS().hand; }
@@ -62,5 +88,8 @@ function guideHand(el){
 }
 function guideHandDone(){
   const s = guideS(); if(s.hand) return; s.hand = Date.now(); save();
-  setTimeout(()=>{ if(typeof okoShow === 'function') okoShow(T('Látod? Ennyi az egész. Így rakod össze a mondatokat.'), 'happy'); }, 1400);
+  // ha épp szól Oko (pl. az ismeretlen szavakról), nem lökjük le: sorba áll, és utána jön
+  setTimeout(()=>{ const t = 'Látod? Ennyi az egész. Így rakod össze a mondatokat.';
+    if(typeof okoEl !== 'undefined' && okoEl && typeof okoQ !== 'undefined') okoQ.push({ text:t, mood:'happy' });
+    else if(typeof okoShow === 'function') okoShow(T(t), 'happy'); }, 1400);
 }
