@@ -37,19 +37,29 @@ const OKO_POS = {
 const okoS = () => { const o = S.oko || (S.oko = { seen:{} }); if(o.day !== today()){ o.day = today(); o.td = {}; } return o; };
 let okoQ = [], okoEl = null, okoT = 0, okoScanT = 0, okoAC = null;
 
+// Oko hangkészletei (beállításokban választható): [frekvencia, késés mp, csúszás szorzó]; k = hullámforma, d = hossz, v = hangerő
+const OKO_SND_DEF = {
+  potty:  { k:'sine',     d:.16, v:.08, pos:[[660,0],[880,.09]],               hint:[[520,0,1.25],[700,.07]],     one:[[740,0]] },
+  csipog: { k:'sine',     d:.09, v:.07, pos:[[1800,0,1.3],[2200,.08,1.25],[2600,.16,1.2]], hint:[[1500,0,1.5],[1500,.12,1.5]], one:[[2000,0,1.3]] },
+  robot:  { k:'square',   d:.08, v:.03, pos:[[440,0],[660,.1],[880,.2]],       hint:[[330,0],[330,.12],[495,.24]], one:[[550,0]] },
+  bubor:  { k:'triangle', d:.12, v:.09, pos:[[300,0,2.4],[420,.11,2.4]],       hint:[[260,0,2.8]],                 one:[[340,0,2.2]] },
+  ki:     { k:'' }
+};
+const OKO_SND = [['potty','Puha pötty'], ['csipog','Csipogás'], ['robot','Robot'], ['bubor','Buborék'], ['ki','Néma']];
 // Oko apró hangjai (nem beszéd): a felhő megjelenésekor, halkan; a némító gomb ezt is elnémítja
 function okoBlip(kind){
   if(S.mute) return;
   try{
     okoAC = okoAC || new (window.AudioContext || window.webkitAudioContext)();
     if(okoAC.state === 'suspended') okoAC.resume();
-    const notes = kind === 'pos' ? [[660,0],[880,.09]] : kind === 'hint' ? [[520,0],[700,.07]] : [[740,0]];   // dicséret: két vidám hang · súgás: „hm?” felfelé · többi: egy puha pötty
-    notes.forEach(([f, t]) => {
-      const o = okoAC.createOscillator(), g = okoAC.createGain(), t0 = okoAC.currentTime + t;
-      o.type = 'sine'; o.frequency.setValueAtTime(f, t0);
-      if(kind === 'hint') o.frequency.exponentialRampToValueAtTime(f * 1.25, t0 + .12);
-      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.08, t0 + .015); g.gain.exponentialRampToValueAtTime(.001, t0 + .16);
-      o.connect(g).connect(okoAC.destination); o.start(t0); o.stop(t0 + .18);
+    const snd = OKO_SND_DEF[S.okoSnd] || OKO_SND_DEF.potty; if(!snd.k) return;   // „Néma”
+    const notes = snd[kind === 'pos' ? 'pos' : kind === 'hint' ? 'hint' : 'one'];
+    notes.forEach(([f, t, sl]) => {
+      const o = okoAC.createOscillator(), g = okoAC.createGain(), t0 = okoAC.currentTime + t, d = snd.d;
+      o.type = snd.k; o.frequency.setValueAtTime(f, t0);
+      if(sl) o.frequency.exponentialRampToValueAtTime(f * sl, t0 + d * .8);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(snd.v, t0 + .012); g.gain.exponentialRampToValueAtTime(.001, t0 + d);
+      o.connect(g).connect(okoAC.destination); o.start(t0); o.stop(t0 + d + .02);
     });
   }catch(e){}
 }

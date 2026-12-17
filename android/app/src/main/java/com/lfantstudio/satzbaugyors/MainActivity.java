@@ -96,13 +96,43 @@ public class MainActivity extends Activity {
         String js = "window.__oko && window.__oko(" + JSONObject.quote(id) + "," + ok + "," + JSONObject.quote(data == null ? "" : data) + ")";
         runOnUiThread(() -> web.evaluateJavascript(js, null));
     }
+    /** Hang kiválasztása név szerint; üres vagy ismeretlen név: a nyelv alaphangja marad. */
+    String curVoice = "";
+    void useVoice(String name) {
+        if (name == null) name = "";
+        if (name.equals(curVoice)) return;
+        try {
+            if (name.isEmpty()) { tts.setLanguage(tts.getVoice() != null ? tts.getVoice().getLocale() : Locale.getDefault()); curVoice = ""; return; }
+            for (android.speech.tts.Voice v : tts.getVoices()) if (v.getName().equals(name)) { tts.setVoice(v); curVoice = name; return; }
+        } catch (Exception e) {}
+    }
     void finishSeq(boolean ok) { String id = seqId; seqId = null; if (id != null) callback(id, ok, ""); }
 
     class Bridge {
-        @JavascriptInterface public void speak(String text, double rate, double pitch) {
+        @JavascriptInterface public void speak(String text, double rate, double pitch) { speakV(text, rate, pitch, ""); }
+        /** Felolvasás egy kiválasztott hanggal (üres név = a nyelv alaphangja). */
+        @JavascriptInterface public void speakV(String text, double rate, double pitch, String voice) {
             if (!ttsOk || text == null) return;
+            useVoice(voice);
             tts.setSpeechRate((float) rate); tts.setPitch((float) pitch);
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "one");
+        }
+        /** A tanult nyelv telepített hangjai: [{n:név, net:kell-e hozzá internet}] – a helyiek elöl. */
+        @JavascriptInterface public String voices() {
+            JSONArray out = new JSONArray();
+            if (!ttsOk) return out.toString();
+            try {
+                String lang = tts.getVoice() != null ? tts.getVoice().getLocale().getLanguage() : Locale.getDefault().getLanguage();
+                java.util.List<android.speech.tts.Voice> vs = new java.util.ArrayList<>();
+                for (android.speech.tts.Voice v : tts.getVoices()) {
+                    if (!v.getLocale().getLanguage().equals(lang)) continue;
+                    if (v.getFeatures() != null && v.getFeatures().contains("notInstalled")) continue;
+                    vs.add(v);
+                }
+                vs.sort((a, b) -> a.isNetworkConnectionRequired() == b.isNetworkConnectionRequired() ? a.getName().compareTo(b.getName()) : (a.isNetworkConnectionRequired() ? 1 : -1));
+                for (android.speech.tts.Voice v : vs) out.put(new JSONObject().put("n", v.getName()).put("net", v.isNetworkConnectionRequired()).put("loc", v.getLocale().toLanguageTag()));
+            } catch (Exception e) {}
+            return out.toString();
         }
 
         @JavascriptInterface public void speakSeq(String json, String id) {
@@ -115,6 +145,7 @@ public class MainActivity extends Activity {
                 for (int i = 0; i < a.length(); i++) {
                     JSONObject o = a.getJSONObject(i);
                     // a sebesség/hangmagasság mondatonként: a szereplők hangja különbözik
+                    useVoice(o.optString("v", ""));   // narrátor / női / férfi szereplő saját hangja
                     tts.setSpeechRate((float) o.optDouble("r", 0.85)); tts.setPitch((float) o.optDouble("p", 1));
                     String uid = (i == a.length() - 1 ? "last:" : "p:") + i;
                     tts.speak(o.optString("t"), i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, uid);
@@ -172,7 +203,7 @@ public class MainActivity extends Activity {
         /** A tanult nyelv felolvasója (pl. "de-DE", "en-GB", "es-ES"); a weboldal a nyelvválasztáskor szól. */
         @JavascriptInterface public void setTtsLang(String tag) {
             getSharedPreferences("sg", MODE_PRIVATE).edit().putString("tts", tag).apply();
-            runOnUiThread(() -> { if (tts != null) tts.setLanguage(Locale.forLanguageTag(tag)); });
+            runOnUiThread(() -> { if (tts != null) { tts.setLanguage(Locale.forLanguageTag(tag)); curVoice = ""; } });
         }
 
         /** Oko kérdése: a szókészlet az értesítéshez (az utolsó 5 tanult + a következő szavak, 3 válasszal). */
