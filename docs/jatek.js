@@ -27,7 +27,7 @@ function homeJ(){
     <div class="lesson" id="jV"><div class="ic">⚡</div><div class="nm"><b>${T('Villámjáték')}</b><span>${T('Gyorsan nyomd meg a jó párt!')} · ${T('legjobb')}: ${j.best.v || 0}</span></div><span class="chip go">${T('Indít')}</span></div>
     <div class="lesson" id="jT"><div class="ic">🧱</div><div class="nm"><b>${T('Szó-tetrisz')}</b><span>${T('Húzd a téglát a párja fölé!')} · ${T('legjobb')}: ${j.best.t || 0}</span></div><span class="chip go">${T('Indít')}</span></div>`}
     ${TGT === 'fr' ? `<div class="lesson" id="jF"><div class="ic">🗝️</div><div class="nm"><b>${T('avoir vagy être?')}</b><span>${T('je suis allé · j\'ai mangé')} · ${T('legjobb')}: ${j.best.f || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
-    ${TGT === 'it' ? `<div class="lesson" id="jI"><div class="ic">🧭</div><div class="nm"><b>${T('essere vagy avere?')}</b><span>${T('sono andato · ho mangiato')} · ${T('legjobb')}: ${j.best.i || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
+    ${TGT === 'it' ? `<div class="lesson" id="jIt"><div class="ic">🧭</div><div class="nm"><b>${T('essere vagy avere?')}</b><span>${T('sono andato · ho mangiato')} · ${T('legjobb')}: ${j.best.i || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
     ${TGT === 'ro' ? `<div class="lesson" id="jR"><div class="ic">📌</div><div class="nm"><b>${T('A névelő a végén')}</b><span>${T('casă → casa, câine → câinele')} · ${T('legjobb')}: ${j.best.r || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
     ${TGT === 'es' ? `<div class="lesson" id="jS"><div class="ic">⚖️</div><div class="nm"><b>${T('ser vagy estar?')}</b><span>${T('A két „lenni” – melyik kell?')} · ${T('legjobb')}: ${j.best.s || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
     ${TGT === 'en' ? `<div class="lesson" id="jA"><div class="ic">🦘</div><div class="nm"><b>${T('A segédige ugrik')}</b><span>${T('Do, does, did – vagy maga az ige ugrik?')} · ${T('legjobb')}: ${j.best.a || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
@@ -40,7 +40,7 @@ function homeJ(){
   if($('jA')) $('jA').onclick = () => { if(jLeft() <= 0) return jOut(); jAux(null); };
   if($('jS')) $('jS').onclick = () => { if(jLeft() <= 0) return jOut(); jSer(null); };
   if($('jR')) $('jR').onclick = () => { if(jLeft() <= 0) return jOut(); jRo(null); };
-  if($('jI')) $('jI').onclick = () => { if(jLeft() <= 0) return jOut(); jIt(null); };
+  if($('jIt')) $('jIt').onclick = () => { if(jLeft() <= 0) return jOut(); jIt(null); };   // saját azonosító: a német „Az ige vándorol” is jI volt, az olasz felülírta
   if($('jF')) $('jF').onclick = () => { if(jLeft() <= 0) return jOut(); jFr(null); };
 }
 function jOut(){
