@@ -2,7 +2,7 @@
 'use strict';
 
 // ---------- ismert szavak a gyakorlómondatokból ----------
-// Ha egy szót nem jelöl ismeretlennek: 2 különböző mondat után ismert. „Mindet ismerem” gombbal azonnal.
+// Ha egy szót nem jelöl ismeretlennek, a Tovább gombbal ismerősként a szótárba kerül (2026-12-17 óta azonnal, nem 2 mondat után).
 const D_STOP = new Set('der die das den dem des ein eine einen einem einer eines ich du er sie es wir ihr mich dich mir dir ihm ihn uns euch sich mein meine meinen meinem meiner dein deine deinen deinem sein seine ihre ihren unser unsere und oder aber ja nein nicht in im ins an am auf aus bei mit nach von vom zu zum zur für um ist bin bist sind seid war hat habe hast haben'.split(' '));
 function gSeen(list, marked, confirmed, target){
   const g = G(); g.kw = g.kw || {};
@@ -79,19 +79,47 @@ function homeD(){
   $('dLearn').onclick = ()=>dList('learn');
   $('dAllB').onclick = ()=>dList('all');
 }
-function dList(which){
+// kereséshez: kisbetű, ékezet nélkül (ß → ss), hogy „strasse” is megtalálja a „Straße”-t, „haz” a „ház”-at
+const dNorm = t => String(t || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function dList(which, q){
   app.classList.remove('clean');
   S.dSort = S.dSort || 'learn';
   const base = which === 'learn' ? dAll().filter(x=>x.tag==='b') : dAll();
   const list = S.dSort === 'abc' ? base.slice().sort((a,b)=>wKey(a.de).localeCompare(wKey(b.de), TGT)) : base;
   app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${which === 'learn' ? T('Tanult szavaim') : T('Összes szó')}</span><span></span></div>
+    <input id="dQ" class="inp dq" type="search" autocomplete="off" placeholder="🔍 ${T('Keresés mindkét nyelven…')}" value="${esc(q || '')}">
     <div class="dsort"><span class="mut">${T('{n} szó', {n:base.length})}</span>
       <span><button class="${S.dSort==='learn'?'on':''}" data-s="learn">${T('Tanulási sorrend')}</button><button class="${S.dSort==='abc'?'on':''}" data-s="abc">${T('ABC')}</button></span></div>
-    <div class="sec">${ base.length ? list.map(x=>`<div class="kzli"><span><b>${esc(x.de)}</b>${x.m ? ' – '+esc(x.m) : ''}${which === 'all' ? ` <span class="mut dtag">${x.tag==='b' ? T('{n}. könyv', {n:x.book+1}) : T(D_TAG[x.tag])}</span>` : ''}</span><button class="ghost" data-say="${esc(x.de)}" aria-label="${T('Felolvasás')}">🔊</button></div>`).join('')
-      : `<p class="mut">${T('Még üres. A tanult és ismert szavaid itt gyűlnek.')}</p>`}</div></div>`;
+    <div class="sec" id="dL">${ base.length ? list.map((x, i)=>`<div class="kzli" data-i="${i}" data-q="${esc(dNorm(x.de) + ' ' + dNorm(x.m))}"><span><b>${esc(x.de)}</b>${x.m ? ' – '+esc(x.m) : ''}${which === 'all' ? ` <span class="mut dtag">${x.tag==='b' ? T('{n}. könyv', {n:x.book+1}) : T(D_TAG[x.tag])}</span>` : ''}</span><span class="dbt">${x.kz ? '' : `<button class="ghost" data-pr="${i}" aria-label="${x.tag==='b' ? T('Gyakorlom') : T('Tanulom')}" title="${x.tag==='b' ? T('Gyakorlom') : T('Tanulom')}">🎯</button>`}<button class="ghost" data-say="${esc(x.de)}" aria-label="${T('Felolvasás')}">🔊</button></span></div>`).join('')
+      : `<p class="mut">${T('Még üres. A tanult és ismert szavaid itt gyűlnek.')}</p>`}</div><div id="dX"></div></div>`;
   $('bk').onclick = homeD;
-  app.querySelectorAll('.dsort [data-s]').forEach(b=>b.onclick=()=>{ S.dSort = b.dataset.s; save(); dList(which); });
+  app.querySelectorAll('.dsort [data-s]').forEach(b=>b.onclick=()=>{ S.dSort = b.dataset.s; save(); dList(which, $('dQ').value); });
   app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
+  app.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>dPractice(list[+b.dataset.pr], () => dList(which, $('dQ') ? $('dQ').value : q)));
+  // keresés: a célnyelvi szóban és az anyanyelvi jelentésben is; a még nem tanult szavak közül is ajánl (célnyelvi egyezés)
+  const filt = () => {
+    const v = dNorm($('dQ').value.trim()); let n = 0;
+    app.querySelectorAll('#dL .kzli').forEach(r => { const ok = !v || r.dataset.q.includes(v); r.style.display = ok ? '' : 'none'; if(ok) n++; });
+    const known = dKnownSet(), g = G(), extra = v.length >= 3 ? (typeof WORDS !== 'undefined' ? WORDS : []).filter(w => dNorm(w).includes(v) && !known.has(wKey(w)) && !(g.words[w] && g.words[w].done)).slice(0, 5) : [];
+    $('dX').innerHTML = (v && !n && !extra.length ? `<p class="mut center">${T('Nincs találat.')}</p>` : '')
+      + (extra.length ? `<div class="mkh" style="margin-top:12px">${T('Még nem tanult')}</div>` + extra.map((w, i) => `<div class="kzli"><span><b>${esc(w)}</b></span><button class="ghost" data-nw="${i}">🎯 ${T('Tanulom')}</button></div>`).join('') : '');
+    $('dX').querySelectorAll('[data-nw]').forEach(b => b.onclick = () => dPractice({ de:extra[+b.dataset.nw], tag:'n' }));
+  };
+  $('dQ').oninput = filt; if(q) filt();
+}
+// 🎯 a szótárból: tanult szó → egy felidéző kipontozás; ismert / mondatokból ismert / még nem tanult szó → most megtanulja
+function dPractice(x, back){
+  const g = G(); if(!x) return;
+  const rec = g.words[x.de];
+  if(x.tag === 'b' && rec && rec.items && rec.items.length){
+    return gCloze(x.de, rec, { head:T('Emlékszel?'), onQuit:back || homeD, done: ok => { if(!ok){ rec.weak = Date.now(); rec.due = dayN() + 1; } else delete rec.weak; save(); (back || homeD)(); } });
+  }
+  // ismertnek jelöltből újra tanulandó: kikerül az ismertek közül, és a sor elejére áll
+  if(rec && rec.known){ delete rec.known; delete rec.done; }
+  if(g.kw){ const k = wKey(x.de); if(g.kw[k]) delete g.kw[k]; }
+  const w = (g.queue || []).find(z => wKey(z) === wKey(x.de)) || (typeof WORDS !== 'undefined' && WORDS.find(z => wKey(z) === wKey(x.de))) || x.de;
+  g.queue = [w].concat((g.queue || []).filter(z => z !== w));
+  save(); learnWord(w);
 }
 
 // ---------- könyvespolc ----------

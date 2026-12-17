@@ -254,7 +254,7 @@ button.link{background:none;border:0;color:var(--mut);text-decoration:underline;
 .kzwm{font-size:15px;color:var(--mut);margin-top:6px}
 .kzsum{display:flex;gap:10px;justify-content:center;margin:14px 0}.kzsum div{flex:1;max-width:110px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
 .kzsum b{display:block;font-size:30px;color:var(--acc)}.kzsum span{font-size:13px;color:var(--mut)}
-.kzli{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:17px}.kzli:last-child{border:0}.kzli button{padding:4px 10px}
+.dq{width:100%;box-sizing:border-box;margin:4px 0 10px}.dbt{display:flex;gap:2px;flex:0 0 auto}.kzli{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:17px}.kzli:last-child{border:0}.kzli button{padding:4px 10px}
 .fw{display:inline-block;padding:2px 1px;margin:1px 0;border-radius:6px;cursor:pointer;border-bottom:2px solid transparent}
 .fw.x{background:rgba(78,161,255,.22);border-bottom-color:var(--acc);text-decoration:line-through}
 .ftext{font-size:17px;line-height:1.55;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
@@ -744,7 +744,7 @@ function ask(o){
     $('snd').onclick = ()=>say(de);
     $('flg').onclick = ()=>{ AD.flag(k, `${hu} → ${de}`); save(); $('flg').textContent='🚩 '+T('Jelezve'); $('flg').disabled=true; };
     $('nx').onclick = ()=>o.onDone(res);
-    // Gyakorló: ismeretlen szó megjelölése – az lesz a következő tanulandó; a többi szó ismertnek számít (2 mondat után, vagy „Mindet ismerem”)
+    // Gyakorló: ismeretlen szó megjelölése – az lesz a következő tanulandó; a Tovább-ra a többi szó ismerősként a szótárba kerül (2026-12-17: egy gomb)
     if(o.onMark){
       const words = tokens(de).filter(t=>/\p{L}/u.test(t) && lc(t)!==lc(l.verb) && (o.markSkip ? !o.markSkip(t) : !(l.forms||[]).includes(lc(t))));
       const glossOf = w => { const k = l.gloss && Object.keys(l.gloss).find(x => lc(strip(x)) === lc(strip(w))); return k ? String(l.gloss[k]) : (typeof dSmall === 'function' ? dSmall(lc(strip(w))) : ''); };
@@ -752,19 +752,16 @@ function ask(o){
       const seen = conf => { if(o.onSeen){ const list = words.map(t=>({ t:strip(t), m:glossOf(t) })); list.sig = de; o.onSeen(list, marked, conf); } };
       if(words.length){
         const row = document.createElement('div'); row.className = 'mark mk2';
-        row.innerHTML = `<div class="mkh">${T('Volt ismeretlen szó?')}</div><div class="mkw">` +
+        row.innerHTML = `<div class="mkh">${T('Koppints arra, ami új – a többi ismerősként a szótárba kerül.')}</div><div class="mkw">` +
           words.map(t=>`<button data-w="${esc(strip(t))}">${esc(strip(t))}</button>`).join('') + `</div>`;
         $('btns').before(row);
         const gl = document.createElement('div'); gl.className = 'gloss'; row.after(gl);
         row.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{
           const m = glossOf(b.dataset.w);                      // jelentés koppintásra (a mondattal együtt generálva, nem kerül külön tokenbe)
           gl.innerHTML = m ? `<b>${esc(b.dataset.w)}</b> = ${esc(m)}` : '';
-          if(b.classList.contains('on')) return; if(o.onMark(b.dataset.w)){ marked.add(b.dataset.w); b.classList.add('on'); b.textContent = '🔖 ' + b.dataset.w; $('mkAll').style.display = 'none'; } });
-        const all = document.createElement('button'); all.id = 'mkAll'; all.className = 'mkall'; all.textContent = T('Mindet ismerem') + ' ✓';
-        $('btns').prepend(all);
-        all.onclick = ()=>{ seen(true); o.onDone(res); };
+          if(b.classList.contains('on')) return; if(o.onMark(b.dataset.w)){ marked.add(b.dataset.w); b.classList.add('on'); b.textContent = '🔖 ' + b.dataset.w; } });
       }
-      $('nx').onclick = ()=>{ seen(false); o.onDone(res); };
+      $('nx').onclick = ()=>{ seen(true); o.onDone(res); };
     }
   };
   $('bSure').onclick = ()=>answer(true);   // egy gomb: a magabiztosság-kérdés kivéve (2026-12-05)

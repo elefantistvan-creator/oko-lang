@@ -6,7 +6,7 @@ const OKO_FIRST = [   // [kulcs, mikor (választó a képernyőn), szöveg]
   ['card',   '.kzcard',      'Ez az új szavad. Nézd meg, aztán mondatokban gyakoroljuk.'],
   ['known',  '#known',       'Ha tényleg tudod, egy gyors próba után átugorjuk.'],
   ['puzzle', '.clean #pool', 'Rakd sorba a szavakat. Nem kell sietni.'],
-  ['mark',   '.mkh',         'Ha valamit nem ismersz, bökj rá: abból lesz a következő szavad. Ha mindet ismered, nyomd a „Mindet ismerem”-et.'],
+  ['mark',   '.mkh',         'Ha valamit nem ismersz, bökj rá: abból lesz a következő szavad. A többi a Tovább gombbal ismerősként a szótárba kerül.'],
   ['cloze',  '.czs',         'Most fejből: írd be a hiányzó szót.'],
   ['match',  '.mt .mtb',     'Párosítsd össze. Itt nincs hiba, csak gyakorlás.'],
   ['shelf',  '#dsh',         'Minden 10 szó egy füzet, minden 20 egy könyv. Ezek mind a tieid.'],

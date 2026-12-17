@@ -790,6 +790,13 @@ I18N.en = {
 "Válaszolj Okonak, vagy kérdezz tovább…":"Reply to Oko, or ask another question…",
 "Új kérdés":"New question",
 "Folytatjuk ({n} / {t})":"Continue ({n} / {t})",
+"Koppints arra, ami új – a többi ismerősként a szótárba kerül.":"Tap anything new – the rest goes into your dictionary as familiar.",
+"Ha valamit nem ismersz, bökj rá: abból lesz a következő szavad. A többi a Tovább gombbal ismerősként a szótárba kerül.":"If you don't know something, tap it: it becomes your next word. With Next, the rest goes into your dictionary as familiar.",
+"Keresés mindkét nyelven…":"Search in both languages…",
+"Gyakorlom":"Practise",
+"Tanulom":"Learn it",
+"Még nem tanult":"Not learned yet",
+"Nincs találat.":"No results.",
 };
 // Oko bemutató, zárt menük, webes kulcs (2026-12-16)
 Object.assign(I18N.en, {
