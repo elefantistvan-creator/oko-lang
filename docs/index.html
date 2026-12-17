@@ -1619,6 +1619,8 @@ function rdToQueue(t, k){
   g.queue.splice(t.qn === 1 ? 0 : Math.min(g.queue.length, 3 + t.qn), 0, inQ); save();
 }
 
+// felolvasás közben a szóra koppintás csak jelöl és megmutatja a jelentést – nem szakítja meg a felolvasást
+let rdReading = false;
 function readText(t){
   const r = R()[t.id];
   const paras = t.body.split('\n\n').map(p=>'<p>'+p.split(/(\s+)/).map(tok=>{
@@ -1630,12 +1632,12 @@ function readText(t){
   app.innerHTML = `<div class="scene">${t.scene}</div><div class="masc" style="justify-content:center"><span class="mslot" data-size="34" data-mood="idle"></span><h2 class="center" style="margin:0">${esc(t.title)}</h2></div>${(IS_DE || TGT === 'en') && /class="w [^"]*\b(pt|pe)\b/.test(paras) ? LEGEND : ''}
     <p class="center" style="margin:0 0 6px"><button id="rRead">🔊 ${T('Felolvasás')}</button></p><div class="rtext">${paras}</div>
     <div class="stickybar"><button id="rBack">${T('Vissza')}</button><button id="rWords">${T('Szavaim')} (${n})</button><button class="pri" id="rDone">${T('Elolvastam')}</button></div>`;
-  rBack.onclick = ()=>{ stopSay(); home(); };
-  let reading = false;
+  rBack.onclick = ()=>{ stopSay(); rdReading = false; home(); };
+  rdReading = false;
   $('rRead').onclick = ()=>{
-    if(reading){ stopSay(); reading=false; $('rRead').textContent='🔊 '+T('Felolvasás'); return; }
-    reading = true; $('rRead').textContent='⏹ '+T('Állj');
-    speakSeq(castParts(t.body), ()=>{ reading=false; if($('rRead')) $('rRead').textContent='🔊 '+T('Felolvasás'); });
+    if(rdReading){ stopSay(); rdReading=false; $('rRead').textContent='🔊 '+T('Felolvasás'); return; }
+    rdReading = true; $('rRead').textContent='⏹ '+T('Állj');
+    speakSeq(castParts(t.body), ()=>{ rdReading=false; if($('rRead')) $('rRead').textContent='🔊 '+T('Felolvasás'); });
   };
   rWords.onclick = ()=>{ if(remaining(t).length) drill(t); else box(T('Nincs gyakorolandó szó ebben a szövegben.')); };
   rDone.onclick = ()=>{ r.read = true; save(); remaining(t).length ? drill(t) : homeR(); };
@@ -1688,7 +1690,7 @@ function reveal(t, k, w){
   save();
   app.querySelectorAll(`.w[data-k="${k}"]`).forEach(x=>x.classList.add('got'));
   rWords.textContent = `${T('Szavaim')} (${Object.keys(r.words).length})`;
-  say(w.textContent);
+  if(!rdReading) say(w.textContent);
   const old = document.querySelector('.sheet'); if(old) old.remove();
   const sh = document.createElement('div'); sh.className = 'sheet';
   sh.innerHTML = d ? `<b>${esc(w.textContent)}</b> = ${esc(d[0][0])}${NOTES[k]?`<span class="nt">💡 ${esc(NOTES[k])}</span>`:''}${STEIR[k]?`<span class="st">steirisch: ${esc(STEIR[k])}</span>`:''}${d[1]?`<small>${T('szótári alak')}: ${esc(d[1])}</small>`:''}` : `<b>${esc(w.textContent)}</b><small>${T('Ehhez a szóhoz még nincs jelentés.')}</small>`;
