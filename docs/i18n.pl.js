@@ -790,6 +790,13 @@ I18N.pl = {
 "Válaszolj Okonak, vagy kérdezz tovább…":"Odpowiedz Oko albo zapytaj dalej…",
 "Új kérdés":"Nowe pytanie",
 "Folytatjuk ({n} / {t})":"Kontynuujemy ({n} / {t})",
+"Koppints arra, ami új – a többi ismerősként a szótárba kerül.":"Dotknij tego, co nowe – reszta trafi do słownika jako znana.",
+"Ha valamit nem ismersz, bökj rá: abból lesz a következő szavad. A többi a Tovább gombbal ismerősként a szótárba kerül.":"Jeśli czegoś nie znasz, dotknij: to będzie twoje następne słowo. Przyciskiem „Dalej” reszta trafi do słownika jako znana.",
+"Keresés mindkét nyelven…":"Szukaj w obu językach…",
+"Gyakorlom":"Ćwicz",
+"Tanulom":"Naucz się",
+"Még nem tanult":"Jeszcze nienauczone",
+"Nincs találat.":"Brak wyników.",
 };
 // Oko bemutató, zárt menük, webes kulcs (2026-12-16)
 Object.assign(I18N.pl, {

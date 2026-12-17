@@ -690,6 +690,13 @@ I18N.ro = {
 'Válaszolj Okonak, vagy kérdezz tovább…':'Răspunde-i lui Oko sau întreabă mai departe…',
 'Új kérdés':'Întrebare nouă',
 'Folytatjuk ({n} / {t})':'Continuăm ({n} / {t})',
+"Koppints arra, ami új – a többi ismerősként a szótárba kerül.":"Atinge ce e nou – restul intră în dicționar ca familiar.",
+"Ha valamit nem ismersz, bökj rá: abból lesz a következő szavad. A többi a Tovább gombbal ismerősként a szótárba kerül.":"Dacă nu cunoști ceva, atinge-l: va fi următorul tău cuvânt. Cu „Mai departe”, restul intră în dicționar ca familiar.",
+"Keresés mindkét nyelven…":"Caută în ambele limbi…",
+"Gyakorlom":"Exersez",
+"Tanulom":"Învăț",
+"Még nem tanult":"Încă neînvățat",
+"Nincs találat.":"Niciun rezultat.",
 };
 // Oko bemutató, zárt menük, webes kulcs (2026-12-16)
 Object.assign(I18N.ro, {

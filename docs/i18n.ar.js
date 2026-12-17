@@ -790,6 +790,13 @@ I18N.ar = {
 "Válaszolj Okonak, vagy kérdezz tovább…":"أجب أوكو أو اسأل سؤالًا آخر…",
 "Új kérdés":"سؤال جديد",
 "Folytatjuk ({n} / {t})":"نواصل ({n} / {t})",
+"Koppints arra, ami új – a többi ismerősként a szótárba kerül.":"اضغط على كل ما هو جديد – والباقي يدخل قاموسك كمألوف.",
+"Ha valamit nem ismersz, bökj rá: abból lesz a következő szavad. A többi a Tovább gombbal ismerősként a szótárba kerül.":"إذا لم تعرف شيئًا فاضغط عليه: سيصبح كلمتك التالية. وبزر «التالي» يدخل الباقي قاموسك كمألوف.",
+"Keresés mindkét nyelven…":"ابحث باللغتين…",
+"Gyakorlom":"تدرّب",
+"Tanulom":"تعلّمها",
+"Még nem tanult":"لم تُتعلَّم بعد",
+"Nincs találat.":"لا توجد نتائج.",
 };
 // Oko bemutató, zárt menük, webes kulcs (2026-12-16)
 Object.assign(I18N.ar, {
