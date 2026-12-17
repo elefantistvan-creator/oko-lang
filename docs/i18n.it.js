@@ -797,6 +797,10 @@ I18N.it = {
 "Tanulom":"Imparala",
 "Még nem tanult":"Non ancora imparata",
 "Nincs találat.":"Nessun risultato.",
+"Amit kipipálsz, bekerül a gyakorlásba.":"Quello che spunti entra nell'esercizio.",
+"megvan":"già c'è",
+"Gyakorlásba ({n})":"All'esercizio ({n})",
+"{n} szó bekerült a gyakorlásba.":"{n} parole aggiunte all'esercizio.",
 };
 // Oko bemutató, zárt menük, webes kulcs (2026-12-16)
 Object.assign(I18N.it, {

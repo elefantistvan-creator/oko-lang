@@ -254,7 +254,7 @@ button.link{background:none;border:0;color:var(--mut);text-decoration:underline;
 .kzwm{font-size:15px;color:var(--mut);margin-top:6px}
 .kzsum{display:flex;gap:10px;justify-content:center;margin:14px 0}.kzsum div{flex:1;max-width:110px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
 .kzsum b{display:block;font-size:30px;color:var(--acc)}.kzsum span{font-size:13px;color:var(--mut)}
-.dq{width:100%;box-sizing:border-box;margin:4px 0 10px}.dbt{display:flex;gap:2px;flex:0 0 auto}.kzli{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:17px}.kzli:last-child{border:0}.kzli button{padding:4px 10px}
+.rdw{cursor:pointer}.rdw input{width:22px;height:22px;flex:0 0 auto}.dq{width:100%;box-sizing:border-box;margin:4px 0 10px}.dbt{display:flex;gap:2px;flex:0 0 auto}.kzli{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:17px}.kzli:last-child{border:0}.kzli button{padding:4px 10px}
 .fw{display:inline-block;padding:2px 1px;margin:1px 0;border-radius:6px;cursor:pointer;border-bottom:2px solid transparent}
 .fw.x{background:rgba(78,161,255,.22);border-bottom-color:var(--acc);text-decoration:line-through}
 .ftext{font-size:17px;line-height:1.55;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
@@ -1610,7 +1610,6 @@ Reply ONLY with compact JSON: {"title":"short ${TGT_NAME} title","scene":"2–4 
 }
 // az olvasóban megjelölt ismeretlen szó a Gyakorlóban jön: szövegenként az első az élre, a többi néhány szóval utána
 function rdToQueue(t, k){
-  if(!t.mine) return;
   const d = t.dict[k], lemma = (d && d[1]) || k, g = G();
   const hit = Object.keys(g.words).find(w => wKey(w) === wKey(lemma)); if(hit && g.words[hit].done) return;
   const inQ = (WORDS.find(w => wKey(w) === wKey(lemma))) || lemma;
@@ -1639,8 +1638,10 @@ function readText(t){
     rdReading = true; $('rRead').textContent='⏹ '+T('Állj');
     speakSeq(castParts(t.body), ()=>{ rdReading=false; if($('rRead')) $('rRead').textContent='🔊 '+T('Felolvasás'); });
   };
-  rWords.onclick = ()=>{ if(remaining(t).length) drill(t); else box(T('Nincs gyakorolandó szó ebben a szövegben.')); };
-  rDone.onclick = ()=>{ r.read = true; save(); remaining(t).length ? drill(t) : homeR(); };
+  // Szavaim: a megjelölt (ismeretlen) szavak jelentéssel, és amit kipipál, a gyakorlásba kerül (2026-12-17: az 5-szörös visszakérdezés helyett)
+  rWords.onclick = ()=>{ stopSay(); rdReading = false; if(Object.keys(R()[t.id].words).length) rdWords(t); else box(T('Nincs gyakorolandó szó ebben a szövegben.')); };
+  // Elolvastam: csak továbblép – a szavak nem kerülnek se a szótárba, se a gyakorlásba magától
+  rDone.onclick = ()=>{ stopSay(); rdReading = false; r.read = true; Object.values(r.words).forEach(x => x.n = 5); save(); homeR(); };
   // koppintás: jelentés + a szó a Szavaim közé kerül; ugyanarra újra koppintva visszavonja (ha véletlen volt)
   app.querySelectorAll('.w').forEach(w=>{
     w.addEventListener('contextmenu', e=>e.preventDefault());
@@ -1684,7 +1685,7 @@ function reveal(t, k, w){
   const d = t.dict[k];
   if(navigator.vibrate) navigator.vibrate(30);
   const r = R()[t.id];
-  if(d && !r.words[k]){ r.words[k] = { w:w.textContent, n:0 }; rdToQueue(t, k); }
+  if(d && !r.words[k]){ r.words[k] = { w:w.textContent, n:0 }; }
   // érzékelő: rákérdezett a szóra = most nem tudta
   if(d) AD.record({ k:`w${t.id}-${k}`, ty:'look', ok:null, su:null, ms:0, n:1, g:AD.tagsWord(k, isPart(k)) });
   save();
@@ -1706,6 +1707,30 @@ function huOk(input, meanings){
   return meanings.some(mn=>{ const y = normHu(mn); if(!y) return false; const tol = y.length<=4?0 : y.length<=7?1 : 2; return lev(x,y)<=tol; });
 }
 
+function rdWords(t){
+  const r = R()[t.id], g = G(), known = typeof dKnownSet === 'function' ? dKnownSet() : new Set();
+  const list = Object.entries(r.words).map(([k, x]) => {
+    const d = t.dict[k], lemma = (d && d[1]) || x.w;
+    const has = known.has(wKey(lemma)) || Object.keys(g.words).some(w => wKey(w) === wKey(lemma) && g.words[w].done);
+    return { k, w:x.w, lemma, m:d ? d[0][0] : '', has };
+  });
+  app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${T('Szavaim')}</span><span></span></div>
+    <p class="mut center">${T('Amit kipipálsz, bekerül a gyakorlásba.')}</p>
+    <div class="sec">${list.map((x, i) => `<label class="kzli rdw"><span><b>${esc(x.lemma)}</b>${x.m ? ' – ' + esc(x.m) : ''}</span>${x.has ? `<span class="mut">✓ ${T('megvan')}</span>` : `<input type="checkbox" data-i="${i}" checked>`}</label>`).join('')}</div>
+    <div class="row"><button class="pri" id="rGo"></button></div></div>`;
+  const cnt = () => { const n = app.querySelectorAll('.rdw input:checked').length; $('rGo').textContent = T('Gyakorlásba ({n})', {n}); $('rGo').disabled = !n; };
+  app.querySelectorAll('.rdw input').forEach(c => c.onchange = cnt); cnt();
+  $('bk').onclick = () => readText(t);
+  $('rGo').onclick = () => {
+    const pick = [...app.querySelectorAll('.rdw input:checked')].map(c => list[+c.dataset.i]);
+    // a kipipált szavak a tanulandók sorának elejére, a megjelölés sorrendjében
+    const g2 = G(), ws = pick.map(x => WORDS.find(w => wKey(w) === wKey(x.lemma)) || x.lemma), keys = new Set(ws.map(wKey));
+    g2.queue = ws.concat((g2.queue || []).filter(w => !keys.has(wKey(w))));
+    list.forEach(x => { if(r.words[x.k]) r.words[x.k].n = 5; }); save();
+    box(T('{n} szó bekerült a gyakorlásba.', {n:pick.length}));
+    readText(t);
+  };
+}
 function drill(t){
   let last = null;
   function next(){

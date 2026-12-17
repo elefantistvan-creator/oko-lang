@@ -697,6 +697,10 @@ I18N.ro = {
 "Tanulom":"Învăț",
 "Még nem tanult":"Încă neînvățat",
 "Nincs találat.":"Niciun rezultat.",
+"Amit kipipálsz, bekerül a gyakorlásba.":"Ce bifezi intră la exersat.",
+"megvan":"deja ai",
+"Gyakorlásba ({n})":"La exersat ({n})",
+"{n} szó bekerült a gyakorlásba.":"{n} cuvinte au intrat la exersat.",
 };
 // Oko bemutató, zárt menük, webes kulcs (2026-12-16)
 Object.assign(I18N.ro, {

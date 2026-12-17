@@ -797,6 +797,10 @@ I18N.de = {
 "Tanulom":"Lernen",
 "Még nem tanult":"Noch nicht gelernt",
 "Nincs találat.":"Keine Treffer.",
+"Amit kipipálsz, bekerül a gyakorlásba.":"Was du abhakst, kommt ins Üben.",
+"megvan":"schon da",
+"Gyakorlásba ({n})":"Zum Üben ({n})",
+"{n} szó bekerült a gyakorlásba.":"{n} Wörter sind jetzt im Üben.",
 };
 // Oko bemutató, zárt menük, webes kulcs (2026-12-16)
 Object.assign(I18N.de, {

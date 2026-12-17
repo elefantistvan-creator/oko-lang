@@ -797,6 +797,10 @@ I18N.ar = {
 "Tanulom":"تعلّمها",
 "Még nem tanult":"لم تُتعلَّم بعد",
 "Nincs találat.":"لا توجد نتائج.",
+"Amit kipipálsz, bekerül a gyakorlásba.":"ما تختاره يدخل في التدريب.",
+"megvan":"موجودة",
+"Gyakorlásba ({n})":"إلى التدريب ({n})",
+"{n} szó bekerült a gyakorlásba.":"أُضيفت {n} كلمات إلى التدريب.",
 };
 // Oko bemutató, zárt menük, webes kulcs (2026-12-16)
 Object.assign(I18N.ar, {
