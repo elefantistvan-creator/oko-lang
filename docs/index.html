@@ -254,7 +254,7 @@ button.link{background:none;border:0;color:var(--mut);text-decoration:underline;
 .kzwm{font-size:15px;color:var(--mut);margin-top:6px}
 .kzsum{display:flex;gap:10px;justify-content:center;margin:14px 0}.kzsum div{flex:1;max-width:110px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
 .kzsum b{display:block;font-size:30px;color:var(--acc)}.kzsum span{font-size:13px;color:var(--mut)}
-.rdw{cursor:pointer}.rdw input{width:22px;height:22px;flex:0 0 auto}.dq{width:100%;box-sizing:border-box;margin:4px 0 10px}.dbt{display:flex;gap:2px;flex:0 0 auto}.kzli{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:17px}.kzli:last-child{border:0}.kzli button{padding:4px 10px}
+.vor{display:flex;align-items:center;gap:8px;margin:8px 0}.vor>span{flex:1 1 auto}.vor select{flex:0 0 auto;max-width:48%;padding:6px;border-radius:10px;background:var(--card);color:var(--fg);border:1px solid var(--line)}.rdw{cursor:pointer}.rdw input{width:22px;height:22px;flex:0 0 auto}.dq{width:100%;box-sizing:border-box;margin:4px 0 10px}.dbt{display:flex;gap:2px;flex:0 0 auto}.kzli{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:17px}.kzli:last-child{border:0}.kzli button{padding:4px 10px}
 .fw{display:inline-block;padding:2px 1px;margin:1px 0;border-radius:6px;cursor:pointer;border-bottom:2px solid transparent}
 .fw.x{background:rgba(78,161,255,.22);border-bottom-color:var(--acc);text-decoration:line-through}
 .ftext{font-size:17px;line-height:1.55;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
@@ -528,25 +528,35 @@ function pickVoice(){
 }
 if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 // who: szereplő neve (CAST) – saját hangmagasság/tempó, és ha a telefonon több német hang van, saját hang is
+// ---------- hangok: narrátor, női és férfi szereplő – a beállításokban a telefon hangjai közül választható (tanult nyelvenként) ----------
+const CAST_M = new Set(['Tom','Max','Mann','Koch','Pablo','Hugo','Marco','Mihai','Papa','Opa','Vater','Dad','Grandpa','papá','abuelo','papa','nonno','Bunicul','Tata']);
+const castRole = who => { if(!who) return 'n'; const c = window.CAST && CAST[who]; return c && c.g ? c.g : (CAST_M.has(who) ? 'm' : 'f'); };
+const voPick = role => ((S.vo && S.vo[TGT]) || {})[role] || '';
+// a szereplő tempója és hangmagassága; ha a szerepnek saját hangja van, a magasítás csak finom (a hang maga más)
+function castTone(who){
+  const c = who && window.CAST && CAST[who], role = castRole(who), own = !!voPick(role);
+  const r = c ? c.r : 0.85, p = c ? c.p : 1;
+  return { r, p: own ? 1 + (p - 1) * 0.35 : p, v: voPick(role) };
+}
 function utter(text, who){
   const u = new SpeechSynthesisUtterance(text);
-  const c = who && window.CAST && CAST[who];
-  let v = voice;
-  if(c && deVoices.length > 1){ const names = Object.keys(CAST); v = deVoices[1 + names.indexOf(who) % (deVoices.length-1)]; }
+  const c = who && window.CAST && CAST[who], tn = castTone(who);
+  let v = tn.v ? deVoices.find(x => x.name === tn.v) : null;
+  if(!v){ v = voice; if(c && deVoices.length > 1){ const names = Object.keys(CAST); v = deVoices[1 + names.indexOf(who) % (deVoices.length-1)]; } }
   u.lang = v ? v.lang : TGT_LOCALE; if(v) u.voice = v;
-  u.rate = c ? c.r : 0.85; u.pitch = c ? c.p : 1;
+  u.rate = tn.r; u.pitch = tn.p;
   return u;
 }
 function say(text, who){
   if(S.mute) return;   // némítva (fejléc 🔇)
-  if(NATIVE){ const c = who && window.CAST && CAST[who]; NATIVE.speak(text, c ? c.r : 0.85, c ? c.p : 1); return; }
+  if(NATIVE){ const tn = castTone(who); if(NATIVE.speakV) NATIVE.speakV(text, tn.r, tn.p, tn.v); else NATIVE.speak(text, tn.r, tn.p); return; }
   if(!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   speechSynthesis.speak(utter(text, who));
 }
 function speakSeq(parts, onEnd){
   if(NATIVE){
-    const seq = parts.map(p=>{ const c = p.who && window.CAST && CAST[p.who]; return { t:p.text, r:c?c.r:0.85, p:c?c.p:1 }; });
+    const seq = parts.map(p=>{ const tn = castTone(p.who); return { t:p.text, r:tn.r, p:tn.p, v:tn.v }; });
     nativeCall('speakSeq', JSON.stringify(seq)).then(()=>onEnd && onEnd(), ()=>onEnd && onEnd()); return;
   }
   if(!('speechSynthesis' in window)) return;
@@ -1426,6 +1436,22 @@ async function tPractice(t){
   next();
 }
 
+const VO_SAMPLE = { de:'Guten Morgen! Wie geht es dir heute?', en:'Good morning! How are you today?', es:'¡Buenos días! ¿Qué tal estás hoy?', it:'Buongiorno! Come stai oggi?', fr:'Bonjour ! Comment vas-tu aujourd\'hui ?', ro:'Bună dimineața! Ce mai faci azi?', hu:'Jó reggelt! Hogy vagy ma?' };
+// a beállítások hang-sorai: narrátor, női, férfi szereplő – minta meghallgatható
+function voSettings(){
+  const box = $('voBox'); if(!box) return;
+  let list = [];
+  if(NATIVE){ try{ list = NATIVE.voices ? JSON.parse(NATIVE.voices() || '[]').map(v => ({ id:v.n, net:v.net })) : []; }catch(e){} }
+  else list = deVoices.map(v => ({ id:v.name, net:!v.localService }));
+  if(list.length < 2){ box.innerHTML = `<p class="mut" style="font-size:13px">${T('Ehhez a nyelvhez a telefonon csak egy hang van. A szereplők a hangmagasságukban különböznek.')}</p>`; return; }
+  const vo = (S.vo = S.vo || {})[TGT] = S.vo[TGT] || {};
+  const roles = [['n','📖', 'Narrátor'], ['f','👩', 'Női szereplő'], ['m','👨', 'Férfi szereplő']];
+  box.innerHTML = roles.map(([k, ic, n]) => `<p class="vor"><span>${ic} ${T(n)}</span><select data-r="${k}"><option value="">${T('Alap')}</option>${list.map((v, i) => `<option value="${esc(v.id)}" ${vo[k] === v.id ? 'selected' : ''}>${T('Hang {n}', {n:i + 1})}${v.net ? ' 🌐' : ''}</option>`).join('')}</select><button class="ghost" data-t="${k}">▶</button></p>`).join('')
+    + `<p class="mut" style="font-size:13px">${T('A 🌐 hangokhoz internet kell. Hallgasd meg a mintát, és válaszd ki, melyik tetszik.')}</p>`;
+  const play = k => { const who = k === 'f' ? '__f' : k === 'm' ? '__m' : null; window.CAST = window.CAST || {}; CAST.__f = { p:1.1, r:.88, g:'f' }; CAST.__m = { p:.9, r:.85, g:'m' }; const m = S.mute; S.mute = false; say(VO_SAMPLE[TGT] || VO_SAMPLE.en, who); S.mute = m; };
+  box.querySelectorAll('select').forEach(sl => sl.onchange = () => { vo[sl.dataset.r] = sl.value; save(); play(sl.dataset.r); });
+  box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => play(b.dataset.t));
+}
 function settings(){
   app.innerHTML = `<div class="top"><button class="ghost bkc" id="bkTop">←</button><span>${T('Beállítások')}</span><span></span></div><div class="set">
     <p>🌐 ${T('Nyelv')}:</p><div class="lpick">${LANGS.map(l=>`<button data-lang="${l}" class="${l===LANG?'on':''}">${LANG_NATIVE[l]}</button>`).join('')}</div>
@@ -1440,6 +1466,8 @@ function settings(){
         <p class="mut" style="font-size:13px">${T('Becslés a válaszok tokenszámából; a pontos egyenleg a console.anthropic.com oldalon.')}</p>` : ''); })() : ''}
     <p class="mut">${S.profile ? T('Név: {n} · szint: {l}/10', {n:esc(S.profile.name), l:S.profile.level==null?'?':S.profile.level}) : ''} <button id="reOnb">${T('Név és szint újra')}</button></p>
     <label><input type="checkbox" id="okq" ${S.okoQuiet?'checked':''}> 🤫 ${T('Oko csendben (nem szól közbe)')}</label>
+    <div class="sec vosec"><h3>🗣️ ${T('Hangok')}</h3><div id="voBox"></div>
+      <p class="vor"><span>🐣 ${T('Oko hangja')}</span><select id="okoSnd">${OKO_SND.map(([k, n]) => `<option value="${k}" ${(S.okoSnd || 'potty') === k ? 'selected' : ''}>${T(n)}</option>`).join('')}</select><button class="ghost" id="okoSndT">▶</button></p></div>
     <label><input type="checkbox" id="q" ${S.quick?'checked':''}> ⚡ ${T('Próba mód (12 óra helyett 1 perc a tesztek között)')}</label>
     <p class="mut">${T('A próba mód csak a kipróbáláshoz kell. Tanuláshoz kapcsold ki.')}</p>
     ${fmHas() ? `<p><button id="pl">${T('Szintfelmérő újra')}</button></p>` : ''}
@@ -1463,6 +1491,9 @@ function settings(){
     </div>`;
   $('q').onchange = ()=>{ S.quick = $('q').checked; save(); };
   $('okq').onchange = ()=>{ S.okoQuiet = $('okq').checked; save(); };
+  voSettings();
+  $('okoSnd').onchange = ()=>{ S.okoSnd = $('okoSnd').value; save(); okoBlip('pos'); };
+  $('okoSndT').onclick = ()=>{ const m = S.mute; S.mute = false; okoBlip('pos'); setTimeout(()=>okoBlip('hint'), 450); S.mute = m; };
   $('prem').onchange = ()=>{ S.premTest = $('prem').checked; premSync(); save(); };
   $('unl').onchange = ()=>{ S.unl = $('unl').checked; save(); };
   // tesztpult

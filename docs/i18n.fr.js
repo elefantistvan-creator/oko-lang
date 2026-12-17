@@ -801,6 +801,20 @@ I18N.fr = {
 "megvan":"déjà acquis",
 "Gyakorlásba ({n})":"À l'entraînement ({n})",
 "{n} szó bekerült a gyakorlásba.":"{n} mots ajoutés à l'entraînement.",
+"Hangok":"Voix",
+"Oko hangja":"Le son d'Oko",
+"Puha pötty":"Point doux",
+"Csipogás":"Gazouillis",
+"Robot":"Robot",
+"Buborék":"Bulle",
+"Néma":"Muet",
+"Ehhez a nyelvhez a telefonon csak egy hang van. A szereplők a hangmagasságukban különböznek.":"Ton téléphone n'a qu'une voix pour cette langue. Les personnages se distinguent par la hauteur.",
+"Narrátor":"Narrateur",
+"Női szereplő":"Personnage féminin",
+"Férfi szereplő":"Personnage masculin",
+"Alap":"Par défaut",
+"Hang {n}":"Voix {n}",
+"A 🌐 hangokhoz internet kell. Hallgasd meg a mintát, és válaszd ki, melyik tetszik.":"Les voix 🌐 ont besoin d'internet. Écoute l'exemple et choisis celle qui te plaît.",
 };
 // Oko bemutató, zárt menük, webes kulcs (2026-12-16)
 Object.assign(I18N.fr, {
