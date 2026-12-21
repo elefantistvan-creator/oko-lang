@@ -129,7 +129,7 @@ function jSk(){
       st.tent.push([r, c, st.me[st.pick], st.pick]); st.pick = null; draw();
     });
     $('skBack').onclick = () => { st.tent = []; draw(); };
-    $('skOk').onclick = play;
+    $('skOk').onclick = async () => { if(st.busy) return; st.busy = true; try{ await play(); } finally { st.busy = false; } };
     $('skPass').onclick = () => { if(st.bag.length >= st.me.length){ st.bag.push(...st.me); st.bag.sort(() => Math.random() - .5); st.me = []; fill(st.me); } st.tent = []; st.pass++; st.msg = T('Cseréltél / passzoltál.'); okoTurn(); };
     $('skHelp').onclick = () => {
       const m = skMoves(st.B, st.me, dict, val, known)[0];
@@ -139,8 +139,15 @@ function jSk(){
       st.msg = '💡 ' + T('Egy lehetőség: {w}', {w:m.words[0].toUpperCase()}); draw();
     };
   };
-  const play = () => {
-    const e = skEval(st.B, st.tent.map(t => t.slice(0, 3)), dict, val, known);
+  const play = async () => {
+    let e = skEval(st.B, st.tent.map(t => t.slice(0, 3)), dict, val, known);
+    // nincs a szólistában, de lehet valódi szó: egy gyors AI-kérdés dönt, és megjegyezzük (S.skW), hogy legközelebb ne kelljen kérdezni
+    for(let n = 0; e.err === 'word' && n < 4; n++){
+      const ok = await skReal(e.word);
+      if(!app.querySelector('.skg')) return;
+      if(!ok) break;
+      dict.add(e.word); e = skEval(st.B, st.tent.map(t => t.slice(0, 3)), dict, val, known);
+    }
     if(e.err){ st.msg = e.err === 'word' ? T('„{w}” nincs a szólistában.', {w:e.word.toUpperCase()}) : ERR[e.err]; return draw(); }
     st.tent.forEach(([r, c, ch]) => st.B[r][c] = ch);
     const idx = st.tent.map(t => t[3]).sort((a, b) => b - a); idx.forEach(i => st.me.splice(i, 1)); fill(st.me);
@@ -149,7 +156,20 @@ function jSk(){
     if(!st.me.length && !st.bag.length) return end();
     draw(); setTimeout(okoTurn, 900);
   };
+  const skReal = async w => {
+    S.skW = S.skW || {}; const k = TGT + ':' + w;
+    if(k in S.skW) return S.skW[k];
+    st.msg = '🔎 ' + T('Oko megnézi, létezik-e ez a szó…'); draw();
+    try{
+      const sample = await claudeSample; if(!sample) return false;
+      const r = await sample(`Is "${w}" a real, correctly spelled ${TGT_NAME} word (any normal form: inflected verb, plural, case form, adjective ending – but no proper names, abbreviations or made-up words)? Reply ONLY with compact JSON: {"ok":true} or {"ok":false}`, { modelTier:'default', maxTokens:20 });
+      const j = pickJson(r && r.text);
+      if(!j || typeof j.ok !== 'boolean') return false;
+      S.skW[k] = j.ok; save(); return j.ok;
+    }catch(err){ return false; }
+  };
   const okoTurn = () => {
+    if(!app.querySelector('.skg')) return;        // közben kiléptél: Oko már nem rajzol a másik képernyő fölé
     const m = skOkoPick(skMoves(st.B, st.oko, dict, val, known), known);
     if(!m){
       if(st.bag.length >= st.oko.length){ st.bag.push(...st.oko); st.bag.sort(() => Math.random() - .5); st.oko = []; fill(st.oko); }
