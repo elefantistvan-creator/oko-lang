@@ -8,10 +8,11 @@ const XW_N = 8, XW_MAX = 8;
 // jelöltek: egyszavas tanult/ismert szavak, 3–8 betű (névelő nélkül)
 function xwCands(){
   const out = [], seen = new Set();
-  dAll().sort((a, b) => (b.tag === 'b') - (a.tag === 'b') || (b.t || 0) - (a.t || 0)).forEach(x => {
-    const k = wKey(x.de); if(seen.has(k) || !/^\p{L}{3,8}$/u.test(k) || !x.m) return; seen.add(k);
-    out.push({ k, show:x.de, m:String(x.m).split(/[;,/]/)[0].trim() });
-  });
+  // az összes ismert szó (tanult, „ismerem”, mondatokból ismert) – véletlen sorrendben, de a legfrissebb 1–2 tanult szó előre kerül
+  const all = dAll().filter(x => { const k = wKey(x.de); if(seen.has(k) || !/^\p{L}{3,8}$/u.test(k) || !x.m) return false; seen.add(k); return true; });
+  const fresh2 = all.filter(x => x.tag === 'b').sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 2);
+  fresh2.concat(all.filter(x => !fresh2.includes(x)).sort(() => Math.random() - .5)).forEach(x =>
+    out.push({ k:wKey(x.de), show:x.de, m:String(x.m).split(/[;,/]/)[0].trim(), f:fresh2.includes(x) }));
   // az előző körök szavai ne jöjjenek újra: ha van elég más szó, ezek kimaradnak; ha kevés a szó, a legrégebben használtak jönnek vissza előbb
   const hist = ((S.xwH || {})[TGT] || []), fresh = out.filter(x => !hist.includes(x.k));
   if(fresh.length >= 8) return fresh.slice(0, 40);
@@ -27,7 +28,8 @@ function xwRemember(words){
 function xwBuild(cands){
   let best = null;
   for(let t = 0; t < 30; t++){
-    const pool = cands.slice().sort(() => Math.random() - .5).sort((a, b) => b.k.length - a.k.length + (Math.random() - .5) * 4);
+    const pool0 = cands.slice().sort(() => Math.random() - .5).sort((a, b) => b.k.length - a.k.length + (Math.random() - .5) * 4);
+    const pool = pool0.filter(x => !x.f).slice(0, 1).concat(pool0.filter(x => x.f), pool0.filter(x => !x.f).slice(1));   // a friss szavak korán próbálnak helyet kapni (nem kötelező)
     const G = Array.from({ length:XW_N }, () => Array(XW_N).fill(null)), placed = [];
     const at = (r, c) => r >= 0 && c >= 0 && r < XW_N && c < XW_N ? G[r][c] : null;
     const ok = (w, r, c, d) => {
