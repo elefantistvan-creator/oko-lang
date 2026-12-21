@@ -12,7 +12,16 @@ function xwCands(){
     const k = wKey(x.de); if(seen.has(k) || !/^\p{L}{3,8}$/u.test(k) || !x.m) return; seen.add(k);
     out.push({ k, show:x.de, m:String(x.m).split(/[;,/]/)[0].trim() });
   });
-  return out.slice(0, 40);
+  // az előző körök szavai ne jöjjenek újra: ha van elég más szó, ezek kimaradnak; ha kevés a szó, a legrégebben használtak jönnek vissza előbb
+  const hist = ((S.xwH || {})[TGT] || []), fresh = out.filter(x => !hist.includes(x.k));
+  if(fresh.length >= 8) return fresh.slice(0, 40);
+  const old = out.filter(x => hist.includes(x.k)).sort((a, b) => hist.indexOf(a.k) - hist.indexOf(b.k));
+  return fresh.concat(old).slice(0, 40);
+}
+// a kör szavai a történetbe (nyelvenként az utolsó kb. 5 kör)
+function xwRemember(words){
+  S.xwH = S.xwH || {}; const h = (S.xwH[TGT] || []).filter(k => !words.includes(k)).concat(words);
+  S.xwH[TGT] = h.slice(-40); save();
 }
 // rács építése: mohó elhelyezés, csak keresztezéssel, egymás melletti betűk nélkül; 30 próbából a legtöbb szavas
 function xwBuild(cands){
@@ -87,6 +96,7 @@ async function jXw(){
   const cands = xwCands();
   if(cands.length < 6){ app.innerHTML = `<p class="center">${T('Ehhez legalább 6 tanult szó kell. Most {n} van.', {n:cands.length})}</p><div class="row"><button class="pri" id="hm">${T('Vissza')}</button></div>`; $('hm').onclick = homeJ; return; }
   const b = xwBuild(cands);
+  xwRemember(b.placed.map(p => p.k));
   const cl = await xwClues(b.placed);
   b.placed.forEach((p, i) => { p.cl = cl[i]; p.useT = xwUseT(cl[i].t, p.k); });
   const st = { sel:0, solved:new Set(), help:0, hint:0, fill:{}, lock:{} };   // fill: "r,c" → betű
