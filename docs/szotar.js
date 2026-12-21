@@ -90,7 +90,7 @@ function dList(which, q){
     <input id="dQ" class="inp dq" type="search" autocomplete="off" placeholder="🔍 ${T('Keresés mindkét nyelven…')}" value="${esc(q || '')}">
     <div class="dsort"><span class="mut">${T('{n} szó', {n:base.length})}</span>
       <span><button class="${S.dSort==='learn'?'on':''}" data-s="learn">${T('Tanulási sorrend')}</button><button class="${S.dSort==='abc'?'on':''}" data-s="abc">${T('ABC')}</button></span></div>
-    <div class="sec" id="dL">${ base.length ? list.map((x, i)=>`<div class="kzli" data-i="${i}" data-q="${esc(dNorm(x.de) + ' ' + dNorm(x.m))}"><span><b>${esc(x.de)}</b>${x.m ? ' – '+esc(x.m) : ''}${which === 'all' ? ` <span class="mut dtag">${x.tag==='b' ? T('{n}. könyv', {n:x.book+1}) : T(D_TAG[x.tag])}</span>` : ''}</span><span class="dbt">${x.kz ? '' : `<button class="ghost" data-pr="${i}" aria-label="${x.tag==='b' ? T('Gyakorlom') : T('Tanulom')}" title="${x.tag==='b' ? T('Gyakorlom') : T('Tanulom')}">🎯</button>`}<button class="ghost" data-say="${esc(x.de)}" aria-label="${T('Felolvasás')}">🔊</button></span></div>`).join('')
+    <div class="sec" id="dL">${ base.length ? list.map((x, i)=>`<div class="kzli" data-i="${i}" data-q="${esc(dNorm(x.de) + ' ' + dNorm(x.m))}"><span><b>${esc(x.de)}</b>${atTag(x.de)}${x.m ? ' – '+esc(x.m) : ''}${which === 'all' ? ` <span class="mut dtag">${x.tag==='b' ? T('{n}. könyv', {n:x.book+1}) : T(D_TAG[x.tag])}</span>` : ''}</span><span class="dbt">${x.kz ? '' : `<button class="ghost" data-pr="${i}" aria-label="${x.tag==='b' ? T('Gyakorlom') : T('Tanulom')}" title="${x.tag==='b' ? T('Gyakorlom') : T('Tanulom')}">🎯</button>`}<button class="ghost" data-say="${esc(x.de)}" aria-label="${T('Felolvasás')}">🔊</button></span></div>`).join('')
       : `<p class="mut">${T('Még üres. A tanult és ismert szavaid itt gyűlnek.')}</p>`}</div><div id="dX"></div></div>`;
   $('bk').onclick = homeD;
   app.querySelectorAll('.dsort [data-s]').forEach(b=>b.onclick=()=>{ S.dSort = b.dataset.s; save(); dList(which, $('dQ').value); });
@@ -301,6 +301,12 @@ function homeMenu(){
     <button class="pri kzgo mgo" id="mGo">${T('Folytatás')}</button>
     <div class="mgrid">${MENU.filter(([k])=>tgtHas(k)).map(([k,ic,lb])=>`<button class="mtile${!S.premium && PREMIUM_TABS[k] ? ' prem' : ''}" data-k="${k}"><span class="mic">${ic}</span><span>${T(lb)}</span></button>`).join('')}</div>`;
   $('mGo').onclick = menuGo;
+  // tanult nyelv: egy koppintással váltható, mindegyik nyelv a saját haladását viszi (újrakezdés nélkül)
+  if(typeof LEARNABLE !== 'undefined' && LEARNABLE.filter(t=>t!==LANG).length > 1){
+    const lb = document.createElement('button'); lb.className = 'ghost mlang'; lb.id = 'mLang';
+    lb.innerHTML = `🎓 ${T('Ezt tanulod')}: <b>${esc(langIn(TGT))}</b> ▾`; $('mGo').before(lb);
+    lb.onclick = langSheet;
+  }
   // kilépés az appból (a telefonos appban bezárja; böngészőben csak jelzi)
   const ex = document.createElement('button'); ex.className = 'kzgo mgo mexitw'; ex.textContent = T('Kilépés'); app.querySelector('.mgrid').after(ex);
   ex.onclick = () => { save(); if(window.OkoApp && OkoApp.exit) OkoApp.exit(); else if(typeof okoShow === 'function') okoShow(T('A telefonos appban ez bezárja az alkalmazást.'), 'calm'); };
@@ -308,12 +314,37 @@ function homeMenu(){
   premCheckUnlock();
   const pl = S.gift && S.gift.avail ? `<button class="ghost" id="mGift">🎁 ${T('3 nap prémium ajándék – indítás')}</button>` : giftLeftTxt() ? `<span>⭐ ${giftLeftTxt()}</span>` : '';
   if(pl){ const d = document.createElement('p'); d.className = 'center mut mprem'; d.innerHTML = pl; $('mGo').after(d); if($('mGift')) $('mGift').onclick = ()=>{ giftStart(); homeMenu(); }; }
+  // pontok: sor a menüben, koppintásra magyarázat; 200 pontnál beváltható 1 prémium napra
+  if(typeof ptMenuLine === 'function'){ ptMonthly(); const d = document.createElement('p'); d.className = 'center mut mpt'; d.innerHTML = ptMenuLine(); $('mGo').after(d);
+    d.querySelector('.ptl').onclick = ptInfo; if($('ptGo')) $('ptGo').onclick = ()=>{ if(ptRedeem() && typeof okoShow === 'function') okoShow(T('Beváltva: 1 nap prémium indult.'), 'happy'); homeMenu(); }; }
   if(typeof okoVisit === 'function') okoVisit();
   try{ const t = okoMenuLine(name); if(t) $('mHi').innerHTML = t; }catch(e){}   // Oko egy mondata rólad, belépésenként más
   // a következő szó mondatai már a menüben elkezdenek készülni, így a „Folytatás” után nem kell várni
   try{ if(!kzActive() && typeof gPrefetch === 'function'){ const g = G(); if(g.queue.length && !srsDue().length && DAILY() - g.newToday > 0) gPrefetch(g.queue[0]); } }catch(e){}
   app.querySelectorAll('.mtile[data-k]').forEach(b=>b.onclick=()=>{ S.tab = b.dataset.k; save(); home(); });
   if(typeof guideMenu === 'function') guideMenu();   // Oko bemutató: zárt menük, kinyílás, első „Kezdjük”
+}
+// tanult nyelvek: mindegyiknek külön haladása van (külön tárolva); váltáskor a régi ott folytatódik, ahol abbahagytad,
+// új nyelvnél csak a szintet kérdezzük (a név marad)
+function langInfo(t){
+  try{ const s = JSON.parse(localStorage.getItem('satzbau.v1' + (t === 'de' ? '' : '.' + t)));
+    if(!s || !s.profile) return null;
+    const g = s.g || { words:{} }, n = Object.values(g.words || {}).filter(v=>v.done && !v.known).length;
+    return { lv:s.profile.level, n };
+  }catch(e){ return null; }
+}
+function langSheet(){
+  const d = document.createElement('div'); d.className = 'modal';
+  const row = t => { const i = t === TGT ? { lv:S.profile && S.profile.level, n:dLearned().length } : langInfo(t);
+    return `<button class="lrow${t===TGT?' on':''}" data-lt="${t}"><b>${esc(langIn(t))}</b><span class="mut">${i ? T('{n} tanult szó', {n:i.n}) : '＋ ' + T('új nyelv')}</span></button>`; };
+  d.innerHTML = `<div class="box"><h3 style="margin-top:0">🎓 ${T('Melyik nyelvet tanulod most?')}</h3>
+    <p class="mut" style="margin-top:0">${T('Minden nyelv a saját haladását viszi – váltáskor ott folytatod, ahol abbahagytad.')}</p>
+    <div class="lrows">${LEARNABLE.filter(t=>t!==LANG).map(row).join('')}</div>
+    <div class="row"><button id="lsNo">${T('Mégse')}</button></div></div>`;
+  document.body.appendChild(d);
+  d.querySelector('#lsNo').onclick = ()=>d.remove();
+  d.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{ const t = b.dataset.lt; if(t === TGT){ d.remove(); return; }
+    save(); try{ if(S.profile && !langInfo(t)) localStorage.setItem('oko.onbcarry', JSON.stringify({ step:3, name:S.profile.name, t })); }catch(e){} setTarget(t); });
 }
 // Folytatás: egyenesen a tanulásba (kezdő rész, új szó, vagy ha mára megvan, ismétlés)
 function menuGo(){
