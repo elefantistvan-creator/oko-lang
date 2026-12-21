@@ -1177,6 +1177,29 @@ const WEBKEY = !NATIVE && !(window.claude && window.claude.use) ? (()=>{
   };
 })() : null;
 if(WEBKEY) claudeSample = Promise.resolve(async (prompt, opts) => ({ text: await WEBKEY.ask(prompt, (opts && opts.maxTokens) || 1500) }));
+// Okoling szerver: alapból MINDEN AI-kérés ide megy (telefon, iPhone, asztali gép). A szerver számolja a napi limitet,
+// és ő hívja az AI-t a saját titkos kulcsával – a felhasználónak nem kell kulcs. S.aiOwn = saját kulcs (csak adminnak, később az admin menüből).
+const OKO_API = 'https://okoling-api.elefantistvan.workers.dev';
+function okoDev(){
+  if(!S.dev || !/^[A-Za-z0-9_-]{8,64}$/.test(S.dev)){
+    const a = new Uint8Array(16); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.random() * 256 | 0);
+    S.dev = 'd' + [...a].map(x => x.toString(16).padStart(2, '0')).join(''); save();
+  }
+  return S.dev;
+}
+const SERVER_CODES = { limit:'limit', rate_limited:'rate_limited', bad:'error' };   // a szerver belső hibái (vészfék, egyenleg, kulcs) a felhasználónak: „próbáld később”
+if(!S.aiOwn && !(window.claude && window.claude.use)){
+  claudeSample = Promise.resolve(async (prompt, opts) => {
+    let r, j;
+    try{
+      r = await fetch(OKO_API + '/ai', { method:'POST', headers:{ 'content-type':'application/json' },
+        body: JSON.stringify({ d: okoDev(), p: String(prompt), m: (opts && opts.maxTokens) || 1500, prem: !!S.premium }) });
+      j = await r.json();
+    }catch(e){ throw { code:'offline' }; }
+    if(!j || !j.ok) throw { code: SERVER_CODES[j && j.code] || 'rate_limited' };
+    return { text: j.text || '' };
+  });
+}
 const CKEY = NATIVE && NATIVE.claudeInfo ? NATIVE : WEBKEY;   // a beállítások kulcs-sora mindkettővel megy
 const fList = () => (S.fordito = S.fordito || []);
 const fLesson = it => ({ id:'T'+it.id, verb:T('saját'), icon:'📝', forms:(it.forms||[]).map(lc), extra:it.extra||[], s:[[it.hu, it.de]] });
