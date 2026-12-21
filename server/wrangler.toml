@@ -1,0 +1,5 @@
+name = "okoling-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+account_id = "779ad4beb0d5afcdf3a14a6df7bafcdc"
+workers_dev = true
