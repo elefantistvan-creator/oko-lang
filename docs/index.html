@@ -1197,7 +1197,9 @@ const realNow = () => Math.round(performance.timeOrigin + performance.now());   
 const syncMeta = () => { try{ return JSON.parse(localStorage.getItem('oko.sync')) || {}; }catch(e){ return {}; } };
 const syncMetaPut = m => { try{ localStorage.setItem('oko.sync', JSON.stringify(m)); }catch(e){} };
 const fmtCode = c => c ? c.slice(0, 5) + '-' + c.slice(5) : '';
-function syncSnap(){ const o = {}; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(SYNC_KEEP(k)) o[k] = localStorage.getItem(k); } }catch(e){} return JSON.stringify(o); }
+function syncSnap(){ const o = {}; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(SYNC_KEEP(k)) o[k] = localStorage.getItem(k); } }catch(e){}
+  o['oko.lang'] = LANG; o['oko.target'] = TGT;   // a felület és a tanult nyelv mindig menjen át (akkor is, ha a telefon nyelvéből jött, és sosem lett elmentve)
+  return JSON.stringify(o); }
 function syncApply(data, t, code){
   let o; try{ o = JSON.parse(data); }catch(e){ return false; }
   if(!o || typeof o !== 'object') return false;

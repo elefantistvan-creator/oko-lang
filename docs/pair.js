@@ -96,10 +96,11 @@ async function pairScan(){
 // ---------- „Használd a gépen is”: link küldése magának (a telefon megosztás-ablakával) ----------
 const PC_URL = 'https://elefantistvan-creator.github.io/oko-lang/?pc=1';
 function pcShare(){
-  const text = T('Okoling a gépen: nyisd meg ezt a linket a számítógépeden, aztán olvasd be a QR-kódot a telefonoddal.') + '\n' + PC_URL;
+  const url = PC_URL + '&lang=' + LANG + '&target=' + TGT;   // a gépen is a telefon nyelvén nyíljon meg
+  const text = T('Okoling a gépen: nyisd meg ezt a linket a számítógépeden, aztán olvasd be a QR-kódot a telefonoddal.') + '\n' + url;
   if(NATIVE && NATIVE.share){ NATIVE.share(text); return; }
-  if(navigator.share){ navigator.share({ title:'Okoling', text, url:PC_URL }).catch(()=>{}); return; }
-  (navigator.clipboard ? navigator.clipboard.writeText(PC_URL) : Promise.reject()).then(() => okoShow(T('Kimásoltam a linket – küldd el magadnak, és nyisd meg a gépen.'), 'happy'), () => okoShow(PC_URL, 'nod', true));
+  if(navigator.share){ navigator.share({ title:'Okoling', text }).catch(()=>{}); return; }
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => okoShow(T('Kimásoltam a linket – küldd el magadnak, és nyisd meg a gépen.'), 'happy'), () => okoShow(url, 'nod', true));
 }
 // használati napok: minden nap, amikor megnyitja, eggyel nő (a 3. napon Oko felajánlja a gépes használatot)
 function useDayTick(){
