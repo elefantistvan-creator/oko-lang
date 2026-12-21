@@ -1271,6 +1271,29 @@ async function adminCall(path, body){
   const r = await fetch(OKO_API + '/admin' + path, body ? { method:'POST', headers:{ 'content-type':'application/json', 'x-admin':adminKey() }, body: JSON.stringify(body) } : { headers:{ 'x-admin':adminKey() } });
   const j = await r.json(); if(!j.ok) throw j; return j;
 }
+// ---------- névtelen eseménynapló (oko.ev – a mentőkód nem viszi): indulás, appban töltött idő, gombnyomás (csak a gomb azonosítója), hibák ----------
+const evQ = () => { try{ return JSON.parse(localStorage.getItem('oko.ev')) || []; }catch(e){ return []; } };
+function evLog(e, p){ try{ const q = evQ(); q.push(p == null ? { t:realNow(), e } : { t:realNow(), e, p }); if(q.length > 400) q.splice(0, q.length - 400); localStorage.setItem('oko.ev', JSON.stringify(q)); }catch(x){} }
+async function evFlush(keep){
+  const q = evQ(); if(!q.length) return;
+  const part = q.slice(0, 200);
+  try{
+    const r = await fetch(OKO_API + '/ev', { method:'POST', keepalive:!!keep, headers:{ 'content-type':'application/json' }, body: JSON.stringify({ d: okoDev(), ev: part }) });
+    const j = await r.json();
+    if(j.ok){ const rest = evQ().slice(part.length); try{ localStorage.setItem('oko.ev', JSON.stringify(rest)); }catch(e){} }
+  }catch(e){}
+}
+setTimeout(() => {
+  evLog('open', { lang:LANG, tgt:TGT, lv:S.profile && S.profile.level, sub:(S.g && S.g.sub) || 0, prem:!!S.premium, app: NATIVE ? 'android' : 'web',
+    w: Math.round(screen.width), v: (document.querySelector('meta[name=okover]') || {}).content || '' });
+  evFlush();
+}, 1500);
+setInterval(() => { if(document.visibilityState === 'visible') evLog('min'); }, 60000);
+setInterval(() => evFlush(), 5 * 60000);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') evFlush(true); });
+document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('button[id],[data-tab],[data-go]'); if(!b) return;
+  const id = b.id || ('tab:' + (b.dataset.tab || b.dataset.go)); if(/^ad|^tp|^pc|^sc/.test(id)) return; evLog('tap', String(id).slice(0, 40)); }, true);
+window.addEventListener('error', e => evLog('err', String((e && e.message) || 'error').slice(0, 160) + ' @' + String((e && e.filename) || '').split('/').pop() + ':' + ((e && e.lineno) || 0)));
 const SERVER_CODES = { limit:'limit', rate_limited:'rate_limited', bad:'error' };   // a szerver belső hibái (vészfék, egyenleg, kulcs) a felhasználónak: „próbáld később”
 if(!S.aiOwn && !(window.claude && window.claude.use)){
   claudeSample = Promise.resolve(async (prompt, opts) => {
@@ -1710,14 +1733,23 @@ async function adminDraw(){
     <p><select id="adDays"><option value="7">1 hét prémium</option><option value="0">Korlátlan (amíg vissza nem vonod)</option></select>
     <input id="adNote" placeholder="kinek (megjegyzés)" style="width:100%;margin-top:6px"></p>
     <p><button class="pri" id="adNew">Új kód</button> <button class="ghost" id="adOut">Admin kilépés</button></p>
-    <div id="adNewOut"></div><div id="adList" class="mut">…</div>`;
+    <div id="adNewOut"></div><div id="adList" class="mut">…</div>
+    <p style="margin-top:14px"><b>Visszajelzések</b> (magyarul)</p><div id="adFb" class="mut">…</div>`;
   $('adOut').onclick = ()=>{ try{ localStorage.removeItem('oko.admin'); }catch(e){} adminDraw(); };
   $('adNew').onclick = async ()=>{
     try{ const j = await adminCall('/promo/new', { days:+$('adDays').value, note:$('adNote').value, n:1 });
       $('adNewOut').innerHTML = j.codes.map(c => `<p style="font-size:22px;font-weight:700;font-family:monospace;letter-spacing:2px">${c.slice(0,4)}-${c.slice(4)}</p>`).join(''); adminList();
     }catch(e){ $('adNewOut').textContent = 'Nem sikerült: ' + ((e && e.code) || 'hiba'); }
   };
-  adminList();
+  adminList(); adminFb();
+}
+async function adminFb(){
+  const el = $('adFb'); if(!el) return;
+  const cats = { nyelv:'🔤', tech:'🛠️', otlet:'💡', kiv:'⭐', egyeb:'💬' };
+  try{
+    const j = await adminCall('/fb/list');
+    el.innerHTML = j.list.length ? j.list.map(x => `<div class="li"><span class="mut">${x.kind === 'flag' ? '🚩' : (cats[x.cat] || '💬')} ${new Date(x.t).toLocaleDateString('hu')} · ${esc(x.lang || '?')}→${esc(x.tgt || '?')} · szint ${x.sub} · ${esc(x.country || '–')}</span><br>${esc(x.hu || x.text)}${x.hu && x.lang !== 'hu' ? `<br><span class="mut" style="font-size:12px">eredeti: ${esc(x.text)}</span>` : ''}</div>`).join('') : 'Még nincs visszajelzés.';
+  }catch(e){ el.textContent = 'Nem jött le: ' + ((e && e.code) || 'hiba'); }
 }
 async function adminList(){
   const el = $('adList'); if(!el) return;

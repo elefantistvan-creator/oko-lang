@@ -11,8 +11,21 @@ function fbAdd(o){
   S.fb.push(Object.assign({ id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t:Date.now(), lang:LANG, tgt:TGT,
     sub:(S.g && S.g.sub) || 0, app:'okoling', sent:0 }, o));
   if(S.fb.length > FB_MAX) S.fb.splice(0, S.fb.length - FB_MAX);
-  save();
+  save(); fbFlush();
 }
+// a még el nem küldött visszajelzések a szerverre (ott magyarra fordítva várnak az admin oldalon)
+let fbBusy = false;
+async function fbFlush(){
+  if(fbBusy || typeof OKO_API === 'undefined') return;
+  const wait = (S.fb || []).filter(f => !f.sent && f.text).slice(0, 30); if(!wait.length) return;
+  fbBusy = true;
+  try{
+    const j = await (await fetch(OKO_API + '/fb', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ d: okoDev(), items: wait }) })).json();
+    if(j.ok){ const ok = new Set(j.ids || []); (S.fb || []).forEach(f => { if(ok.has(f.id)) f.sent = 1; }); save(); }
+  }catch(e){}
+  fbBusy = false;
+}
+setTimeout(fbFlush, 3000);
 const fbCat = c => FB_CATS.find(x => x[0] === c) || FB_CATS[4];
 function homeV(){
   app.classList.remove('clean');
