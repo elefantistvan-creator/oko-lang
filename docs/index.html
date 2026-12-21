@@ -1724,7 +1724,7 @@ function settings(){
   };
   if($('adBox')) adminDraw();
   if(!ADM){ let n = 0, t0 = 0; $('setTitle').onclick = ()=>{ const now = Date.now(); n = now - t0 < 1500 ? n + 1 : 1; t0 = now;
-    if(n >= 7 && !$('adBox')){ const d = document.createElement('div'); d.className = 'sec'; d.innerHTML = '<h3>🛠️ Admin</h3><div id="adBox"></div>'; app.querySelector('.set').appendChild(d); adminDraw(); d.scrollIntoView(); } }; }
+    if(n >= 3 && !$('adBox')){ const d = document.createElement('div'); d.className = 'sec'; d.innerHTML = '<h3>🛠️ Admin</h3><div id="adBox"></div>'; app.querySelector('.set').appendChild(d); adminDraw(); d.scrollIntoView(); } }; }
   $('scIn').onclick = ()=>{
     $('exBox').innerHTML = `<p><input id="scCode" placeholder="${T('Írd be a mentőkódot')}" autocapitalize="characters" autocomplete="off" style="font-family:monospace;font-size:20px;letter-spacing:2px;width:100%;text-transform:uppercase"></p><p><button class="pri" id="scOk">${T('Betöltés')}</button></p>`;
     $('scOk').onclick = async ()=>{
