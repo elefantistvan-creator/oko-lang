@@ -13,7 +13,7 @@ const fmtShort = s => s.slice(0, 3) + '-' + s.slice(3);
 async function pairShow(back){
   const goBack = back || settings;
   app.innerHTML = `<div class="top"><button class="ghost bkc" id="bkTop">←</button><span>${T('Összekötés a telefonnal')}</span><span></span></div>
-    <div class="set" style="text-align:center"><p>${T('Nyisd meg a telefonodon az Okolingot: Beállítások → Mentőkód → „Asztali gép összekötése”, és olvasd be ezt a kódot.')}</p>
+    <div class="set" style="text-align:center"><p>${T('Nyisd meg a telefonodon az Okolingot: Beállítások → „Használd a gépen is” → „QR beolvasása”, és olvasd be ezt a kódot.')}</p>
     <div id="qrBox" style="display:inline-block;background:#fff;padding:14px;border-radius:14px;margin:10px 0;min-width:220px;min-height:220px"></div>
     <p class="mut">${T('Ha nem megy a kamera, írd be a telefonon ezt a kódot:')}</p><p id="pShort" style="font-family:monospace;font-size:30px;font-weight:700;letter-spacing:4px">…</p>
     <p class="mut" id="pSt" style="font-size:13px">${T('Várakozás a telefonra…')}</p></div>`;
@@ -64,7 +64,7 @@ async function pairScan(){
       const c = await ensureCode(); await syncPush();
       const j = await (await fetch(OKO_API + '/pair/claim', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ p:key, c, d:okoDev() }) })).json();
       if(!j.ok){ busy = false; st(T(j.code === 'nocode' ? 'Ez a kód nem jó vagy lejárt. Kérj újat a gépen.' : 'Nem sikerült, próbáld újra.')); return; }
-      stop();
+      stop(); { const m = syncMeta(); m.paired = Date.now(); syncMetaPut(m); }
       app.querySelector('.set').innerHTML = `<p style="font-size:40px;margin:20px 0 6px">✅</p><h3>${T('Összekötve!')}</h3><p>${T('A gépen pár másodperc múlva megjelenik a haladásod. Ezután a két eszköz együtt megy: amelyiken utoljára tanultál, annak az állapota nyer.')}</p><p><button class="pri" id="pDone">${T('Rendben')}</button></p>`;
       $('pDone').onclick = settings;
     }catch(e){ busy = false; st(T(e && e.code === 'offline' ? 'Nincs internet.' : 'Nem sikerült, próbáld újra.')); }
@@ -92,3 +92,29 @@ async function pairScan(){
     tick();
   }catch(e){ st(T('A kamerát nem sikerült elindítani. Írd be a rövid kódot.')); }
 }
+
+// ---------- „Használd a gépen is”: link küldése magának (a telefon megosztás-ablakával) ----------
+const PC_URL = 'https://elefantistvan-creator.github.io/oko-lang/?pc=1';
+function pcShare(){
+  const text = T('Okoling a gépen: nyisd meg ezt a linket a számítógépeden, aztán olvasd be a QR-kódot a telefonoddal.') + '\n' + PC_URL;
+  if(NATIVE && NATIVE.share){ NATIVE.share(text); return; }
+  if(navigator.share){ navigator.share({ title:'Okoling', text, url:PC_URL }).catch(()=>{}); return; }
+  (navigator.clipboard ? navigator.clipboard.writeText(PC_URL) : Promise.reject()).then(() => okoShow(T('Kimásoltam a linket – küldd el magadnak, és nyisd meg a gépen.'), 'happy'), () => okoShow(PC_URL, 'nod', true));
+}
+// használati napok: minden nap, amikor megnyitja, eggyel nő (a 3. napon Oko felajánlja a gépes használatot)
+function useDayTick(){
+  const d = new Date().toDateString(), u = S.ud || (S.ud = { n:0, last:'' });
+  if(u.last !== d){ u.last = d; u.n++; save(); }
+  return u.n;
+}
+setTimeout(() => {
+  if(!S.profile) return;
+  const n = useDayTick();
+  if(n >= 3 && isMobileDev() && !syncMetaPaired() && typeof okoSay === 'function')
+    okoSay('pcTip', 'Tudtad? A gépen is tanulhatsz – nagy képernyőn, billentyűzettel, és a haladásod mindkettőn megvan. Koppints ide, és elküldheted magadnak a linket.', 'info', { once:true, act:pcShare });
+}, 6000);
+const syncMetaPaired = () => { try{ return !!(syncMeta().paired); }catch(e){ return false; } };
+// a küldött link a gépen: egyből az összekötés (ha még nincs ott haladás)
+setTimeout(() => {
+  if(new URLSearchParams(location.search).get('pc') && !isMobileDev() && !syncMeta().c) pairShow(() => home());
+}, 800);

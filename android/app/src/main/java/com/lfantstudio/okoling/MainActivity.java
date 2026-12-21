@@ -175,6 +175,10 @@ public class MainActivity extends Activity {
             } catch (Exception e) { callback(id, false, ""); }
         }
 
+        // a telefon megosztás-ablaka (pl. a gépes link elküldése magának) – az app nem kapja vissza, kinek ment
+        @JavascriptInterface public void share(String text) {
+            runOnUiThread(() -> { Intent i = new Intent(Intent.ACTION_SEND); i.setType("text/plain"); i.putExtra(Intent.EXTRA_TEXT, text); startActivity(Intent.createChooser(i, "Okoling")); });
+        }
         @JavascriptInterface public void exit() { runOnUiThread(MainActivity.this::finish); }   // kilépés gomb a menüben
         @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); finishSeq(false); }
 
