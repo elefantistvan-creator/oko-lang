@@ -1723,8 +1723,6 @@ function settings(){
     $('pcOk').disabled = false;
   };
   if($('adBox')) adminDraw();
-  if(!ADM){ let n = 0, t0 = 0; $('setTitle').onclick = ()=>{ const now = Date.now(); n = now - t0 < 1500 ? n + 1 : 1; t0 = now;
-    if(n >= 3 && !$('adBox')){ const d = document.createElement('div'); d.className = 'sec'; d.innerHTML = '<h3>🛠️ Admin</h3><div id="adBox"></div>'; app.querySelector('.set').appendChild(d); adminDraw(); d.scrollIntoView(); } }; }
   $('scIn').onclick = ()=>{
     $('exBox').innerHTML = `<p><input id="scCode" placeholder="${T('Írd be a mentőkódot')}" autocapitalize="characters" autocomplete="off" style="font-family:monospace;font-size:20px;letter-spacing:2px;width:100%;text-transform:uppercase"></p><p><button class="pri" id="scOk">${T('Betöltés')}</button></p>`;
     $('scOk').onclick = async ()=>{
@@ -2128,7 +2126,18 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ S.tab=b.dat
 document.querySelectorAll('.tabs button').forEach(b=>{ if(!tgtHas(b.dataset.t)) b.remove(); });   // a nyelvtan, az olvasó és a Privát leckéi kézzel írtak, csak németül vannak
 // menüoldal: indításkor ez fogad; a fejléc ☰ gombja és a cím mindenhonnan visszavisz
 const toMenu = ()=>{ if(window.speechSynthesis) try{ speechSynthesis.cancel(); }catch(e){} S.tab = 'menu'; save(); home(); };
-$('mnBtn').onclick = toMenu; $('hTitle').onclick = toMenu;
+$('mnBtn').onclick = toMenu;
+// logó: 1 koppintás = menü; 3 gyors koppintás = admin (belépve: admin oldal, egyébként a jelszómező a Beállításokban)
+{ let n = 0, t0 = 0;
+  $('hTitle').onclick = ()=>{ const now = Date.now(); n = now - t0 < 1200 ? n + 1 : 1; t0 = now;
+    if(n < 3){ if(n === 1) toMenu(); return; }
+    n = 0;
+    setTimeout(()=>{   // az első koppintás menü-megnyitása késleltetve rajzol – utána nyitunk, különben ráírná
+      if(adminKey()){ adminPage(); return; }
+      settings();
+      if(!$('adBox')){ const d = document.createElement('div'); d.className = 'sec'; d.innerHTML = '<h3>🛠️ Admin</h3><div id="adBox"></div>'; app.querySelector('.set').appendChild(d); adminDraw(); d.scrollIntoView(); }
+    }, 600);
+  }; }
 // némítás: aki magánban tanul – a gomb állapota megmarad
 const muteShow = ()=>{ $('muteBtn').textContent = S.mute ? '🔇' : '🔊'; };
 $('muteBtn').onclick = ()=>{ S.mute = !S.mute; save(); muteShow(); if(S.mute) try{ stopSay(); }catch(e){} }; muteShow();
