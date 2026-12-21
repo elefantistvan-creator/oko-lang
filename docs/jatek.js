@@ -103,8 +103,8 @@ function jVillam(pool){
 // Rossz helyre esik: ráfekszik az oszlopra – onnan csak a SAJÁT párja tünteti el (a másik nyelven). Mindig jön olyan tégla, ami valahova illik.
 // Ha egy oszlop felér a tetejéig: vége. Az esés egyre gyorsul.
 function jTetris(pool){
-  const H = 9;                                              // oszlopmagasság egységekben
-  const unit = s => String(s).length > 12 ? 2 : 1;          // hosszú szó: két sor
+  const H = 12;                                             // oszlopmagasság egységekben
+  const unit = s => 1;                                      // minden tégla egyforma, alacsony; a hosszú szó két kis sorban fér el benne
   const cols = [[], [], []];
   let reserve = pool.slice().sort(() => Math.random() - .5), score = 0, speed = 5200, raf = null, over = false;
   const nextWord = () => { if(!reserve.length) reserve = pool.slice().sort(() => Math.random() - .5); return reserve.pop(); };
