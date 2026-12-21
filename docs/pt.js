@@ -1,7 +1,7 @@
 // Okoling – pontok (2026-12-17-i döntések)
 //  • videó (jutalmazott reklám): +20 · minden új tanult szó: +2 (napi 2 szó = 4) · a napi gyakorló befejezése: +2
 //  • játéksegítség: 5 pont, játékonként az első ingyen · prémiumban havi 150 pont (a pontok nem évülnek el)
-//  • 200 pont = 1 prémium nap. A pontból kapott napnak saját, alacsonyabb AI-limitje lesz (a szervernél) – itt S.ptDayUntil jelzi.
+//  • 200 pont = 1 prémium nap – teljes prémium csomag (2026-12-21 döntés); S.ptDayUntil jelzi, hogy pontból jött.
 'use strict';
 const PT_VIDEO = 20, PT_WORD = 2, PT_MIX = 2, PT_HELP = 5, PT_PREM_MONTH = 150, PT_DAY = 200;
 function ptS(){ S.pt = S.pt || { n:0 }; return S.pt; }

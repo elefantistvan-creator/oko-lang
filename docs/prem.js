@@ -14,6 +14,7 @@ function premSync(){
   const was = !!S.premium;
   S.premium = !!S.premTest || (S.premUntil || 0) > Date.now() || !!(S.promo && (S.promo.u === -1 || S.promo.u > Date.now()));   // promókód: a szerver tartja nyilván
   if(was && !S.premium && S.premUntil && !S.premEndSeen){ S.premEndSeen = Date.now(); setTimeout(() => { if(typeof okoShow === 'function') okoShow(T('Lejárt a prémium ajándék. Az eddig tanultak mind megmaradnak.'), 'calm'); }, 1500); }
+  if(typeof document !== 'undefined') setTimeout(() => { try{ premHdr(); }catch(e){} }, 0);   // fejléc-jel frissítése
   return S.premium;
 }
 const premLearned = () => Object.values((S.g && S.g.words) || {}).filter(v => v.done && !v.known).length + Object.keys((S.k && S.k.w) || {}).length;
@@ -317,3 +318,43 @@ function homeO(pre){
     $('oGo').disabled = OKO_ASK_CAP - OK().n <= 0; $('oLeft').textContent = T('Ma még {n} kérdés', {n:Math.max(0, OKO_ASK_CAP - OK().n)});
   };
 }
+
+// ---------- fejléc: „Prémium” jel (inaktív = narancs, aktív = zöld); koppintásra a prémium előnyei, legalul az árak ----------
+const PREM_PERKS = [
+  ['💬', 'Oko, a saját tanárod', 'Naponta 10 kérdés bármiről, ami nem világos – gyakorlás közben is. Ha kell, mini tanfolyamot épít rá.'],
+  ['📝', 'Háromszor annyi gyakorlás', 'Napi 30 mondat a 10 helyett, mindig a te szavaidból.'],
+  ['🎮', 'Korlátlan játék', 'Szójáték, keresztrejtvény, szókirakó – nincs napi 5 körös határ.'],
+  ['📖', 'Saját témák az Olvasóban', 'Több szöveg naponta, folytatásos történet, és Oko elmagyarázza, amit nem értesz.'],
+  ['🧠', 'Segítség a nehéz szavakhoz', 'Kép, eredet vagy hasonló hangzású szó, hogy megmaradjon.'],
+  ['🪙', 'Havi 150 pont', 'Segítségekre a játékokban – a pontok nem járnak le.'],
+  ['🚫', 'Reklám nélkül', 'Nincs napi hirdetés a tanulás végén.']
+];
+const PREM_PRICES = [['1 hónap', 1950, 1], ['3 hónap', 5290, 3], ['6 hónap', 9390, 6], ['12 hónap', 14990, 12]];
+function premSrcTxt(){
+  if(S.promo && (S.promo.u === -1 || S.promo.u > Date.now())) return S.promo.u === -1 ? T('Promókóddal – korlátlan ideig.') : T('Promókóddal – eddig: {d}', { d:new Date(S.promo.u).toLocaleDateString() });
+  if((S.premUntil || 0) > Date.now()) return (S.ptDayUntil && S.ptDayUntil === S.premUntil ? T('Pontokból beváltott nap – eddig: {d}') : T('Ajándék prémium – eddig: {d}')).replace('{d}', new Date(S.premUntil).toLocaleString([], { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }));
+  if(S.premTest) return T('Teszt prémium (tesztelő eszköz).');
+  return '';
+}
+function premHdr(){
+  let b = document.getElementById('premBtn');
+  if(!b){ const mute = document.getElementById('muteBtn'); if(!mute) return; b = document.createElement('button'); b.id = 'premBtn'; b.className = 'ghost'; b.onclick = premSheet; mute.before(b); }
+  b.textContent = T('Prémium'); b.classList.toggle('on', !!S.premium);
+}
+function premSheet(){
+  if(document.getElementById('osh')) return;
+  const on = !!S.premium, base = PREM_PRICES[0][1];
+  const sh = document.createElement('div'); sh.id = 'osh'; sh.className = 'osh';
+  sh.innerHTML = `<div class="oshb"><div class="oshh"><b>⭐ ${on ? T('Prémium – aktív') : T('Mit ad a prémium?')}</b><button class="ghost" id="oshX">✕</button></div>
+    ${on ? `<p class="center" style="color:var(--ok);font-weight:600;margin:6px 0 10px">✅ ${esc(premSrcTxt())}</p>` : ''}
+    <div class="pperks">${PREM_PERKS.map(([ic, h, d]) => `<div class="pperk"><span class="pic">${ic}</span><div><b>${T(h)}</b><br><span class="mut">${T(d)}</span></div></div>`).join('')}</div>
+    ${on ? '' : `${premLeft() ? `<p class="center mut" style="font-size:13px">🎁 ${premLeftTxt()}</p>` : S.gift && S.gift.avail ? `<div class="row"><button class="pri" id="pGift">🎁 ${T('3 nap prémium ajándék – indítás')}</button></div>` : ''}
+      <div class="pprice">${PREM_PRICES.map(([n, p, m]) => { const off = Math.round((1 - p / (base * m)) * 100); return `<div><span>${T(n)}</span><b>${p.toLocaleString('hu-HU')} Ft</b>${off > 0 ? `<em>−${off}%</em>` : ''}</div>`; }).join('')}</div>
+      <p class="center mut" style="font-size:12px">${T('Az előfizetés hamarosan indul az appban.')}</p>`}</div>`;
+  document.body.appendChild(sh);
+  const close = () => sh.remove();
+  sh.onclick = e => { if(e.target === sh) close(); };
+  $('oshX').onclick = close;
+  if($('pGift')) $('pGift').onclick = () => { giftStart(); premHdr(); close(); if(typeof home === 'function') home(); };
+}
+setTimeout(() => { try{ premSync(); premHdr(); }catch(e){} }, 300);
