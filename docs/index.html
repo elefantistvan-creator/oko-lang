@@ -1267,6 +1267,13 @@ async function promoRedeem(code){
 }
 // admin: a kulcs csak ezen az eszközön van (oko.admin), a mentőkód nem viszi; a beíró mező csak ?admin=1-gyel látszik
 const adminKey = () => { try{ return localStorage.getItem('oko.admin') || ''; }catch(e){ return ''; } };
+// akinek nincs admin jelszava, annál a teszt-beállítások nem maradhatnak bekapcsolva (korábbi tesztelőknél sem)
+if(!adminKey()){
+  let ch = false;
+  ['premTest','unl','quick','aiOwn'].forEach(k => { if(S[k]){ S[k] = false; ch = true; } });
+  try{ if(localStorage.getItem('oko.tshift')){ localStorage.removeItem('oko.tshift'); ch = true; } }catch(e){}
+  if(ch){ if(typeof premSync === 'function') premSync(); save(); }
+}
 async function adminCall(path, body){
   const r = await fetch(OKO_API + '/admin' + path, body ? { method:'POST', headers:{ 'content-type':'application/json', 'x-admin':adminKey() }, body: JSON.stringify(body) } : { headers:{ 'x-admin':adminKey() } });
   const j = await r.json(); if(!j.ok) throw j; return j;
@@ -1599,7 +1606,7 @@ function voSettings(){
 }
 function settings(){
   const ADM = !!adminKey(), ADMALERT = ADM && window.ADM_ALERT;
-  app.innerHTML = `<div class="top"><button class="ghost bkc" id="bkTop">←</button><span>${T('Beállítások')}</span><span></span></div><div class="set">
+  app.innerHTML = `<div class="top"><button class="ghost bkc" id="bkTop">←</button><span id="setTitle">${T('Beállítások')}</span><span></span></div><div class="set">
     <p>🌐 ${T('Nyelv')}:</p><div class="lpick">${LANGS.map(l=>`<button data-lang="${l}" class="${l===LANG?'on':''}">${LANG_NATIVE[l]}</button>`).join('')}</div>
     <p>🎓 ${T('Ezt tanulod')}:</p><div class="lpick">${LEARNABLE.filter(t=>t!==LANG).map(t=>`<button data-tgt="${t}" class="${t===TGT?'on':''}">${langIn(t)}</button>`).join('')}</div>
     <p class="mut" style="font-size:13px">${T('Minden tanult nyelvnek saját haladása van – váltáskor semmi nem vész el.')}</p>
@@ -1645,7 +1652,7 @@ function settings(){
     </div>
 ` : new URLSearchParams(location.search).get('admin') ? `<div class="sec"><h3>🛠️ Admin</h3><div id="adBox"></div></div>` : ''}
     <p><button id="rs">${T('Haladás törlése')}</button></p>
-    <p class="mut">${T('Hang')}: ${NATIVE ? T('a telefon felolvasója (app)') : (voice?voice.name+' ('+voice.lang+')':T('ehhez a nyelvhez nincs hang a telefonon')) + ' · ' + T('hangok a telefonon') + ': '+deVoices.length}</p>
+    ${ADM ? `    <p class="mut">${T('Hang')}: ${NATIVE ? T('a telefon felolvasója (app)') : (voice?voice.name+' ('+voice.lang+')':T('ehhez a nyelvhez nincs hang a telefonon')) + ' · ' + T('hangok a telefonon') + ': '+deVoices.length}</p>` : ''}
     </div>`;
   if(ADM) $('q').onchange = ()=>{ S.quick = $('q').checked; save(); };
   $('okq').onchange = ()=>{ S.okoQuiet = $('okq').checked; save(); };
@@ -1716,6 +1723,8 @@ function settings(){
     $('pcOk').disabled = false;
   };
   if($('adBox')) adminDraw();
+  if(!ADM){ let n = 0, t0 = 0; $('setTitle').onclick = ()=>{ const now = Date.now(); n = now - t0 < 1500 ? n + 1 : 1; t0 = now;
+    if(n >= 7 && !$('adBox')){ const d = document.createElement('div'); d.className = 'sec'; d.innerHTML = '<h3>🛠️ Admin</h3><div id="adBox"></div>'; app.querySelector('.set').appendChild(d); adminDraw(); d.scrollIntoView(); } }; }
   $('scIn').onclick = ()=>{
     $('exBox').innerHTML = `<p><input id="scCode" placeholder="${T('Írd be a mentőkódot')}" autocapitalize="characters" autocomplete="off" style="font-family:monospace;font-size:20px;letter-spacing:2px;width:100%;text-transform:uppercase"></p><p><button class="pri" id="scOk">${T('Betöltés')}</button></p>`;
     $('scOk').onclick = async ()=>{
