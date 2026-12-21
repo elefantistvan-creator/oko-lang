@@ -233,10 +233,71 @@ function adminOk(req, env) {
   let x = 0; for (let i = 0; i < k.length; i++) x |= k.charCodeAt(i) ^ env.ADMIN_KEY.charCodeAt(i);   // időben állandó összevetés
   return x === 0;
 }
+
+// ---------- admin: statisztika, Hatás-számláló, egyenleg, limitek ----------
+const CFG_KEYS = ['free_calls', 'prem_calls', 'ip_calls', 'day_cost_usd', 'balance_usd', 'balance_since'];
+const dayAgo = n => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+async function adminStats(env) {
+  const q = (sql, ...a) => env.DB.prepare(sql).bind(...a).all().then(r => r.results);
+  const one = (sql, ...a) => env.DB.prepare(sql).bind(...a).first();
+  const d1 = day(), d7 = dayAgo(6), d30 = dayAgo(29), c = await cfg(env);
+  const users = {
+    d1: (await one("SELECT COUNT(DISTINCT dev) n FROM ev WHERE day>=?", d1)).n,
+    d7: (await one("SELECT COUNT(DISTINCT dev) n FROM ev WHERE day>=?", d7)).n,
+    d30: (await one("SELECT COUNT(DISTINCT dev) n FROM ev WHERE day>=?", d30)).n,
+    all: (await one("SELECT COUNT(DISTINCT dev) n FROM ev")).n
+  };
+  // az utolsó indulás adatai eszközönként (30 nap): nyelv, tanult nyelv, app, ország
+  const last = "SELECT e.dev, e.p, e.country FROM ev e JOIN (SELECT dev, MAX(t) mt FROM ev WHERE e='open' AND day>=? GROUP BY dev) m ON e.dev=m.dev AND e.t=m.mt WHERE e.e='open'";
+  const rows = await q(last, d30);
+  const tally = f => { const o = {}; rows.forEach(r => { let p = {}; try { p = JSON.parse(r.p || '{}'); } catch (e) {} const k = f(p, r) || '?'; o[k] = (o[k] || 0) + 1; }); return Object.entries(o).sort((a, b) => b[1] - a[1]); };
+  const by = { lang: tally(p => p.lang), tgt: tally(p => p.tgt), country: tally((p, r) => r.country), app: tally(p => p.app), prem: tally(p => p.prem ? 'prémium' : 'ingyenes') };
+  // appban töltött idő: percjelek / aktív eszköz-nap (7 nap)
+  const mins = await one("SELECT COUNT(*) m, COUNT(DISTINCT dev||day) dd FROM ev WHERE e='min' AND day>=?", d7);
+  const avgMin = mins.dd ? Math.round(mins.m / mins.dd * 10) / 10 : 0;
+  // AI-hívások és költség naponta (14 nap)
+  const ai = await q("SELECT day, n, cost FROM daily WHERE day>=? ORDER BY day DESC", dayAgo(13));
+  // egyenleg
+  const since = c.balance_since || '';
+  const spent = since ? ((await one("SELECT COALESCE(SUM(cost),0) s FROM daily WHERE day>=?", since)).s || 0) : 0;
+  const start = +c.balance_usd || 0, left = start - spent;
+  const balance = { start, since, spent, left, pct: start > 0 ? Math.round(left / start * 100) : null, alert: start > 0 && left / start < 0.2 };
+  // Hatás-számláló: eszközönként az első és az utolsó indulás szintlépcsője (sub 0–100) és tanult szavai (w)
+  const prog = await q("SELECT dev, MIN(t) t0, MAX(t) t1, MIN(CAST(json_extract(p,'$.sub') AS INTEGER)) s0, MAX(CAST(json_extract(p,'$.sub') AS INTEGER)) s1, MIN(CAST(json_extract(p,'$.w') AS INTEGER)) w0, MAX(CAST(json_extract(p,'$.w') AS INTEGER)) w1, COUNT(DISTINCT day) days FROM ev WHERE e='open' GROUP BY dev");
+  const lvl = {}; let up = 0, steps = 0, words = 0, stuck = 0, red2green = 0;
+  for (const r of prog) {
+    const s1 = r.s1 || 0, s0 = r.s0 || 0; lvl[Math.floor(s1 / 10)] = (lvl[Math.floor(s1 / 10)] || 0) + 1;
+    if (s1 > s0) { up++; steps += s1 - s0; }
+    if (s0 < 30 && s1 >= 30) red2green++;                 // kezdőből (3. szint alatt) a 3. szint fölé jutott
+    words += Math.max(0, (r.w1 || 0) - (r.w0 || 0));
+  }
+  // elakadtak: az utolsó 7 napban aktív, legalább 7 napja használja, és a lépcsője 7 napja nem nőtt
+  const st = await q("SELECT dev, MAX(CASE WHEN day<? THEN CAST(json_extract(p,'$.sub') AS INTEGER) END) old, MAX(CAST(json_extract(p,'$.sub') AS INTEGER)) now, MIN(day) first, MAX(day) lastd FROM ev WHERE e='open' GROUP BY dev", d7);
+  st.forEach(r => { if (r.lastd >= d7 && r.first <= d7 && r.old != null && r.now <= r.old) stuck++; });
+  const impact = { learners: prog.length, multiDay: prog.filter(r => r.days >= 2).length, up, steps, words, red2green, stuck,
+    levels: Object.entries(lvl).sort((a, b) => a[0] - b[0]) };
+  const taps = await q("SELECT p, COUNT(*) n FROM ev WHERE e='tap' AND day>=? GROUP BY p ORDER BY n DESC LIMIT 20", d7);
+  const errs = await q("SELECT day, p, COUNT(*) n FROM ev WHERE e='err' AND day>=? GROUP BY p ORDER BY n DESC LIMIT 15", d7);
+  const fbNew = (await one("SELECT COUNT(*) n FROM fb WHERE got>=?", Date.now() - 7 * 86400000)).n;
+  return { users, by, avgMin, ai, balance, impact, taps, errs, fbNew, cfg: Object.fromEntries(CFG_KEYS.map(k => [k, c[k]])) };
+}
+async function adminCfg(env, b) {
+  const st = [];
+  for (const k of CFG_KEYS) {
+    if (b[k] == null) continue;
+    let v = String(b[k]).trim();
+    if (k !== 'balance_since') { v = String(Math.max(0, +v || 0)); }
+    st.push(env.DB.prepare('INSERT INTO cfg(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k, v));
+  }
+  if (b.balance_usd != null && b.balance_since == null) st.push(env.DB.prepare('INSERT INTO cfg(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind('balance_since', day()));
+  if (st.length) await env.DB.batch(st);
+  return json({ ok: true });
+}
 async function admin(req, url, env) {
   if (!adminOk(req, env)) return json({ ok: false, code: 'auth' }, 401);
   const path = url.pathname.slice(6);
   if (path === '/ping') return json({ ok: true });
+  if (path === '/stats') return json({ ok: true, ...(await adminStats(env)) });
   if (path === '/fb/list') {
     const r = await env.DB.prepare('SELECT id, t, kind, cat, lang, tgt, sub, text, hu, country FROM fb ORDER BY t DESC LIMIT 100').all();
     return json({ ok: true, list: r.results });
@@ -246,6 +307,7 @@ async function admin(req, url, env) {
     return json({ ok: true, list: r.results });
   }
   let b = {}; try { b = await req.json(); } catch (e) {}
+  if (path === '/cfg') return await adminCfg(env, b);
   if (path === '/promo/new') {
     const days = Math.max(0, Math.min(3650, Math.round(+b.days || 0))), n = Math.max(1, Math.min(20, +b.n || 1)), note = String(b.note || '').slice(0, 80);
     const out = [];

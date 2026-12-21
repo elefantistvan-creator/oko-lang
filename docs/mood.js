@@ -7,6 +7,8 @@
 // OkoMood.answer(ok, warn, dk, ms) – a feladatok hívják válaszkor.  Tesztpult: OkoMood.test…
 'use strict';
 (function(){
+  // a hangulat-rendszer csak az adminnál fut (2026-12-17 döntés: a felhasználóknál nincs, az admin menüben marad)
+  try{ if(!localStorage.getItem('oko.admin')) return; }catch(e){ return; }
   const clamp = (v,a,b) => v<a?a:v>b?b:v, lerp = (a,b,t) => a+(b-a)*t;
   const KEY = 'oko.mood', SESSION_GAP = 3*3600e3;
   const dayStr = () => new Date().toDateString();
