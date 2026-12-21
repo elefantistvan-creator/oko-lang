@@ -301,12 +301,7 @@ function homeMenu(){
     <button class="pri kzgo mgo" id="mGo">${T('Folytatás')}</button>
     <div class="mgrid">${MENU.filter(([k])=>tgtHas(k)).map(([k,ic,lb])=>`<button class="mtile${!S.premium && PREMIUM_TABS[k] ? ' prem' : ''}" data-k="${k}"><span class="mic">${ic}</span><span>${T(lb)}</span></button>`).join('')}</div>`;
   $('mGo').onclick = menuGo;
-  // tanult nyelv: egy koppintással váltható, mindegyik nyelv a saját haladását viszi (újrakezdés nélkül)
-  if(typeof LEARNABLE !== 'undefined' && LEARNABLE.filter(t=>t!==LANG).length > 1){
-    const lb = document.createElement('button'); lb.className = 'ghost mlang'; lb.id = 'mLang';
-    lb.innerHTML = `🎓 ${T('Ezt tanulod')}: <b>${esc(langIn(TGT))}</b> ▾`; $('mGo').before(lb);
-    lb.onclick = langSheet;
-  }
+  // a tanult nyelv váltása a Beállításokban van (Nyelvek) – a főmenüben nem kell
   // kilépés az appból (a telefonos appban bezárja; böngészőben csak jelzi)
   const ex = document.createElement('button'); ex.className = 'kzgo mgo mexitw'; ex.textContent = T('Kilépés'); app.querySelector('.mgrid').after(ex);
   ex.onclick = () => { save(); if(window.OkoApp && OkoApp.exit) OkoApp.exit(); else if(typeof okoShow === 'function') okoShow(T('A telefonos appban ez bezárja az alkalmazást.'), 'calm'); };
