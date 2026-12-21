@@ -25,7 +25,9 @@ function homeJ(){
   app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="happy"></span><span>${T('Játék a legutóbb tanult szavaiddal. Gyorsan, ügyesen!')}</span></div>
     ${pool.length < 6 ? `<p class="center">${T('Ehhez legalább 6 tanult szó kell. Most {n} van.', {n:pool.length})}</p>` : `
     <div class="lesson" id="jV"><div class="ic">⚡</div><div class="nm"><b>${T('Villámjáték')}</b><span>${T('Gyorsan nyomd meg a jó párt!')} · ${T('legjobb')}: ${j.best.v || 0}</span></div><span class="chip go">${T('Indít')}</span></div>
-    <div class="lesson" id="jT"><div class="ic">🧱</div><div class="nm"><b>${T('Szó-tetrisz')}</b><span>${T('Húzd a téglát a párja fölé!')} · ${T('legjobb')}: ${j.best.t || 0}</span></div><span class="chip go">${T('Indít')}</span></div>`}
+    <div class="lesson" id="jT"><div class="ic">🧱</div><div class="nm"><b>${T('Szó-tetrisz')}</b><span>${T('Húzd a téglát a párja fölé!')} · ${T('legjobb')}: ${j.best.t || 0}</span></div><span class="chip go">${T('Indít')}</span></div>
+    <div class="lesson" id="jX"><div class="ic">🧩</div><div class="nm"><b>${T('Keresztrejtvény')}</b><span>${T('Igazi rejtvény a szavaidból')} · ${T('legjobb')}: ${j.best.x || 0}</span></div><span class="chip go">${T('Indít')}</span></div>
+    <div class="lesson" id="jK"><div class="ic">🔤</div><div class="nm"><b>${T('Szókirakó Oko ellen')}</b><span>${T('Rakj ki szavakat a betűidből!')} · ${T('legjobb')}: ${j.best.k || 0}</span></div><span class="chip go">${T('Indít')}</span></div>`}
     ${TGT === 'fr' ? `<div class="lesson" id="jF"><div class="ic">🗝️</div><div class="nm"><b>${T('avoir vagy être?')}</b><span>${T('je suis allé · j\'ai mangé')} · ${T('legjobb')}: ${j.best.f || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
     ${TGT === 'it' ? `<div class="lesson" id="jIt"><div class="ic">🧭</div><div class="nm"><b>${T('essere vagy avere?')}</b><span>${T('sono andato · ho mangiato')} · ${T('legjobb')}: ${j.best.i || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
     ${TGT === 'ro' ? `<div class="lesson" id="jR"><div class="ic">📌</div><div class="nm"><b>${T('A névelő a végén')}</b><span>${T('casă → casa, câine → câinele')} · ${T('legjobb')}: ${j.best.r || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
@@ -36,6 +38,8 @@ function homeJ(){
   const go = f => () => { if(jLeft() <= 0) return jOut(); f(pool); };
   if($('jV')) $('jV').onclick = go(jVillam);
   if($('jT')) $('jT').onclick = go(jTetris);
+  if($('jX')) $('jX').onclick = () => { if(jLeft() <= 0) return jOut(); jXw(); };
+  if($('jK')) $('jK').onclick = () => { if(jLeft() <= 0) return jOut(); jSk(); };
   if($('jI')) $('jI').onclick = () => { if(jLeft() <= 0) return jOut(); jIge(null); };
   if($('jA')) $('jA').onclick = () => { if(jLeft() <= 0) return jOut(); jAux(null); };
   if($('jS')) $('jS').onclick = () => { if(jLeft() <= 0) return jOut(); jSer(null); };
@@ -54,7 +58,7 @@ function jEnd(kind, score, extra){
     <h2 class="center">${extra}</h2><p class="center">${T('Pont')}: <b>${score}</b> · ${T('legjobb')}: ${j.best[kind]}</p>
     <p class="center mut">${jLeft() === Infinity ? '' : T('Ma még {n} kör', {n:jLeft()})}</p>
     <div class="row">${jLeft() > 0 ? `<button class="pri" id="ag">${T('Még egy kör')}</button>` : ''}<button id="hm">${T('Vissza')}</button></div>`;
-  if($('ag')) $('ag').onclick = () => kind === 'g' ? jIge() : kind === 'a' ? jAux() : kind === 's' ? jSer() : kind === 'r' ? jRo() : kind === 'i' ? jIt() : kind === 'f' ? jFr() : (kind === 'v' ? jVillam : jTetris)(jPool());
+  if($('ag')) $('ag').onclick = () => kind === 'x' ? jXw() : kind === 'k' ? jSk() : kind === 'g' ? jIge() : kind === 'a' ? jAux() : kind === 's' ? jSer() : kind === 'r' ? jRo() : kind === 'i' ? jIt() : kind === 'f' ? jFr() : (kind === 'v' ? jVillam : jTetris)(jPool());
   $('hm').onclick = () => ((kind === 'g' || kind === 'a' || kind === 's' || kind === 'r' || kind === 'i' || kind === 'f') && jBack || homeJ)();
 }
 

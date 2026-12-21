@@ -398,7 +398,7 @@ async function genWord(w, sub, old, count){
 It can be any kind of word: verb, noun, adjective, adverb, small word or a fixed expression.
 Give: its basic meaning in ${LANG_NAME} (1–4 words);${TGT === 'en' ? ' if it is a verb, "irr": [base form, past simple, past participle] (e.g. ["go","went","gone"], ["work","worked","worked"]), otherwise null;' : ''} "type": "verb", "noun", "expr" (fixed expression) or "other"; if it is a verb, its present-tense forms in "conj" (otherwise "conj": null); if it is a noun, "plural" ${IS_DE ? 'with the article (e.g. "die Schlüssel"; "–" if it has no plural, otherwise null)' : '(with the article if the language has one; "–" if it has no plural, otherwise null)'}; and ${n} practice sentences for a word-tile exercise — the learner sees the ${LANG_NAME} sentence and assembles the ${TGT_NAME} one from tiles.
 Every sentence must contain the target word itself (in some form) – a sentence that is only about the same topic does NOT count (varied forms; a fixed expression may stand as it is, inside a short natural exchange or sentence). ${lvPrompt(sub, n)}
-MOST IMPORTANT: every sentence must be something a native ${TGT_NAME} speaker would really say in that situation, with a clear, sensible everyday meaning – and its ${LANG_NAME} translation must make sense to a ${LANG_NAME} speaker too. Never build an odd or absurd sentence just to fit the word rules below; natural meaning wins over every other rule except containing the target word.
+MOST IMPORTANT: every sentence must be something a native ${TGT_NAME} speaker would really say in that situation, with a clear, sensible everyday meaning – and its ${LANG_NAME} translation must make sense to a ${LANG_NAME} speaker too. Never build an odd or absurd sentence just to fit the word rules below; natural meaning wins over every other rule except containing the target word. ${NAT_RULES()} The target word must fit its sentence the way a native would choose it: if another word would sound more natural there (e.g. German "gemütlich", not "bequem", for staying cosily at home), pick a different situation where the target word is the natural choice.
 Vocabulary: build mostly on words the learner already knows: <known>${gKnown().join(', ')}</known>, plus basic function words and the most common everyday words. You MAY add one or two extra words per sentence of similar difficulty to the target word when that makes the sentence natural (the learner can mark them as new). Situations for these sentences: ${gSituations()} – vary them, every sentence a different moment. ${TGT_CFG.variety}; no quotes or brackets. Check the grammar of every ${TGT_NAME} sentence before answering.
 Write each ${TGT_NAME} sentence FIRST, then translate exactly that sentence into natural ${LANG_NAME}. The translation must mean the same thing and nothing more: same sentence type (question stays a yes/no question, statement stays a statement), same person, same tense, no added or missing ideas or question words. Example: "Möchtest du im Zug arbeiten?" (German) means "Would you like to work on the train?" — NOT "What would you like to work on when you travel by train?". Before answering, re-read every pair and fix any whose ${LANG_NAME} sentence would translate back to a different ${TGT_NAME} sentence. Proofread the ${LANG_NAME} sentence too: correct grammar, no doubled or missing words.
 ${old.length ? 'Do NOT repeat these: ' + old.join(' | ') : ''}
@@ -423,7 +423,9 @@ Keep the JSON compact (no spaces, no line breaks).`;
   // elcsúszott mondat („te te înțeleg”) és értelmetlen mondat (az AI saját pontja 3 vagy kevesebb) kimarad
   const clean = all.filter(x => !sentDup(x.hu) && !sentDup(x.de) && !(Number(x.nat) > 0 && Number(x.nat) < 4));
   // a mondatban benne kell lennie a tanult szónak (essen → a mondat nem csak „evésről” szólhat, az essen-nek is ott kell lennie)
-  const arr = clean.filter(x => sentHasWord(w, x, j));
+  const arr0 = clean.filter(x => sentHasWord(w, x, j));
+  // második, olcsó ellenőrzés: egy „anyanyelvi” szem átnézi a mondatokat (helyes-e, így mondaná-e, illik-e oda a szó)
+  const arr = await gReview(w, arr0);
   if(arr.length < 2 && clean.length && !count) return genWord(w, sub, old, 3);
   if(!arr.length && clean.length) arr.push(...clean);                // második próbára sem jött jó: ne akadjon el a tanuló
   if(!arr.length) throw { code:'empty' };
@@ -434,6 +436,29 @@ Keep the JSON compact (no spaces, no line breaks).`;
   return { preview, irr, meaning:String(j.meaning||'').trim(), type, plural: type === 'noun' && j.plural ? String(j.plural).trim() : null,
     conj: type !== 'noun' && type !== 'expr' && j.conj && typeof j.conj === 'object' ? j.conj : null, items: arr.map((x,i)=>({ id:Date.now()+i, hu:String(x.hu).trim(), de:String(x.de).trim(),
     forms:Array.isArray(x.verb)?x.verb.map(String):[], extra:Array.isArray(x.distractors)?x.distractors.map(String).slice(0,4):[], gloss:(x.gloss && typeof x.gloss === 'object') ? x.gloss : null, alt:gAlt(x.de, x.alt, Array.isArray(x.verb) ? x.verb : []), parts:gParts(x), vf:gVf(x), lv:sub, t:Date.now() })) };
+}
+
+// Második ellenőrzés: minden mondatot egy külön kérés néz át anyanyelvi szemmel. Ami nem megy át, kimarad.
+// Ha az ellenőrzés nem sikerül (hálózat, rossz válasz), a mondatok maradnak – a tanuló ne akadjon el miatta.
+// közös szabály minden mondatgyártónak: a kérés kérdés, a „bitte” a helyén
+const NAT_RULES = () => `Requests (asking someone to do something, with "please" or not) are questions in both languages and end with "?" – in ${TGT_NAME} use the natural question form (e.g. German "Machst du bitte das Fenster auf?", never "Du machst bitte das Fenster auf."); "bitte"/"please" goes where a native puts it, never tacked on at the end.`;
+async function gReview(w, arr){
+  if(arr.length < 2) return arr;
+  try{
+    const sample = await claudeSample; if(!sample) return arr;
+    const list = arr.map((x,i)=>`${i}. ${x.de} = ${x.hu}`).join('\n');
+    const r = await sample(`You are a native ${TGT_NAME} speaker checking practice sentences for a ${LANG_NAME}-speaking learner. Target word: <word>${w}</word>.
+For each numbered pair (${TGT_NAME} = ${LANG_NAME}) decide: is the ${TGT_NAME} sentence correct AND something a native would really say? Reject it if the grammar is wrong, the word order is unnatural, a native would choose a different word than the target word there, a request is phrased as a statement instead of a question, or the ${LANG_NAME} sentence does not mean the same.
+<pairs>
+${list}
+</pairs>
+Reply ONLY with compact JSON: {"bad":[numbers of the rejected pairs]} ({"bad":[]} if all are fine).`, { modelTier:'default', maxTokens:200 });
+    const j = pickJson(r && r.text);
+    if(!j || !Array.isArray(j.bad)) return arr;
+    const bad = new Set(j.bad.map(Number));
+    const keep = arr.filter((x,i)=>!bad.has(i));
+    return keep.length ? keep : arr;
+  }catch(e){ return arr; }
 }
 
 // véletlen helyzetek a mondatokhoz: ugyanarra a szóra is mindig más mondatok jönnek
@@ -574,7 +599,7 @@ async function learnWord(w){
   app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${T('Új szó')} · ${g.newToday+1} / ${DAILY()}</span><span></span></div>
     <div class="kzcard">
       <div class="big"><span class="mslot" data-size="70" data-mood="happy"></span></div>
-      <div class="kzw">${esc(w)}</div><div class="kzm">${esc(rec.m||'')}</div>
+      <div class="kzw">${esc(w)}</div><div class="kzm">${esc(rec.m||'')}</div>${atWord(w) ? `<div class="kzat">🇦🇹 ${T('Ausztriában')}: <b>${esc(atWord(w))}</b></div>` : ''}
       ${rec.pl && rec.pl !== '–' ? `<div class="kzpl"><span class="mut">${T('többes szám')}:</span> <b>${esc(rec.pl)}</b></div>` : gConjRows(rec.conj, rec)}
       <div class="kzex"><b>${esc(ex.de)}</b><br><span class="mut">${esc(ex.hu)}</span></div>
     </div>
@@ -636,7 +661,7 @@ function runWord(w){
   const end = ()=>{
     // a szint nem egy körből lép: az utolsó 30 mondat hibaaránya dönt (lvRecord)
     delete rec.prog;
-    if(!rec.done){ rec.done = Date.now(); g.newToday++; rec.st = 0; rec.due = dayN() + 1; }
+    if(!rec.done){ rec.done = Date.now(); g.newToday++; rec.st = 0; rec.due = dayN() + 1; if(typeof ptAdd === 'function') ptAdd(PT_WORD, 'word'); }
     if(g.marked && g.marked[w]) rec.mark = true;
     g.queue = g.queue.filter(x=>x!==w);
     save();
@@ -707,14 +732,15 @@ function gCloze(w, rec, o){
   const gaps = [...app.querySelectorAll('.czgap')];
   const setGap = (v, cls) => { const ps = v ? String(v).split(' ') : []; gaps.forEach((g, k) => { const t = k === gaps.length - 1 ? ps.slice(k).join(' ') : ps[k]; g.textContent = t ? t : '_'.repeat(Math.max(3, parts[k].length)); if(cls) g.classList.add(cls); }); };
   const show = v => setGap(v);
+  // több szavas válasznál (pl. „nach Hause”) a szóköz a helyén marad: a betűk sorban töltik ki a mintát
+  // (kint kell lennie: az ellenőrzés is használja – blokkon belül rossz válasznál hibára futott, és a gomb nem reagált)
+  const fill = v => { let k = 0; return [...ans].map(c => /\s/.test(c) ? ' ' : (k < v.length ? v[k++] : '_')).join('') + (k < v.length ? v.slice(k) : ''); };
   if(typed){
     const inp = $('czIn'); inp.focus(); inp.oninput = ()=>show(inp.value);
     inp.onkeydown = e=>{ if(e.key === 'Enter') $('czOk').click(); };
     app.querySelectorAll('.czum button').forEach(b=>b.onclick=()=>{ inp.value += b.dataset.c; show(inp.value); inp.focus(); });
   } else {
     const used = [];
-    // több szavas válasznál (pl. „nach Hause”) a szóköz a helyén marad: a betűk sorban töltik ki a mintát
-    const fill = v => { let k = 0; return [...ans].map(c => /\s/.test(c) ? ' ' : (k < v.length ? v[k++] : '_')).join('') + (k < v.length ? v.slice(k) : ''); };
     const showT = () => setGap(built ? fill(built) : '');
     app.querySelectorAll('.czpool [data-i]').forEach(b=>b.onclick=()=>{ if(b.disabled) return; b.disabled = true; used.push(b); built += b.textContent; showT(); });
     $('czBk').onclick = ()=>{ const b = used.pop(); if(!b) return; b.disabled = false; built = built.slice(0, -1); showT(); };
