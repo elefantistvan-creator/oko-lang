@@ -40,6 +40,7 @@ jobs:
           echo "$OKO_KS_B64" | base64 -d > android/app/upload.jks
           cd android && /tmp/gradle-8.14.3/bin/gradle --no-daemon bundleRelease 2>&1 | tee -a /tmp/build.log
           rm -f app/upload.jks
+          echo "Aláíró kulcs ujjlenyomata:"; keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab | grep -E 'SHA256:'
       - name: Upload AAB as workflow artifact
         uses: actions/upload-artifact@v4
         with:
