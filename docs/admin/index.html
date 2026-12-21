@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6feb">
+<meta name="robots" content="noindex, nofollow">
+<title>Okoling Admin</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0f1720;--card:#18222e;--line:#263445;--tx:#e8eef5;--mut:#8aa0b5;--acc:#3b8bff;--red:#e5534b;--grn:#3fb950}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:40px}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+header h1{font-size:18px;margin:0;flex:1}
+button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.ghost{background:transparent}
+input,select{font:inherit;color:var(--tx);background:#0b1118;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+main{padding:14px;max-width:640px;margin:0 auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;min-height:88px;display:flex;flex-direction:column;justify-content:space-between}
+.tile b{font-size:16px}.tile .badge{font-size:14px;color:var(--mut)}.tile .badge.warn{color:var(--red);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:15px;color:var(--mut);font-weight:600}
+.big{font-size:28px;font-weight:700}
+.mut{color:var(--mut)}.small{font-size:13px}
+.chip{display:inline-block;background:#0b1118;border:1px solid var(--line);border-radius:20px;padding:3px 10px;margin:3px 4px 3px 0;font-size:14px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.alert{background:var(--red);color:#fff;border-radius:12px;padding:12px;margin-bottom:12px}
+.code{font-family:ui-monospace,Menlo,monospace;letter-spacing:2px;font-size:22px;font-weight:700}
+.li{padding:10px 0;border-bottom:1px solid var(--line)}.li:last-child{border:0}
+.bar{height:8px;background:#0b1118;border-radius:6px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--grn)}
+</style>
+</head>
+<body>
+<header><button class="ghost" id="back" style="visibility:hidden">←</button><h1 id="ttl">Okoling Admin</h1><button class="ghost" id="rf" title="Frissítés">⟳</button></header>
+<main id="m"></main>
+<script>
+'use strict';
+const API = 'https://okoling-api.elefantistvan.workers.dev';
+const $ = id => document.getElementById(id), m = $('m');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const usd = v => ((v < 0.01 && v > 0) ? v.toFixed(4) : (+v || 0).toFixed(2)) + ' $';
+const fmt = c => c.length === 8 ? c.slice(0, 4) + '-' + c.slice(4) : c;
+const key = () => { try{ return localStorage.getItem('okoadm.key') || ''; }catch(e){ return ''; } };
+async function call(path, body){
+  const r = await fetch(API + '/admin' + path, body ? { method:'POST', headers:{ 'content-type':'application/json', 'x-admin':key() }, body: JSON.stringify(body) } : { headers:{ 'x-admin':key() } });
+  const j = await r.json(); if(!j.ok) throw j; return j;
+}
+let ST = null;   // utoljára letöltött statisztika
+async function stats(force){ if(!ST || force) ST = await call('/stats'); return ST; }
+const chips = rows => rows && rows.length ? rows.map(([k, n]) => `<span class="chip">${esc(k)}: <b>${n}</b></span>`).join('') : '<span class="mut">–</span>';
+function screen(title, html){ $('ttl').textContent = title; $('back').style.visibility = title === 'Okoling Admin' ? 'hidden' : 'visible'; m.innerHTML = html; window.scrollTo(0, 0); }
+let cur = home;
+$('back').onclick = () => { cur = home; home(); };
+$('rf').onclick = async () => { ST = null; cur(); };
+
+// ---------- belépés ----------
+function login(msg){
+  screen('Okoling Admin', `<div class="card"><h3>Belépés</h3><p class="mut small">Az admin jelszó csak ezen az eszközön marad.</p>
+    <p><input id="k" type="password" autocomplete="current-password" style="width:100%"></p><p><button class="pri" id="ok">Belépés</button> <span class="mut" id="msg">${esc(msg || '')}</span></p></div>`);
+  $('ok').onclick = async () => { try{ localStorage.setItem('okoadm.key', $('k').value.trim()); await call('/ping'); home(); }catch(e){ try{ localStorage.removeItem('okoadm.key'); }catch(x){} $('msg').textContent = 'Nem jó jelszó'; } };
+}
+
+// ---------- főmenü ----------
+const MENU = [
+  ['bal', '💰', 'Egyenleg', balance], ['users', '👥', 'Felhasználók', users], ['impact', '🌱', 'Hatás-számláló', impact],
+  ['ai', '🤖', 'AI-használat', aiUse], ['fb', '✉️', 'Visszajelzések', feedback], ['promo', '🎁', 'Promókódok', promo],
+  ['test', '🧪', 'Tesztelők', testers], ['lim', '⚙️', 'Limitek', limits], ['err', '🐞', 'Hibák és használat', errors]
+];
+async function home(){
+  cur = home;
+  if(!key()) return login();
+  screen('Okoling Admin', `<div id="al"></div><div class="grid">${MENU.map(([id, ic, n]) => `<button class="tile" data-m="${id}"><b>${ic} ${n}</b><span class="badge" id="b_${id}">…</span></button>`).join('')}</div>
+    <p style="margin-top:18px"><button class="ghost" id="out">Kilépés</button></p>`);
+  m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const it = MENU.find(x => x[0] === b.dataset.m); cur = it[3]; it[3](); });
+  $('out').onclick = () => { try{ localStorage.removeItem('okoadm.key'); }catch(e){} login(); };
+  let j; try{ j = await stats(); }catch(e){ if(e && e.code === 'auth'){ try{ localStorage.removeItem('okoadm.key'); }catch(x){} return login('A jelszó már nem érvényes'); } $('al').innerHTML = `<div class="alert">A szerver nem válaszol (${esc((e && e.code) || 'hiba')})</div>`; return; }
+  const B = j.balance, set = (id, t, warn) => { const el = $('b_' + id); if(el){ el.textContent = t; el.classList.toggle('warn', !!warn); } };
+  if(B.alert) $('al').innerHTML = `<div class="alert">⚠️ Az AI-egyenleg ${B.pct}%-ra csökkent – ideje feltölteni.</div>`;
+  set('bal', B.start ? `${B.alert ? '⚠️ ' : ''}${usd(B.left)} · ${B.pct}%` : 'nincs megadva', B.alert);
+  set('users', `ma ${j.users.d1} · 7 nap ${j.users.d7}`);
+  set('impact', `${j.impact.up} lépett szintet · ${j.impact.words} szó`);
+  set('ai', j.ai.length ? `ma ${(j.ai[0] && j.ai[0].day === new Date().toISOString().slice(0,10)) ? j.ai[0].n : 0} hívás` : 'még nincs');
+  set('fb', j.fbNew ? `${j.fbNew} új a héten` : 'nincs új', false);
+  set('promo', 'kódok kezelése'); set('test', 'tesztelő eszközök'); set('lim', `ingyenes ${j.cfg.free_calls} · prémium ${j.cfg.prem_calls}`);
+  set('err', j.errs.length ? `${j.errs.reduce((a, x) => a + x.n, 0)} hiba a héten` : 'nincs hiba', j.errs.length > 0);
+}
+async function load(title){ screen(title, '<p class="mut">Betöltés…</p>'); try{ return await stats(); }catch(e){ screen(title, `<div class="alert">Nem jött le: ${esc((e && e.code) || 'hiba')}</div>`); return null; } }
+
+// ---------- 💰 Egyenleg ----------
+async function balance(){
+  const j = await load('💰 Egyenleg'); if(!j) return; const B = j.balance;
+  screen('💰 Egyenleg', `${B.alert ? `<div class="alert">⚠️ Az egyenleg ${B.pct}%-ra csökkent. Töltsd fel a console.anthropic.com-on, és írd be lent az új összeget.</div>` : ''}
+    <div class="card"><h3>Maradt</h3>${B.start ? `<div class="big">${usd(B.left)}</div><div class="mut">a(z) ${usd(B.start)}-ból · ${B.pct}%</div><div class="bar"><i style="width:${Math.max(0, Math.min(100, B.pct))}%;background:${B.alert ? 'var(--red)' : 'var(--grn)'}"></i></div>
+      <p class="mut small">Elköltve ${esc(B.since)} óta: ${usd(B.spent)}</p>` : '<p class="mut">Még nincs megadva induló összeg.</p>'}</div>
+    <div class="card"><h3>Feltöltés után</h3><p class="mut small">Írd be, mennyi van most a konzolon. Innentől ebből vonja le a költést.</p>
+      <p><input id="v" type="number" step="0.01" min="0" style="width:120px"> $ <button class="pri" id="ok">Mentés</button></p></div>
+    <p class="mut small">A szerver a válaszok tokenszámából számol, a pontos összeg a konzolon látszik. 20% alatt a főmenüben piros jelzés.</p>`);
+  $('ok').onclick = async () => { const v = $('v').value; if(v === '') return; try{ await call('/cfg', { balance_usd: +v }); ST = null; balance(); }catch(e){} };
+}
+// ---------- 👥 Felhasználók ----------
+async function users(){
+  const j = await load('👥 Felhasználók'); if(!j) return; const U = j.users;
+  screen('👥 Felhasználók', `<div class="card"><h3>Aktív eszközök</h3>
+      <div class="row"><span>Ma</span><b>${U.d1}</b></div><div class="row"><span>7 nap</span><b>${U.d7}</b></div><div class="row"><span>30 nap</span><b>${U.d30}</b></div><div class="row"><span>Összesen</span><b>${U.all}</b></div></div>
+    <div class="card"><h3>Átlagos idő az appban</h3><div class="big">${j.avgMin} perc</div><div class="mut small">aktív napokon, az utolsó 7 napban</div></div>
+    <div class="card"><h3>Anyanyelv</h3>${chips(j.by.lang)}</div>
+    <div class="card"><h3>Tanult nyelv</h3>${chips(j.by.tgt)}</div>
+    <div class="card"><h3>Ország</h3>${chips(j.by.country)}</div>
+    <div class="card"><h3>Platform és csomag</h3>${chips(j.by.app)} ${chips(j.by.prem)}</div>
+    <p class="mut small">Az utolsó 30 nap indulásai alapján, eszközönként a legutóbbi.</p>`);
+}
+// ---------- 🌱 Hatás-számláló ----------
+async function impact(){
+  const j = await load('🌱 Hatás-számláló'); if(!j) return; const I = j.impact;
+  screen('🌱 Hatás-számláló', `<div class="card"><h3>Akiknek segített</h3>
+      <div class="row"><span>Tanulók</span><b>${I.learners}</b></div><div class="row"><span>Több napon át tanult</span><b>${I.multiDay}</b></div>
+      <div class="row"><span>Szintet lépett</span><b>${I.up}</b></div><div class="row"><span>Összes megtett lépcső</span><b>${I.steps}</b></div>
+      <div class="row"><span>Megtanult szavak</span><b>${I.words}</b></div><div class="row"><span>Kezdőből a 3. szint fölé jutott</span><b>${I.red2green}</b></div></div>
+    <div class="card"><h3>Elakadtak</h3><div class="big">${I.stuck}</div><div class="mut small">az utolsó 7 napban aktív, legalább 7 napja használja, de nem lépett előre</div></div>
+    <div class="card"><h3>Jelenlegi szintek</h3>${chips(I.levels.map(([l, n]) => [l + '. szint', n]))}</div>`);
+}
+// ---------- 🤖 AI-használat ----------
+async function aiUse(){
+  const j = await load('🤖 AI-használat'); if(!j) return;
+  const tot = j.ai.reduce((a, x) => a + x.cost, 0);
+  screen('🤖 AI-használat', `<div class="card"><h3>Utolsó 14 nap</h3><div class="big">${usd(tot)}</div><div class="mut small">${j.ai.reduce((a, x) => a + x.n, 0)} hívás</div></div>
+    <div class="card"><h3>Naponta</h3>${j.ai.length ? j.ai.map(x => `<div class="row"><span>${esc(x.day)}</span><span>${x.n} hívás · <b>${usd(x.cost)}</b></span></div>`).join('') : '<p class="mut">Még nincs.</p>'}</div>`);
+}
+// ---------- ✉️ Visszajelzések ----------
+async function feedback(){
+  screen('✉️ Visszajelzések', '<p class="mut">Betöltés…</p>');
+  const cats = { nyelv:'🔤 nyelv', tech:'🛠️ technika', otlet:'💡 ötlet', kiv:'⭐ kívánság', egyeb:'💬 egyéb' };
+  try{
+    const j = await call('/fb/list');
+    screen('✉️ Visszajelzések', `<div class="card">${j.list.length ? j.list.map(x => `<div class="li"><div class="mut small">${x.kind === 'flag' ? '🚩 furcsa' : (cats[x.cat] || '💬')} · ${new Date(x.t).toLocaleDateString('hu')} · ${esc(x.lang || '?')}→${esc(x.tgt || '?')} · lépcső ${x.sub} · ${esc(x.country || '–')}</div>
+      <div>${esc(x.hu || x.text)}</div>${x.hu && x.lang !== 'hu' ? `<div class="mut small">eredeti: ${esc(x.text)}</div>` : ''}</div>`).join('') : '<p class="mut">Még nincs visszajelzés.</p>'}</div>`);
+  }catch(e){ screen('✉️ Visszajelzések', `<div class="alert">Nem jött le: ${esc((e && e.code) || 'hiba')}</div>`); }
+}
+// ---------- 🎁 Promókódok ----------
+async function promo(){
+  screen('🎁 Promókódok', `<div class="card"><h3>Új kód</h3>
+      <p><select id="d" style="width:100%"><option value="7">1 hét prémium</option><option value="0">Korlátlan (amíg vissza nem vonod)</option></select></p>
+      <p><input id="n" placeholder="kinek (megjegyzés)" style="width:100%"></p><p><button class="pri" id="ok">Kód készítése</button></p><div id="out"></div></div>
+    <div class="card"><h3>Kódok</h3><div id="ls" class="mut">Betöltés…</div></div>`);
+  $('ok').onclick = async () => { try{ const r = await call('/promo/new', { days:+$('d').value, note:$('n').value, n:1 }); $('out').innerHTML = r.codes.map(c => `<p class="code">${fmt(c)}</p><p class="mut small">Egyszer használható. Az Okolingban: Beállítások → Promókód.</p>`).join(''); list(); }catch(e){ $('out').textContent = 'Nem sikerült: ' + ((e && e.code) || 'hiba'); } };
+  async function list(){
+    try{
+      const j = await call('/promo/list');
+      $('ls').innerHTML = j.list.length ? j.list.map(x => `<div class="li"><span style="font-family:monospace">${fmt(x.code)}</span> · ${x.days ? x.days + ' nap' : 'korlátlan'} · ${esc(x.note || '–')}<br>
+        <span class="mut small">${x.revoked ? '❌ visszavonva' : x.used ? '✅ beváltva' : '⏳ szabad'}</span>${x.revoked ? '' : ` <button class="ghost rv" data-c="${x.code}">Visszavonás</button>`}</div>`).join('') : 'Még nincs kód.';
+      m.querySelectorAll('.rv').forEach(b => b.onclick = async () => { if(!confirm(`Visszavonod: ${fmt(b.dataset.c)}? Akinél be van váltva, annál megszűnik a prémium.`)) return; try{ await call('/promo/revoke', { c:b.dataset.c }); }catch(e){} list(); });
+    }catch(e){ $('ls').textContent = 'Nem jött le: ' + ((e && e.code) || 'hiba'); }
+  }
+  list();
+}
+// ---------- 🧪 Tesztelők ----------
+async function testers(){
+  screen('🧪 Tesztelők', `<div class="card"><h3>Új tesztelő eszköz</h3><p class="mut small">Azon az eszközön, amelyiken a Tesztpultot látni akarod, készíts mentőkódot az Okolingban (Beállítások → Mentőkód), és írd be ide. Az összekötött eszközök (ugyanaz a mentőkód) mind tesztelők lesznek. Az Okoling a következő indításkor átvált.</p>
+      <p><input id="c" placeholder="XXXXX-XXXXX" autocapitalize="characters" style="width:100%;font-family:monospace;letter-spacing:2px;text-transform:uppercase"></p>
+      <p><input id="n" placeholder="megjegyzés (pl. saját telefon)" style="width:100%"></p><p><button class="pri" id="ok">Hozzáadás</button> <span class="mut" id="msg"></span></p></div>
+    <div class="card"><h3>Tesztelő eszközök</h3><div id="ls" class="mut">Betöltés…</div></div>`);
+  $('ok').onclick = async () => { try{ await call('/testers/add', { c:$('c').value, note:$('n').value }); $('msg').textContent = 'Hozzáadva ✓'; $('c').value = ''; list(); }catch(e){ $('msg').textContent = e && e.code === 'nocode' ? 'Nincs ilyen mentőkód' : 'Nem sikerült'; } };
+  async function list(){
+    try{
+      const j = await call('/testers/list');
+      $('ls').innerHTML = j.list.length ? j.list.map(x => `<div class="li">${esc(x.note || 'eszköz')} <span class="mut small">· ${esc(x.code || '')} · ${new Date(x.added).toLocaleDateString('hu')}</span> <button class="ghost rm" data-d="${esc(x.dev)}">Törlés</button></div>`).join('') : 'Még nincs tesztelő eszköz.';
+      m.querySelectorAll('.rm').forEach(b => b.onclick = async () => { if(!confirm('Törlöd a tesztelők közül? Ott a Tesztpult és a teszt-kapcsolók eltűnnek.')) return; try{ await call('/testers/remove', { dev:b.dataset.d }); }catch(e){} list(); });
+    }catch(e){ $('ls').textContent = 'Nem jött le: ' + ((e && e.code) || 'hiba'); }
+  }
+  list();
+}
+// ---------- ⚙️ Limitek ----------
+async function limits(){
+  const j = await load('⚙️ Limitek'); if(!j) return; const C = j.cfg;
+  const f = (k, label, step) => `<div class="row"><span>${label}</span><input id="cf_${k}" type="number" step="${step || 1}" value="${esc(C[k])}" style="width:100px"></div>`;
+  screen('⚙️ Limitek', `<div class="card"><h3>AI-hívások naponta</h3>${f('free_calls', 'Ingyenes, eszközönként')}${f('prem_calls', 'Prémium, eszközönként')}${f('ip_calls', 'IP-címenként')}</div>
+    <div class="card"><h3>Vészfék</h3>${f('day_cost_usd', 'Napi költség felett minden AI megáll ($)', 0.5)}</div>
+    <p><button class="pri" id="ok">Mentés</button> <span class="mut" id="msg"></span></p>
+    <p class="mut small">Ezek a szerver háttérkorlátai. Az appban ígért mennyiségek (pl. napi 10 mondat, 10 Oko-kérdés) ettől függetlenek – a háttérkorlát legyen mindig bőven felettük.</p>`);
+  $('ok').onclick = async () => { const b = {}; ['free_calls', 'prem_calls', 'ip_calls', 'day_cost_usd'].forEach(k => b[k] = $('cf_' + k).value); try{ await call('/cfg', b); ST = null; $('msg').textContent = 'Elmentve ✓'; }catch(e){ $('msg').textContent = 'Nem sikerült'; } };
+}
+// ---------- 🐞 Hibák és használat ----------
+async function errors(){
+  const j = await load('🐞 Hibák és használat'); if(!j) return;
+  screen('🐞 Hibák és használat', `<div class="card"><h3>Hibák (7 nap)</h3>${j.errs.length ? j.errs.map(x => `<div class="li small"><b>${x.n}×</b> ${esc(x.p)}</div>`).join('') : '<p class="mut">Nincs hiba.</p>'}</div>
+    <div class="card"><h3>Legtöbbet nyomott gombok (7 nap)</h3>${j.taps.length ? j.taps.map(x => `<div class="row"><span>${esc(x.p)}</span><b>${x.n}</b></div>`).join('') : '<p class="mut">Még nincs adat.</p>'}</div>`);
+}
+home();
+</script>
+</body>
+</html>

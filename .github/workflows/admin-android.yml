@@ -1,0 +1,29 @@
+name: Okoling Admin – Android build
+on:
+  push:
+    branches: [main, okoling-kezdo]
+    paths: ['android-admin/**', '.github/workflows/admin-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build debug APK
+        run: |
+          set -o pipefail
+          export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"; export PATH="$JAVA_HOME/bin:$PATH"
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-36" "build-tools;36.0.0" | tail -3
+          curl -sSL https://services.gradle.org/distributions/gradle-8.14.3-bin.zip -o /tmp/g.zip && unzip -q /tmp/g.zip -d /tmp
+          cd android-admin && /tmp/gradle-8.14.3/bin/gradle --no-daemon assembleDebug 2>&1 | tail -20
+      - name: Publish on the android-admin-build branch
+        run: |
+          mkdir -p /tmp/out && cp android-admin/app/build/outputs/apk/debug/app-debug.apk /tmp/out/okoling-admin.apk
+          echo "${GITHUB_SHA}" > /tmp/out/SOURCE_COMMIT
+          cd /tmp/out && git init -q -b android-admin-build && git config user.name gha && git config user.email gha@github.com
+          git add . && git commit -qm "okoling-admin build of ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-admin-build

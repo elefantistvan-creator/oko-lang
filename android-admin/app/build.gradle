@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+// Okoling Admin – csak Istvánnak, soha nem kerül a Play-re. Egy WebView, ami az admin oldalt nyitja meg.
+android {
+    namespace 'com.lfantstudio.okoling.admin'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.lfantstudio.okoling.admin'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs { debug { storeFile file('sg-debug.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' } }
+    buildTypes { debug { signingConfig signingConfigs.debug } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

@@ -4,6 +4,7 @@
 // /sync/new, /sync/put, /sync/get – mentőkód: a haladás mentése és visszatöltése (több eszköz között is)
 // /promo/redeem, /prem – promókód beváltása, prémium a szerver szerint · /admin/* – csak ADMIN_KEY-jel
 // /fb – visszajelzések (magyarra fordítva tárolja) · /ev – névtelen eseménynapló
+// /tester – tesztelő eszköz-e (csak igen/nem)
 // /health – életjel
 // Az API-kulcs a Cloudflare titkos változójában van (ANTHROPIC_API_KEY), a repóba és az appba sosem kerül.
 
@@ -298,6 +299,10 @@ async function admin(req, url, env) {
   const path = url.pathname.slice(6);
   if (path === '/ping') return json({ ok: true });
   if (path === '/stats') return json({ ok: true, ...(await adminStats(env)) });
+  if (path === '/testers/list') {
+    const r = await env.DB.prepare('SELECT t.dev, t.note, t.added, s.code FROM testers t LEFT JOIN sync s ON s.dev = t.dev ORDER BY t.added DESC').all();
+    return json({ ok: true, list: r.results.map(x => ({ dev: x.dev, note: x.note, added: x.added, code: x.code ? x.code.slice(0, 5) + '-•••••' : '' })) });
+  }
   if (path === '/fb/list') {
     const r = await env.DB.prepare('SELECT id, t, kind, cat, lang, tgt, sub, text, hu, country FROM fb ORDER BY t DESC LIMIT 100').all();
     return json({ ok: true, list: r.results });
@@ -308,6 +313,13 @@ async function admin(req, url, env) {
   }
   let b = {}; try { b = await req.json(); } catch (e) {}
   if (path === '/cfg') return await adminCfg(env, b);
+  if (path === '/testers/add') {   // a tesztelő eszközt a mentőkódja alapján jelöljük ki (az eszközazonosító a kódhoz tartozik)
+    const c = normCode(b.c); const row = codeOk(c) ? await env.DB.prepare('SELECT dev FROM sync WHERE code=?').bind(c).first() : null;
+    if (!row || !row.dev) return json({ ok: false, code: 'nocode' }, 404);
+    await env.DB.prepare('INSERT INTO testers(dev,note,added) VALUES(?,?,?) ON CONFLICT(dev) DO UPDATE SET note=excluded.note').bind(row.dev, String(b.note || '').slice(0, 60), Date.now()).run();
+    return json({ ok: true });
+  }
+  if (path === '/testers/remove') { await env.DB.prepare('DELETE FROM testers WHERE dev=?').bind(String(b.dev || '')).run(); return json({ ok: true }); }
   if (path === '/promo/new') {
     const days = Math.max(0, Math.min(3650, Math.round(+b.days || 0))), n = Math.max(1, Math.min(20, +b.n || 1)), note = String(b.note || '').slice(0, 80);
     const out = [];
@@ -342,6 +354,8 @@ export default {
       if (url.pathname === '/sync/get') return await syncGet(req, url, env);
       if (url.pathname === '/promo/redeem' && req.method === 'POST') return await promoRedeem(req, env);
       if (url.pathname === '/prem') return await premGet(url, env);
+      if (url.pathname === '/tester') { const d = url.searchParams.get('d'); if (!devOk(d)) return json({ ok: false, code: 'bad' }, 400);
+        const r = await env.DB.prepare('SELECT 1 FROM testers WHERE dev=?').bind(d).first(); return json({ ok: true, t: !!r }); }
       if (url.pathname === '/fb' && req.method === 'POST') return await fbPost(req, env);
       if (url.pathname === '/ev' && req.method === 'POST') return await evPost(req, env);
       if (url.pathname.startsWith('/admin/')) return await admin(req, url, env);

@@ -16,3 +16,5 @@ CREATE TABLE IF NOT EXISTS fb (id TEXT PRIMARY KEY, dev TEXT NOT NULL, t INTEGER
 -- Névtelen eseménynapló: ki (véletlen eszközazonosító), mikor, mit (rövid név + kis adat), honnan (ország)
 CREATE TABLE IF NOT EXISTS ev (day TEXT NOT NULL, dev TEXT NOT NULL, t INTEGER NOT NULL, e TEXT NOT NULL, p TEXT, country TEXT);
 CREATE INDEX IF NOT EXISTS ev_day ON ev(day, e);
+-- Tesztelő eszközök: csak ezeken látszik az Okolingban a Tesztpult, a teszt-kapcsolók és a hangulat-rendszer (az admin app jelöli ki, mentőkóddal)
+CREATE TABLE IF NOT EXISTS testers (dev TEXT PRIMARY KEY, note TEXT NOT NULL DEFAULT '', added INTEGER NOT NULL);
