@@ -402,7 +402,7 @@ function loadState(){
 let S = loadState();
 if(S.profile) try{ localStorage.removeItem('oko.onbcarry'); }catch(e){}
 AD.init(S);
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if(window.okoSyncTouch) okoSyncTouch(); }
 const gap = () => S.quick ? 60e3 : 12*HOUR;
 const $ = id => document.getElementById(id);
 // saját párbeszédablak (a keretben a confirm/alert tiltva van). onYes nélkül csak „Rendben” gomb.
@@ -1187,6 +1187,68 @@ function okoDev(){
   }
   return S.dev;
 }
+// ---------- mentőkód: a haladás a szerveren, egy kódhoz kötve (telefoncsere, újratelepítés, később asztali gép) ----------
+// Mit visz: minden tanult nyelv haladását, a felület nyelvét, a tanult nyelvet, a hangulatot. Mit NEM: a saját AI-kulcsot és a fordítás-gyorstárat.
+const SYNC_KEEP = k => /^satzbau\.v1/.test(k) || k === 'oko.lang' || k === 'oko.target' || k === 'oko.mood' || k === 'oko.moodAmp' || /^oko\.wx\./.test(k);
+const realNow = () => Math.round(performance.timeOrigin + performance.now());   // a Tesztpult időeltolása ne zavarja
+const syncMeta = () => { try{ return JSON.parse(localStorage.getItem('oko.sync')) || {}; }catch(e){ return {}; } };
+const syncMetaPut = m => { try{ localStorage.setItem('oko.sync', JSON.stringify(m)); }catch(e){} };
+const fmtCode = c => c ? c.slice(0, 5) + '-' + c.slice(5) : '';
+function syncSnap(){ const o = {}; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(SYNC_KEEP(k)) o[k] = localStorage.getItem(k); } }catch(e){} return JSON.stringify(o); }
+function syncApply(data, t, code){
+  let o; try{ o = JSON.parse(data); }catch(e){ return false; }
+  if(!o || typeof o !== 'object') return false;
+  try{
+    const old = []; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(SYNC_KEEP(k)) old.push(k); }
+    old.forEach(k => localStorage.removeItem(k));
+    Object.keys(o).forEach(k => { if(SYNC_KEEP(k)) localStorage.setItem(k, o[k]); });
+  }catch(e){ return false; }
+  syncMetaPut({ c:code, t, p:t });
+  return true;
+}
+let syncTimer = 0;
+window.okoSyncTouch = () => {
+  const m = syncMeta(); if(!m.c) return;
+  m.t = realNow(); syncMetaPut(m);
+  clearTimeout(syncTimer); syncTimer = setTimeout(syncPush, 8000);
+};
+async function syncPush(keep){
+  const m = syncMeta(); if(!m.c || (m.p || 0) >= (m.t || 0)) return;
+  try{
+    const r = await fetch(OKO_API + '/sync/put', { method:'POST', keepalive:!!keep, headers:{ 'content-type':'application/json' }, body: JSON.stringify({ c:m.c, t:m.t, data:syncSnap() }) });
+    const j = await r.json();
+    if(j.ok){ const n = syncMeta(); n.p = Math.max(n.p || 0, j.t); syncMetaPut(n); }
+    else if(j.code === 'older') syncPull(true);   // közben egy másik eszközön frissebb lett: az nyer
+  }catch(e){}
+}
+async function syncPull(force){
+  const m = syncMeta(); if(!m.c) return;
+  try{
+    const a = await (await fetch(OKO_API + '/sync/get?only=t&c=' + m.c)).json();
+    if(!a.ok) return;
+    if(!force && !(a.t > (m.t || 0))) return;   // a szerveren nincs frissebb, mint az itteni utolsó változás
+    if(a.t <= (m.p || 0)) return;               // ez már itt van
+    const b = await (await fetch(OKO_API + '/sync/get?c=' + m.c)).json();
+    if(b.ok && b.data && syncApply(b.data, b.t, m.c)){
+      try{ if(sessionStorage.getItem('oko.syncrl') === String(b.t)) return; sessionStorage.setItem('oko.syncrl', String(b.t)); }catch(e){}
+      location.reload();
+    }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') syncPush(true); });
+setTimeout(() => syncPull(false), 1200);
+async function syncCreate(){
+  const r = await fetch(OKO_API + '/sync/new', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ d: okoDev() }) });
+  const j = await r.json(); if(!j.ok) throw j;
+  syncMetaPut({ c:j.c, t:realNow(), p:0 }); await syncPush();
+  return j.c;
+}
+async function syncRestore(code){
+  const c = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  let j; try{ j = await (await fetch(OKO_API + '/sync/get?c=' + c)).json(); }catch(e){ throw { code:'offline' }; }
+  if(!j.ok) throw j;
+  return { apply: () => { if(syncApply(j.data || '{}', j.t, c)) location.reload(); } };
+}
 const SERVER_CODES = { limit:'limit', rate_limited:'rate_limited', bad:'error' };   // a szerver belső hibái (vészfék, egyenleg, kulcs) a felhasználónak: „próbáld később”
 if(!S.aiOwn && !(window.claude && window.claude.use)){
   claudeSample = Promise.resolve(async (prompt, opts) => {
@@ -1510,8 +1572,11 @@ function settings(){
     <label><input type="checkbox" id="q" ${S.quick?'checked':''}> ⚡ ${T('Próba mód (12 óra helyett 1 perc a tesztek között)')}</label>
     <p class="mut">${T('A próba mód csak a kipróbáláshoz kell. Tanuláshoz kapcsold ki.')}</p>
     ${fmHas() ? `<p><button id="pl">${T('Szintfelmérő újra')}</button></p>` : ''}
-    <p><button id="ex">📤 ${T('Haladás mentése')}</button> <button id="im">📥 ${T('Haladás betöltése')}</button></p>
-    <div id="exBox"></div>
+    <div class="sec"><h3>🔑 ${T('Mentőkód')}</h3>
+      <p class="mut">${T('A mentőkód a teljes haladásodat őrzi: a tanult szavakat, a szintedet, a pontjaidat és a beállításaidat. Ha telefont cserélsz vagy újratelepíted az appot, ezzel a kóddal minden visszajön. Írd fel vagy fotózd le, és ne add oda másnak.')}</p>
+      <div id="scBox"></div>
+      <p><button class="ghost" id="scIn">📥 ${T('Visszatöltés mentőkóddal')}</button></p>
+      <div id="exBox"></div></div>
     <p><button id="rs">${T('Haladás törlése')}</button></p>
     <div class="sec tpult"><h3>🧪 Tesztpult</h3>
       <p class="mut" style="font-size:13px">Csak teszteléshez: ugrás, előretekerés. Most: szint ${S.profile && S.profile.level != null ? S.profile.level : '–'} (lépcső ${S.g ? S.g.sub || 0 : 0}/100) · ${tpLearned()} tanult szó${tpShift() ? ` · ⏩ +${Math.round(tpShift()/86400000)} nap` : ''}</p>
@@ -1578,18 +1643,23 @@ function settings(){
   app.querySelectorAll('[data-tgt]').forEach(b=>b.onclick=()=>{ if(b.dataset.tgt!==TGT){ save(); try{ if(S.profile) localStorage.setItem('oko.onbcarry', JSON.stringify({ step:3, name:S.profile.name, t:b.dataset.tgt })); }catch(e){} setTarget(b.dataset.tgt); } });
   if($('pl')) $('pl').onclick = replace_placement;   // az új, szöveges felmérés (a régi a 10 igés leckén mért)
   // haladás átvitele (pl. a claude.ai-os változatból az appba): egy szövegként másolható/beilleszthető
-  $('ex').onclick = ()=>{
-    const t = JSON.stringify(S);
-    $('exBox').innerHTML = `<p class="mut">${T('Ez a teljes haladásod. Másold ki, és az új helyen a „Haladás betöltése” mezőbe illeszd be.')}</p><textarea id="exT" readonly style="width:100%;height:120px;font-size:12px"></textarea><p><button id="exC">${T('Másolás')}</button></p>`;
-    $('exT').value = t;
-    $('exC').onclick = ()=>{ $('exT').select(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>{ $('exC').textContent=T('Kimásolva')+' ✓'; }).catch(()=>{ try{ document.execCommand('copy'); $('exC').textContent=T('Kimásolva')+' ✓'; }catch(e){} }); };
+  // mentőkód
+  const scDraw = ()=>{
+    const m = syncMeta();
+    $('scBox').innerHTML = m.c
+      ? `<p>${T('A te mentőkódod:')}</p><p style="font-size:26px;font-weight:700;letter-spacing:2px;font-family:monospace">${fmtCode(m.c)}</p><p><button id="scCp">${T('Másolás')}</button></p><p class="mut">${T('A haladásod magától mentődik ehhez a kódhoz.')}</p>`
+      : `<p><button class="pri" id="scNew">${T('Mentőkód készítése')}</button></p>`;
+    if($('scCp')) $('scCp').onclick = ()=>{ const t = fmtCode(m.c); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>{ $('scCp').textContent = T('Kimásolva')+' ✓'; }).catch(()=>{}); };
+    if($('scNew')) $('scNew').onclick = async ()=>{ $('scNew').disabled = true; try{ await syncCreate(); scDraw(); }catch(e){ $('scNew').disabled = false; $('scNew').textContent = T(e && e.code==='offline' ? 'Nincs internet.' : 'Nem sikerült, próbáld újra.'); } };
   };
-  $('im').onclick = ()=>{
-    $('exBox').innerHTML = `<p class="mut">${T('Illeszd be a mentett haladást. A mostani haladás helyére kerül.')}</p><textarea id="imT" style="width:100%;height:120px;font-size:12px"></textarea><p><button class="pri" id="imOk">${T('Betöltés')}</button></p>`;
-    $('imOk').onclick = ()=>{
-      let o; try{ o = JSON.parse($('imT').value.trim()); }catch(e){ o = null; }
-      if(!o || !o.lessons){ $('imOk').textContent = T('Ez nem jó mentés'); return; }
-      box(T('Felülírja a mostani haladást. Mehet?'), ()=>{ S = o; LESSONS.forEach(l=>{ if(!S.lessons[l.id]) S.lessons[l.id] = { st:'locked', at:0 }; }); AD.init(S); save(); unlock(); home(); });
+  scDraw();
+  $('scIn').onclick = ()=>{
+    $('exBox').innerHTML = `<p><input id="scCode" placeholder="${T('Írd be a mentőkódot')}" autocapitalize="characters" autocomplete="off" style="font-family:monospace;font-size:20px;letter-spacing:2px;width:100%;text-transform:uppercase"></p><p><button class="pri" id="scOk">${T('Betöltés')}</button></p>`;
+    $('scOk').onclick = async ()=>{
+      $('scOk').disabled = true;
+      try{ const r = await syncRestore($('scCode').value); box(T('Felülírja a mostani haladást. Mehet?'), r.apply); }
+      catch(e){ $('scOk').textContent = T(e && e.code==='nocode' ? 'Nincs ilyen mentőkód.' : e && e.code==='offline' ? 'Nincs internet.' : 'Nem sikerült, próbáld újra.'); }
+      $('scOk').disabled = false;
     };
   };
   $('rs').onclick = ()=>box(T('Minden haladás törlődik (a válasz-napló is). Biztos?'), ()=>{ try{ localStorage.removeItem(KEY); }catch(e){} S = loadState(); AD.init(S); unlock(); home(); });

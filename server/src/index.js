@@ -1,6 +1,7 @@
 // Okoling szerver (Cloudflare Worker + D1)
 // /ai     – AI-továbbítás: az app ide küldi a kérést, a szerver számolja a limitet és ő hívja az AI-t a saját (titkos) kulcsával
 // /ai/status – a mai felhasználás és a limitek egy eszközre
+// /sync/new, /sync/put, /sync/get – mentőkód: a haladás mentése és visszatöltése (több eszköz között is)
 // /health – életjel
 // Az API-kulcs a Cloudflare titkos változójában van (ANTHROPIC_API_KEY), a repóba és az appba sosem kerül.
 
@@ -89,6 +90,54 @@ async function status(url, env) {
   return json({ ok: true, used: u.n, max: prem ? c.prem_calls : c.free_calls, ready: !!env.ANTHROPIC_API_KEY });
 }
 
+// ---------- mentőkód ----------
+const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';           // összetéveszthető jelek (0/O, 1/I/L) nélkül
+const MAX_SYNC = 900000;                                 // egy mentés legfeljebb ~0,9 MB
+const MISS_PER_DAY = 30;                                 // ennyi rossz kód / nap / IP, utána a betöltés aznapra áll
+const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const codeOk = c => c.length === 10 && [...c].every(x => ABC.includes(x));
+function newCode() { const a = new Uint8Array(10); crypto.getRandomValues(a); return [...a].map(x => ABC[x % ABC.length]).join(''); }
+
+async function syncNew(req, env) {
+  let b; try { b = await req.json(); } catch (e) { return json({ ok: false, code: 'bad' }, 400); }
+  if (!devOk(b.d)) return json({ ok: false, code: 'bad' }, 400);
+  for (let i = 0; i < 5; i++) {
+    const c = newCode();
+    const r = await env.DB.prepare('INSERT OR IGNORE INTO sync(code,t,data,created,dev) VALUES(?,0,\'\',?,?)').bind(c, Date.now(), b.d).run();
+    if (r.meta && r.meta.changes) return json({ ok: true, c });
+  }
+  return json({ ok: false, code: 'error' }, 500);
+}
+async function syncPut(req, env) {
+  let b; try { b = await req.json(); } catch (e) { return json({ ok: false, code: 'bad' }, 400); }
+  const c = normCode(b.c), t = +b.t || 0, data = typeof b.data === 'string' ? b.data : '';
+  if (!codeOk(c) || !t || !data || data.length > MAX_SYNC) return json({ ok: false, code: 'bad' }, 400);
+  const d = day(), ip = await hash(req.headers.get('CF-Connecting-IP') || 'x');
+  const miss = await env.DB.prepare('SELECT n FROM syncmiss WHERE day=? AND ip=?').bind(d, ip).first();
+  if (miss && miss.n >= MISS_PER_DAY) return json({ ok: false, code: 'limit' }, 429);
+  const row = await env.DB.prepare('SELECT t FROM sync WHERE code=?').bind(c).first();
+  if (!row) {
+    await env.DB.prepare('INSERT INTO syncmiss(day,ip,n) VALUES(?,?,1) ON CONFLICT(day,ip) DO UPDATE SET n=n+1').bind(d, ip).run();
+    return json({ ok: false, code: 'nocode' }, 404);
+  }
+  if (row.t > t) return json({ ok: false, code: 'older', t: row.t }, 409);   // a szerveren frissebb van (másik eszközről)
+  await env.DB.prepare('UPDATE sync SET t=?, data=? WHERE code=?').bind(t, data, c).run();
+  return json({ ok: true, t });
+}
+async function syncGet(req, url, env) {
+  const c = normCode(url.searchParams.get('c')), d = day();
+  const ip = await hash(req.headers.get('CF-Connecting-IP') || 'x');
+  const miss = await env.DB.prepare('SELECT n FROM syncmiss WHERE day=? AND ip=?').bind(d, ip).first();
+  if (miss && miss.n >= MISS_PER_DAY) return json({ ok: false, code: 'limit' }, 429);
+  const row = codeOk(c) ? await env.DB.prepare('SELECT t, data FROM sync WHERE code=?').bind(c).first() : null;
+  if (!row) {
+    await env.DB.prepare('INSERT INTO syncmiss(day,ip,n) VALUES(?,?,1) ON CONFLICT(day,ip) DO UPDATE SET n=n+1').bind(d, ip).run();
+    return json({ ok: false, code: 'nocode' }, 404);
+  }
+  if (url.searchParams.get('only') === 't') return json({ ok: true, t: row.t });   // csak az időbélyeg (olcsó ellenőrzés indításkor)
+  return json({ ok: true, t: row.t, data: row.data });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -97,6 +146,9 @@ export default {
       if (url.pathname === '/health') return json({ ok: true, v: 2, ai: !!env.ANTHROPIC_API_KEY });
       if (url.pathname === '/ai' && req.method === 'POST') return await ai(req, env);
       if (url.pathname === '/ai/status') return await status(url, env);
+      if (url.pathname === '/sync/new' && req.method === 'POST') return await syncNew(req, env);
+      if (url.pathname === '/sync/put' && req.method === 'POST') return await syncPut(req, env);
+      if (url.pathname === '/sync/get') return await syncGet(req, url, env);
       return json({ ok: true, name: 'okoling-api' });
     } catch (e) { return json({ ok: false, code: 'error' }, 500); }
   }
