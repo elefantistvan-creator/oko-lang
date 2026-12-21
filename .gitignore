@@ -2,3 +2,7 @@ android/app/build/
 android/.gradle/
 android/build/
 *.apk
+
+# Play feltöltő kulcs - soha ne kerüljön a repóba
+*.jks
+android/app/upload.jks

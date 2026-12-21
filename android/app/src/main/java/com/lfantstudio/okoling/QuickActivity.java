@@ -1,4 +1,4 @@
-package com.lfantstudio.satzbaugyors;
+package com.lfantstudio.okoling;
 
 import android.Manifest;
 import android.app.Activity;

@@ -27,6 +27,26 @@ jobs:
             curl -sSL https://services.gradle.org/distributions/gradle-8.14.3-bin.zip -o /tmp/g.zip && unzip -q /tmp/g.zip -d /tmp
             cd android && /tmp/gradle-8.14.3/bin/gradle --no-daemon --stacktrace assembleDebug
           } 2>&1 | tee /tmp/build.log
+      - name: Build signed release AAB (Play)
+        env:
+          OKO_KS_B64: ${{ secrets.OKO_KS_B64 }}
+          OKO_KS_PASS: ${{ secrets.OKO_KS_PASS }}
+          OKO_KEY_PASS: ${{ secrets.OKO_KS_PASS }}
+          OKO_KEY_ALIAS: ${{ secrets.OKO_KEY_ALIAS }}
+        run: |
+          if [ -z "$OKO_KS_B64" ]; then echo "Nincs aláírókulcs a Secretsben - AAB kihagyva"; exit 0; fi
+          set -o pipefail
+          export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"; export PATH="$JAVA_HOME/bin:$PATH"
+          echo "$OKO_KS_B64" | base64 -d > android/app/upload.jks
+          cd android && /tmp/gradle-8.14.3/bin/gradle --no-daemon bundleRelease 2>&1 | tee -a /tmp/build.log
+          rm -f app/upload.jks
+      - name: Upload AAB as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: okoling-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Publish the APK on the android-build branch
         if: github.event_name == 'push' || inputs.publish
         run: |

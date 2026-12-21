@@ -1,4 +1,4 @@
-package com.lfantstudio.satzbaugyors;
+package com.lfantstudio.okoling;
 
 import android.app.PendingIntent;
 import android.content.Intent;
