@@ -1,0 +1,11 @@
+name = "okoling-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+account_id = "779ad4beb0d5afcdf3a14a6df7bafcdc"
+workers_dev = true
+
+# D1 adatbázis – az azonosítót a CI tölti ki (ha nincs még adatbázis, létrehozza)
+[[d1_databases]]
+binding = "DB"
+database_name = "okoling"
+database_id = "__D1_ID__"

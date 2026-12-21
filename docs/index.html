@@ -402,7 +402,7 @@ function loadState(){
 let S = loadState();
 if(S.profile) try{ localStorage.removeItem('oko.onbcarry'); }catch(e){}
 AD.init(S);
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if(window.okoSyncTouch) okoSyncTouch(); }
 const gap = () => S.quick ? 60e3 : 12*HOUR;
 const $ = id => document.getElementById(id);
 // saját párbeszédablak (a keretben a confirm/alert tiltva van). onYes nélkül csak „Rendben” gomb.
@@ -1177,6 +1177,136 @@ const WEBKEY = !NATIVE && !(window.claude && window.claude.use) ? (()=>{
   };
 })() : null;
 if(WEBKEY) claudeSample = Promise.resolve(async (prompt, opts) => ({ text: await WEBKEY.ask(prompt, (opts && opts.maxTokens) || 1500) }));
+// Okoling szerver: alapból MINDEN AI-kérés ide megy (telefon, iPhone, asztali gép). A szerver számolja a napi limitet,
+// és ő hívja az AI-t a saját titkos kulcsával – a felhasználónak nem kell kulcs. S.aiOwn = saját kulcs (csak adminnak, később az admin menüből).
+const OKO_API = 'https://okoling-api.elefantistvan.workers.dev';
+function okoDev(){
+  if(!S.dev || !/^[A-Za-z0-9_-]{8,64}$/.test(S.dev)){
+    const a = new Uint8Array(16); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.random() * 256 | 0);
+    S.dev = 'd' + [...a].map(x => x.toString(16).padStart(2, '0')).join(''); save();
+  }
+  return S.dev;
+}
+// ---------- mentőkód: a haladás a szerveren, egy kódhoz kötve (telefoncsere, újratelepítés, később asztali gép) ----------
+// Mit visz: minden tanult nyelv haladását, a felület nyelvét, a tanult nyelvet, a hangulatot. Mit NEM: a saját AI-kulcsot és a fordítás-gyorstárat.
+const SYNC_KEEP = k => /^satzbau\.v1/.test(k) || k === 'oko.lang' || k === 'oko.target' || k === 'oko.mood' || k === 'oko.moodAmp' || /^oko\.wx\./.test(k);
+const realNow = () => Math.round(performance.timeOrigin + performance.now());   // a Tesztpult időeltolása ne zavarja
+const syncMeta = () => { try{ return JSON.parse(localStorage.getItem('oko.sync')) || {}; }catch(e){ return {}; } };
+const syncMetaPut = m => { try{ localStorage.setItem('oko.sync', JSON.stringify(m)); }catch(e){} };
+const fmtCode = c => c ? c.slice(0, 5) + '-' + c.slice(5) : '';
+function syncSnap(){ const o = {}; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(SYNC_KEEP(k)) o[k] = localStorage.getItem(k); } }catch(e){} return JSON.stringify(o); }
+function syncApply(data, t, code){
+  let o; try{ o = JSON.parse(data); }catch(e){ return false; }
+  if(!o || typeof o !== 'object') return false;
+  try{
+    const old = []; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(SYNC_KEEP(k)) old.push(k); }
+    old.forEach(k => localStorage.removeItem(k));
+    Object.keys(o).forEach(k => { if(SYNC_KEEP(k)) localStorage.setItem(k, o[k]); });
+  }catch(e){ return false; }
+  syncMetaPut({ c:code, t, p:t });
+  return true;
+}
+let syncTimer = 0;
+window.okoSyncTouch = () => {
+  const m = syncMeta(); if(!m.c) return;
+  m.t = realNow(); syncMetaPut(m);
+  clearTimeout(syncTimer); syncTimer = setTimeout(syncPush, 8000);
+};
+async function syncPush(keep){
+  const m = syncMeta(); if(!m.c || (m.p || 0) >= (m.t || 0)) return;
+  try{
+    const r = await fetch(OKO_API + '/sync/put', { method:'POST', keepalive:!!keep, headers:{ 'content-type':'application/json' }, body: JSON.stringify({ c:m.c, t:m.t, data:syncSnap() }) });
+    const j = await r.json();
+    if(j.ok){ const n = syncMeta(); n.p = Math.max(n.p || 0, j.t); syncMetaPut(n); }
+    else if(j.code === 'older') syncPull(true);   // közben egy másik eszközön frissebb lett: az nyer
+  }catch(e){}
+}
+async function syncPull(force){
+  const m = syncMeta(); if(!m.c) return;
+  try{
+    const a = await (await fetch(OKO_API + '/sync/get?only=t&c=' + m.c)).json();
+    if(!a.ok) return;
+    if(!force && !(a.t > (m.t || 0))) return;   // a szerveren nincs frissebb, mint az itteni utolsó változás
+    if(a.t <= (m.p || 0)) return;               // ez már itt van
+    const b = await (await fetch(OKO_API + '/sync/get?c=' + m.c)).json();
+    if(b.ok && b.data && syncApply(b.data, b.t, m.c)){
+      try{ if(sessionStorage.getItem('oko.syncrl') === String(b.t)) return; sessionStorage.setItem('oko.syncrl', String(b.t)); }catch(e){}
+      location.reload();
+    }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') syncPush(true); });
+setTimeout(() => syncPull(false), 1200);
+async function syncCreate(){
+  const r = await fetch(OKO_API + '/sync/new', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ d: okoDev() }) });
+  const j = await r.json(); if(!j.ok) throw j;
+  syncMetaPut({ c:j.c, t:realNow(), p:0 }); await syncPush();
+  return j.c;
+}
+async function syncRestore(code){
+  const c = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  let j; try{ j = await (await fetch(OKO_API + '/sync/get?c=' + c)).json(); }catch(e){ throw { code:'offline' }; }
+  if(!j.ok) throw j;
+  return { apply: () => { if(syncApply(j.data || '{}', j.t, c)) location.reload(); } };
+}
+// ---------- promókód: a szerver tartja nyilván, kinek jár prémium (egyszer használható kódok) ----------
+async function promoRefresh(){
+  try{
+    const j = await (await fetch(OKO_API + '/prem?d=' + okoDev())).json(); if(!j.ok) return;
+    const had = !!S.promo;
+    if(j.until) S.promo = { u:j.until }; else delete S.promo;
+    if(had || S.promo){ premSync(); save(); }
+  }catch(e){}
+}
+setTimeout(promoRefresh, 2000);
+async function promoRedeem(code){
+  let j; try{ j = await (await fetch(OKO_API + '/promo/redeem', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ d: okoDev(), c: code }) })).json(); }catch(e){ throw { code:'offline' }; }
+  if(!j.ok) throw j;
+  S.promo = { u:j.until }; premSync(); save();
+  return j;
+}
+// admin: a kulcs csak ezen az eszközön van (oko.admin), a mentőkód nem viszi; a beíró mező csak ?admin=1-gyel látszik
+const adminKey = () => { try{ return localStorage.getItem('oko.admin') || ''; }catch(e){ return ''; } };
+async function adminCall(path, body){
+  const r = await fetch(OKO_API + '/admin' + path, body ? { method:'POST', headers:{ 'content-type':'application/json', 'x-admin':adminKey() }, body: JSON.stringify(body) } : { headers:{ 'x-admin':adminKey() } });
+  const j = await r.json(); if(!j.ok) throw j; return j;
+}
+// ---------- névtelen eseménynapló (oko.ev – a mentőkód nem viszi): indulás, appban töltött idő, gombnyomás (csak a gomb azonosítója), hibák ----------
+const evQ = () => { try{ return JSON.parse(localStorage.getItem('oko.ev')) || []; }catch(e){ return []; } };
+function evLog(e, p){ try{ const q = evQ(); q.push(p == null ? { t:realNow(), e } : { t:realNow(), e, p }); if(q.length > 400) q.splice(0, q.length - 400); localStorage.setItem('oko.ev', JSON.stringify(q)); }catch(x){} }
+async function evFlush(keep){
+  const q = evQ(); if(!q.length) return;
+  const part = q.slice(0, 200);
+  try{
+    const r = await fetch(OKO_API + '/ev', { method:'POST', keepalive:!!keep, headers:{ 'content-type':'application/json' }, body: JSON.stringify({ d: okoDev(), ev: part }) });
+    const j = await r.json();
+    if(j.ok){ const rest = evQ().slice(part.length); try{ localStorage.setItem('oko.ev', JSON.stringify(rest)); }catch(e){} }
+  }catch(e){}
+}
+setTimeout(() => {
+  evLog('open', { lang:LANG, tgt:TGT, lv:S.profile && S.profile.level, sub:(S.g && S.g.sub) || 0, w:(typeof premLearned === 'function' ? premLearned() : 0), prem:!!S.premium, app: NATIVE ? 'android' : 'web',
+    w: Math.round(screen.width), v: (document.querySelector('meta[name=okover]') || {}).content || '' });
+  evFlush();
+}, 1500);
+setInterval(() => { if(document.visibilityState === 'visible') evLog('min'); }, 60000);
+setInterval(() => evFlush(), 5 * 60000);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') evFlush(true); });
+document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('button[id],[data-tab],[data-go]'); if(!b) return;
+  const id = b.id || ('tab:' + (b.dataset.tab || b.dataset.go)); if(/^ad|^tp|^pc|^sc/.test(id)) return; evLog('tap', String(id).slice(0, 40)); }, true);
+window.addEventListener('error', e => evLog('err', String((e && e.message) || 'error').slice(0, 160) + ' @' + String((e && e.filename) || '').split('/').pop() + ':' + ((e && e.lineno) || 0)));
+const SERVER_CODES = { limit:'limit', rate_limited:'rate_limited', bad:'error' };   // a szerver belső hibái (vészfék, egyenleg, kulcs) a felhasználónak: „próbáld később”
+if(!S.aiOwn && !(window.claude && window.claude.use)){
+  claudeSample = Promise.resolve(async (prompt, opts) => {
+    let r, j;
+    try{
+      r = await fetch(OKO_API + '/ai', { method:'POST', headers:{ 'content-type':'application/json' },
+        body: JSON.stringify({ d: okoDev(), p: String(prompt), m: (opts && opts.maxTokens) || 1500, prem: !!S.premium }) });
+      j = await r.json();
+    }catch(e){ throw { code:'offline' }; }
+    if(!j || !j.ok) throw { code: SERVER_CODES[j && j.code] || 'rate_limited' };
+    return { text: j.text || '' };
+  });
+}
 const CKEY = NATIVE && NATIVE.claudeInfo ? NATIVE : WEBKEY;   // a beállítások kulcs-sora mindkettővel megy
 const fList = () => (S.fordito = S.fordito || []);
 const fLesson = it => ({ id:'T'+it.id, verb:T('saját'), icon:'📝', forms:(it.forms||[]).map(lc), extra:it.extra||[], s:[[it.hu, it.de]] });
@@ -1468,10 +1598,26 @@ function voSettings(){
   box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => play(b.dataset.t));
 }
 function settings(){
+  const ADM = !!adminKey(), ADMALERT = ADM && window.ADM_ALERT;
   app.innerHTML = `<div class="top"><button class="ghost bkc" id="bkTop">←</button><span>${T('Beállítások')}</span><span></span></div><div class="set">
     <p>🌐 ${T('Nyelv')}:</p><div class="lpick">${LANGS.map(l=>`<button data-lang="${l}" class="${l===LANG?'on':''}">${LANG_NATIVE[l]}</button>`).join('')}</div>
     <p>🎓 ${T('Ezt tanulod')}:</p><div class="lpick">${LEARNABLE.filter(t=>t!==LANG).map(t=>`<button data-tgt="${t}" class="${t===TGT?'on':''}">${langIn(t)}</button>`).join('')}</div>
     <p class="mut" style="font-size:13px">${T('Minden tanult nyelvnek saját haladása van – váltáskor semmi nem vész el.')}</p>
+    <p class="mut">${S.profile ? T('Név: {n} · szint: {l}/10', {n:esc(S.profile.name), l:S.profile.level==null?'?':S.profile.level}) : ''} <button id="reOnb">${T('Név és szint újra')}</button></p>
+    <label><input type="checkbox" id="okq" ${S.okoQuiet?'checked':''}> 🤫 ${T('Oko csendben (nem szól közbe)')}</label>
+    ${IS_DE ? `<label><input type="checkbox" id="atw" ${S.at?'checked':''}> 🇦🇹 ${T('Osztrák szavak is (csak tájékoztató, az új szónál és a szótárban)')}</label>` : ''}
+    <div class="sec vosec"><h3>🗣️ ${T('Hangok')}</h3><div id="voBox"></div>
+      <p class="vor"><span>🐣 ${T('Oko hangja')}</span><select id="okoSnd">${OKO_SND.map(([k, n]) => `<option value="${k}" ${(S.okoSnd || 'potty') === k ? 'selected' : ''}>${T(n)}</option>`).join('')}</select><button class="ghost" id="okoSndT">▶</button></p></div>
+    ${fmHas() ? `<p><button id="pl">${T('Szintfelmérő újra')}</button></p>` : ''}
+    <div class="sec"><h3>🔑 ${T('Mentőkód')}</h3>
+      <p class="mut">${T('A mentőkód a teljes haladásodat őrzi: a tanult szavakat, a szintedet, a pontjaidat és a beállításaidat. Ha telefont cserélsz vagy újratelepíted az appot, ezzel a kóddal minden visszajön. Írd fel vagy fotózd le, és ne add oda másnak.')}</p>
+      <div id="scBox"></div>
+      <p><button class="ghost" id="scIn">📥 ${T('Visszatöltés mentőkóddal')}</button></p>
+      <div id="exBox"></div></div>
+    <div class="sec"><h3>🎁 ${T('Promókód')}</h3>
+      ${S.promo && (S.promo.u === -1 || S.promo.u > Date.now()) ? `<p>✅ ${S.promo.u === -1 ? T('Prémium aktív') : T('Prémium aktív eddig: {d}', {d:new Date(S.promo.u).toLocaleDateString()})}</p>` : ''}
+      <p><input id="pcIn" placeholder="${T('Írd be a promókódot')}" autocapitalize="characters" autocomplete="off" style="font-family:monospace;font-size:18px;letter-spacing:2px;text-transform:uppercase"> <button id="pcOk">${T('Beváltás')}</button></p></div>
+    ${ADM ? `<div class="sec"><h3>🛠️ Admin</h3><p><button class="pri" id="adOpen">📊 Admin oldal${ADMALERT ? ' ⚠️' : ''}</button> <button class="ghost" id="adOut">Admin kilépés</button></p>
     <label><input type="checkbox" id="prem" ${S.premTest?'checked':''}> ⭐ ${T('Prémium mód (teszt)')}</label>
     <label><input type="checkbox" id="unl" ${S.unl?'checked':''}> ♾️ ${T('Korlátlan tanulás (teszt)')}</label>
     ${CKEY ? (()=>{ let i={}; try{ i=JSON.parse(CKEY.claudeInfo()); }catch(e){} const usd = v => (typeof v==='number' ? (v < 0.01 && v > 0 ? v.toFixed(4) : v.toFixed(2)) : '–') + ' $';
@@ -1479,17 +1625,10 @@ function settings(){
         + (i.has && typeof i.total === 'number' ? `<p>💵 ${T('Költség')}: ${T('ma')} ~${usd(i.today)} · ${T('összesen')} ~${usd(i.total)}</p>
         <p>💰 ${T('Egyenleg')}: ~<b>${usd(i.bal)}</b> ${T('maradt a(z) {s}-ból', {s:usd(i.start)})} · <input id="balIn" type="number" step="0.5" min="0" value="${i.start}" style="width:80px"> $ <button id="balBtn">${T('Feltöltöttem')}</button></p>
         <p class="mut" style="font-size:13px">${T('Becslés a válaszok tokenszámából; a pontos egyenleg a console.anthropic.com oldalon.')}</p>` : ''); })() : ''}
-    <p class="mut">${S.profile ? T('Név: {n} · szint: {l}/10', {n:esc(S.profile.name), l:S.profile.level==null?'?':S.profile.level}) : ''} <button id="reOnb">${T('Név és szint újra')}</button></p>
-    <label><input type="checkbox" id="okq" ${S.okoQuiet?'checked':''}> 🤫 ${T('Oko csendben (nem szól közbe)')}</label>
-    ${IS_DE ? `<label><input type="checkbox" id="atw" ${S.at?'checked':''}> 🇦🇹 ${T('Osztrák szavak is (csak tájékoztató, az új szónál és a szótárban)')}</label>` : ''}
-    <div class="sec vosec"><h3>🗣️ ${T('Hangok')}</h3><div id="voBox"></div>
-      <p class="vor"><span>🐣 ${T('Oko hangja')}</span><select id="okoSnd">${OKO_SND.map(([k, n]) => `<option value="${k}" ${(S.okoSnd || 'potty') === k ? 'selected' : ''}>${T(n)}</option>`).join('')}</select><button class="ghost" id="okoSndT">▶</button></p></div>
+    <label><input type="checkbox" id="aiOwn" ${S.aiOwn?'checked':''}> 🔑 Saját Claude-kulcs a szerver helyett (újraindul)</label>
     <label><input type="checkbox" id="q" ${S.quick?'checked':''}> ⚡ ${T('Próba mód (12 óra helyett 1 perc a tesztek között)')}</label>
     <p class="mut">${T('A próba mód csak a kipróbáláshoz kell. Tanuláshoz kapcsold ki.')}</p>
-    ${fmHas() ? `<p><button id="pl">${T('Szintfelmérő újra')}</button></p>` : ''}
-    <p><button id="ex">📤 ${T('Haladás mentése')}</button> <button id="im">📥 ${T('Haladás betöltése')}</button></p>
-    <div id="exBox"></div>
-    <p><button id="rs">${T('Haladás törlése')}</button></p>
+</div>
     <div class="sec tpult"><h3>🧪 Tesztpult</h3>
       <p class="mut" style="font-size:13px">Csak teszteléshez: ugrás, előretekerés. Most: szint ${S.profile && S.profile.level != null ? S.profile.level : '–'} (lépcső ${S.g ? S.g.sub || 0 : 0}/100) · ${tpLearned()} tanult szó${tpShift() ? ` · ⏩ +${Math.round(tpShift()/86400000)} nap` : ''}</p>
       <p>Szint: ${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="ghost tpl" data-lv="${n}">${n}</button>`).join('')}</p>
@@ -1504,17 +1643,19 @@ function settings(){
       <p><label><input type="checkbox" id="mdAmp" ${window.OkoMood && OkoMood.test.amp() ? 'checked' : ''}> 🔍 Erős, gyors színváltás (teszt)</label></p>
       <p><label><input type="checkbox" id="mdCam" ${window.OkoMood && OkoMood.face.on ? 'checked' : ''}> 📷 Oko lát (arcelemzés a kamerával)</label> <span class="mut" id="mdCamSt"></span></p>
     </div>
+` : new URLSearchParams(location.search).get('admin') ? `<div class="sec"><h3>🛠️ Admin</h3><div id="adBox"></div></div>` : ''}
+    <p><button id="rs">${T('Haladás törlése')}</button></p>
     <p class="mut">${T('Hang')}: ${NATIVE ? T('a telefon felolvasója (app)') : (voice?voice.name+' ('+voice.lang+')':T('ehhez a nyelvhez nincs hang a telefonon')) + ' · ' + T('hangok a telefonon') + ': '+deVoices.length}</p>
     </div>`;
-  $('q').onchange = ()=>{ S.quick = $('q').checked; save(); };
+  if(ADM) $('q').onchange = ()=>{ S.quick = $('q').checked; save(); };
   $('okq').onchange = ()=>{ S.okoQuiet = $('okq').checked; save(); };
   if($('atw')) $('atw').onchange = ()=>{ S.at = $('atw').checked; save(); };
   voSettings();
   $('okoSnd').onchange = ()=>{ S.okoSnd = $('okoSnd').value; save(); okoBlip('pos'); };
   $('okoSndT').onclick = ()=>{ const m = S.mute; S.mute = false; okoBlip('pos'); setTimeout(()=>okoBlip('hint'), 450); S.mute = m; };
-  $('prem').onchange = ()=>{ S.premTest = $('prem').checked; premSync(); save(); };
-  $('unl').onchange = ()=>{ S.unl = $('unl').checked; save(); };
-  // tesztpult
+  if(ADM) $('prem').onchange = ()=>{ S.premTest = $('prem').checked; premSync(); save(); };
+  if(ADM) $('unl').onchange = ()=>{ S.unl = $('unl').checked; save(); };
+  if(ADM){ // tesztpult (csak admin)
   app.querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{ const g = G(), lv = +b.dataset.lv; g.sub = lv * 10; g.win = []; if(!S.profile) S.profile = { name:'Teszt', at:Date.now() }; S.profile.level = lv; S.placed = true; delete S.onb; save(); settings(); });
   app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ const g = G(); let n = +b.dataset.w;
     const added = [];
@@ -1536,6 +1677,9 @@ function settings(){
     $('mdCam').onchange = async () => { if($('mdCam').checked){ $('mdCamSt').textContent = 'Indul…'; const err = await OkoMood.camStart(); if(err){ $('mdCam').checked = false; OkoMood.face.msg = err; } } else OkoMood.camStop(); upd(); };
   }
   $('tpOko').onclick = ()=>{ if(S.oko){ S.oko.seen = {}; S.oko.td = {}; } save(); okoShow('Rendben, újra elmondom az első üzeneteimet.', 'happy'); };   // teszthez: nincs napi szó-, ismétlés- és mix-korlát
+  }
+  if(ADM){ $('adOpen').onclick = adminPage; $('adOut').onclick = ()=>{ try{ localStorage.removeItem('oko.admin'); }catch(e){} location.reload(); };
+    $('aiOwn').onchange = ()=>{ S.aiOwn = $('aiOwn').checked; save(); location.reload(); }; }
   if($('balBtn')) $('balBtn').onclick = ()=>{ const v = $('balIn').value; if(v !== '' && CKEY.setBalance){ CKEY.setBalance(String(v)); settings(); } };
   if($('keyBtn')) $('keyBtn').onclick = ()=>{
     if(!WEBKEY){ nativeCall('openKeyDialog').then(()=>settings(), ()=>settings()); return; }
@@ -1555,22 +1699,111 @@ function settings(){
   app.querySelectorAll('[data-tgt]').forEach(b=>b.onclick=()=>{ if(b.dataset.tgt!==TGT){ save(); try{ if(S.profile) localStorage.setItem('oko.onbcarry', JSON.stringify({ step:3, name:S.profile.name, t:b.dataset.tgt })); }catch(e){} setTarget(b.dataset.tgt); } });
   if($('pl')) $('pl').onclick = replace_placement;   // az új, szöveges felmérés (a régi a 10 igés leckén mért)
   // haladás átvitele (pl. a claude.ai-os változatból az appba): egy szövegként másolható/beilleszthető
-  $('ex').onclick = ()=>{
-    const t = JSON.stringify(S);
-    $('exBox').innerHTML = `<p class="mut">${T('Ez a teljes haladásod. Másold ki, és az új helyen a „Haladás betöltése” mezőbe illeszd be.')}</p><textarea id="exT" readonly style="width:100%;height:120px;font-size:12px"></textarea><p><button id="exC">${T('Másolás')}</button></p>`;
-    $('exT').value = t;
-    $('exC').onclick = ()=>{ $('exT').select(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>{ $('exC').textContent=T('Kimásolva')+' ✓'; }).catch(()=>{ try{ document.execCommand('copy'); $('exC').textContent=T('Kimásolva')+' ✓'; }catch(e){} }); };
+  // mentőkód
+  const scDraw = ()=>{
+    const m = syncMeta();
+    $('scBox').innerHTML = m.c
+      ? `<p>${T('A te mentőkódod:')}</p><p style="font-size:26px;font-weight:700;letter-spacing:2px;font-family:monospace">${fmtCode(m.c)}</p><p><button id="scCp">${T('Másolás')}</button></p><p class="mut">${T('A haladásod magától mentődik ehhez a kódhoz.')}</p>`
+      : `<p><button class="pri" id="scNew">${T('Mentőkód készítése')}</button></p>`;
+    if($('scCp')) $('scCp').onclick = ()=>{ const t = fmtCode(m.c); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>{ $('scCp').textContent = T('Kimásolva')+' ✓'; }).catch(()=>{}); };
+    if($('scNew')) $('scNew').onclick = async ()=>{ $('scNew').disabled = true; try{ await syncCreate(); scDraw(); }catch(e){ $('scNew').disabled = false; $('scNew').textContent = T(e && e.code==='offline' ? 'Nincs internet.' : 'Nem sikerült, próbáld újra.'); } };
   };
-  $('im').onclick = ()=>{
-    $('exBox').innerHTML = `<p class="mut">${T('Illeszd be a mentett haladást. A mostani haladás helyére kerül.')}</p><textarea id="imT" style="width:100%;height:120px;font-size:12px"></textarea><p><button class="pri" id="imOk">${T('Betöltés')}</button></p>`;
-    $('imOk').onclick = ()=>{
-      let o; try{ o = JSON.parse($('imT').value.trim()); }catch(e){ o = null; }
-      if(!o || !o.lessons){ $('imOk').textContent = T('Ez nem jó mentés'); return; }
-      box(T('Felülírja a mostani haladást. Mehet?'), ()=>{ S = o; LESSONS.forEach(l=>{ if(!S.lessons[l.id]) S.lessons[l.id] = { st:'locked', at:0 }; }); AD.init(S); save(); unlock(); home(); });
+  scDraw();
+  $('pcOk').onclick = async ()=>{
+    $('pcOk').disabled = true;
+    try{ await promoRedeem($('pcIn').value); settings(); return; }
+    catch(e){ $('pcOk').textContent = T(e && e.code==='used' ? 'Ezt a kódot már felhasználták.' : e && e.code==='nocode' ? 'Nincs ilyen promókód.' : e && e.code==='offline' ? 'Nincs internet.' : 'Nem sikerült, próbáld újra.'); }
+    $('pcOk').disabled = false;
+  };
+  if($('adBox')) adminDraw();
+  $('scIn').onclick = ()=>{
+    $('exBox').innerHTML = `<p><input id="scCode" placeholder="${T('Írd be a mentőkódot')}" autocapitalize="characters" autocomplete="off" style="font-family:monospace;font-size:20px;letter-spacing:2px;width:100%;text-transform:uppercase"></p><p><button class="pri" id="scOk">${T('Betöltés')}</button></p>`;
+    $('scOk').onclick = async ()=>{
+      $('scOk').disabled = true;
+      try{ const r = await syncRestore($('scCode').value); box(T('Felülírja a mostani haladást. Mehet?'), r.apply); }
+      catch(e){ $('scOk').textContent = T(e && e.code==='nocode' ? 'Nincs ilyen mentőkód.' : e && e.code==='offline' ? 'Nincs internet.' : 'Nem sikerült, próbáld újra.'); }
+      $('scOk').disabled = false;
     };
   };
   $('rs').onclick = ()=>box(T('Minden haladás törlődik (a válasz-napló is). Biztos?'), ()=>{ try{ localStorage.removeItem(KEY); }catch(e){} S = loadState(); AD.init(S); unlock(); home(); });
   $('bkTop').onclick = home;
+}
+// admin rész (csak magyarul – csak István látja). Belépés: ?admin=1 → jelszó; utána a Beállításokban „Admin oldal”.
+async function adminDraw(){
+  const box = $('adBox'); if(!box) return;
+  box.innerHTML = `<p class="mut">Admin jelszó (csak ezen az eszközön marad):</p><p><input id="adK" type="password" autocomplete="off" style="width:100%"></p><p><button class="pri" id="adKOk">Belépés</button></p>`;
+  $('adKOk').onclick = async ()=>{ try{ localStorage.setItem('oko.admin', $('adK').value.trim()); }catch(e){} try{ await adminCall('/ping'); location.reload(); }catch(e){ try{ localStorage.removeItem('oko.admin'); }catch(x){} $('adKOk').textContent = 'Nem jó jelszó'; } };
+}
+// induláskor (csak adminnak): egyenleg-riasztás 20% alatt – naponta egyszer Oko is szól
+if(adminKey()) setTimeout(async () => { try{ const j = await adminCall('/stats'); window.ADM_ALERT = j.balance && j.balance.alert;
+  const k = 'oko.admAlert'; if(window.ADM_ALERT && localStorage.getItem(k) !== new Date().toDateString()){ localStorage.setItem(k, new Date().toDateString()); if(typeof okoShow === 'function') okoShow('Figyelem: az AI-egyenleg ' + j.balance.pct + '%-ra csökkent. Ideje feltölteni.', 'sad', true); } }catch(e){} }, 4000);
+const usd2 = v => (v < 0.01 && v > 0 ? v.toFixed(4) : (+v || 0).toFixed(2)) + ' $';
+const tbl = rows => rows && rows.length ? rows.map(([k, n]) => `<span class="pchip" style="display:inline-block;margin:2px">${esc(k)}: <b>${n}</b></span>`).join('') : '<span class="mut">–</span>';
+async function adminPage(){
+  app.innerHTML = `<div class="top"><button class="ghost bkc" id="bkTop">←</button><span>📊 Admin</span><span></span></div><div class="set" id="adP"><p class="mut">Betöltés…</p></div>`;
+  $('bkTop').onclick = settings;
+  let j; try{ j = await adminCall('/stats'); }catch(e){ $('adP').innerHTML = `<p>Nem jött le: ${esc((e && e.code) || 'hiba')}</p>`; return; }
+  window.ADM_ALERT = j.balance.alert;
+  const B = j.balance, U = j.users, I = j.impact, C = j.cfg;
+  $('adP').innerHTML = `
+    ${B.alert ? `<p style="background:#e5534b;color:#fff;padding:10px;border-radius:10px">⚠️ Az AI-egyenleg ${B.pct}%-ra csökkent – töltsd fel a console.anthropic.com-on, és itt írd át az induló összeget.</p>` : ''}
+    <div class="sec"><h3>💰 AI-egyenleg</h3>
+      ${B.start ? `<p>Maradt: <b>${usd2(B.left)}</b> a(z) ${usd2(B.start)}-ból (${B.pct}%) · elköltve ${B.since} óta: ${usd2(B.spent)}</p>` : '<p class="mut">Még nincs megadva induló összeg.</p>'}
+      <p>Feltöltés után az új egyenleg: <input id="adBal" type="number" step="0.5" min="0" style="width:90px"> $ <button id="adBalOk">Mentés</button></p>
+      <p class="mut" style="font-size:13px">A szerver a válaszok tokenszámából számol; a pontos összeg a console.anthropic.com-on. 20% alatt piros jelzés és Oko szól.</p></div>
+    <div class="sec"><h3>👥 Felhasználók</h3>
+      <p>Ma: <b>${U.d1}</b> · 7 nap: <b>${U.d7}</b> · 30 nap: <b>${U.d30}</b> · összesen: <b>${U.all}</b></p>
+      <p>Átlagos idő az appban (aktív napokon, 7 nap): <b>${j.avgMin} perc</b></p>
+      <p class="mut">Anyanyelv:</p><p>${tbl(j.by.lang)}</p>
+      <p class="mut">Tanult nyelv:</p><p>${tbl(j.by.tgt)}</p>
+      <p class="mut">Ország:</p><p>${tbl(j.by.country)}</p>
+      <p class="mut">Platform / csomag:</p><p>${tbl(j.by.app)} ${tbl(j.by.prem)}</p></div>
+    <div class="sec"><h3>🌱 Hatás-számláló</h3>
+      <p>Tanulók: <b>${I.learners}</b> · több napon át tanult: <b>${I.multiDay}</b></p>
+      <p>Szintet lépett: <b>${I.up}</b> tanuló, összesen <b>${I.steps}</b> lépcső · megtanult szavak: <b>${I.words}</b></p>
+      <p>Kezdőből (3. szint alól) a 3. szint fölé jutott: <b>${I.red2green}</b></p>
+      <p>Elakadt (7 napja aktív, de nem lépett): <b>${I.stuck}</b></p>
+      <p class="mut">Jelenlegi szintek:</p><p>${tbl(I.levels.map(([l, n]) => [l + '. szint', n]))}</p></div>
+    <div class="sec"><h3>🤖 AI-hívások (14 nap)</h3>
+      ${j.ai.length ? j.ai.map(x => `<p style="margin:2px 0">${x.day}: ${x.n} hívás · ${usd2(x.cost)}</p>`).join('') : '<p class="mut">Még nincs.</p>'}</div>
+    <div class="sec"><h3>⚙️ Limitek</h3>
+      <p>Ingyenes AI-hívás / nap / eszköz: <input id="cf_free_calls" type="number" value="${C.free_calls}" style="width:80px"></p>
+      <p>Prémium AI-hívás / nap / eszköz: <input id="cf_prem_calls" type="number" value="${C.prem_calls}" style="width:80px"></p>
+      <p>AI-hívás / nap / IP-cím: <input id="cf_ip_calls" type="number" value="${C.ip_calls}" style="width:80px"></p>
+      <p>Napi vészfék ($): <input id="cf_day_cost_usd" type="number" step="0.5" value="${C.day_cost_usd}" style="width:80px"></p>
+      <p><button id="cfOk">Mentés</button> <span id="cfMsg" class="mut"></span></p></div>
+    <div class="sec"><h3>👆 Mit használnak (7 nap)</h3><p>${tbl(j.taps.map(x => [x.p, x.n]))}</p></div>
+    <div class="sec"><h3>🐞 Hibák (7 nap)</h3>${j.errs.length ? j.errs.map(x => `<p style="font-size:13px;margin:2px 0">${x.n}× ${esc(x.p)}</p>`).join('') : '<p class="mut">Nincs.</p>'}</div>
+    <div class="sec"><h3>✉️ Visszajelzések (magyarul)${j.fbNew ? ` · ${j.fbNew} új a héten` : ''}</h3><div id="adFb" class="mut">…</div></div>
+    <div class="sec"><h3>🎁 Promókódok</h3>
+      <p><select id="adDays"><option value="7">1 hét prémium</option><option value="0">Korlátlan (amíg vissza nem vonod)</option></select>
+      <input id="adNote" placeholder="kinek (megjegyzés)" style="width:100%;margin-top:6px"></p>
+      <p><button class="pri" id="adNew">Új kód</button></p><div id="adNewOut"></div><div id="adList" class="mut">…</div></div>`;
+  $('adBalOk').onclick = async () => { const v = $('adBal').value; if(v === '') return; try{ await adminCall('/cfg', { balance_usd: +v }); adminPage(); }catch(e){} };
+  $('cfOk').onclick = async () => { const b = {}; ['free_calls','prem_calls','ip_calls','day_cost_usd'].forEach(k => b[k] = $('cf_' + k).value);
+    try{ await adminCall('/cfg', b); $('cfMsg').textContent = 'Elmentve ✓'; }catch(e){ $('cfMsg').textContent = 'Nem sikerült'; } };
+  $('adNew').onclick = async ()=>{
+    try{ const r = await adminCall('/promo/new', { days:+$('adDays').value, note:$('adNote').value, n:1 });
+      $('adNewOut').innerHTML = r.codes.map(c => `<p style="font-size:22px;font-weight:700;font-family:monospace;letter-spacing:2px">${c.slice(0,4)}-${c.slice(4)}</p>`).join(''); adminList();
+    }catch(e){ $('adNewOut').textContent = 'Nem sikerült: ' + ((e && e.code) || 'hiba'); }
+  };
+  adminList(); adminFb();
+}
+async function adminFb(){
+  const el = $('adFb'); if(!el) return;
+  const cats = { nyelv:'🔤', tech:'🛠️', otlet:'💡', kiv:'⭐', egyeb:'💬' };
+  try{
+    const j = await adminCall('/fb/list');
+    el.innerHTML = j.list.length ? j.list.map(x => `<div class="li"><span class="mut">${x.kind === 'flag' ? '🚩' : (cats[x.cat] || '💬')} ${new Date(x.t).toLocaleDateString('hu')} · ${esc(x.lang || '?')}→${esc(x.tgt || '?')} · szint ${x.sub} · ${esc(x.country || '–')}</span><br>${esc(x.hu || x.text)}${x.hu && x.lang !== 'hu' ? `<br><span class="mut" style="font-size:12px">eredeti: ${esc(x.text)}</span>` : ''}</div>`).join('') : 'Még nincs visszajelzés.';
+  }catch(e){ el.textContent = 'Nem jött le: ' + ((e && e.code) || 'hiba'); }
+}
+async function adminList(){
+  const el = $('adList'); if(!el) return;
+  try{
+    const j = await adminCall('/promo/list');
+    el.innerHTML = j.list.length ? j.list.map(x => `<p style="margin:4px 0"><span style="font-family:monospace">${x.code.slice(0,4)}-${x.code.slice(4)}</span> · ${x.days ? x.days + ' nap' : 'korlátlan'} · ${esc(x.note || '–')} · ${x.revoked ? '❌ visszavonva' : x.used ? '✅ beváltva' : '⏳ szabad'}${x.revoked ? '' : ` <button class="ghost adRv" data-c="${x.code}">Visszavonás</button>`}</p>`).join('') : 'Még nincs kód.';
+    el.querySelectorAll('.adRv').forEach(b => b.onclick = () => box(`Visszavonod: ${b.dataset.c.slice(0,4)}-${b.dataset.c.slice(4)}? Akinél be van váltva, annál megszűnik a prémium.`, async () => { try{ await adminCall('/promo/revoke', { c:b.dataset.c }); }catch(e){} adminList(); }));
+  }catch(e){ el.textContent = 'A lista nem jött le: ' + ((e && e.code) || 'hiba'); }
 }
 document.getElementById('setBtn').onclick = settings;
 

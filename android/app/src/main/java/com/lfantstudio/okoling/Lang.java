@@ -1,4 +1,4 @@
-package com.lfantstudio.satzbaugyors;
+package com.lfantstudio.okoling;
 
 import android.content.Context;
 import android.content.SharedPreferences;
