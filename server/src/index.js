@@ -2,6 +2,7 @@
 // /ai     – AI-továbbítás: az app ide küldi a kérést, a szerver számolja a limitet és ő hívja az AI-t a saját (titkos) kulcsával
 // /ai/status – a mai felhasználás és a limitek egy eszközre
 // /sync/new, /sync/put, /sync/get – mentőkód: a haladás mentése és visszatöltése (több eszköz között is)
+// /promo/redeem, /prem – promókód beváltása, prémium a szerver szerint · /admin/* – csak ADMIN_KEY-jel
 // /health – életjel
 // Az API-kulcs a Cloudflare titkos változójában van (ANTHROPIC_API_KEY), a repóba és az appba sosem kerül.
 
@@ -18,7 +19,7 @@ const DEFAULTS = {
   balance_since: ''     // ... ettől a naptól számolja a költést
 };
 
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'content-type' };
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'content-type, x-admin' };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 const day = () => new Date().toISOString().slice(0, 10);
 const devOk = d => typeof d === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(d);
@@ -36,11 +37,13 @@ async function usedDev(env, d, dev) { const r = await env.DB.prepare('SELECT n, 
 
 async function ai(req, env) {
   let b; try { b = await req.json(); } catch (e) { return json({ ok: false, code: 'bad' }, 400); }
-  const dev = b.d, prompt = String(b.p || ''), prem = !!b.prem;
+  const dev = b.d, prompt = String(b.p || '');
+  let prem = !!b.prem;
   const maxT = Math.max(100, Math.min(MAX_TOKENS, +b.m || 1500));
   if (!devOk(dev) || !prompt || prompt.length > MAX_PROMPT) return json({ ok: false, code: 'bad' }, 400);
   if (!env.ANTHROPIC_API_KEY) return json({ ok: false, code: 'srv_nokey' }, 503);
 
+  if (!prem && devOk(dev)) prem = premActive(await premOf(env, dev));   // promókódos prémium a szerver szerint
   const d = day(), c = await cfg(env);
   const ip = await hash(req.headers.get('CF-Connecting-IP') || 'x');
   const [u, ipu, g] = await Promise.all([
@@ -138,6 +141,83 @@ async function syncGet(req, url, env) {
   return json({ ok: true, t: row.t, data: row.data });
 }
 
+// ---------- prémium a szerver szerint (promókód) ----------
+async function premOf(env, dev) {
+  const r = await env.DB.prepare('SELECT until, src FROM prem WHERE dev=?').bind(dev).first();
+  if (!r) return { until: 0 };
+  if (r.src) { const pc = await env.DB.prepare('SELECT revoked FROM promo WHERE code=?').bind(r.src).first(); if (pc && pc.revoked) return { until: 0, revoked: true }; }
+  return { until: r.until };
+}
+const premActive = p => p.until === -1 || p.until > Date.now();
+
+async function promoRedeem(req, env) {
+  let b; try { b = await req.json(); } catch (e) { return json({ ok: false, code: 'bad' }, 400); }
+  const dev = b.d, c = normCode(b.c), d = day();
+  if (!devOk(dev)) return json({ ok: false, code: 'bad' }, 400);
+  const ip = await hash(req.headers.get('CF-Connecting-IP') || 'x');
+  const miss = await env.DB.prepare('SELECT n FROM syncmiss WHERE day=? AND ip=?').bind(d, ip).first();
+  if (miss && miss.n >= MISS_PER_DAY) return json({ ok: false, code: 'limit' }, 429);
+  const row = c.length === 8 ? await env.DB.prepare('SELECT * FROM promo WHERE code=?').bind(c).first() : null;
+  if (!row || row.revoked) {
+    await env.DB.prepare('INSERT INTO syncmiss(day,ip,n) VALUES(?,?,1) ON CONFLICT(day,ip) DO UPDATE SET n=n+1').bind(d, ip).run();
+    return json({ ok: false, code: 'nocode' }, 404);
+  }
+  if (row.used_by && row.used_by !== dev) return json({ ok: false, code: 'used' }, 409);
+  if (row.used_by === dev) { const p = await premOf(env, dev); return json({ ok: true, until: p.until, days: row.days }); }
+  // egyszer használható: csak akkor foglaljuk le, ha még senkié (párhuzamos beváltásnál is csak egy nyer)
+  const r = await env.DB.prepare('UPDATE promo SET used_by=?, used_at=? WHERE code=? AND used_by IS NULL').bind(dev, Date.now(), c).run();
+  if (!r.meta || !r.meta.changes) return json({ ok: false, code: 'used' }, 409);
+  const cur = await premOf(env, dev);
+  let until;
+  if (row.days === 0) until = -1;
+  else { const from = cur.until === -1 ? -1 : Math.max(Date.now(), cur.until || 0); until = from === -1 ? -1 : from + row.days * 86400000; }
+  await env.DB.prepare('INSERT INTO prem(dev,until,src) VALUES(?,?,?) ON CONFLICT(dev) DO UPDATE SET until=excluded.until, src=excluded.src').bind(dev, until, c).run();
+  return json({ ok: true, until, days: row.days });
+}
+async function premGet(url, env) {
+  const dev = url.searchParams.get('d');
+  if (!devOk(dev)) return json({ ok: false, code: 'bad' }, 400);
+  const p = await premOf(env, dev);
+  return json({ ok: true, until: premActive(p) ? p.until : 0, revoked: !!p.revoked });
+}
+
+// ---------- admin (ADMIN_KEY: Cloudflare titkos változó; az app az x-admin fejlécben küldi) ----------
+function adminOk(req, env) {
+  const k = req.headers.get('x-admin') || '';
+  if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 20 || k.length !== env.ADMIN_KEY.length) return false;
+  let x = 0; for (let i = 0; i < k.length; i++) x |= k.charCodeAt(i) ^ env.ADMIN_KEY.charCodeAt(i);   // időben állandó összevetés
+  return x === 0;
+}
+async function admin(req, url, env) {
+  if (!adminOk(req, env)) return json({ ok: false, code: 'auth' }, 401);
+  const path = url.pathname.slice(6);
+  if (path === '/ping') return json({ ok: true });
+  if (path === '/promo/list') {
+    const r = await env.DB.prepare('SELECT code, days, note, created, used_by IS NOT NULL AS used, used_at, revoked FROM promo ORDER BY created DESC LIMIT 200').all();
+    return json({ ok: true, list: r.results });
+  }
+  let b = {}; try { b = await req.json(); } catch (e) {}
+  if (path === '/promo/new') {
+    const days = Math.max(0, Math.min(3650, Math.round(+b.days || 0))), n = Math.max(1, Math.min(20, +b.n || 1)), note = String(b.note || '').slice(0, 80);
+    const out = [];
+    for (let i = 0; i < n * 3 && out.length < n; i++) {
+      const a = new Uint8Array(8); crypto.getRandomValues(a); const c = [...a].map(x => ABC[x % ABC.length]).join('');
+      const r = await env.DB.prepare('INSERT OR IGNORE INTO promo(code,days,note,created) VALUES(?,?,?,?)').bind(c, days, note, Date.now()).run();
+      if (r.meta && r.meta.changes) out.push(c);
+    }
+    return json({ ok: true, codes: out });
+  }
+  if (path === '/promo/revoke') {
+    const c = normCode(b.c);
+    await env.DB.batch([
+      env.DB.prepare('UPDATE promo SET revoked=1 WHERE code=?').bind(c),
+      env.DB.prepare('DELETE FROM prem WHERE src=?').bind(c)
+    ]);
+    return json({ ok: true });
+  }
+  return json({ ok: false, code: 'bad' }, 404);
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -149,6 +229,9 @@ export default {
       if (url.pathname === '/sync/new' && req.method === 'POST') return await syncNew(req, env);
       if (url.pathname === '/sync/put' && req.method === 'POST') return await syncPut(req, env);
       if (url.pathname === '/sync/get') return await syncGet(req, url, env);
+      if (url.pathname === '/promo/redeem' && req.method === 'POST') return await promoRedeem(req, env);
+      if (url.pathname === '/prem') return await premGet(url, env);
+      if (url.pathname.startsWith('/admin/')) return await admin(req, url, env);
       return json({ ok: true, name: 'okoling-api' });
     } catch (e) { return json({ ok: false, code: 'error' }, 500); }
   }

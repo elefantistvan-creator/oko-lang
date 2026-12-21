@@ -12,7 +12,7 @@
 function premSync(){
   if(S.premTest == null){ S.premTest = !!S.premium; }            // régi mentés: a teszt-kapcsoló állása megmarad
   const was = !!S.premium;
-  S.premium = !!S.premTest || (S.premUntil || 0) > Date.now();
+  S.premium = !!S.premTest || (S.premUntil || 0) > Date.now() || !!(S.promo && (S.promo.u === -1 || S.promo.u > Date.now()));   // promókód: a szerver tartja nyilván
   if(was && !S.premium && S.premUntil && !S.premEndSeen){ S.premEndSeen = Date.now(); setTimeout(() => { if(typeof okoShow === 'function') okoShow(T('Lejárt a prémium ajándék. Az eddig tanultak mind megmaradnak.'), 'calm'); }, 1500); }
   return S.premium;
 }

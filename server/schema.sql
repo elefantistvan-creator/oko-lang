@@ -7,3 +7,7 @@ CREATE TABLE IF NOT EXISTS cfg (k TEXT PRIMARY KEY, v TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS sync (code TEXT PRIMARY KEY, t INTEGER NOT NULL DEFAULT 0, data TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL, dev TEXT);
 -- a kódok találgatása elleni fék: sikertelen betöltések / nap / IP
 CREATE TABLE IF NOT EXISTS syncmiss (day TEXT NOT NULL, ip TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, ip));
+-- Promókódok: egyszer használhatók (egy ember, egy kód). days = hány nap prémium; 0 = korlátlan (amíg vissza nem vonod).
+CREATE TABLE IF NOT EXISTS promo (code TEXT PRIMARY KEY, days INTEGER NOT NULL, note TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL, used_by TEXT, used_at INTEGER, revoked INTEGER NOT NULL DEFAULT 0);
+-- A szerver nyilvántartása arról, kinek jár prémium. until: ms időbélyeg; -1 = korlátlan. src = a promókód.
+CREATE TABLE IF NOT EXISTS prem (dev TEXT PRIMARY KEY, until INTEGER NOT NULL, src TEXT);
