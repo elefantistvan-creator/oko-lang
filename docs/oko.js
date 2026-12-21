@@ -43,12 +43,18 @@ const OKO_SND_DEF = {
   csipog: { k:'sine',     d:.09, v:.07, pos:[[1800,0,1.3],[2200,.08,1.25],[2600,.16,1.2]], hint:[[1500,0,1.5],[1500,.12,1.5]], one:[[2000,0,1.3]] },
   robot:  { k:'square',   d:.08, v:.03, pos:[[440,0],[660,.1],[880,.2]],       hint:[[330,0],[330,.12],[495,.24]], one:[[550,0]] },
   bubor:  { k:'triangle', d:.12, v:.09, pos:[[300,0,2.4],[420,.11,2.4]],       hint:[[260,0,2.8]],                 one:[[340,0,2.2]] },
+  harang: { k:'sine',     d:.45, v:.06, pos:[[1046,0],[1318,.14]],             hint:[[880,0],[784,.16]],          one:[[1174,0]] },
+  csepp:  { k:'sine',     d:.14, v:.09, pos:[[1400,0,.45],[1700,.1,.45]],      hint:[[1200,0,.5]],                 one:[[1500,0,.45]] },
+  xilo:   { k:'triangle', d:.18, v:.09, pos:[[784,0],[988,.08],[1175,.16]],    hint:[[659,0],[587,.1]],            one:[[880,0]] },
+  fuvola: { k:'sine',     d:.32, v:.06, pos:[[523,0,1.02],[659,.16,1.02]],     hint:[[494,0,.98]],                 one:[[587,0]] },
+  pattan: { k:'triangle', d:.06, v:.12, pos:[[900,0,.6],[1200,.07,.6]],        hint:[[700,0,.6],[700,.1,.6]],      one:[[1000,0,.6]] },
+  kristaly:{ k:'sine',    d:.6,  v:.04, pos:[[2093,0],[2637,.12],[3136,.24]],  hint:[[1760,0],[1568,.18]],         one:[[2349,0]] },
   ki:     { k:'' }
 };
-const OKO_SND = [['potty','Puha pötty'], ['csipog','Csipogás'], ['robot','Robot'], ['bubor','Buborék'], ['ki','Néma']];
+const OKO_SND = [['potty','Puha pötty'], ['csipog','Csipogás'], ['robot','Robot'], ['bubor','Buborék'], ['harang','Csengettyű'], ['csepp','Vízcsepp'], ['xilo','Xilofon'], ['fuvola','Fuvola'], ['pattan','Pattanás'], ['kristaly','Kristály']];
 // Oko apró hangjai (nem beszéd): a felhő megjelenésekor, halkan; a némító gomb ezt is elnémítja
 function okoBlip(kind){
-  if(S.mute) return;
+  if(S.mute || S.okoMute) return;   // fejléc: minden hang · beállítás: csak Oko hangja
   try{
     okoAC = okoAC || new (window.AudioContext || window.webkitAudioContext)();
     if(okoAC.state === 'suspended') okoAC.resume();

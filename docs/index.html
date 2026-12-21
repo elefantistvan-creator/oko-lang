@@ -306,6 +306,7 @@ main{padding-top:8px}
 #splash img{width:min(72vw,340px);animation:splin .9s ease-out both}
 #splash.out{opacity:0;pointer-events:none}
 @keyframes splin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.set input:not([type=checkbox]):not([type=range]):not([type=radio]){background:rgba(0,0,0,.25);color:inherit;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:7px 9px;font:inherit}
 </style>
 </head>
 <body>
@@ -1280,6 +1281,8 @@ function testReset(){
   if(ch){ if(typeof premSync === 'function') premSync(); save(); }
 }
 if(!isTester()) testReset();
+if(S.okoSnd === 'ki'){ S.okoMute = true; S.okoSnd = 'potty'; save(); }
+if(S.okoQuiet){ S.okoQuiet = false; save(); }
 // ---------- névtelen eseménynapló (oko.ev – a mentőkód nem viszi): indulás, appban töltött idő, gombnyomás (csak a gomb azonosítója), hibák ----------
 const evQ = () => { try{ return JSON.parse(localStorage.getItem('oko.ev')) || []; }catch(e){ return []; } };
 function evLog(e, p){ try{ const q = evQ(); q.push(p == null ? { t:realNow(), e } : { t:realNow(), e, p }); if(q.length > 400) q.splice(0, q.length - 400); localStorage.setItem('oko.ev', JSON.stringify(q)); }catch(x){} }
@@ -1608,23 +1611,34 @@ function voSettings(){
 }
 function settings(){
   const ADM = isTester();   // tesztelő eszköz (az admin appban kijelölve)
+  const hasData = t => { try{ return !!localStorage.getItem('satzbau.v1' + (t === 'de' ? '' : '.' + t)); }catch(e){ return false; } };
+  const STARTED = LEARNABLE.filter(t => t !== LANG && (t === TGT || hasData(t))), FRESH = LEARNABLE.filter(t => t !== LANG && !STARTED.includes(t));
   app.innerHTML = `<div class="top"><button class="ghost bkc" id="bkTop">←</button><span id="setTitle">${T('Beállítások')}</span><span></span></div><div class="set">
-    <p>🌐 ${T('Nyelv')}:</p><div class="lpick">${LANGS.map(l=>`<button data-lang="${l}" class="${l===LANG?'on':''}">${LANG_NATIVE[l]}</button>`).join('')}</div>
-    <p>🎓 ${T('Ezt tanulod')}:</p><div class="lpick">${LEARNABLE.filter(t=>t!==LANG).map(t=>`<button data-tgt="${t}" class="${t===TGT?'on':''}">${langIn(t)}</button>`).join('')}</div>
-    <p class="mut" style="font-size:13px">${T('Minden tanult nyelvnek saját haladása van – váltáskor semmi nem vész el.')}</p>
-    <p class="mut">${S.profile ? T('Név: {n} · szint: {l}/10', {n:esc(S.profile.name), l:S.profile.level==null?'?':S.profile.level}) : ''} <button id="reOnb">${T('Név és szint újra')}</button></p>
-    <label><input type="checkbox" id="okq" ${S.okoQuiet?'checked':''}> 🤫 ${T('Oko csendben (nem szól közbe)')}</label>
+    <div class="sec"><h3>🎓 ${T('Nyelvek')}</h3>
+      <p>${T('Most ezt tanulod: {t}', {t:`<b>${FLAG[TGT]} ${langIn(TGT)}</b>`})}</p>
+      ${STARTED.length > 1 ? `<p class="vor"><span>${T('Folytatás ezzel:')}</span><select id="tgtCont">${STARTED.map(t => `<option value="${t}" ${t === TGT ? 'selected' : ''}>${FLAG[t]} ${langIn(t)}</option>`).join('')}</select></p>` : ''}
+      ${FRESH.length ? `<p class="vor"><span>${T('Új nyelv kezdése:')}</span><select id="tgtNew"><option value="">${T('Válassz…')}</option>${FRESH.map(t => `<option value="${t}">${FLAG[t]} ${langIn(t)}</option>`).join('')}</select></p>` : ''}
+      <p class="mut" style="font-size:13px">${T('Több nyelvet is tanulhatsz egymás mellett. Mindegyik megőrzi a saját haladását – váltáskor semmi nem vész el.')}</p>
+      <p class="vor"><span>🌐 ${T('Az app nyelve:')}</span><select id="uiLang">${LANGS.map(l => `<option value="${l}" ${l === LANG ? 'selected' : ''}>${FLAG[l] || ''} ${LANG_NATIVE[l]}</option>`).join('')}</select></p></div>
+    ${S.profile ? `<div class="sec"><h3>👤 ${T('Profil')}</h3>
+      <p class="vor"><span>${T('Neved:')}</span><input id="nmIn" maxlength="20" autocomplete="off" value="${esc(S.profile.name || '')}" style="width:45%"><button id="nmOk">${T('Mentés')}</button></p>
+      <p class="mut" style="font-size:13px">${T('Ha az elején elírtad a neved, itt kijavíthatod.')}</p>
+      <p class="vor"><span>${T('Szinted: {l}/10', {l:S.profile.level == null ? '?' : S.profile.level})}</span><button id="lvRe">${T('Szint újra')}</button></p>
+      <p class="mut" style="font-size:13px">${T('Ha az elején rosszul választottál, itt újra megadhatod: becsüld meg magad, vagy kérd a szintfelmérőt. A tanult szavaid megmaradnak.')}</p></div>` : ''}
+    <label><input type="checkbox" id="okm" ${S.okoMute?'checked':''}> 🔇 ${T('Oko hangjának némítása')}</label>
+    <p class="mut" style="font-size:13px">${T('Ha csendben tanulnál. A fejlécben a 🔊 gombbal minden hangot egyszerre némíthatsz.')}</p>
     ${IS_DE ? `<label><input type="checkbox" id="atw" ${S.at?'checked':''}> 🇦🇹 ${T('Osztrák szavak is (csak tájékoztató, az új szónál és a szótárban)')}</label>` : ''}
     <div class="sec vosec"><h3>🗣️ ${T('Hangok')}</h3><div id="voBox"></div>
-      <p class="vor"><span>🐣 ${T('Oko hangja')}</span><select id="okoSnd">${OKO_SND.map(([k, n]) => `<option value="${k}" ${(S.okoSnd || 'potty') === k ? 'selected' : ''}>${T(n)}</option>`).join('')}</select><button class="ghost" id="okoSndT">▶</button></p></div>
-    ${fmHas() ? `<p><button id="pl">${T('Szintfelmérő újra')}</button></p>` : ''}
+      <p class="vor"><span>🐣 ${T('Oko hangja')}</span><select id="okoSnd">${OKO_SND.map(([k, n]) => `<option value="${k}" ${(S.okoSnd || 'potty') === k ? 'selected' : ''}>${T(n)}</option>`).join('')}</select><button class="ghost" id="okoSndT">▶</button></p>
+      <p class="mut" style="font-size:13px">💡 ${/iPhone|iPad|Macintosh/.test(navigator.userAgent) && !NATIVE ? T('Szebb hangokat az iPhone beállításaiban tölthetsz le: Beállítások → Kisegítő lehetőségek → Felolvasott tartalom → Hangok → válaszd ki a tanult nyelvet, és tölts le egy „Továbbfejlesztett” hangot.') : T('Szebb és több hangot a Google beszédszolgáltatás ad: a telefon Beállítások → Rendszer → Nyelvek → Szövegfelolvasó (vagy Kisegítő lehetőségek → Szövegfelolvasó) menüjében válaszd a Google beszédszolgáltatást, majd a fogaskeréknél a „Hangadatok telepítése” pontban töltsd le a tanult nyelvet. Utána itt több hang közül választhatsz.')}</p></div>
     <div class="sec"><h3>🔑 ${T('Mentőkód')}</h3>
-      <p class="mut">${T('A mentőkód a teljes haladásodat őrzi: a tanult szavakat, a szintedet, a pontjaidat és a beállításaidat. Ha telefont cserélsz vagy újratelepíted az appot, ezzel a kóddal minden visszajön. Írd fel vagy fotózd le, és ne add oda másnak.')}</p>
+      <p class="mut" style="font-size:13px">${T('A mentőkód a teljes haladásodat őrzi: a tanult szavakat, a szintedet, a pontjaidat és a beállításaidat. Ha telefont cserélsz, újratelepíted az appot, vagy az asztali gépen is tanulnál, ezzel a kóddal minden átjön. Írd fel vagy fotózd le, és ne add oda másnak.')}</p>
       <div id="scBox"></div>
       <p><button class="ghost" id="scIn">📥 ${T('Visszatöltés mentőkóddal')}</button></p>
       <div id="exBox"></div></div>
     <div class="sec"><h3>🎁 ${T('Promókód')}</h3>
       ${S.promo && (S.promo.u === -1 || S.promo.u > Date.now()) ? `<p>✅ ${S.promo.u === -1 ? T('Prémium aktív') : T('Prémium aktív eddig: {d}', {d:new Date(S.promo.u).toLocaleDateString()})}</p>` : ''}
+      <p class="mut" style="font-size:13px">${T('Promókódot ajánlásért vagy nyereményjátékon kaphatsz.')}</p>
       <p><input id="pcIn" placeholder="${T('Írd be a promókódot')}" autocapitalize="characters" autocomplete="off" style="font-family:monospace;font-size:18px;letter-spacing:2px;text-transform:uppercase"> <button id="pcOk">${T('Beváltás')}</button></p></div>
     ${ADM ? `<div class="sec"><h3>🧪 Tesztelő eszköz</h3>
     <label><input type="checkbox" id="prem" ${S.premTest?'checked':''}> ⭐ ${T('Prémium mód (teszt)')}</label>
@@ -1657,7 +1671,7 @@ function settings(){
     ${ADM ? `    <p class="mut">${T('Hang')}: ${NATIVE ? T('a telefon felolvasója (app)') : (voice?voice.name+' ('+voice.lang+')':T('ehhez a nyelvhez nincs hang a telefonon')) + ' · ' + T('hangok a telefonon') + ': '+deVoices.length}</p>` : ''}
     </div>`;
   if(ADM) $('q').onchange = ()=>{ S.quick = $('q').checked; save(); };
-  $('okq').onchange = ()=>{ S.okoQuiet = $('okq').checked; save(); };
+  $('okm').onchange = ()=>{ S.okoMute = $('okm').checked; save(); if(!S.okoMute) okoBlip('pos'); };
   if($('atw')) $('atw').onchange = ()=>{ S.at = $('atw').checked; save(); };
   voSettings();
   $('okoSnd').onchange = ()=>{ S.okoSnd = $('okoSnd').value; save(); okoBlip('pos'); };
@@ -1702,7 +1716,13 @@ function settings(){
     d.querySelector('#mYes').onclick = ()=>{ const v = d.querySelector('#wk').value.trim(); if(!v.startsWith('sk-')){ d.querySelector('#wk').style.borderColor = '#e5534b'; return; } WEBKEY.setKey(v); close(); };
     setTimeout(()=>d.querySelector('#wk').focus(), 50);
   };
-  $('reOnb').onclick = ()=>{ S.onb = { step:1, name:S.profile && S.profile.name }; delete S.profile; delete S.g; save(); home(); };
+  const goTgt = t => { if(!t || t === TGT) return; save(); try{ if(S.profile) localStorage.setItem('oko.onbcarry', JSON.stringify({ step:3, name:S.profile.name, t })); }catch(e){} setTarget(t); };
+  if($('tgtCont')) $('tgtCont').onchange = e => goTgt(e.target.value);
+  if($('tgtNew')) $('tgtNew').onchange = e => goTgt(e.target.value);
+  $('uiLang').onchange = e => { if(e.target.value !== LANG){ save(); setLang(e.target.value); } };
+  if($('nmOk')) $('nmOk').onclick = ()=>{ const n = $('nmIn').value.trim().slice(0, 20); if(!n) return; S.profile.name = n; save(); $('nmOk').textContent = '✓'; };
+  // szint újra: ugyanaz a választás, mint az első indításkor (0–10 vagy szintfelmérő); a tanult szavak megmaradnak
+  if($('lvRe')) $('lvRe').onclick = ()=>{ S.onb = { step:3, name:S.profile.name, redo:1 }; save(); home(); };
   app.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ if(b.dataset.lang!==LANG) setLang(b.dataset.lang); });
   app.querySelectorAll('[data-tgt]').forEach(b=>b.onclick=()=>{ if(b.dataset.tgt!==TGT){ save(); try{ if(S.profile) localStorage.setItem('oko.onbcarry', JSON.stringify({ step:3, name:S.profile.name, t:b.dataset.tgt })); }catch(e){} setTarget(b.dataset.tgt); } });
   if($('pl')) $('pl').onclick = replace_placement;   // az új, szöveges felmérés (a régi a 10 igés leckén mért)
@@ -1732,7 +1752,7 @@ function settings(){
       $('scOk').disabled = false;
     };
   };
-  $('rs').onclick = ()=>box(T('Minden haladás törlődik (a válasz-napló is). Biztos?'), ()=>{ try{ localStorage.removeItem(KEY); }catch(e){} S = loadState(); AD.init(S); unlock(); home(); });
+  $('rs').onclick = ()=>box('⚠️ ' + T('Figyelem! Ez a(z) {t} nyelv teljes haladását törli: a tanult szavakat, a szintedet, a pontjaidat és a válasz-naplót. Utána nem lehet visszahozni (csak mentőkóddal, ha van). Biztosan törlöd?', {t:langIn(TGT)}), ()=>{ try{ localStorage.removeItem(KEY); }catch(e){} S = loadState(); AD.init(S); unlock(); home(); });
   $('bkTop').onclick = home;
 }
 document.getElementById('setBtn').onclick = settings;
