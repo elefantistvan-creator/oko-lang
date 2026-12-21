@@ -183,12 +183,14 @@ function onboard(){
     app.innerHTML = onbBg() + `<div class="onb"><img src="logo.svg" alt="Okoling" class="onblogo"><div class="big"><span class="mslot" data-size="96" data-mood="wave"></span></div>
       <h2 class="center">${T('Szia! Én Oko vagyok.')}</h2><p class="center">${T('Hogy szólíthatlak?')}</p>
       <input id="oName" class="inp" maxlength="20" autocomplete="off" placeholder="${T('a neved')}" value="${esc(P.name||'')}">
-      <div class="row" style="margin-top:12px"><button class="pri" id="oGo" disabled>${T('Tovább')}</button></div></div>`;
+      <div class="row" style="margin-top:12px"><button class="pri" id="oGo" disabled>${T('Tovább')}</button></div>
+      ${typeof isMobileDev === 'function' && !isMobileDev() ? `<p class="center" style="margin-top:22px"><button class="ghost" id="oPair">📱 ${T('Már tanulsz a telefonodon? Kösd össze ezzel a géppel')}</button></p>` : ''}</div>`;
     const inp = $('oName'), go = $('oGo');
     inp.oninput = ()=>{ go.disabled = !inp.value.trim(); };
     inp.oninput(); inp.focus();
     const next = ()=>{ const n = inp.value.trim(); if(!n) return; P.name = n.slice(0,20); P.step = 2; save(); onboard(); };
     go.onclick = next; inp.onkeydown = e=>{ if(e.key==='Enter') next(); };
+    if($('oPair')) $('oPair').onclick = () => pairShow(onboard);
     return;
   }
   if(P.step === 2){

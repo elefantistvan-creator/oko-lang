@@ -6,6 +6,8 @@ import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.content.pm.PackageManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -45,7 +47,18 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         web.setWebViewClient(new WebViewClient());
-        web.setWebChromeClient(new WebChromeClient());
+        // kamera a weboldalnak (QR-beolvasás az asztali gép összekötéséhez): csak a saját oldalunk kaphatja meg, és csak a videót
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest r) {
+                runOnUiThread(() -> {
+                    boolean own = r.getOrigin() != null && r.getOrigin().toString().startsWith("https://elefantistvan-creator.github.io");
+                    boolean video = false; for (String x : r.getResources()) if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(x)) video = true;
+                    if (!own || !video) { r.deny(); return; }
+                    if (checkSelfPermission("android.permission.CAMERA") == PackageManager.PERMISSION_GRANTED) r.grant(new String[]{ PermissionRequest.RESOURCE_VIDEO_CAPTURE });
+                    else { pendingCam = r; requestPermissions(new String[]{ "android.permission.CAMERA" }, 42); }
+                });
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "OkoApp");
 
 
@@ -64,6 +77,14 @@ public class MainActivity extends Activity {
         if (b != null) web.restoreState(b); else web.loadUrl(URL);
     }
 
+    PermissionRequest pendingCam;
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == 42 && pendingCam != null) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) pendingCam.grant(new String[]{ PermissionRequest.RESOURCE_VIDEO_CAPTURE }); else pendingCam.deny();
+            pendingCam = null;
+        }
+    }
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
 
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }

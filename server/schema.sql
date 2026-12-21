@@ -18,3 +18,6 @@ CREATE TABLE IF NOT EXISTS ev (day TEXT NOT NULL, dev TEXT NOT NULL, t INTEGER N
 CREATE INDEX IF NOT EXISTS ev_day ON ev(day, e);
 -- Tesztelő eszközök: csak ezeken látszik az Okolingban a Tesztpult, a teszt-kapcsolók és a hangulat-rendszer (az admin app jelöli ki, mentőkóddal)
 CREATE TABLE IF NOT EXISTS testers (dev TEXT PRIMARY KEY, note TEXT NOT NULL DEFAULT '', added INTEGER NOT NULL);
+-- Párosítás (asztali gép ↔ telefon): a gép kér egy tokent (QR) és egy rövid kódot; a telefon beolvassa, és hozzáköti a mentőkódját. 10 percig él.
+CREATE TABLE IF NOT EXISTS pair (token TEXT PRIMARY KEY, short TEXT NOT NULL, created INTEGER NOT NULL, code TEXT);
+CREATE INDEX IF NOT EXISTS pair_short ON pair(short);

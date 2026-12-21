@@ -5,6 +5,7 @@
 // /promo/redeem, /prem – promókód beváltása, prémium a szerver szerint · /admin/* – csak ADMIN_KEY-jel
 // /fb – visszajelzések (magyarra fordítva tárolja) · /ev – névtelen eseménynapló
 // /tester – tesztelő eszköz-e (csak igen/nem)
+// /pair/new, /pair/claim, /pair/wait – asztali gép összekötése a telefonnal (QR / rövid kód)
 // /health – életjel
 // Az API-kulcs a Cloudflare titkos változójában van (ANTHROPIC_API_KEY), a repóba és az appba sosem kerül.
 
@@ -227,6 +228,41 @@ async function evPost(req, env) {
   return json({ ok: true, n: ev.length });
 }
 
+// ---------- párosítás: asztali gép ↔ telefon (QR vagy rövid kód) ----------
+const PAIR_TTL = 10 * 60000;
+const rnd = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(x => ABC[x % ABC.length]).join(''); };
+async function pairNew(env) {
+  await env.DB.prepare('DELETE FROM pair WHERE created<?').bind(Date.now() - PAIR_TTL).run();
+  const token = rnd(16), short = rnd(6);
+  await env.DB.prepare('INSERT INTO pair(token,short,created) VALUES(?,?,?)').bind(token, short, Date.now()).run();
+  return json({ ok: true, p: token, s: short, ttl: PAIR_TTL });
+}
+async function pairClaim(req, env) {
+  let b; try { b = await req.json(); } catch (e) { return json({ ok: false, code: 'bad' }, 400); }
+  const c = normCode(b.c), key = normCode(b.p), d = day();
+  if (!codeOk(c)) return json({ ok: false, code: 'bad' }, 400);
+  const ip = await hash(req.headers.get('CF-Connecting-IP') || 'x');
+  const miss = await env.DB.prepare('SELECT n FROM syncmiss WHERE day=? AND ip=?').bind(d, ip).first();
+  if (miss && miss.n >= MISS_PER_DAY) return json({ ok: false, code: 'limit' }, 429);
+  const sync = await env.DB.prepare('SELECT 1 FROM sync WHERE code=?').bind(c).first();
+  const row = key.length === 16 ? await env.DB.prepare('SELECT token FROM pair WHERE token=? AND created>=?').bind(key, Date.now() - PAIR_TTL).first()
+            : key.length === 6 ? await env.DB.prepare('SELECT token FROM pair WHERE short=? AND created>=?').bind(key, Date.now() - PAIR_TTL).first() : null;
+  if (!row || !sync) {
+    await env.DB.prepare('INSERT INTO syncmiss(day,ip,n) VALUES(?,?,1) ON CONFLICT(day,ip) DO UPDATE SET n=n+1').bind(d, ip).run();
+    return json({ ok: false, code: 'nocode' }, 404);
+  }
+  await env.DB.prepare('UPDATE pair SET code=? WHERE token=?').bind(c, row.token).run();
+  return json({ ok: true });
+}
+async function pairWait(url, env) {
+  const token = normCode(url.searchParams.get('p'));
+  const row = token.length === 16 ? await env.DB.prepare('SELECT code, created FROM pair WHERE token=?').bind(token).first() : null;
+  if (!row || row.created < Date.now() - PAIR_TTL) return json({ ok: false, code: 'expired' }, 404);
+  if (!row.code) return json({ ok: true, wait: true });
+  await env.DB.prepare('DELETE FROM pair WHERE token=?').bind(token).run();   // egyszer adja ki
+  return json({ ok: true, c: row.code });
+}
+
 // ---------- admin (ADMIN_KEY: Cloudflare titkos változó; az app az x-admin fejlécben küldi) ----------
 function adminOk(req, env) {
   const k = req.headers.get('x-admin') || '';
@@ -354,6 +390,9 @@ export default {
       if (url.pathname === '/sync/get') return await syncGet(req, url, env);
       if (url.pathname === '/promo/redeem' && req.method === 'POST') return await promoRedeem(req, env);
       if (url.pathname === '/prem') return await premGet(url, env);
+      if (url.pathname === '/pair/new' && req.method === 'POST') return await pairNew(env);
+      if (url.pathname === '/pair/claim' && req.method === 'POST') return await pairClaim(req, env);
+      if (url.pathname === '/pair/wait') return await pairWait(url, env);
       if (url.pathname === '/tester') { const d = url.searchParams.get('d'); if (!devOk(d)) return json({ ok: false, code: 'bad' }, 400);
         const r = await env.DB.prepare('SELECT 1 FROM testers WHERE dev=?').bind(d).first(); return json({ ok: true, t: !!r }); }
       if (url.pathname === '/fb' && req.method === 'POST') return await fbPost(req, env);

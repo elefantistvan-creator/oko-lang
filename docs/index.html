@@ -307,6 +307,7 @@ main{padding-top:8px}
 #splash.out{opacity:0;pointer-events:none}
 @keyframes splin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 .set input:not([type=checkbox]):not([type=range]):not([type=radio]){background:rgba(0,0,0,.25);color:inherit;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:7px 9px;font:inherit}
+@media (min-width:900px){main{max-width:760px}body{font-size:17px}.onb{max-width:480px}.mgrid{gap:14px}}
 </style>
 </head>
 <body>
@@ -371,6 +372,7 @@ main{padding-top:8px}
 <script src="nyelvtan.pl.js"></script>
 <script src="szotar.js"></script>
 <script src="fb.js"></script>
+<script src="pair.js"></script>
 <script src="gyakorlo.js"></script>
 <script src="fm.pl.js"></script>
 <script src="kezdo.js"></script>
@@ -1634,6 +1636,7 @@ function settings(){
     <div class="sec"><h3>🔑 ${T('Mentőkód')}</h3>
       <p class="mut" style="font-size:13px">${T('A mentőkód a teljes haladásodat őrzi: a tanult szavakat, a szintedet, a pontjaidat és a beállításaidat. Ha telefont cserélsz, újratelepíted az appot, vagy az asztali gépen is tanulnál, ezzel a kóddal minden átjön. Írd fel vagy fotózd le, és ne add oda másnak.')}</p>
       <div id="scBox"></div>
+      <p>${isMobileDev() ? `<button class="pri" id="pcScan">💻 ${T('Asztali gép összekötése')}</button>` : `<button class="pri" id="pcShow">📱 ${T('Összekötés a telefonnal')}</button>`}</p>
       <p><button class="ghost" id="scIn">📥 ${T('Visszatöltés mentőkóddal')}</button></p>
       <div id="exBox"></div></div>
     <div class="sec"><h3>🎁 ${T('Promókód')}</h3>
@@ -1737,6 +1740,8 @@ function settings(){
     if($('scNew')) $('scNew').onclick = async ()=>{ $('scNew').disabled = true; try{ await syncCreate(); scDraw(); }catch(e){ $('scNew').disabled = false; $('scNew').textContent = T(e && e.code==='offline' ? 'Nincs internet.' : 'Nem sikerült, próbáld újra.'); } };
   };
   scDraw();
+  if($('pcScan')) $('pcScan').onclick = pairScan;
+  if($('pcShow')) $('pcShow').onclick = () => pairShow();
   $('pcOk').onclick = async ()=>{
     $('pcOk').disabled = true;
     try{ await promoRedeem($('pcIn').value); settings(); return; }
@@ -1756,6 +1761,9 @@ function settings(){
   $('bkTop').onclick = home;
 }
 document.getElementById('setBtn').onclick = settings;
+// gépen: Enter = a képernyő fő gombja (ha épp nem egy mezőben gépel)
+document.addEventListener('keydown', e => { if(e.key !== 'Enter' || e.repeat) return; const a = document.activeElement; if(a && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(a.tagName)) return;
+  const b = [...app.querySelectorAll('button.pri')].find(x => x.offsetParent !== null && !x.disabled); if(b){ e.preventDefault(); b.click(); } });
 
 // ================= OLVASÓ =================
 // a tanult nyelv olvasója: német a reader.js-ben, a többi az rd.<nyelv>.js-ben (RD_T); román jelentés kézzel, más anyanyelven fordítás (tx.js)
