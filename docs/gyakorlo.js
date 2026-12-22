@@ -177,7 +177,11 @@ function lvRecord(ok, weight){
   }
   if(g.win.length < 30) return save();
   const w = g.win.reduce((a,x)=>a + x[1], 0), e = g.win.reduce((a,x)=>a + x[0]*x[1], 0), rate = e / w;
-  if(rate < 0.10 && g.sub < 100){ g.sub++; g.win = []; if(g.sub % 10 === 0 && typeof okoLater === 'function') okoLater('level'); }
+  if(rate < 0.10 && g.sub < 100 && !vocOk(g.sub + 1)){                 // a nyelvtan menne, de a szókincs még nem érte utol: a lépcső vár (2026-12-22)
+    if(g.vgDay !== today()){ g.vgDay = today(); if(typeof okoLater === 'function') okoLater('vgate'); }
+    g.vgate = 1; g.win = g.win.slice(-20);
+  }
+  else if(rate < 0.10 && g.sub < 100){ g.sub++; g.win = []; delete g.vgate; if(g.sub % 10 === 0 && typeof okoLater === 'function') okoLater('level'); }
   else if(rate > 0.30 && g.sub > 0){ g.sub--; g.win = []; }
   if(S.profile) S.profile.level = Math.min(10, Math.floor(g.sub / 10));   // a látható 0–10 (súgó, csali, ragozás) ehhez igazodik
   save();
@@ -569,6 +573,7 @@ function homeG(){
   const name = S.profile ? esc(S.profile.name) : '';
   app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="wave"></span><span>${left ? T('Szia, {n}! Mára {k} új szó vár.', {n:name, k:left}) : T('Szia, {n}! Mára megvan az új adag – ismételni bármennyit lehet.', {n:name})}</span></div>
     <div class="sec gday"><h3>📋 ${T('Mai nap')}</h3>${gDayRows(g, due)}</div>
+    ${vocGateHtml()}
     <div class="lesson" id="gNew"${left?'':' style="opacity:.5"'}><div class="ic">🧩</div><div class="nm"><b>${T('Új szó')}</b><span>${left ? esc(next[0]||'') + ' · ' + T('{n} mondat', {n:PER_WORD}) : gate && revLeft() ? T('Előbb az ismétlés ({n} szó)', {n:due}) : gate ? T('Mára sok volt az ismétlés – holnap folytatjuk') : T('Holnap folytatjuk')}</span></div><span class="chip ${left?'go':''}">${left?T('Indít'):'✓'}</span></div>
     ${mixTiles()}
     ${due || S.premium ? `<div class="lesson" id="gRev"${pool.length?'':' style="opacity:.5"'}><div class="ic">🔁</div><div class="nm"><b>${T('Ismétlés')}</b><span>${due && revLeft() ? T('{n} szó esedékes ma', {n:due}) : pool.length ? T('Mára kész – szabad gyakorlás a tanult szavaidból') : T('Előbb tanulj egy szót')}</span></div><span class="chip ${pool.length?'go':''}">${T('Indít')}</span></div>` : ''}
@@ -578,6 +583,7 @@ function homeG(){
     <div class="sec"><h3>${T('Következő szavak')}</h3><p class="mut">${g.queue.slice(0,6).map(esc).join(' · ')}</p></div>
     ${learned.length ? `<p class="center"><button class="ghost" id="gAll">📚 ${T('Összes szavam ({n}) → Szótár', {n:learned.length})}</button></p>` : ''}`;
   if($('gAll')) $('gAll').onclick = ()=>{ S.tab = 'd'; save(); home(); };
+  if($('vtGo')) $('vtGo').onclick = vTest;
   if($('gWk')) $('gWk').onclick = ()=>gWeakPractice(weakW.slice(0, 6).map(([w])=>w));
   if(left){ $('gNew').onclick = ()=>learnWord(g.queue[0]); gPrefetch(g.queue[0]); }
   else if(S.premium && g.queue.length){ $('gNew').style.opacity = ''; $('gNew').onclick = ()=>{ xAdd(); learnWord(g.queue[0]); }; $('gNew').querySelector('.nm span').textContent = T('Még egy szó (teszt)'); }
@@ -875,19 +881,24 @@ function review(){
   const list = due.slice(0, Math.min(REV_SESSION, revLeft()));
   if(typeof okoSay === 'function') okoSay('f_review', 'Visszanézünk pár régebbi szót, hogy ne felejtsd el.', 'first');
   list.forEach(([w, rec]) => srsRefresh(w, rec));
-  let queue = list.map(([w, rec]) => { const it = srsPick(rec); return { w, rec, it, l:gLesson(w, it) }; });
+  let queue = list.map(([w, rec]) => { const it = srsPick(rec); return { w, rec, it, l:gLesson(w, it), md:rec.hint ? { m:'gap', n:Math.max(1, (REV_TYPE[Math.min(10, Math.floor((g.sub || 0) / 10))] || [0, 1])[1]) } : revMode() }; });
   const N = queue.length, again = new Set(); let n = 0, okFirst = 0;
   const next = ()=>{
     if(!queue.length) return end();
     const x = queue[0];
-    gCloze(x.w, x.rec, { item:x.it, hint:!!x.rec.hint, nearHint:true, progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home,
-      done: (ok, sk, near)=>{ queue.shift();
+    const md = x.md || { m:'cz' }, L = Math.min(10, Math.floor((g.sub || 0) / 10));
+    const fn = md.m === 'tile' ? null : md.m === 'cz' || L < 3 ? gCloze : gGap;
+    const opt = { item:x.it, hint:!!x.rec.hint, nearHint:true, n:md.n || 1, full:md.m === 'full', hintW:md.hint, progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home,
+      done: (ok, sk, near, fullOk)=>{ queue.shift();
         if(!again.has(x.w)){ n++; if(ok) okFirst++; g.revToday = (g.revToday || 0) + 1;
           if(near) srsNear(x.rec);                                              // elírás: holnap segítséggel
           else if(ok && x.rec.hint){ delete x.rec.hint; x.rec.due = dayN() + 1; delete x.rec.weak; }   // segítséggel jó: holnap segítség nélkül, utána léphet tovább
-          else { delete x.rec.hint; srsGrade(x.rec, ok); if(ok) delete x.rec.weak; }
+          else { delete x.rec.hint; srsGrade(x.rec, ok); if(ok) delete x.rec.weak;
+            if(fullOk && x.rec.st < SRS_LAD.length - 1){ x.rec.st++; x.rec.due = dayN() + SRS_LAD[x.rec.st]; } }   // egész mondat hibátlanul: egy lépcsővel tovább
           if(REV_LV_W) lvRecord(ok, REV_LV_W); save(); }   // az ismétlés (felejtés) nem mozgatja a nehézségi szintet – lásd REV_LV_W
-        if(!ok && !again.has(x.w)){ again.add(x.w); queue.push(x); } next(); } });
+        if(!ok && !again.has(x.w)){ again.add(x.w); queue.push(x); } next(); } };
+    if(fn) fn(x.w, x.rec, opt);
+    else ask({ l:x.l, idx:0, ty:'sent', head:T('Emlékszel?'), progTxt:opt.progTxt, prog:opt.prog, onQuit:home, clean:true, maxExtra:gDistr(), onDone: res => opt.done(!!res.ok, false, false) });   // kirakós
   };
   const end = ()=>{
     g.revT = Date.now(); save();   // ismétlés: a könyvespolc nem porosodik
@@ -1140,4 +1151,186 @@ function gramTest(){
   let j = 0; for(let i = 0; i < st.length; i++) if(s >= Math.floor(i * 10 / st.length)) j = i;
   if(!st[j]) return;
   gramIntro({ L, j, step:st[j], key:`${TGT}:${L}:${j}` }, toMenu);
+}
+
+// ---------- szókincs és szintlépés (2026-12-22) ----------
+// A lépcső csak akkor nő, ha a szókincs eléri a következő lépcső sávját. Szókincs = tanult + „Ismerem” + a Szótárban ismert
+// + a kezdő szint alatti szavak (a felmérés szerint ismertnek vesszük) + félig az Olvasó „ismerős” szavai (3 szövegben megértette).
+// A napi új szó marad 2 / 3 (a mélység miatt); aki több szót tud, a Szóteszttel jelezheti.
+function vocNeed(sub){
+  const L = Math.min(10, Math.floor(sub / 10)), s = sub % 10, a = wordStart(L), b = L < 10 ? wordStart(L + 1) : wordStart(10) + 300;
+  return Math.round(a + (b - a) * s / 10);
+}
+function vocSet(){
+  const g = G(), set = new Set();
+  Object.entries(g.words || {}).forEach(([w, v]) => { if(v.done) set.add(wKey(w)); });
+  Object.keys((S.k && S.k.w) || {}).forEach(w => set.add(wKey(w)));
+  if(typeof dKnownSet === 'function') dKnownSet().forEach(k => set.add(k));
+  WORDS.slice(0, wordStart(gramKnownLv())).forEach(w => set.add(wKey(w)));
+  return set;
+}
+function vocN(){
+  const set = vocSet(); let half = 0;
+  Object.entries(S.rf || {}).forEach(([k, ids]) => { if(ids.length >= 3 && !set.has(k)) half++; });
+  return set.size + Math.floor(half / 2);
+}
+const vocOk = sub => S.unl || vocN() >= vocNeed(sub);
+function vocGateHtml(){
+  const g = G(); if(!g.vgate || (g.sub || 0) >= 100) return '';
+  const need = vocNeed((g.sub || 0) + 1), have = vocN(); if(have >= need){ delete g.vgate; return ''; }
+  return `<div class="sec"><h3>📚 ${T('Szókincs')}</h3><p style="margin:0 0 6px"><b>${have} / ${need}</b> ${T('szó a következő lépcsőhöz')}</p>
+    <p class="mut" style="font-size:14px;margin:0 0 10px">${T('A nyelvtan jól megy, most a szókincs utolér. Ha már több szót ismersz, a Szóteszttel gyorsan jelezheted.')}</p>
+    ${vtLeft() ? `<button class="ghost" id="vtGo">📝 ${T('Szóteszt')}</button>` : `<p class="mut" style="font-size:13px">${T('A mai szóteszteket elvégezted.')}</p>`}</div>`;
+}
+// Olvasó: ami egy szövegben nem kellett rákoppintani, az ott „megértett” szó; 3 különböző szöveg után ismerős
+function rfMark(t){
+  try{
+    const r = R()[t.id], seen = new Set(Object.keys(r.words || {}));
+    S.rf = S.rf || {};
+    Object.entries(t.dict || {}).forEach(([k, d]) => {
+      if(seen.has(k)) return;
+      const key = wKey((d && d[1]) || k); if(!key || key.length < 2) return;
+      const ids = S.rf[key] || (S.rf[key] = []); if(!ids.includes(t.id)){ ids.push(t.id); if(ids.length > 3) ids.splice(0, ids.length - 3); }
+    });
+    save();
+  }catch(e){}
+}
+// ---------- Szóteszt: 20 szó a következő sávból; bejelöli, amit ismer; 3-at be kell írnia. Ha mind jó, mind ismert. ----------
+const VT_DAY = 3;
+function vtS(){ const g = G(); if(!g.vt || g.vt.d !== today()) g.vt = { d:today(), n:0 }; return g.vt; }
+const vtLeft = () => S.unl ? 9 : Math.max(0, VT_DAY - vtS().n);
+function vTest(){
+  const g = G(), set = vocSet(), lim = vocNeed((g.sub || 0) + 1) + 200;
+  const cand = WORDS.slice(0, lim).filter(w => !set.has(wKey(w)) && !(g.words[w] && g.words[w].done)).slice(0, 20);
+  if(!cand.length){ box(T('Ezen a szinten nincs több ellenőrizhető szó.')); return; }
+  kzTabs(false); app.classList.add('clean');
+  const sel = new Set();
+  app.innerHTML = `<div class="top czs"><button class="ghost bkc" id="quit">←</button><span>📝 ${T('Szóteszt')}</span><span></span></div>
+    <div class="masc"><span class="mslot" data-size="44" data-mood="think"></span><span>${T('Jelöld meg, amelyik szót ismered. Hármat utána be kell írnod – ha mind jó, az összes bejelölt a tiéd.')}</span></div>
+    <div class="otc vtg">${cand.map((w, i) => `<button class="pchip vtw" data-i="${i}">${esc(w)}</button>`).join('')}</div>
+    <div class="row"><button class="pri" id="vtOk" disabled>${T('Kész')} (0)</button></div>`;
+  $('quit').onclick = homeG;
+  app.querySelectorAll('.vtw').forEach(b => b.onclick = () => { const i = +b.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); b.classList.toggle('on', sel.has(i)); $('vtOk').disabled = !sel.size; $('vtOk').textContent = `${T('Kész')} (${sel.size})`; });
+  $('vtOk').onclick = () => vtCheck([...sel].map(i => cand[i]));
+}
+async function vtCheck(marked){
+  const g = G(), pick = marked.slice().sort(() => Math.random() - .5).slice(0, Math.min(3, marked.length));
+  vtS().n++; save();
+  app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="think"></span><span>${T('Oko előkészíti a próbát…')}</span></div>`;
+  let mean = {};
+  try{
+    const sample = await claudeSample; if(!sample) throw { code:'unavailable' };
+    const r = await sample(`Give the most common ${LANG_NAME} meaning (1–3 words) of each ${TGT_NAME} word. Reply ONLY with compact JSON: {"word":"meaning"}. Words: ${pick.map(w => JSON.stringify(w)).join(', ')}`, { modelTier:'default', maxTokens:200 });
+    mean = pickJson(r && r.text) || {};
+    if(!pick.every(w => mean[w])) throw { code:'parse' };
+  }catch(e){ vtS().n--; save(); app.innerHTML = `<p class="center">${gErr(e)}</p><div class="row"><button id="hm">${T('Vissza')}</button></div>`; $('hm').onclick = homeG; return; }
+  let i = 0, good = 0;
+  const ask1 = () => {
+    if(i >= pick.length) return vtEnd(marked, pick, good, mean);
+    const w = pick[i], art = (w.match(W_ART) || [''])[0].trim();
+    app.innerHTML = `<div class="top czs"><span></span><span>📝 ${T('Szóteszt')}</span><span>${i + 1} / ${pick.length}</span></div>
+      <p class="center mut" style="margin:14px 0 4px">${T('Írd be a célnyelven:')}</p><div class="hu">${esc(mean[w])}</div>
+      <p class="center">${art ? `<span class="gwa">${esc(art)}</span> ` : ''}<input id="vtIn" class="inp czin" autocomplete="off" autocapitalize="off" spellcheck="false"></p>
+      ${TGT_CFG.chars ? `<div class="czum">${[...TGT_CFG.chars].map(c => `<button data-c="${c}">${c}</button>`).join('')}</div>` : ''}
+      <div class="fb" id="vtFb"></div><div class="row" id="vtB"><button class="pri" id="vtGo2">${T('Ellenőrzés')}</button></div>`;
+    const inp = $('vtIn'); inp.focus(); inp.onkeydown = e => { if(e.key === 'Enter') $('vtGo2') && $('vtGo2').click(); };
+    app.querySelectorAll('.czum button').forEach(b => b.onclick = () => { inp.value += b.dataset.c; inp.focus(); });
+    $('vtGo2').onclick = () => {
+      const res = gwCheck({ w, miss:'t' }, inp.value); if(res.ok) good++;
+      $('vtFb').innerHTML = res.ok ? `<div class="okt">${res.near ? T('Majdnem jó – csak elírtad.') : T('Jó!')}</div>` : `<div class="badt">${T('Nem ez volt.')}</div><div class="mut">${T('Helyesen:')} <b>${esc(w)}</b></div>`;
+      $('vtB').innerHTML = `<button class="pri" id="vtNx">${T('Tovább')}</button>`; $('vtNx').onclick = () => { i++; ask1(); };
+    };
+  };
+  ask1();
+}
+function vtEnd(marked, pick, good, mean){
+  const g = G(), all = good === pick.length, credit = all ? marked : pick.filter((w, i) => false);
+  credit.forEach(w => { if(!g.words[w]) g.words[w] = { items:[], n:0 }; const r = g.words[w]; r.done = Date.now(); r.known = true; r.vt = 1; if(mean[w] && !r.m) r.m = mean[w]; });
+  g.queue = g.queue.filter(w => !credit.includes(w)); save();
+  app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${all ? 'happy' : 'wave'}"></span></div>
+    <h2 class="center">${all ? T('{n} szó ismertnek jelölve', {n:credit.length}) : T('{a} / {b} jó', {a:good, b:pick.length})}</h2>
+    <p class="center mut">${all ? T('Szókincs: {a} / {b} szó a következő lépcsőhöz', {a:vocN(), b:vocNeed((g.sub || 0) + 1)}) : T('Lehet, hogy pár szó csak ismerősnek tűnt. Ezek a tanulás során jönnek – később újra próbálhatod.')}</p>
+    <div class="row"><button class="pri" id="hm">${T('Vissza')}</button></div>`;
+  $('hm').onclick = homeG;
+}
+
+// ---------- ismétlés: fokozatos beírás (2026-12-22) ----------
+// 3. szinttől egyre több mondatban kell beírni: 1, 2, 3 hiányzó szót, a 7. szinttől egész mondatot is; ami nem beírós, kirakós.
+// [beírós arány, hiányzó szavak száma, egész mondat arány] szintenként; a szinten belül a következő szint felé nő
+const REV_TYPE = { 3:[.3,1,0], 4:[.5,1,0], 5:[.6,2,0], 6:[.7,3,0], 7:[.4,3,.3], 8:[.5,3,.5], 9:[.1,3,.9], 10:[.1,3,.9] };
+function revMode(){
+  const sub = G().sub || 0, L = Math.min(10, Math.floor(sub / 10)), s = sub % 10;
+  if(L < 3) return { m:'cz' };
+  const a = REV_TYPE[L], b = REV_TYPE[Math.min(10, L + 1)], f = L < 10 ? s / 10 : 0;
+  const gap = a[0] + (b[0] - a[0]) * f, full = a[2] + (b[2] - a[2]) * f, r = Math.random();
+  if(r < full) return { m:'full', hint:L < 9 };                       // 9–10: súgó nélkül
+  if(r < full + gap) return { m:'gap', n:a[1] };
+  return { m:'tile' };
+}
+const gpW = t => czN(strip(t)), gpB = t => czBare(strip(t));
+function gpNear(a, b){ const A = gpW(a), B = gpW(b); if(A === B) return 2; const tol = czTol(strip(b).length); return gpB(a) === gpB(b) || (tol > 0 && Math.min(czLev(A, B), czLev(gpB(a), gpB(b))) <= tol) ? 1 : 0; }
+// o: mint a gCloze-nál (item, hint, progTxt, prog, onQuit, done) + n (hiányzó szavak) vagy full:true (+ hint: összekevert szavak)
+function gGap(w, rec, o){
+  const pk = czPick(w, rec, o.item);
+  if(!pk) return gCloze(w, rec, o);
+  const raw = pk.it.de.split(' '), words = raw.map(strip), isW = i => /[\p{L}\p{N}]/u.test(words[i] || '');
+  let gaps = [];
+  if(o.full) gaps = words.map((x, i) => i).filter(isW);
+  else {
+    const verb = (pk.it.verb || pk.it.forms || []).map(v => gpW(v));
+    const order = pk.idx.concat(words.map((x, i) => i).filter(i => isW(i) && verb.includes(gpW(words[i])) && !pk.idx.includes(i)))
+      .concat(words.map((x, i) => i).filter(isW).sort((a, b) => words[b].length - words[a].length));
+    for(const i of order){ if(!gaps.includes(i)) gaps.push(i); if(gaps.length >= o.n) break; }
+    gaps.sort((a, b) => a - b);
+  }
+  const pre = t => (t.match(/^[^\p{L}\p{N}]*/u) || [''])[0], post = t => (t.match(/[^\p{L}\p{N}]*$/u) || [''])[0];
+  const tw = pk.idx.map(i => words[i]).join(' ');
+  app.classList.add('clean');
+  app.innerHTML = `<div class="top czs"><button class="ghost bkc" id="quit">←</button><span>${esc(o.head || T('Emlékszel?'))}</span><span>${o.progTxt || ''}</span></div>
+    <div class="bar"><i style="width:${(o.prog || 0) * 100}%"></i></div>
+    <p class="center mut" style="margin:6px 0 2px">${o.full ? T('Írd le az egész mondatot') : gaps.length > 1 ? T('Írd be a hiányzó szavakat') : T('Írd be a hiányzó szót')}</p>
+    ${o.hint && !o.full ? `<p class="center czhint">💡 ${T('Segítség:')} <b>${esc(czHintPat(tw))}</b></p>` : ''}
+    <div class="hu">${esc(pk.it.hu)}</div>
+    ${o.full ? `${o.hintW ? `<p class="center mut" style="font-size:13px;margin:6px 0">${T('Ezekből a szavakból:')} ${words.filter((x, i) => isW(i)).slice().sort(() => Math.random() - .5).map(esc).join(' · ')}</p>` : ''}
+      <textarea id="gpFull" class="inp gpfull" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>`
+      : `<div class="czde gpde">${raw.map((t, i) => gaps.includes(i) ? `${esc(pre(t))}<input class="inp gpi" data-i="${i}" style="width:${Math.max(3, words[i].length) * 0.7 + 1.2}em" autocomplete="off" autocapitalize="off" spellcheck="false">${esc(post(t))}` : esc(t)).join(' ')}</div>`}
+    ${TGT_CFG.chars ? `<div class="czum">${[...TGT_CFG.chars].map(c => `<button data-c="${c}">${c}</button>`).join('')}</div>` : ''}
+    <div class="fb" id="czFb"></div>
+    <div class="row" id="czBtns"><button class="pri" id="czOk">${T('Ellenőrzés')}</button></div>`;
+  $('quit').onclick = o.onQuit || home;
+  let focus = null;
+  const ins = [...app.querySelectorAll('.gpi, #gpFull')];
+  ins.forEach((e, k) => { e.onfocus = () => focus = e; e.onkeydown = ev => { if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); if(ins[k + 1]) ins[k + 1].focus(); else $('czOk') && $('czOk').click(); } }; });
+  if(ins[0]){ ins[0].focus(); focus = ins[0]; }
+  app.querySelectorAll('.czum button').forEach(b => b.onclick = () => { const e = focus || ins[0]; e.value += b.dataset.c; e.focus(); });
+  const finish = (ok, near, alt, html) => {
+    $('czFb').innerHTML = html;
+    $('czBtns').innerHTML = `<button class="pri" id="czNx">${T('Tovább')}</button>`;
+    if(!ok) memWire(w, rec);
+    $('czNx').onclick = () => o.done(ok || near, false, near && !ok, o.full && ok && !near);
+  };
+  $('czOk').onclick = async () => {
+    $('czOk').disabled = true;
+    if(o.full){
+      const got = ($('gpFull').value || '').trim(), gw = got.split(/\s+/).filter(Boolean), want = words.filter((x, i) => isW(i));
+      if(!gw.length){ $('czOk').disabled = false; return; }
+      const sc = gw.length === want.length ? want.map((x, i) => gpNear(gw[i], x)) : null;
+      const right = `<div class="mut">${T('Helyesen:')} <b>${esc(pk.it.de)}</b></div>`;
+      if(sc && sc.every(v => v === 2)) return finish(true, false, false, `<div class="okt">${T('Pontosan így!')}</div>`);
+      if(sc && sc.every(v => v >= 1)) return finish(false, true, false, `<div class="okt">${T('Majdnem jó – csak elírtad.')}</div>${right}`);
+      // más szórenddel / szóval is lehet helyes: Oko röviden ellenőrzi
+      $('czFb').innerHTML = `<p class="mut center">${T('Oko ellenőrzi…')}</p>`;
+      let alt = false;
+      try{ const sample = await claudeSample; if(sample){ const r = await sample(`A learner (native ${LANG_NAME}) translated this ${LANG_NAME} sentence into ${TGT_NAME}: "${pk.it.hu}". Model answer: "${pk.it.de}". Learner wrote: "${got}". Is the learner's sentence correct, natural ${TGT_NAME} with the same meaning (small spelling slips allowed)? Reply ONLY with JSON: {"ok":true or false}`, { modelTier:'default', maxTokens:30 }); const j = pickJson(r && r.text); alt = !!(j && j.ok === true); } }catch(e){}
+      if(alt) return finish(true, false, true, `<div class="okt">${T('Így is helyes!')}</div><div class="mut">${T('A mintamondat:')} <b>${esc(pk.it.de)}</b></div>`);
+      const mark = want.map((x, i) => (sc && sc[i]) || gw.some(g => gpNear(g, x) === 2) ? esc(x) : `<span class="gpbad">${esc(x)}</span>`).join(' ');
+      return finish(false, false, false, `<div class="badt">${T('Nem egészen.')}</div><div class="mut">${T('Ezt írtad:')} ${esc(got)}</div><div class="mut">${T('Helyesen:')} <b>${mark}</b></div>${memBtn(rec)}`);
+    }
+    const el = app.querySelectorAll('.gpi'); let all2 = true, all1 = true;
+    el.forEach(e => { const v = gpNear(e.value.trim(), words[+e.dataset.i]); e.classList.add(v === 2 ? 'gpok' : v === 1 ? 'gpnear' : 'gpbad'); e.disabled = true; if(v < 2) all2 = false; if(v < 1) all1 = false; });
+    const right = `<div class="mut">${T('Helyesen:')} <b>${esc(pk.it.de)}</b></div>`;
+    if(all2) return finish(true, false, false, `<div class="okt">${T('Jó!')}</div>`);
+    if(all1) return finish(false, true, false, `<div class="okt">${T('Majdnem jó – csak elírtad.')}</div>${right}<div class="mut" style="font-size:13px">${T('Holnap segítséggel újra jön, hogy az írása is meglegyen.')}</div>`);
+    finish(false, false, false, `<div class="badt">${T('Nem ez volt.')}</div>${right} · ${T('Holnap újra jön.')}${memBtn(rec)}`);
+  };
 }

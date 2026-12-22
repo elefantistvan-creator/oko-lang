@@ -31,6 +31,7 @@ const OKO_POS = {
   sure:  'Ezt a szót már két hónapja tudod. Ez már a tiéd.',
   clean: 'Egy hiba se. Szép.',
   level: 'Feljebb léptél. Kicsit nehezebb mondatok jönnek.',
+  vgate: 'A nyelvtan jól megy! Most a szókincsnek kell utolérnie. Ha már több szót ismersz, a Szóteszttel gyorsan jelezheted.',
   back:  'Jó, hogy itt vagy. Kezdjük egy kis ismétléssel.'
 };
 
