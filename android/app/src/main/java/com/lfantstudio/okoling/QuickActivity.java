@@ -232,6 +232,7 @@ public class QuickActivity extends Activity {
     void translate() {
         String s = input.getText().toString().trim();
         if (s.isEmpty()) return;
+        if (Claude.trLeft(this) <= 0) { status.setText(Lang.tx(L, "capOut")); return; }   // közös napi keret a Fordítóval
         boolean dir = huToDe;
         status.setText(Lang.tx(L, "working"));
         if (Claude.hasKey(this)) {
@@ -257,6 +258,7 @@ public class QuickActivity extends Activity {
           .addOnFailureListener(e -> status.setText(Lang.tx(L, "fail")));
     }
     void showResult(String s, String t, boolean dir, boolean offline) {
+        if (!Claude.hasKey(this)) Claude.qtUse(this);
         lastResult = t; lastDir = dir; result.setText(t);   // NEM olvassa fel magától: csak a 🔊 gombra
         status.setText(offline ? Lang.tx(L, "offlineNote") : "");
         addHistory(s, t, dir);

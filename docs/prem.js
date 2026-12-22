@@ -15,6 +15,7 @@ function premSync(){
   S.premium = !!S.premTest || (S.premUntil || 0) > Date.now() || !!(S.promo && (S.promo.u === -1 || S.promo.u > Date.now()));   // promókód: a szerver tartja nyilván
   if(was && !S.premium && S.premUntil && !S.premEndSeen){ S.premEndSeen = Date.now(); setTimeout(() => { if(typeof okoShow === 'function') okoShow(T('Lejárt a prémium ajándék. Az eddig tanultak mind megmaradnak.'), 'calm'); }, 1500); }
   if(typeof document !== 'undefined') setTimeout(() => { try{ premHdr(); }catch(e){} }, 0);   // fejléc-jel frissítése
+  try{ if(typeof trQuick === 'function') trQuick(); }catch(e){}   // a Gyors fordító is tudja a mai keretet
   return S.premium;
 }
 const premLearned = () => Object.values((S.g && S.g.words) || {}).filter(v => v.done && !v.known).length + Object.keys((S.k && S.k.w) || {}).length;
@@ -141,7 +142,7 @@ function mixTiles(){
 function mixWire(){ if($('gMix')) $('gMix').onclick = dailyMix; if($('gFin')) $('gFin').onclick = dayFinish; }
 
 // ---------- prémium Oko: kérdezz a saját szavaiddal ----------
-const OKO_ASK_CAP = 15;    // napi kérdés-keret (prémium)
+const OKO_ASK_CAP = 10;    // napi kérdés-keret (prémium)
 function OK(){ if(!S.oko2) S.oko2 = { q:[], courses:[], day:'', n:0 }; if(S.oko2.day !== today()){ S.oko2.day = today(); S.oko2.n = 0; } return S.oko2; }
 // javaslatok: a tanuló saját hibáiból (amit nem tud megfogalmazni, azt felajánljuk)
 function okoSuggest(noFill){
@@ -322,12 +323,13 @@ function homeO(pre){
 // ---------- fejléc: „Prémium” jel (inaktív = narancs, aktív = zöld); koppintásra a prémium előnyei, legalul az árak ----------
 const PREM_PERKS = [
   ['💬', 'Oko, a saját tanárod', 'Naponta 10 kérdés bármiről, ami nem világos – gyakorlás közben is. Ha kell, mini tanfolyamot épít rá.'],
-  ['📝', 'Háromszor annyi gyakorlás', 'Napi 30 mondat a 10 helyett, mindig a te szavaidból.'],
+  ['📝', 'Több új szó, több gyakorlás', 'Napi 3 új szó a 2 helyett, és napi 30 gyakorló mondat – pontért még 10.'],
   ['🎮', 'Korlátlan játék', 'Szójáték, keresztrejtvény, szókirakó – nincs napi 5 körös határ.'],
-  ['📖', 'Saját témák az Olvasóban', 'Több szöveg naponta, folytatásos történet, és Oko elmagyarázza, amit nem értesz.'],
-  ['🧠', 'Segítség a nehéz szavakhoz', 'Kép, eredet vagy hasonló hangzású szó, hogy megmaradjon.'],
-  ['🪙', 'Havi 150 pont', 'Segítségekre a játékokban – a pontok nem járnak le.'],
-  ['🚫', 'Reklám nélkül', 'Nincs napi hirdetés a tanulás végén.']
+  ['📖', 'Saját témák az Olvasóban', 'Napi 5 szöveg az 1 helyett, folytatásos történet, és Oko elmagyarázza, amit nem értesz.'],
+  ['🔤', 'Több fordítás', 'Napi 10 mondat a Fordítóban és a Gyors fordítóban az 5 helyett.'],
+  ['🧠', 'Segítség a nehéz szavakhoz', 'Ha egy szó nem megy, Oko ad hozzá egy emlékeztetőt: hasonló hangzás vagy eredet, egy kis jelenettel.'],
+  ['🪙', 'Havi 150 pont', 'Segítségre a játékokban és plusz mondatokra – a pontok nem járnak le.'],
+  ['🚫', 'Nincs kötelező reklám', 'A nap végén nincs reklám. Videót csak akkor látsz, ha pontokért te kéred.']
 ];
 const PREM_PRICES = [['1 hónap', 1950, 1], ['3 hónap', 5290, 3], ['6 hónap', 9390, 6], ['12 hónap', 14990, 12]];
 function premSrcTxt(){

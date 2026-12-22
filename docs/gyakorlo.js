@@ -670,7 +670,7 @@ function runWord(w){
     g.queue = g.queue.filter(x=>x!==w);
     save();
     // felidézés: kipontozott mondat – ha nem megy, a szó holnap biztosan visszajön (gyenge jellel)
-    gCloze(w, rec, { head:T('Emlékszel?'), onQuit: home, done: ok=>{ if(!ok){ rec.weak = Date.now(); rec.due = dayN() + 1; } else delete rec.weak; save();
+    gCloze(w, rec, { head:T('Emlékszel?'), nearHint:true, onQuit: home, done: (ok, sk, near)=>{ if(!ok){ rec.weak = Date.now(); rec.due = dayN() + 1; } else if(near) srsNear(rec); else delete rec.weak; save();
       const last = !g.queue.length || DAILY() - g.newToday <= 0 || (S.unl && g.newToday % 2 === 0);   // a nap utolsó új szava (korlátlan tesztben minden 2. szó után): párosító helyett beírós ellenőrzés
       if(last && gWriteRows().length >= 2) gWrite(gWriteRows(), ()=>dNewBook(summary));
       else gMatch(gMatchPairs(w), ()=>dNewBook(summary)); } });   // utána párosító, és ha megvan a következő 20 szó, új könyv a polcon
@@ -693,7 +693,16 @@ function runWord(w){
 // A tanult szó helye üres; a tanulónak magának kell előhozni. 0–3. szint: betűkből rakja ki (+ csalibetűk); 4-től billentyűzettel.
 const czN = s => lc(strip(String(s))).replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/\s+/g,' ').trim();
 function czLev(a, b){ const m = a.length, n = b.length, d = Array.from({length:m+1}, (_,i)=>[i].concat(Array(n).fill(0))); for(let j=1;j<=n;j++) d[0][j]=j;
-  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a[i-1]===b[j-1]?0:1)); return d[m][n]; }
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++){ d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a[i-1]===b[j-1]?0:1));
+    if(i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2] + 1); }   // két betű felcserélve = 1 hiba
+  return d[m][n]; }
+// elírás-tűrés a szó hosszától (2026-12-22): 4–9 betű 1, 10–14 betű 2, 15-től 3 eltérés
+const czTol = n => n < 4 ? 0 : n < 10 ? 1 : n < 15 ? 2 : 3;
+const czBare = s => czN(s).replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u').replace(/ss/g,'s');   // ékezet nélkül: az ü helyett u csak elírás
+// segítség az elírt szó másnapi ismétléséhez: a kezdőbetű és minden harmadik betű látszik
+const czHintPat = ans => { let k = 0; return [...ans].map(c => /\s/.test(c) ? ' ' : (k++ % 3 === 0 ? c : '_')).join(''); };
+// elírás: nem gyenge, nem esik vissza; másnap segítséggel jön
+function srsNear(rec){ rec.hint = 1; rec.due = dayN() + 1; delete rec.weak; }
 // a mondatban melyik szó(k) a tanult szó (pontos alak, ragozott alak, többes szám, tő + szokásos végződés)
 function czTarget(w, rec, de){
   const toks = tokens(de), tw = wKey(w).split(/\s+/), stems = tw.map(x=>x.replace(/(en|n|e)$/,'')).filter(x=>x.length >= 3);
@@ -709,6 +718,27 @@ function czPick(w, rec, prefer){
   return null;
 }
 // a képernyő; done(ok) – ok: elsőre helyes (egy elütés belefér, ha legalább 4 betűs)
+// ---------- segítség a nehéz szavakhoz (prémium, 2026-12-22): Oko egy rövid emlékeztetőt ír, ami eltárolva marad ----------
+const memBtn = rec => !rec || !rec.m ? '' : rec.mem ? `<div class="fb memo">🧠 ${esc(rec.mem)}</div>`
+  : `<div class="row" style="margin-top:6px"><button class="ghost" id="memGo">🧠 ${T('Segíts megjegyezni')}${S.premium ? '' : ' ⭐'}</button></div><div id="memOut"></div>`;
+function memWire(w, rec){
+  const b = $('memGo'); if(!b) return;
+  b.onclick = async () => {
+    if(!S.premium){ if(typeof premSheet === 'function') premSheet(); return; }
+    const sample = await claudeSample; if(!sample) return;
+    b.disabled = true; $('memOut').innerHTML = `<p class="mut center">${T('Oko gondolkodik…')}</p>`;
+    try{
+      const prompt = `You help an adult (native language ${LANG_NAME}) remember the ${TGT_NAME} word "${w}" (meaning: ${String(rec.m).slice(0, 80)}).
+Write ONE short memory hook in ${LANG_NAME}, at most 2 sentences: a ${LANG_NAME} word or phrase that sounds similar and a tiny vivid scene linking it to the meaning; or, if no natural sound-alike exists, the word's origin or a related word the learner may know. Never force a weak similarity. No intro, no quotes.
+Reply ONLY with JSON: {"tip":"..."}`;
+      const r = await sample(prompt, { modelTier:'default', maxTokens:300 });
+      const j = pickJson(r && r.text); const tip = j && j.tip ? String(j.tip).trim().slice(0, 300) : '';
+      if(!tip) throw { code:'parse' };
+      rec.mem = tip; save();
+      b.parentNode.remove(); $('memOut').innerHTML = `<div class="fb memo">🧠 ${esc(tip)}</div>`;
+    }catch(e){ b.disabled = false; $('memOut').innerHTML = `<p class="mut center">${gErr(e)}</p>`; }
+  };
+}
 function gCloze(w, rec, o){
   const pk = czPick(w, rec, o.item);
   if(!pk) return o.done(true, true);                                   // ha egyik mondatban sem található (ritka), nem kérdezzük
@@ -724,6 +754,7 @@ function gCloze(w, rec, o){
   app.innerHTML = `<div class="top czs"><button class="ghost bkc" id="quit">←</button><span>${esc(o.head || T('Emlékszel?'))}</span><span>${o.progTxt || ''}</span></div>
     <div class="bar"><i style="width:${(o.prog||0)*100}%"></i></div>
     <p class="center mut" style="margin:6px 0 2px">${T('Írd be a hiányzó szót')}</p>
+    ${o.hint ? `<p class="center czhint">💡 ${T('Segítség:')} <b>${esc(czHintPat(ans))}</b></p>` : ''}
     <div class="hu">${esc(pk.it.hu)}</div>
     <div class="czde">${shown}</div>
     ${typed ? `<input id="czIn" class="inp czin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${T('a hiányzó szó')}">
@@ -753,13 +784,16 @@ function gCloze(w, rec, o){
     const got = typed ? $('czIn').value : built;
     if(!got.trim()) return;
     const a = czN(ans), g2 = czN(got), dist = czLev(a.replace(/ /g,''), g2.replace(/ /g,''));
-    const ok = a === g2 || a.replace(/ /g,'') === g2.replace(/ /g,''), near = !ok && a.length >= 4 && dist === 1;
+    const ok = a === g2 || a.replace(/ /g,'') === g2.replace(/ /g,'');
+    const tol = czTol(ans.replace(/\s/g,'').length), bare = czLev(czBare(ans).replace(/ /g,''), czBare(got).replace(/ /g,''));
+    const near = !ok && (bare === 0 || (tol > 0 && Math.min(dist, bare) <= tol));
     setGap(ok || near ? ans : (typed ? got : fill(got)), ok || near ? 'ok' : 'bad');   // hibánál a résben a tanuló saját válasza marad (pirosan), a helyes alatta
     $('czFb').innerHTML = ok ? `<div class="okt">${T('Pontosan!')}</div>`
-      : near ? `<div class="okt">${T('Majdnem – egy betű eltérés, elfogadom.')}</div><div class="mut">${T('Ezt írtad:')} <s>${esc(got)}</s> · ${T('Helyesen:')} <b>${esc(ans)}</b></div>`
-      : `<div class="badt">${T('Nem ez volt.')}</div><div class="mut">${T('Helyesen:')} <b>${esc(ans)}</b> · ${T('Holnap újra jön.')}</div>`;
+      : near ? `<div class="okt">${T('Majdnem jó – csak elírtad.')}</div><div class="mut">${T('Ezt írtad:')} <s>${esc(got)}</s> · ${T('Helyesen:')} <b>${esc(ans)}</b></div>${!o.nearHint ? '' : `<div class="mut" style="font-size:13px">${T('Holnap segítséggel újra jön, hogy az írása is meglegyen.')}</div>`}`
+      : `<div class="badt">${T('Nem ez volt.')}</div><div class="mut">${T('Helyesen:')} <b>${esc(ans)}</b> · ${T('Holnap újra jön.')}</div>${memBtn(rec)}`;
     $('czBtns').innerHTML = `<button id="czSay" aria-label="${T('Felolvasás')}">🔊</button><button class="pri" id="czNx">${T('Tovább')}</button>`;
-    $('czSay').onclick = ()=>say(pk.it.de); $('czNx').onclick = ()=>o.done(ok || near);
+    memWire(w, rec);
+    $('czSay').onclick = ()=>say(pk.it.de); $('czNx').onclick = ()=>o.done(ok || near, false, near);
     if(typed) $('czIn').disabled = true;
   };
 }
@@ -807,10 +841,12 @@ function review(){
   const next = ()=>{
     if(!queue.length) return end();
     const x = queue[0];
-    gCloze(x.w, x.rec, { item:x.it, progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home,
-      done: ok=>{ queue.shift();
+    gCloze(x.w, x.rec, { item:x.it, hint:!!x.rec.hint, nearHint:true, progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home,
+      done: (ok, sk, near)=>{ queue.shift();
         if(!again.has(x.w)){ n++; if(ok) okFirst++; g.revToday = (g.revToday || 0) + 1;
-          srsGrade(x.rec, ok); if(ok) delete x.rec.weak;
+          if(near) srsNear(x.rec);                                              // elírás: holnap segítséggel
+          else if(ok && x.rec.hint){ delete x.rec.hint; x.rec.due = dayN() + 1; delete x.rec.weak; }   // segítséggel jó: holnap segítség nélkül, utána léphet tovább
+          else { delete x.rec.hint; srsGrade(x.rec, ok); if(ok) delete x.rec.weak; }
           if(REV_LV_W) lvRecord(ok, REV_LV_W); save(); }   // az ismétlés (felejtés) nem mozgatja a nehézségi szintet – lásd REV_LV_W
         if(!ok && !again.has(x.w)){ again.add(x.w); queue.push(x); } next(); } });
   };
@@ -830,11 +866,27 @@ function review(){
   next();
 }
 // szabad gyakorlás: ha mára nincs esedékes szó – a tanult szavak mondataiból, nem módosítja az időzítést
+// prémium szabad gyakorlás: napi 30 mondat, pontért +10 (2026-12-22 döntés); a VIP lesz korlátlan
+const FP_CAP = 30, FP_MORE = 10, FP_COST = 10;
+function fpS(){ const g = G(); if(!g.fp || g.fp.d !== today()) g.fp = { d:today(), n:0, x:0 }; return g.fp; }
+const fpLeft = () => S.unl ? 999 : Math.max(0, FP_CAP + fpS().x - fpS().n);
+function fpOut(){
+  const can = ptN() >= FP_COST;
+  app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="happy"></span></div>
+    <h2 class="center">${T('Mára megvan a {n} mondat', {n:FP_CAP + fpS().x})}</h2>
+    <p class="center mut">${T('Holnap újra jön. Pontokért most is kérhetsz még {n} mondatot.', {n:FP_MORE})}</p>
+    <p class="center">🪙 ${T('{a} / {b} pont', {a:ptN(), b:PT_DAY})}</p>
+    <div class="row"><button class="pri" id="fpX"${can ? '' : ' disabled'}>${T('+{n} mondat ({c} pont)', {n:FP_MORE, c:FP_COST})}</button><button id="hm">${T('Vissza')}</button></div>
+    ${can ? '' : `<p class="center mut" style="font-size:13px">${T('Ehhez {n} pont kell. Pontot a tanulásért és a videóért kapsz.', {n:FP_COST})}</p>`}`;
+  $('hm').onclick = home;
+  $('fpX').onclick = () => { if(ptSpend(FP_COST, 'fp')){ fpS().x += FP_MORE; save(); freePractice(); } };
+}
 function freePractice(){
   const g = G();
   const all = Object.entries(g.words).flatMap(([w,v])=>(v.items||[]).map(it=>({ it, l:gLesson(w,it), w })));
   if(!all.length) return homeG();
-  const N = Math.min(8, all.length);
+  if(!fpLeft()) return fpOut();
+  const N = Math.min(8, all.length, fpLeft());
   const wk = w => { const v = g.words[w]; return v && v.weak && Date.now() - v.weak < 14*86400000 ? 40 : 0; };   // kirakásnál elrontott ismert szó: előrébb jön
   let queue = all.map(x=>({ ...x, s: AD.score(sKey(x.l,0), AD.tagsSent(x.it.de, x.l)) + wk(x.w) + Math.random()*8 })).sort((a,b)=>b.s-a.s).slice(0,N);
   const again = new Set(); let n = 0, okFirst = 0;
@@ -842,13 +894,14 @@ function freePractice(){
     if(!queue.length) return end();
     const x = queue[0];
     ask({ l:x.l, idx:0, ty:'sent', head:esc(x.w), progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home, clean:true, maxExtra:gDistr(), onWeak:gWeak,
-      onDone: res=>{ queue.shift(); if(res.ok && g.words[x.w]) delete g.words[x.w].weak; if(!again.has(x.it.id)){ n++; if(res.ok) okFirst++; lvRecord(res.ok, 1); }
+      onDone: res=>{ queue.shift(); if(res.ok && g.words[x.w]) delete g.words[x.w].weak; if(!again.has(x.it.id)){ n++; fpS().n++; if(res.ok) okFirst++; lvRecord(res.ok, 1); }
         if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); } next(); } });
   };
   const end = ()=>{
     g.revT = Date.now(); save();
     app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${okFirst===N?'happy':'wave'}"></span></div>
       <h2 class="center">${okFirst} / ${N} ${T('elsőre jó')}</h2>
+      ${S.unl ? '' : `<p class="center mut">${T('Mára még {n} mondat', {n:fpLeft()})}</p>`}
       <div class="row"><button class="pri" id="more">${T('Még egy kör')}</button><button id="hm">${T('Vissza')}</button></div>`;
     $('more').onclick = freePractice; $('hm').onclick = home;
   };
@@ -922,7 +975,7 @@ function gwCheck(r, ans){
   }
   const core = lc(strip(ans.replace(W_ART, ''))).trim(), want = lc(strip(r.w.replace(W_ART, ''))).trim();   // a névelő előre adott; ha mégis beírja, levágjuk
   if(core === want) return { ok:true };
-  if(czN(core) === czN(want) || (want.length >= 6 && czLev(czN(core), czN(want)) <= 1)) return { ok:true, near:true };   // ékezet / egy betű elírás: jó, de mutatja
+  if(czN(core) === czN(want) || czBare(core) === czBare(want) || (czTol(want.length) > 0 && Math.min(czLev(czN(core), czN(want)), czLev(czBare(core), czBare(want))) <= czTol(want.length))) return { ok:true, near:true };   // ékezet / elírás a hossz szerinti tűrésen belül: jó, de mutatja
   return { ok:false };
 }
 function gWrite(rows, done){

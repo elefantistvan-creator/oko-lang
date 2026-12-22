@@ -112,7 +112,7 @@ function dPractice(x, back){
   const g = G(); if(!x) return;
   const rec = g.words[x.de];
   if(x.tag === 'b' && rec && rec.items && rec.items.length){
-    return gCloze(x.de, rec, { head:T('Emlékszel?'), onQuit:back || homeD, done: ok => { if(!ok){ rec.weak = Date.now(); rec.due = dayN() + 1; } else delete rec.weak; save(); (back || homeD)(); } });
+    return gCloze(x.de, rec, { head:T('Emlékszel?'), nearHint:true, onQuit:back || homeD, done: (ok, sk, near) => { if(!ok){ rec.weak = Date.now(); rec.due = dayN() + 1; } else if(near && typeof srsNear === 'function') srsNear(rec); else delete rec.weak; save(); (back || homeD)(); } });
   }
   // ismertnek jelöltből újra tanulandó: kikerül az ismertek közül, és a sor elejére áll
   if(rec && rec.known){ delete rec.known; delete rec.done; }

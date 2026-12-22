@@ -37,7 +37,7 @@ final class Claude {
     static boolean hasKey(Context c) { String k = p(c).getString("apiKey", ""); return k != null && k.startsWith("sk-"); }
     static String masked(Context c) { String k = p(c).getString("apiKey", ""); return k.length() > 10 ? k.substring(0, 7) + "…" + k.substring(k.length() - 4) : ""; }
 
-    private static String today() { Calendar d = Calendar.getInstance(); return d.get(Calendar.YEAR) + "-" + d.get(Calendar.DAY_OF_YEAR); }
+    static String today() { Calendar d = Calendar.getInstance(); return d.get(Calendar.YEAR) + "-" + d.get(Calendar.DAY_OF_YEAR); }
     /** Számláló: igaz, ha még belefér a napi keretbe (és növeli). */
     private static synchronized boolean take(Context c) {
         SharedPreferences s = p(c); String t = today();
@@ -55,6 +55,14 @@ final class Claude {
             .putFloat("cTotal", (float) (s.getFloat("cTotal", 0f) + cost))
             .putFloat("cSince", (float) (s.getFloat("cSince", 0f) + cost)).apply();
     }
+    /** Fordító napi kerete (2026-12-22): a weboldal adja meg a keretet és a saját fogyását; a Gyors fordító ugyanebből fogy. Saját kulccsal nincs keret. */
+    static int qtUsed(Context c) { SharedPreferences s = p(c); return today().equals(s.getString("qtDay", "")) ? s.getInt("qtN", 0) : 0; }
+    static int trLeft(Context c) {
+        if (hasKey(c)) return 999;
+        SharedPreferences s = p(c); int web = today().equals(s.getString("trWebDay", "")) ? s.getInt("trWebN", 0) : 0;
+        return Math.max(0, s.getInt("trCap", 5) - web - qtUsed(c));
+    }
+    static void qtUse(Context c) { p(c).edit().putString("qtDay", today()).putInt("qtN", qtUsed(c) + 1).apply(); }
     static double costToday(Context c) { SharedPreferences s = p(c); return today().equals(s.getString("cDayKey", "")) ? s.getFloat("cDay", 0f) : 0; }
     static double costTotal(Context c) { return p(c).getFloat("cTotal", 0f); }
     /** Becsült egyenleg: a megadott induló összeg mínusz az azóta elköltött. */

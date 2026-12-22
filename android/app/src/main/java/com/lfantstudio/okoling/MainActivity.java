@@ -199,6 +199,11 @@ public class MainActivity extends Activity {
             return getSharedPreferences("sg", MODE_PRIVATE).getString("hist", "[]");
         }
 
+        /** Fordító-keret: a weboldal megadja a napi keretet és a saját fogyását; visszaadja, mennyit használt ma a Gyors fordító. */
+        @JavascriptInterface public int setTr(int cap, int webN) {
+            getSharedPreferences("sg", MODE_PRIVATE).edit().putInt("trCap", cap).putString("trWebDay", Claude.today()).putInt("trWebN", webN).apply();
+            return Claude.qtUsed(MainActivity.this);
+        }
         /** Claude: van-e kulcs, mennyi ment el ma (a kulcsot magát sosem adja ki). */
         @JavascriptInterface public String claudeInfo() {
             try { return new JSONObject().put("has", Claude.hasKey(MainActivity.this)).put("used", Claude.usedToday(MainActivity.this)).put("max", Claude.MAX_PER_DAY)

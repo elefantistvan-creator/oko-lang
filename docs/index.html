@@ -289,6 +289,8 @@ main{padding-top:8px}
 .clean .bar{margin-bottom:6px}.clean .qhead{margin:0}.clean .hu{margin-top:2px}
 .czde{text-align:center;font-size:21px;margin:12px 0 14px;line-height:1.6}.czgap{display:inline-block;min-width:60px;padding:0 6px;border-bottom:3px solid var(--acc);color:var(--acc);font-weight:700;letter-spacing:1px}
 .czgap.ok{color:var(--ok);border-color:var(--ok)}.czgap.bad{color:var(--bad);border-color:var(--bad)}
+.memo{margin-top:8px;text-align:left;font-size:15px}
+.czhint{margin:4px 0 8px;font-size:15px}.czhint b{letter-spacing:3px;font-family:ui-monospace,monospace;font-size:18px}
 .czin{display:block;margin:0 auto 8px;max-width:320px;text-align:center;font-size:20px}.czum{display:flex;justify-content:center;gap:8px;margin-bottom:8px}.czum button{padding:6px 14px}
 .czpool{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0 10px}.czpool button{min-width:44px;padding:10px 12px;font-size:20px}.czpool button:disabled{opacity:.25}
 .okt{color:var(--ok);font-weight:700;text-align:center}.badt{color:var(--bad);font-weight:700;text-align:center}#czFb{text-align:center;min-height:44px}
@@ -1330,6 +1332,13 @@ const CKEY = NATIVE && NATIVE.claudeInfo ? NATIVE : WEBKEY;   // a beállításo
 const fList = () => (S.fordito = S.fordito || []);
 const fLesson = it => ({ id:'T'+it.id, verb:T('saját'), icon:'📝', forms:(it.forms||[]).map(lc), extra:it.extra||[], s:[[it.hu, it.de]] });
 
+// Fordító napi kerete (2026-12-22): ingyen 5, prémiumban 10 mondat; a Gyors fordító is ebből fogy
+const TR_FREE = 5, TR_PREM = 10;
+const trCap = () => S.premium ? TR_PREM : TR_FREE;
+function trS(){ const d = new Date().toDateString(); if(!S.tr || S.tr.d !== d) S.tr = { d, n:0 }; return S.tr; }
+// az appban a Gyors fordító fogyását a telefon számolja; a keretet és a web fogyását átadjuk neki
+const trQuick = () => { try{ return NATIVE && NATIVE.setTr ? +NATIVE.setTr(S.unl ? 999 : trCap(), trS().n) || 0 : 0; }catch(e){ return 0; } };
+const trLeft = () => S.unl || S.aiOwn ? 999 : Math.max(0, trCap() - trS().n - trQuick());
 async function translateHu(hu){
   const sample = await claudeSample;
   if(!sample && NATIVE){   // az appban: a telefon offline fordítója (igealak és csalikockák nélkül – a kirakós a saját szavaiból dolgozik)
@@ -1373,6 +1382,7 @@ function homeF(){
     <div class="sec"><h3>${T('Magyar mondat')}</h3>
       <textarea id="fIn" class="inp" rows="2" style="resize:vertical;min-height:64px;font-family:inherit;font-size:17px;text-align:left" placeholder="${T('pl. Holnap viszem le a dobozokat a pincébe.')}"></textarea>
       <div class="row" style="margin-top:8px"><button class="pri" id="fGo">${T('Fordítás')}</button></div>
+      ${S.unl || S.aiOwn ? '' : `<p class="center mut" style="font-size:12px;margin:6px 0 0">${T('Ma még {n} fordítás', {n:trLeft()})}</p>`}
       <div id="fOut">${qn ? `<div class="fb ok" style="margin-top:10px">⚡ ${T('{n} új mondat érkezett a Gyors fordítóból.', {n:qn})}</div>` : ''}</div></div>
     <div class="card ${L.length?'':'off'}" id="fPr"><div class="ic">🧩</div>
       <div class="nm"><b>${T('Gyakorlás')}</b><span>${L.length ? T('{n} saját mondat kirakósként', {n:L.length}) : T('Előbb fordíts le pár mondatot')}</span></div>
@@ -1385,12 +1395,13 @@ function homeF(){
   const out = $('fOut'), go = $('fGo');
   go.onclick = async ()=>{
     const hu = $('fIn').value.trim(); if(!hu) return;
+    if(!trLeft()){ out.innerHTML = `<div class="fb" style="margin-top:10px">${T('Mára elfogyott a napi {n} fordítás. Holnap újra fordíthatsz.', {n:trCap()})}${S.premium ? '' : ' ' + T('Prémiumban napi {n}.', {n:TR_PREM})}</div>`; return; }
     go.disabled = true; out.innerHTML = '<p class="mut">'+T('Fordítás…')+'</p>';
     try{
       const j = await translateHu(hu);
       const it = { id: Date.now(), hu, de: String(j.de).trim(), forms: Array.isArray(j.verb) ? j.verb.map(String) : [],
                    extra: Array.isArray(j.distractors) ? j.distractors.map(String).slice(0,4) : [], note: j.note ? String(j.note) : '', t: Date.now() };
-      fList().push(it); save();
+      fList().push(it); trS().n++; save();
       homeF();
       $('fOut').innerHTML = `<div class="fb ok" style="margin-top:10px"><b>${esc(it.de)}</b>${it.note?`<span class="cl">💡 ${esc(it.note)}</span>`:''}<span class="cl">${T('Bekerült a listába.')}</span></div>`;
       say(it.de);

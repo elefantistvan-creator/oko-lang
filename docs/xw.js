@@ -66,8 +66,13 @@ function xwBuild(cands){
   best.num = num; return best;
 }
 // meghatározások: szavanként egyszer, mentve (S.xc), két nyelven
+// homályos meghatározás („egy dolog, amivel…”, „etwas, mit dem…”): nem mentjük, újrakérjük (2026-12-22)
+const XW_VAGUE = /^(ez\s+)?(egy\s+)?(dolog|tárgy|valami|izé)\b|^(ein(e)?\s+)?(ding|sache|etwas)\b|^(a\s+|some)?(thing|object|something)\b|^(un(e|a|o)?\s+)?(chose|cosa|objet|oggetto|lucru|ceva)\b/i;
+const xwVague = c => !c || !c.n || XW_VAGUE.test(String(c.n).trim()) || (c.t && XW_VAGUE.test(String(c.t).trim()));
 async function xwClues(words){
   S.xc = S.xc || {};
+  Object.keys(S.xc).forEach(k => { if(xwVague(S.xc[k])) delete S.xc[k]; });   // a régi, homályos meghatározások újra készülnek
+  for(let round = 0; round < 2; round++){
   const miss = words.filter(x => !S.xc[TGT + ':' + x.k]);
   if(miss.length){
     try{
@@ -75,12 +80,14 @@ async function xwClues(words){
       if(sample){
         const r = await sample(`Write crossword clues for a ${LANG_NAME}-speaking learner of ${TGT_NAME}. For each ${TGT_NAME} answer word write two short riddle-style clues (max 6 words each): "n" in ${LANG_NAME}, "t" in ${TGT_NAME} using only very simple, very common words. A clue describes a picture, situation or use (e.g. for the German "Schlüssel": n = "Ezzel nyitod az ajtót" in Hungarian, t = "Damit öffnest du die Tür") – NEVER the translation of the word, and never the word itself or a word of the same family.
 <words>${miss.map(x => x.k).join(' | ')}</words>
+Be concrete: name a specific object, place, person, action or situation the learner can picture. NEVER write a vague clue such as "a thing you use for something", "egy dolog, amivel…", "etwas, mit dem…".${round ? ' Your previous clues for these words were too vague – make them clearly concrete this time.' : ''}
 Reply ONLY with compact JSON: {"word":{"n":"...","t":"..."}}`, { modelTier:'default', maxTokens:900 });
         const j = pickJson(r && r.text);
-        if(j) miss.forEach(x => { const v = j[x.k] || j[x.show] || Object.entries(j).find(([k]) => wKey(k) === x.k)?.[1]; if(v && v.n) S.xc[TGT + ':' + x.k] = { n:String(v.n).trim(), t:String(v.t || '').trim() }; });
+        if(j) miss.forEach(x => { const v = j[x.k] || j[x.show] || Object.entries(j).find(([k]) => wKey(k) === x.k)?.[1]; if(v && v.n){ const c = { n:String(v.n).trim(), t:String(v.t || '').trim() }; if(!xwVague(c)) S.xc[TGT + ':' + x.k] = c; } });
         save();
       }
     }catch(e){}
+  }
   }
   return words.map(x => S.xc[TGT + ':' + x.k] || { n:x.m, t:'' });   // ha nincs AI: a jelentés (ritka)
 }
