@@ -197,7 +197,7 @@ function onboard(){
   const P = S.onb || (S.onb = carry || { step:1 });   // tanult nyelv váltásakor új mentés nyílik – a név átjön
   document.querySelector('.tabs').style.display = 'none';
   const prev = S.profile;
-  const done = ()=>{ if(P.redo && S.profile){ if(prev && prev.at) S.profile.at = prev.at; if(S.g){ S.g.sub = (S.profile.level || 0) * 10; S.g.win = []; S.g.gk = S.profile.level || 0; } }
+  const done = ()=>{ if(P.redo && S.profile){ if(prev && prev.at) S.profile.at = prev.at; if(S.g){ S.g.sub = (S.profile.level || 0) * 10; S.g.win = []; S.g.gk = S.profile.level || 0; if(typeof gRequeue === 'function') gRequeue(S.g, S.profile.level || 0); } }
     document.querySelector('.tabs').style.display = ''; delete S.onb; save(); S.tab = (S.guide && S.guide.hi) ? 'g' : 'menu'; home(); };   // legelső indulás: a főmenüben, Oko ott mutat be mindent
   if(P.step === 1){
     app.innerHTML = onbBg() + `<div class="onb"><img src="${typeof logoSrc === 'function' ? logoSrc() : 'logo.svg'}" alt="Okoling" class="onblogo"><div class="big"><span class="mslot" data-size="96" data-mood="wave"></span></div>
