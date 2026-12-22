@@ -36,7 +36,7 @@ function guideMenu(){
       return;
     }
     s.lockSeen[k] = 1;
-    b.classList.add('lock'); b.insertAdjacentHTML('beforeend', '<span class="mlk">🔒</span>');
+    b.classList.add('lock'); b.insertAdjacentHTML('beforeend', `<span class="mlk">${typeof icSvg === 'function' ? icSvg('lock') : '🔒'}</span>`);
     b.onclick = () => okoShow(`${u.ic} ${T('Ez a {x}.', { x:T(u.name) })} ${T(u.what)} ${guideWhen(k)}`, 'point');
   });
   save();
