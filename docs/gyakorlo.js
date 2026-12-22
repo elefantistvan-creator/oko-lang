@@ -669,7 +669,7 @@ function runWord(w){
   const end = ()=>{
     // a szint nem egy körből lép: az utolsó 30 mondat hibaaránya dönt (lvRecord)
     delete rec.prog;
-    if(!rec.done){ rec.done = Date.now(); g.newToday++; rec.st = 0; rec.due = dayN() + 1; if(typeof ptAdd === 'function') ptAdd(PT_WORD, 'word'); }
+    if(!rec.done){ rec.done = Date.now(); g.newToday++; rec.st = 0; rec.due = dayN() + 1; if(typeof ptAdd === 'function') ptAdd(PT_WORD, 'word', w); }
     if(g.marked && g.marked[w]) rec.mark = true;
     g.queue = g.queue.filter(x=>x!==w);
     save();

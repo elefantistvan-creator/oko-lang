@@ -6,9 +6,11 @@
 const PT_VIDEO = 20, PT_WORD = 2, PT_MIX = 2, PT_HELP = 5, PT_PREM_MONTH = 150, PT_DAY = 200;
 function ptS(){ S.pt = S.pt || { n:0 }; return S.pt; }
 const ptN = () => ptS().n;
-function ptAdd(n, why){
+// a pont-üzenet megmondja, miért járt a pont (2026-12-22): így a Kérdezd Okot lapon is érthető
+const ptWhy = (why, w) => why === 'word' ? T('az új szóért: {w}', {w}) : why === 'mix' ? T('a napi gyakorlásért') : why === 'video' ? T('a videóért') : '';
+function ptAdd(n, why, w){
   const p = ptS(); p.n += n; p.log = (p.log || []).concat([[Date.now(), n, why]]).slice(-50); save();
-  if(n > 0 && typeof okoShow === 'function' && why !== 'month') setTimeout(() => { okoShow(T('+{n} pont', {n}) + ' · ' + T('{a} / {b} pont', {a:ptN(), b:PT_DAY}), 'happy'); if(typeof okoLast !== 'undefined' && okoLast) okoLast.pt = 1; }, 400);   // pont-értesítés: a Kérdezd Okot lapra nem kerül fel
+  if(n > 0 && typeof okoShow === 'function' && why !== 'month') setTimeout(() => okoShow(T('+{n} pont', {n}) + (ptWhy(why, w) ? ' ' + ptWhy(why, w) : '') + ' · ' + T('{a} / {b} pont', {a:ptN(), b:PT_DAY}), 'happy'), 400);
 }
 function ptSpend(n, why){ const p = ptS(); if(p.n < n) return false; ptAdd(-n, why); return true; }
 // prémiumban havonta egyszer 150 pont
