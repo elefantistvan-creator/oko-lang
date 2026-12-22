@@ -26,7 +26,11 @@ function thApply(){
   const want = S.premium ? (S.theme || '') : '', th = THEMES.find(t => t[0] === want) || THEMES[0];
   THEMES.forEach(t => { if(t[0]) document.body.classList.toggle(t[0], t[0] === th[0]); });
   const m = document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content', th[2]);
+  try{ localStorage.setItem('oko.th', th[0]); }catch(e){}   // a következő indításkor az első pillanattól ez látszik
+  document.querySelectorAll('#splash img, img.onblogo').forEach(i => { i.src = logoSrc(); });
 }
+// a világos témákon a sötét betűs logó kell (a sima logó betűi fehérek)
+const logoSrc = () => /\bth-(light|beige|pink)\b/.test(document.body.className) ? 'logo-light.svg' : 'logo.svg';
 function thHtml(){
   const cur = S.premium ? (S.theme || '') : '';
   return `<div class="sec"><h3>🎨 ${T('Téma')}</h3><div class="thsw">${THEMES.map(([c, n, bg, ac]) =>
@@ -42,4 +46,4 @@ function thWire(rerender){
   });
 }
 // induláskor azonnal (a mentett állapotból), hogy ne villanjon fel a sötét
-if(typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => { try{ thApply(); }catch(e){} });
+if(typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => { try{ if(typeof premSync === 'function') premSync(); else thApply(); }catch(e){ try{ thApply(); }catch(e2){} } });

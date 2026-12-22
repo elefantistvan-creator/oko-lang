@@ -180,7 +180,7 @@ function onboard(){
   const done = ()=>{ if(P.redo && S.profile){ if(prev && prev.at) S.profile.at = prev.at; if(S.g){ S.g.sub = (S.profile.level || 0) * 10; S.g.win = []; } }
     document.querySelector('.tabs').style.display = ''; delete S.onb; save(); S.tab = (S.guide && S.guide.hi) ? 'g' : 'menu'; home(); };   // legelső indulás: a főmenüben, Oko ott mutat be mindent
   if(P.step === 1){
-    app.innerHTML = onbBg() + `<div class="onb"><img src="logo.svg" alt="Okoling" class="onblogo"><div class="big"><span class="mslot" data-size="96" data-mood="wave"></span></div>
+    app.innerHTML = onbBg() + `<div class="onb"><img src="${typeof logoSrc === 'function' ? logoSrc() : 'logo.svg'}" alt="Okoling" class="onblogo"><div class="big"><span class="mslot" data-size="96" data-mood="wave"></span></div>
       <h2 class="center">${T('Szia! Én Oko vagyok.')}</h2><p class="center">${T('Hogy szólíthatlak?')}</p>
       <input id="oName" class="inp" maxlength="20" autocomplete="off" placeholder="${T('a neved')}" value="${esc(P.name||'')}">
       <div class="row" style="margin-top:12px"><button class="pri" id="oGo" disabled>${T('Tovább')}</button></div>
