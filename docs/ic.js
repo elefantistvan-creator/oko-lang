@@ -27,7 +27,7 @@ function thApply(){
   THEMES.forEach(t => { if(t[0]) document.body.classList.toggle(t[0], t[0] === th[0]); });
   const m = document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content', th[2]);
   try{ localStorage.setItem('oko.th', th[0]); }catch(e){}   // a következő indításkor az első pillanattól ez látszik
-  document.querySelectorAll('#splash img, img.onblogo').forEach(i => { i.src = logoSrc(); });
+  document.querySelectorAll('img.onblogo').forEach(i => { i.src = logoSrc(); });
 }
 // a világos témákon a sötét betűs logó kell (a sima logó betűi fehérek)
 const logoSrc = () => /\bth-(light|beige|pink)\b/.test(document.body.className) ? 'logo-light.svg' : 'logo.svg';
