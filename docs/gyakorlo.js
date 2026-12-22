@@ -1066,7 +1066,7 @@ function gramGate(then){
   gramIntro(p, then); return true;
 }
 async function gramIntro(p, then){
-  const g = G(), ck = `${p.key}:${LANG}`; S.gic = S.gic || {};
+  const g = G(), ck = `${p.key}:${LANG}:2`; S.gic = S.gic || {};   // :2 = a pontos nyelvtani elnevezésekkel újraírt változat
   const done = () => { g.gs = g.gs || {}; g.gs[p.key] = Date.now(); if(p.again) delete g.gre; save(); then(); };
   kzTabs(false); app.classList.add('clean');
   let c = S.gic[ck];
@@ -1081,7 +1081,7 @@ Write in simple ${LANG_NAME}:
 - "explain": 2–4 short, simple sentences: what it is for and how it is built (a mini pattern is welcome, e.g. "habe + … + gekauft"), no heavy grammar terms;
 - "examples": 3 short everyday ${TGT_NAME} sentences that use it, each with its ${LANG_NAME} translation;
 - "drill": 3 more short ${TGT_NAME} sentences that practise exactly this step, for a word-tile exercise, with "verb" (the verb words as written) and "distractors" (3 similar wrong ${TGT_NAME} words).
-Use only common words and only grammar that is already known plus this step. ${TGT_CFG.variety}. ${typeof FAITH === 'function' ? FAITH() : ''}
+Grammar names: use the established term that ${LANG_NAME} schools and grammar books use (for Hungarian, e.g. "módbeli segédigék", "főnévi igenév", "múlt idő", "tárgyeset", "részes eset", "elváló igekötős igék", "feltételes mód"); never invent a term, never mix languages inside one term (not "modalige igék"), and you may add the ${TGT_NAME} name in brackets (Modalverben). Use only common words and only grammar that is already known plus this step. ${TGT_CFG.variety}. ${typeof FAITH === 'function' ? FAITH() : ''}
 Reply ONLY with compact JSON: {"title":"…","explain":"…","examples":[{"de":"${TGT_NAME}","hu":"${LANG_NAME}"}],"drill":[{"de":"${TGT_NAME}","hu":"${LANG_NAME}","verb":["…"],"distractors":["…"]}]}`, { modelTier:'default', maxTokens:1300 });
       const j = pickJson(r && r.text);
       if(!j || !j.explain || !Array.isArray(j.examples)) throw { code:'parse' };
@@ -1116,7 +1116,7 @@ Reply ONLY with compact JSON: {"title":"…","explain":"…","examples":[{"de":"
 // a Nyelvtan menüből visszanézhető: az eddigi bemutatók
 function gramList(){
   const g = G(), seen = g.gs || {}, out = [];
-  Object.keys(seen).filter(k => k.startsWith(TGT + ':')).forEach(k => { const c = (S.gic || {})[k + ':' + LANG]; if(c) out.push([k, c]); });
+  Object.keys(seen).filter(k => k.startsWith(TGT + ':')).forEach(k => { const c = (S.gic || {})[k + ':' + LANG + ':2']; if(c) out.push([k, c]); });
   return out.sort((a, b) => { const [, l1, j1] = a[0].split(':').map(Number), [, l2, j2] = b[0].split(':').map(Number); return l2 - l1 || j2 - j1; });
 }
 
