@@ -1119,3 +1119,11 @@ function gramList(){
   Object.keys(seen).filter(k => k.startsWith(TGT + ':')).forEach(k => { const c = (S.gic || {})[k + ':' + LANG]; if(c) out.push([k, c]); });
   return out.sort((a, b) => { const [, l1, j1] = a[0].split(':').map(Number), [, l2, j2] = b[0].split(':').map(Number); return l2 - l1 || j2 - j1; });
 }
+
+// Tesztpult: a mostani lépcső nyelvtani bemutatója azonnal (a kezdő szinttől és a „már láttad” jeltől függetlenül)
+function gramTest(){
+  const g = G(), sub = g.sub || 0, L = Math.min(10, Math.floor(sub / 10)), s = sub % 10, st = gramSteps(L);
+  let j = 0; for(let i = 0; i < st.length; i++) if(s >= Math.floor(i * 10 / st.length)) j = i;
+  if(!st[j]) return;
+  gramIntro({ L, j, step:st[j], key:`${TGT}:${L}:${j}` }, toMenu);
+}

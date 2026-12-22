@@ -1731,6 +1731,7 @@ function settings(){
       <p>Idő: <button class="ghost" data-d="1">+1 nap</button><button class="ghost" data-d="7">+7 nap</button><button class="ghost" data-d="30">+30 nap</button><button class="ghost" id="tp0">vissza a mai napra</button></p>
       <p>Pontok: <button class="ghost" id="tpPt">+100 pont</button></p>
       <p><button class="ghost" id="tpOko">Oko első üzenetei újra</button></p>
+      <p><button class="ghost" id="tpGram">🎓 Nyelvtani bemutató most (a mostani lépcsőhöz)</button></p>
       <h3>🎨 Oko hangulat-rendszer</h3>
       <p class="mut" style="font-size:13px" id="mdInfo"></p>
       <p>Napszak: <input type="range" id="mdHour" min="-1" max="24" step="0.5" value="${window.OkoMood && OkoMood.test.getHour() != null ? OkoMood.test.getHour() : -1}" style="width:60%"> <b id="mdH"></b></p>
@@ -1772,6 +1773,7 @@ function settings(){
     $('mdAmp').onchange = () => { OkoMood.test.amp($('mdAmp').checked); upd(); };
     $('mdCam').onchange = async () => { if($('mdCam').checked){ $('mdCamSt').textContent = 'Indul…'; const err = await OkoMood.camStart(); if(err){ $('mdCam').checked = false; OkoMood.face.msg = err; } } else OkoMood.camStop(); upd(); };
   }
+  if($('tpGram')) $('tpGram').onclick = ()=>{ if(typeof gramTest === 'function') gramTest(); };
   $('tpOko').onclick = ()=>{ if(S.oko){ S.oko.seen = {}; S.oko.td = {}; } save(); okoShow('Rendben, újra elmondom az első üzeneteimet.', 'happy'); };   // teszthez: nincs napi szó-, ismétlés- és mix-korlát
   }
   if(ADM){ $('aiOwn').onchange = ()=>{ S.aiOwn = $('aiOwn').checked; save(); location.reload(); }; }
