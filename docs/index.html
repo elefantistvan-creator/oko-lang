@@ -305,7 +305,7 @@ main{padding-top:8px}
 @keyframes okofade{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
 @keyframes okoin{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
 #splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .45s ease}
-/* nyitókép: „Oko felébred” animáció (2026-12-22) – csökkentett mozgásnál rögtön a kész logó */
+/* nyitókép: „Oko felébred” animáció (2026-12-22) – rövid, nyugodt mozgás, a telefon „kevesebb animáció” beállításától függetlenül fut */
 #splash .lg{width:min(72vw,340px);overflow:visible}#splash svg *{transform-box:fill-box;transform-origin:center}
 #splash:not(.go) .lg{visibility:hidden}#splash .lt{fill:#fff}body.th-light #splash .lt,body.th-beige #splash .lt,body.th-pink #splash .lt{fill:#14243A}
 /* 1. Oko felébred */
@@ -329,7 +329,6 @@ main{padding-top:8px}
 @keyframes sp_bounce{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
 @keyframes sp_slide{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes sp_spark{0%{opacity:0;transform:scale(0)}60%{opacity:1;transform:scale(1.35)}100%{opacity:1;transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash .lg{visibility:visible!important}}
 #splash.out{opacity:0;pointer-events:none}
 @keyframes splin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 .set input:not([type=checkbox]):not([type=range]):not([type=radio]){background:var(--inbg);color:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit}
