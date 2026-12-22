@@ -258,7 +258,7 @@ async function dMakeText(i, done){
     const words = dLearned().slice(0, i*20 + 20).map(x=>x.de), n = 5 + i, sub = (S.g && S.g.sub) || 0;
     const prompt = `Write a short, simple, coherent ${TGT_NAME} text (an everyday scene or a tiny story) of exactly ${n} sentences for a learner whose native language is ${LANG_NAME}.
 Use ONLY these ${TGT_NAME} words the learner knows (any grammatical form is fine): <words>${words.join(', ')}</words>, plus basic function words (articles, pronouns, prepositions, numbers, and, but, not, yes, no, to be, to have). Use as many of the listed words as fit naturally, mixing older and newer ones. ${lvPrompt(sub, n).replace(/Every sentence[^.]*\./,'')} Keep every sentence short.
-Write the ${TGT_NAME} first, then a faithful ${LANG_NAME} translation of each sentence.
+Write the ${TGT_NAME} first, then a faithful ${LANG_NAME} translation of each sentence. ${typeof FAITH === 'function' ? FAITH() : ''}
 Reply ONLY with compact JSON: {"de":["sentence 1", ...],"tr":["translation 1", ...]}`;
     const r = await sample(prompt, { modelTier:'default' }); const j = pickJson(r && r.text);
     if(!j || !Array.isArray(j.de) || !j.de.length) throw { code:'parse' };

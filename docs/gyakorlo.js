@@ -393,6 +393,8 @@ function sentHasWord(w, x, j){
   const tw = wNorm(x.w || '').split(/\s+/).filter(t => t && !W_STOP.has(t) && !art.has(t));
   return tw.length > 0 && tw.every(t => toks.includes(t)) && tw.some(t => stems.some(st => ge(t)[0] === st[0]));
 }
+// fordítás-hűség minden nyelvpárra (2026-12-22): ki kinek mit – ugyanaz a személy, irány, idő, kérdés/állítás
+const FAITH = () => `The ${LANG_NAME} and ${TGT_NAME} sentences must say exactly the same thing: same person (I / you / he / we), same direction of the action (giving vs. asking for, coming vs. going, buying vs. selling, lending vs. borrowing), same tense, a question stays a question, a request stays a request.`;
 async function genWord(w, sub, old, count){
   const sample = await claudeSample;
   if(!sample) throw { code:'unavailable' };
@@ -404,7 +406,7 @@ Give: its basic meaning in ${LANG_NAME} (1–4 words) – the meaning of the ${T
 Every sentence must contain the target word itself (in some form) – a sentence that is only about the same topic does NOT count (varied forms; a fixed expression may stand as it is, inside a short natural exchange or sentence). ${lvPrompt(sub, n)}
 MOST IMPORTANT: every sentence must be something a native ${TGT_NAME} speaker would really say in that situation, with a clear, sensible everyday meaning – and its ${LANG_NAME} translation must make sense to a ${LANG_NAME} speaker too. Never build an odd or absurd sentence just to fit the word rules below; natural meaning wins over every other rule except containing the target word. ${NAT_RULES()} The target word must fit its sentence the way a native would choose it: if another word would sound more natural there (e.g. German "gemütlich", not "bequem", for staying cosily at home), pick a different situation where the target word is the natural choice.
 Vocabulary: build mostly on words the learner already knows: <known>${gKnown().join(', ')}</known>, plus basic function words and the most common everyday words. You MAY add one or two extra words per sentence of similar difficulty to the target word when that makes the sentence natural (the learner can mark them as new). Situations for these sentences: ${gSituations()} – vary them, every sentence a different moment. ${TGT_CFG.variety}; no quotes or brackets. Check the grammar of every ${TGT_NAME} sentence before answering.
-Write each ${TGT_NAME} sentence FIRST, then translate exactly that sentence into natural ${LANG_NAME}. The translation must mean the same thing and nothing more – same person (I / you / he) and same direction of the action (giving vs. asking for: "Gibst du mir das Salz?" = "Ideadod a sót?"): same sentence type (question stays a yes/no question, statement stays a statement), same person, same tense, no added or missing ideas or question words. Example: "Möchtest du im Zug arbeiten?" (German) means "Would you like to work on the train?" — NOT "What would you like to work on when you travel by train?". Before answering, re-read every pair and fix any whose ${LANG_NAME} sentence would translate back to a different ${TGT_NAME} sentence. Proofread the ${LANG_NAME} sentence too: correct grammar, no doubled or missing words.
+Write each ${TGT_NAME} sentence FIRST, then translate exactly that sentence into natural ${LANG_NAME}. The translation must mean the same thing and nothing more. ${FAITH()}: same sentence type (question stays a yes/no question, statement stays a statement), same person, same tense, no added or missing ideas or question words. Example: "Möchtest du im Zug arbeiten?" (German) means "Would you like to work on the train?" — NOT "What would you like to work on when you travel by train?". Before answering, re-read every pair and fix any whose ${LANG_NAME} sentence would translate back to a different ${TGT_NAME} sentence. Proofread the ${LANG_NAME} sentence too: correct grammar, no doubled or missing words.
 ${old.length ? 'Do NOT repeat these: ' + old.join(' | ') : ''}
 ${pvw.length ? `Also give the basic ${LANG_NAME} meaning (1–3 words) of these words in "preview": <pv>${pvw.join(' | ')}</pv>.` : ''}
 Do all checking silently, in your head – do not write any notes, drafts or explanations. The very first character of your reply must be { and the last must be }. Reply ONLY with one compact JSON object, no markdown (the "hu" field holds the ${LANG_NAME} sentence):
@@ -453,7 +455,7 @@ async function gReview(w, arr){
     const list = arr.map((x,i)=>`${i}. ${x.de} = ${x.hu}`).join('\n');
     const r = await sample(`You are a native ${TGT_NAME} speaker checking practice sentences for a ${LANG_NAME}-speaking learner. Target word: <word>${w}</word>.
 For each numbered pair (${TGT_NAME} = ${LANG_NAME}) decide: is the ${TGT_NAME} sentence correct AND something a native would really say? Reject it if the grammar is wrong, the word order is unnatural, a native would choose a different word than the target word there, or a request is phrased as a statement instead of a question.
-Then check each ${LANG_NAME} sentence separately: does it say exactly the same thing – same person (I / you / he), same direction of the action (giving vs. asking for, coming vs. going), same tense, same question or statement? If the ${TGT_NAME} sentence is fine but its ${LANG_NAME} sentence is not, do NOT reject it: put a corrected, natural ${LANG_NAME} sentence in "fix" (example: "Gibst du mir bitte das Salz?" means "Ideadnád a sót?" in Hungarian, not "Kéred a sót?").
+Then check each ${LANG_NAME} sentence separately: does it say exactly the same thing – same person (I / you / he), same direction of the action (giving vs. asking for, coming vs. going), same tense, same question or statement? If the ${TGT_NAME} sentence is fine but its ${LANG_NAME} sentence is not, do NOT reject it: put a corrected, natural ${LANG_NAME} sentence in "fix" (for example, German "Gibst du mir bitte das Salz?" is "Ideadnád a sót?" in Hungarian, not "Kéred a sót?" – the person giving and the person asking must not swap).
 <pairs>
 ${list}
 </pairs>
@@ -700,7 +702,7 @@ function czLev(a, b){ const m = a.length, n = b.length, d = Array.from({length:m
   return d[m][n]; }
 // elírás-tűrés a szó hosszától (2026-12-22): 4–9 betű 1, 10–14 betű 2, 15-től 3 eltérés
 const czTol = n => n < 4 ? 0 : n < 10 ? 1 : n < 15 ? 2 : 3;
-const czBare = s => czN(s).replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u').replace(/ss/g,'s');   // ékezet nélkül: az ü helyett u csak elírás
+const czBare = s => czN(s).replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u').replace(/ss/g,'s').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/œ/g,'oe');   // ékezet nélkül minden nyelvben (ü→u, ñ→n, é→e, ă→a, ș→s): csak elírás
 // segítség az elírt szó másnapi ismétléséhez: a kezdőbetű és minden harmadik betű látszik
 const czHintPat = ans => { let k = 0; return [...ans].map(c => /\s/.test(c) ? ' ' : (k++ % 3 === 0 ? c : '_')).join(''); };
 // elírás: nem gyenge, nem esik vissza; másnap segítséggel jön
