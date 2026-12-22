@@ -31,12 +31,21 @@ main{padding:14px;max-width:640px;margin:0 auto}
 .code{font-family:ui-monospace,Menlo,monospace;letter-spacing:2px;font-size:22px;font-weight:700}
 .li{padding:10px 0;border-bottom:1px solid var(--line)}.li:last-child{border:0}
 .bar{height:8px;background:#0b1118;border-radius:6px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--grn)}
+.warnb{border-color:#e5534b!important;color:#ff8f87!important}
 </style>
 </head>
 <body>
 <header><button class="ghost" id="back" style="visibility:hidden">←</button><h1 id="ttl">Okoling Admin</h1><button class="ghost" id="rf" title="Frissítés">⟳</button></header>
 <main id="m"></main>
 <script>
+// megerősítés két koppintással: az admin Android-app WebView-ja nem mutatja a confirm() ablakot (csendben „mégse”) – 2026-12-22
+function sure(b, txt){
+  if(b.dataset.arm){ delete b.dataset.arm; return true; }
+  const old = b.textContent; b.dataset.arm = '1'; b.textContent = txt; b.classList.add('warnb');
+  setTimeout(() => { if(b.dataset.arm){ delete b.dataset.arm; b.textContent = old; b.classList.remove('warnb'); } }, 4000);
+  return false;
+}
+
 'use strict';
 const API = 'https://okoling-api.elefantistvan.workers.dev';
 const $ = id => document.getElementById(id), m = $('m');
@@ -151,7 +160,7 @@ async function promo(){
       const j = await call('/promo/list');
       $('ls').innerHTML = j.list.length ? j.list.map(x => `<div class="li"><span style="font-family:monospace">${fmt(x.code)}</span> · ${x.days ? x.days + ' nap' : 'korlátlan'} · ${esc(x.note || '–')}<br>
         <span class="mut small">${x.revoked ? '❌ visszavonva' : x.used ? '✅ beváltva' : '⏳ szabad'}</span>${x.revoked ? '' : ` <button class="ghost rv" data-c="${x.code}">Visszavonás</button>`}</div>`).join('') : 'Még nincs kód.';
-      m.querySelectorAll('.rv').forEach(b => b.onclick = async () => { if(!confirm(`Visszavonod: ${fmt(b.dataset.c)}? Akinél be van váltva, annál megszűnik a prémium.`)) return; try{ await call('/promo/revoke', { c:b.dataset.c }); }catch(e){} list(); });
+      m.querySelectorAll('.rv').forEach(b => b.onclick = async () => { if(!sure(b, 'Biztosan? Koppints újra')) return; try{ await call('/promo/revoke', { c:b.dataset.c }); }catch(e){} list(); });
     }catch(e){ $('ls').textContent = 'Nem jött le: ' + ((e && e.code) || 'hiba'); }
   }
   list();
@@ -167,7 +176,7 @@ async function testers(){
     try{
       const j = await call('/testers/list');
       $('ls').innerHTML = j.list.length ? j.list.map(x => `<div class="li">${esc(x.note || 'eszköz')} <span class="mut small">· ${esc(x.code || '')} · ${new Date(x.added).toLocaleDateString('hu')}</span> <button class="ghost rm" data-d="${esc(x.dev)}">Törlés</button></div>`).join('') : 'Még nincs tesztelő eszköz.';
-      m.querySelectorAll('.rm').forEach(b => b.onclick = async () => { if(!confirm('Törlöd a tesztelők közül? Ott a Tesztpult és a teszt-kapcsolók eltűnnek.')) return; try{ await call('/testers/remove', { dev:b.dataset.d }); }catch(e){} list(); });
+      m.querySelectorAll('.rm').forEach(b => b.onclick = async () => { if(!sure(b, 'Biztosan törlöd? Koppints újra')) return; try{ await call('/testers/remove', { dev:b.dataset.d }); }catch(e){} list(); });
     }catch(e){ $('ls').textContent = 'Nem jött le: ' + ((e && e.code) || 'hiba'); }
   }
   list();
