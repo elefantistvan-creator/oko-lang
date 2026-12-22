@@ -197,6 +197,9 @@ final class Lang {
         y("histTip", "Dotknij: przywraca (można przeczytać 🔊) · Długie naciśnięcie: kopiuj (%s)");
         y("langName", "polski");
         y("offlineNote", "Tłumaczenie offline (słabsze) – Claude nie był teraz dostępny.");
+        t("netFail", "Most nem sikerült. Van internet? Próbáld újra.", "Acum nu a reușit. Ai internet? Încearcă din nou.", "That didn't work just now. Are you online? Try again.");
+        x("netFail", "Hat gerade nicht geklappt. Bist du online? Versuch es noch mal.", "Зараз не вдалося. Є інтернет? Спробуй ще раз.", "لم ينجح الآن. هل أنت متصل بالإنترنت؟ حاول مرة أخرى.", "Ahora no ha funcionado. ¿Tienes internet? Inténtalo de nuevo.", "Ora non ha funzionato. Sei online? Riprova.", "Ça n'a pas marché. Tu es connecté ? Réessaie.");
+        y("netFail", "Teraz się nie udało. Masz internet? Spróbuj ponownie.");
         t("capOut", "Mára elfogyott a napi fordítás. Holnap újra mehet – a keretet az app Fordító lapján látod.", "Traducerile de azi s-au terminat. Mâine poți din nou – limita o vezi în aplicație, la Traducător.", "Today's translations are used up. Tomorrow you can go again – you can see the limit in the app's Translator.");
         x("capOut", "Die Übersetzungen für heute sind aufgebraucht. Morgen geht es wieder – das Limit siehst du in der App beim Übersetzer.", "Переклади на сьогодні вичерпано. Завтра знову можна – ліміт видно в застосунку, у Перекладачі.", "انتهت ترجمات اليوم. غدًا يمكنك من جديد – ترى الحد في التطبيق، في المترجم.", "Las traducciones de hoy se han agotado. Mañana podrás de nuevo: el límite lo ves en la app, en el Traductor.", "Le traduzioni di oggi sono finite. Domani si riparte: il limite lo vedi nell'app, nel Traduttore.", "Les traductions du jour sont épuisées. Demain ça repart – la limite est visible dans l'appli, dans le Traducteur.");
         y("capOut", "Dzisiejsze tłumaczenia się skończyły. Jutro znowu można – limit widać w aplikacji, w Tłumaczu.");

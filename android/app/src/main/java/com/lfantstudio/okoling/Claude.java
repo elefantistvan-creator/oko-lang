@@ -72,6 +72,34 @@ final class Claude {
 
     static int usedToday(Context c) { SharedPreferences s = p(c); return today().equals(s.getString("apiDay", "")) ? s.getInt("apiN", 0) : 0; }
 
+    /** Az Okoling szerverén át (kulcs nélkül, mindenkinek). A készülék-azonosítót a weboldal adja át (setDev). */
+    static final String API = "https://okoling-api.elefantistvan.workers.dev";
+    static void setDev(Context c, String d) { if (d != null && d.matches("[A-Za-z0-9_-]{8,64}")) p(c).edit().putString("dev", d).apply(); }
+    static void askServer(Context ctx, String prompt, int maxTokens, Done done) {
+        final Context c = ctx.getApplicationContext();
+        final String dev = p(c).getString("dev", "");
+        if (dev.isEmpty()) { done.fail("nodev"); return; }
+        new Thread(() -> {
+            HttpURLConnection h = null;
+            try {
+                JSONObject body = new JSONObject();
+                body.put("d", dev); body.put("p", prompt); body.put("m", maxTokens); body.put("prem", false);   // a prémiumot a szerver maga ellenőrzi
+                h = (HttpURLConnection) new URL(API + "/ai").openConnection();
+                h.setRequestMethod("POST");
+                h.setConnectTimeout(15000); h.setReadTimeout(45000);
+                h.setDoOutput(true);
+                h.setRequestProperty("content-type", "application/json");
+                try (OutputStream o = h.getOutputStream()) { o.write(body.toString().getBytes(StandardCharsets.UTF_8)); }
+                int code = h.getResponseCode();
+                String resp = read(code >= 400 ? h.getErrorStream() : h.getInputStream());
+                JSONObject j = new JSONObject(resp);
+                String t = j.optString("text", "").trim();
+                if (j.optBoolean("ok") && !t.isEmpty()) done.ok(t); else done.fail(j.optString("code", "http" + code));
+            } catch (Exception e) { done.fail("net"); }
+            finally { if (h != null) h.disconnect(); }
+        }).start();
+    }
+
     /** Háttérszálon kérdez; a válasz a hívó szálán NEM garantált – a hívó tegye UI-szálra, ha kell. */
     static void ask(Context ctx, String prompt, int maxTokens, Done done) {
         final Context c = ctx.getApplicationContext();

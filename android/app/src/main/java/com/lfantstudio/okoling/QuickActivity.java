@@ -92,7 +92,7 @@ public class QuickActivity extends Activity {
         buildUi();
         trHuDe = Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(Lang.mlkit(L)).setTargetLanguage(Lang.mlkit(TG)).build());
         trDeHu = Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(Lang.mlkit(TG)).setTargetLanguage(Lang.mlkit(L)).build());
-        downloadModels();
+        status.setText(Lang.tx(L, "ready"));   // a telefon saját fordítóját nem használjuk (gyenge minőség) – 2026-12-22
         tts = new TextToSpeech(this, st -> ttsOk = (st == TextToSpeech.SUCCESS));
         if (getIntent().getBooleanExtra(EXTRA_LISTEN, false)) input.post(this::startListening);
     }
@@ -235,7 +235,6 @@ public class QuickActivity extends Activity {
         if (Claude.trLeft(this) <= 0) { status.setText(Lang.tx(L, "capOut")); return; }   // közös napi keret a Fordítóval
         boolean dir = huToDe;
         status.setText(Lang.tx(L, "working"));
-        if (Claude.hasKey(this)) {
             // Claude: természetes, hétköznapi fordítás; németről a szöveg lehet félrehallott osztrák/stájer beszéd is
             String name = Lang.english(L), tname = Lang.english(TG), noEn = "en".equals(L) ? "" : ", nothing in English";
             String variety = "de".equals(TG) ? "natural, everyday standard German (Hochdeutsch)" : "natural, everyday standard " + tname;
@@ -243,13 +242,12 @@ public class QuickActivity extends Activity {
             String prompt = dir
                 ? "Translate the following " + name + " text into " + variety + ", as people really say it at work or in daily life. Translate ALL of it, sentence by sentence, keeping its full length and meaning; do not summarize or shorten. Output ONLY the " + tname + " translation: no explanation, no notes, no quotes" + noEn + ".\n<text>" + s + "</text>"
                 : "The following " + tname + " text comes from speech recognition: it has no punctuation, may contain misheard words" + dialect + ". Translate ALL of it into natural " + name + ", sentence by sentence, keeping its full length; add sentence breaks where they belong; do not summarize, shorten or skip anything. Where a word is clearly misheard, use the most likely intended word. Output ONLY the " + name + " translation: no explanation, no notes about the text, no quotes" + noEn + ".\n<text>" + s + "</text>";
-            Claude.ask(this, prompt, 1500, new Claude.Done() {
+        Claude.Done cb = new Claude.Done() {
                 public void ok(String t) { runOnUiThread(() -> { String r = t.replaceAll("^\"|\"$", "").trim(); showResult(s, r, dir, false); }); }
-                public void fail(String code) { runOnUiThread(() -> translateOffline(s, dir, code)); }
-            });
-            return;
-        }
-        translateOffline(s, dir, null);
+                public void fail(String code) { runOnUiThread(() -> status.setText(Lang.tx(L, "netFail"))); }
+            };
+        if (Claude.hasKey(this)) Claude.ask(this, prompt, 1500, cb);       // saját kulcs (teszt)
+        else Claude.askServer(this, prompt, 1500, cb);                     // mindenki más: az Okoling szerverén át
     }
     /** ML Kit (offline) – ha nincs kulcs, nincs internet, vagy a Claude hibát adott. */
     void translateOffline(String s, boolean dir, String why) {

@@ -200,6 +200,7 @@ public class MainActivity extends Activity {
         }
 
         /** Fordító-keret: a weboldal megadja a napi keretet és a saját fogyását; visszaadja, mennyit használt ma a Gyors fordító. */
+        @JavascriptInterface public void setDev(String d) { Claude.setDev(MainActivity.this, d); }   // a Gyors fordító a szerveren át fordít
         @JavascriptInterface public int setTr(int cap, int webN) {
             getSharedPreferences("sg", MODE_PRIVATE).edit().putInt("trCap", cap).putString("trWebDay", Claude.today()).putInt("trWebN", webN).apply();
             return Claude.qtUsed(MainActivity.this);

@@ -1337,7 +1337,7 @@ const TR_FREE = 5, TR_PREM = 10;
 const trCap = () => S.premium ? TR_PREM : TR_FREE;
 function trS(){ const d = new Date().toDateString(); if(!S.tr || S.tr.d !== d) S.tr = { d, n:0 }; return S.tr; }
 // az appban a Gyors fordító fogyását a telefon számolja; a keretet és a web fogyását átadjuk neki
-const trQuick = () => { try{ return NATIVE && NATIVE.setTr ? +NATIVE.setTr(S.unl ? 999 : trCap(), trS().n) || 0 : 0; }catch(e){ return 0; } };
+const trQuick = () => { try{ if(NATIVE && NATIVE.setDev) NATIVE.setDev(okoDev()); return NATIVE && NATIVE.setTr ? +NATIVE.setTr(S.unl ? 999 : trCap(), trS().n) || 0 : 0; }catch(e){ return 0; } };
 const trLeft = () => S.unl || S.aiOwn ? 999 : Math.max(0, trCap() - trS().n - trQuick());
 async function translateHu(hu){
   const sample = await claudeSample;
