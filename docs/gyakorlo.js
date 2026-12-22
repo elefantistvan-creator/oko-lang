@@ -41,90 +41,109 @@ function G(){
 }
 
 // ---------- szintek: a rendszerterv 0–10 lépcsője, szintenként 10 alszint ----------
-const LV10_EN = [
-  'fixed chunks only: greetings, introducing oneself (ich bin, ich heiße, ich komme aus)',
-  'a few set sentences and yes/no answers; present tense with ich and du',
-  'simple present tense with ich and du, the most common verbs',
-  'W-questions (wo, was, wann…); er, sie, es, wir',
-  'modal verbs können, müssen, wollen with an infinitive at the end',
-  'past tense Perfekt (habe/bin + participle at the end)',
-  'separable verbs, basic dative (mir, dir, dem, der)',
-  'subordinate clauses with weil and dass (verb at the end)',
-  'longer sentences: phone calls, complaints, everyday conversation',
-  'formal situations: doctor, office, contracts; passive voice',
-  'fluent: idioms, Konjunktiv II, nuance'
-];
-// a többi tanult nyelv szintjei (a német fent); ami nincs itt, az általános leírást kapja
-const LV10_T = {
-  en:[ 'fixed chunks only: greetings, introducing oneself (I am, my name is, I live in)',
-    'a few set sentences and yes/no answers; present simple with I and you, am/is/are',
-    'present simple with I, you, we, they; the most common verbs; a/an/the',
-    'he/she/it with -s; questions and negatives with do/does; wh-questions',
-    'present continuous (am/is/are + -ing); can, must, have to, should',
-    'past simple (regular -ed and the common irregular verbs); will and going to',
-    'present perfect (have/has + past participle); comparatives; prepositions of time and place',
-    'subordinate clauses with because, when, if, that; first conditional',
-    'longer sentences: phone calls, complaints, everyday conversation; phrasal verbs',
-    'formal situations: doctor, office, contracts; passive voice; second conditional',
-    'fluent: idioms, phrasal verbs, nuance, reported speech' ],
-  es:[ 'fixed chunks only: greetings, introducing oneself (soy, me llamo, vivo en, tengo)',
-    'a few set sentences and yes/no answers; present tense of regular -ar/-er/-ir verbs with yo and tú; ser for who/where from',
-    'present tense, all persons; el/la and gender agreement; ser vs estar (estar for states and location); hay',
-    'questions with question words (qué, dónde, cuándo…); negation with no; stem-changing verbs (quiero, puedo); irregular yo forms (tengo, hago, voy)',
-    'me gusta / me gustan; reflexive verbs (me levanto); ir a + infinitive; tener que, poder, querer + infinitive',
-    'pretérito perfecto (he comido) for today/this week; pretérito indefinido for regular verbs (comí, habló); comparatives',
-    'irregular indefinido (fui, tuve, hice, dije); imperfecto for background and habits vs indefinido for events; por vs para',
-    'object pronouns before the verb (lo veo, le doy, se lo digo); subordinate clauses with porque, cuando, que, si',
-    'present subjunctive after querer que, para que, ojalá, cuando + future; longer everyday conversation',
-    'formal situations (usted): doctor, office, contracts; conditional; passive with se; imperfect subjunctive in si-clauses',
-    'fluent: idioms, all subjunctive uses, nuance, reported speech' ],
-  ro:[ 'fixed chunks only: greetings, introducing oneself (sunt, mă numesc, locuiesc în, am)',
-    'a few set sentences and yes/no answers; present tense of a fi, a avea and regular verbs with eu and tu',
-    'present tense, all persons; un/o and the definite article at the end of the noun (casa, câinele); adjective after the noun',
-    'questions with question words (unde, când, ce…); negation with nu; -ez / -esc verbs (lucrez, vorbesc); plurals',
-    'să + subjunctive after vreau, pot, trebuie (vreau să merg); îmi place / îmi plac; reflexive verbs (mă trezesc)',
-    'perfect compus (am mâncat, a venit); viitor with o să; comparatives (mai mare decât)',
-    'object pronouns before the verb and doubling with pe (îl văd pe Ion); dative (îi dau); prepositions în / la / pe',
-    'genitive (casa lui Ion, mașina mamei, al/a/ai/ale); imperfect for background vs perfect compus for events',
-    'conditional (aș vrea, dacă aș avea); longer everyday conversation; subordinate clauses with că, când, dacă',
-    'formal situations (dumneavoastră): doctor, office, contracts; passive with se; vocative',
-    'fluent: idioms, regional nuance, reported speech' ],
-  it:[ 'fixed chunks only: greetings, introducing oneself (sono, mi chiamo, abito a, ho)',
-    'a few set sentences and yes/no answers; present tense of essere, avere and regular -are verbs with io and tu',
-    'present tense, all persons, -are/-ere/-ire; il/lo/la/l\' and un/uno/una; adjective after the noun; c\'è / ci sono',
-    'questions with question words (dove, quando, che cosa…); negation with non; plurals (-i, -e); irregular andare, fare, venire',
-    'mi piace / mi piacciono; reflexive verbs (mi alzo); articulated prepositions (nel, al, dal, sul, del)',
-    'passato prossimo with avere (ho mangiato) and essere for motion verbs (sono andato, è arrivata); futuro; comparatives (più … di)',
-    'object pronouns before the verb (lo vedo, gli scrivo, l\'ho visto); stare + gerundio; imperfetto for background',
-    'condizionale (vorrei, potrei); congiuntivo after penso che / spero che; longer everyday conversation',
-    'se + congiuntivo imperfetto + condizionale (se avessi tempo, verrei); subordinate clauses with perché, quando, mentre',
-    'formal situations (Lei): doctor, office, contracts; passive and si impersonale',
-    'fluent: idioms, regional nuance, reported speech' ],
-  fr:[ 'fixed chunks only: greetings, introducing oneself (je suis, je m\'appelle, j\'habite à, j\'ai)',
-    'a few set sentences and yes/no answers; present tense of être, avoir and regular -er verbs with je and tu; the subject is never dropped',
-    'present tense, all persons, -er verbs; le/la/l\'/les and un/une/des; adjective after the noun and its agreement; il y a',
-    'questions (intonation, est-ce que, question words); negation ne … pas; partitive du / de la / des and pas de; aller, faire, prendre',
-    'reflexive verbs (je me lève); au / aux / du; à / en with towns and countries; futur proche (je vais + infinitive)',
-    'passé composé with avoir (j\'ai mangé) and être for motion verbs (je suis allé, elle est arrivée); comparatives (plus … que)',
-    'object pronouns before the verb (je le vois, je lui parle, je l\'ai vu); y and en; imparfait for background',
-    'conditionnel (je voudrais, je pourrais); futur simple; subjonctif after il faut que / je veux que; longer everyday conversation',
-    'si + imparfait + conditionnel (si j\'avais le temps, je viendrais); subordinate clauses with parce que, quand, pendant que',
-    'formal situations (vous): doctor, office, contracts; passive voice and on',
-    'fluent: idioms, register (spoken vs written), reported speech' ]
+// ---------- szintek nyelvtana (2026-12-22): minden szint 2–4 nyelvtani lépésből áll, amelyek a szinten belül fokozatosan nyílnak ----------
+// (a szint 10 lépcsőjén egyenletesen elosztva). Az új lépésnél Oko röviden bemutatja (gramGate). Nyelvenként külön átnézve.
+const LVG = {
+  de:[
+    ['fixed chunks: greetings, introducing oneself (ich bin, ich heiße, ich komme aus, ich wohne in)'],
+    ['present tense of regular verbs with ich and du (ich wohne, du wohnst)', 'sein and haben with ich and du; yes/no questions with the verb first (Hast du Zeit?)'],
+    ['all persons in the present tense (er, sie, es, wir, ihr, sie/Sie)', 'der, die, das and ein, eine; common plurals', 'negation with nicht and kein'],
+    ['W-questions (wo, was, wann, wie, warum)', 'accusative: den, einen, mich, dich', 'verb in second place when the sentence starts with time or place (Heute gehe ich …)'],
+    ['modal verbs können, müssen, wollen, möchten, dürfen + infinitive at the end', 'separable verbs (aufstehen, einkaufen, anrufen)', 'imperative (Komm!, Kommt!, Kommen Sie!)'],
+    ['Perfekt with haben (ich habe gekauft)', 'Perfekt with sein for motion and change (ich bin gegangen)', 'Präteritum of sein, haben and the modal verbs (war, hatte, konnte, musste)'],
+    ['dative: mir, dir, ihm, dem, der; verbs with dative (helfen, gefallen, gehören)', 'prepositions with dative (mit, bei, nach, von, zu, aus) and accusative (für, ohne, durch)', 'in, auf, an: wo? with dative, wohin? with accusative'],
+    ['subordinate clauses with weil and dass (verb at the end)', 'wenn and als; reflexive verbs (sich freuen, sich treffen)', 'comparative and superlative (größer, am größten)'],
+    ['future with werden', 'Konjunktiv II for polite requests and wishes (würde, hätte, wäre, könnte)', 'um … zu and zu + infinitive; obwohl and ob'],
+    ['relative clauses (der Mann, der …; die Frau, die ich …)', 'passive voice (wird gemacht, wurde gemacht)', 'adjective endings (ein großer Tisch, mit dem neuen Auto); formal situations with Sie: doctor, office'],
+    ['Plusquamperfekt (ich hatte schon gegessen)', 'genitive and wegen, trotz, während', 'indirect speech basics; idioms and nuance']
+  ],
+  en:[
+    ['fixed chunks: greetings, introducing oneself (I am, my name is, I live in)'],
+    ['present simple with I and you; am / is / are', 'yes/no questions and short answers (Are you …? Yes, I am.)'],
+    ['present simple with I, you, we, they; the most common verbs', 'a / an / the; plurals'],
+    ['he / she / it with -s', 'questions and negatives with do / does', 'wh-questions (where, what, when, why)'],
+    ['present continuous (am / is / are + -ing)', 'can, must, have to, should'],
+    ['past simple of regular verbs (-ed)', 'past simple of common irregular verbs (went, had, saw)', 'questions and negatives in the past (did / didn\'t)'],
+    ['will and going to for the future', 'comparatives and superlatives (bigger, the biggest)', 'prepositions of time and place (at, on, in)'],
+    ['present perfect (have / has + past participle; ever, never, already, yet)', 'subordinate clauses with because, when, if, that', 'first conditional (If it rains, I will …)'],
+    ['past continuous and used to', 'relative clauses with who, which, that', 'phrasal verbs in everyday conversation'],
+    ['passive voice (is made, was made)', 'second conditional (If I had …, I would …)', 'formal situations: doctor, office, contracts'],
+    ['third conditional (If I had known …, I would have …)', 'reported speech', 'idioms and nuance']
+  ],
+  es:[
+    ['fixed chunks: greetings, introducing oneself (soy, me llamo, vivo en, tengo)'],
+    ['present tense of regular -ar / -er / -ir verbs with yo and tú', 'ser for who you are and where you are from; yes/no questions'],
+    ['present tense, all persons', 'el / la, un / una and gender agreement; hay', 'ser vs estar (estar for states and location)'],
+    ['question words (qué, dónde, cuándo, por qué); negation with no', 'stem-changing verbs (quiero, puedo, duermo)', 'irregular yo forms (tengo, hago, voy, salgo)'],
+    ['me gusta / me gustan', 'reflexive verbs (me levanto)', 'ir a + infinitive; tener que, poder, querer + infinitive'],
+    ['pretérito perfecto (he comido) for today and this week', 'pretérito indefinido of regular verbs (comí, habló)', 'comparatives (más … que)'],
+    ['irregular indefinido (fui, tuve, hice, dije)', 'imperfecto for background and habits vs indefinido for events', 'por vs para'],
+    ['object pronouns before the verb (lo veo, le doy, se lo digo)', 'subordinate clauses with porque, cuando, que, si', 'futuro simple (iré, tendré)'],
+    ['present subjunctive after querer que, para que, ojalá', 'cuando + subjunctive for the future (cuando llegues)', 'imperative (ven, dime, no lo hagas)'],
+    ['conditional (me gustaría, podría)', 'passive with se (se vende, se habla)', 'formal situations with usted; imperfect subjunctive in si-clauses (si tuviera …)'],
+    ['all uses of the subjunctive', 'reported speech', 'idioms and nuance']
+  ],
+  ro:[
+    ['fixed chunks: greetings, introducing oneself (sunt, mă numesc, locuiesc în, am)'],
+    ['present tense of a fi and a avea with eu and tu', 'present tense of regular verbs with eu and tu; yes/no questions'],
+    ['present tense, all persons', 'un / o and the definite article at the end of the noun (casa, câinele)', 'adjective after the noun and its agreement'],
+    ['question words (unde, când, ce, de ce); negation with nu', '-ez / -esc verbs (lucrez, vorbesc)', 'plurals'],
+    ['să + subjunctive after vreau, pot, trebuie (vreau să merg)', 'îmi place / îmi plac', 'reflexive verbs (mă trezesc)'],
+    ['perfect compus (am mâncat, a venit)', 'future with o să (o să merg)', 'comparatives (mai mare decât)'],
+    ['object pronouns before the verb and doubling with pe (îl văd pe Ion)', 'dative (îi dau, mi-a spus)', 'prepositions în, la, pe'],
+    ['genitive (casa lui Ion, mașina mamei; al, a, ai, ale)', 'imperfect for background vs perfect compus for events', 'subordinate clauses with că, când, dacă'],
+    ['conditional (aș vrea, dacă aș avea)', 'imperative (vino, spune-mi, nu face)', 'longer everyday conversation'],
+    ['passive with se and with a fi', 'formal situations with dumneavoastră: doctor, office, contracts', 'vocative (Ioane, doamnă)'],
+    ['mai mult ca perfect and literary past forms (recognising them)', 'reported speech', 'idioms and nuance']
+  ],
+  it:[
+    ['fixed chunks: greetings, introducing oneself (sono, mi chiamo, abito a, ho)'],
+    ['present tense of essere and avere with io and tu', 'present tense of regular -are verbs with io and tu; yes/no questions'],
+    ['present tense, all persons, -are / -ere / -ire', 'il / lo / la / l\' and un / uno / una; adjective after the noun', 'c\'è / ci sono'],
+    ['question words (dove, quando, che cosa, perché); negation with non', 'plurals (-i, -e)', 'irregular andare, fare, venire, volere'],
+    ['mi piace / mi piacciono', 'reflexive verbs (mi alzo)', 'articulated prepositions (nel, al, dal, sul, del)'],
+    ['passato prossimo with avere (ho mangiato)', 'passato prossimo with essere for motion verbs (sono andato, è arrivata)', 'comparatives (più … di)'],
+    ['futuro semplice (andrò, farò)', 'object pronouns before the verb (lo vedo, gli scrivo, l\'ho visto)', 'stare + gerundio'],
+    ['imperfetto for background and habits vs passato prossimo', 'condizionale (vorrei, potrei)', 'subordinate clauses with perché, quando, mentre'],
+    ['congiuntivo presente after penso che, spero che, voglio che', 'imperative (vieni, dimmi, non farlo)', 'ci and ne'],
+    ['se + congiuntivo imperfetto + condizionale (se avessi tempo, verrei)', 'passive and si impersonale', 'formal situations with Lei: doctor, office, contracts'],
+    ['trapassato prossimo', 'reported speech', 'idioms and nuance']
+  ],
+  fr:[
+    ['fixed chunks: greetings, introducing oneself (je suis, je m\'appelle, j\'habite à, j\'ai)'],
+    ['present tense of être and avoir with je and tu; the subject is never dropped', 'regular -er verbs with je and tu; yes/no questions by intonation'],
+    ['present tense, all persons, -er verbs', 'le / la / l\' / les and un / une / des; adjective agreement', 'il y a'],
+    ['questions with est-ce que and question words', 'negation ne … pas; partitive du / de la / des and pas de', 'aller, faire, prendre, venir'],
+    ['reflexive verbs (je me lève)', 'au / aux / du; à and en with towns and countries', 'futur proche (je vais + infinitive)'],
+    ['passé composé with avoir (j\'ai mangé)', 'passé composé with être for motion verbs (je suis allé, elle est arrivée)', 'comparatives (plus … que)'],
+    ['object pronouns before the verb (je le vois, je lui parle, je l\'ai vu)', 'y and en', 'imparfait for background and habits vs passé composé'],
+    ['futur simple (j\'irai, je ferai)', 'conditionnel (je voudrais, je pourrais)', 'subordinate clauses with parce que, quand, pendant que'],
+    ['subjonctif after il faut que, je veux que', 'si + imparfait + conditionnel (si j\'avais le temps, je viendrais)', 'imperative (viens, dis-moi, ne le fais pas)'],
+    ['passive voice and on', 'relative pronouns qui, que, où, dont', 'formal situations with vous: doctor, office, contracts'],
+    ['plus-que-parfait', 'reported speech', 'register (spoken vs written), idioms and nuance']
+  ]
 };
+const LV10_EN = LVG.de.map(x => x.join('; '));
+const LV10_T = Object.fromEntries(Object.entries(LVG).filter(([k]) => k !== 'de').map(([k, v]) => [k, v.map(x => x.join('; '))]));
 const LV10_GEN = ['fixed chunks only: greetings, introducing oneself','a few set sentences and yes/no answers; present tense, first and second person',
   'simple present tense, the most common verbs','questions with question words; third person and plural','modal verbs (can, must, want) with an infinitive',
   'the most common past tense','word order variations, object pronouns, common prepositions','subordinate clauses (because, that)',
   'longer sentences: phone calls, complaints, everyday conversation','formal situations: doctor, office, contracts; passive voice','fluent: idioms, conditional, nuance'];
 const LV10 = () => TGT === 'de' ? LV10_EN : (LV10_T[TGT] || LV10_GEN);   // a szintek nyelvtana a tanult nyelv szerint
 // a generálási utasítás szintrésze: az új nyelvtan alszintenként egyre több mondatba csöpög be, a mondat hossza apránként nő
+// a szint nyelvtani lépései (a többi tanult nyelvnél az általános leírás részei)
+function gramSteps(L){ const t = LVG[TGT]; return t && t[L] ? t[L] : String(LV10()[L] || '').split(/;\s*/).filter(Boolean); }
 function lvPrompt(sub, n){
   const L = Math.min(10, Math.floor(sub/10)), s = sub % 10;
-  const k = Math.max(1, Math.min(n, Math.round(n * (s + 1) / 10)));
+  let k = Math.max(1, Math.min(n, Math.round(n * (s + 1) / 10)));
   const maxW = Math.round(4 + sub * 0.1), minW = Math.max(3, maxW - 3);
+  const st = gramSteps(L), open = st.filter((x, j) => s >= Math.floor(j * 10 / st.length)), newest = open[open.length - 1];
+  if(L > 0 && open.length){ const j = open.length - 1, a0 = Math.floor(j * 10 / st.length), a1 = Math.floor((j + 1) * 10 / st.length);   // az új lépés a saját szakaszán belül nő: eleinte kevés mondat, a végén a mondatok ~60%-a
+    k = Math.max(1, Math.round(n * 0.6 * (s - a0 + 1) / Math.max(1, a1 - a0))); }
+  const prev = LV10().slice(0, L).join('; ') + (open.length > 1 ? '; ' + open.slice(0, -1).join('; ') : '');
   const gram = L === 0
     ? `Grammar of this level: ${LV10()[0]}. All ${n} sentences stay inside it.`
-    : `New grammar of this level: ${LV10()[L]}. Use it in about ${k} of the ${n} sentences; the other sentences use only grammar the learner already knows: ${LV10().slice(0, L).join('; ')}.`;
+    : `New grammar step of this level: ${newest}. Use it in about ${k} of the ${n} sentences; the other sentences use only grammar the learner already knows: ${prev}. Do NOT use grammar of later steps yet${st.length > open.length ? ' (' + st.slice(open.length).join('; ') + ')' : ''}.`;
   return `The learner is at level ${L}.${s} of 10 (second number = progress inside the level). ${gram} Every sentence ${minW}–${maxW} words.`;
 }
 // csúszó ablak: az utolsó 30 mondat hibaaránya léptet; az ismétlés (másnap+) hibája kétszeres súlyú
@@ -144,6 +163,7 @@ function gRequeue(g, lv){
 function lvRecord(ok, weight){
   const g = G(); if(typeof okoDay === 'function') okoDay();
   g.win = (g.win || []).concat([[ok ? 0 : 1, weight || 1]]).slice(-30);
+  try{ gramStuck(g); }catch(e){}
   // az első két hétben (felmérés után) ha az utolsó 10 mondatból legalább 5 rossz: 3 lépcsőt esik – a túl magas besorolás így pár nap alatt helyreáll
   const early = g.start && Date.now() - g.start < 14*86400000;
   if(early && g.win.length >= 10 && g.win.length < 30 && g.win.slice(-10).reduce((a,x)=>a + x[0], 0) >= 5 && g.sub > 0){
@@ -177,7 +197,7 @@ function onboard(){
   const P = S.onb || (S.onb = carry || { step:1 });   // tanult nyelv váltásakor új mentés nyílik – a név átjön
   document.querySelector('.tabs').style.display = 'none';
   const prev = S.profile;
-  const done = ()=>{ if(P.redo && S.profile){ if(prev && prev.at) S.profile.at = prev.at; if(S.g){ S.g.sub = (S.profile.level || 0) * 10; S.g.win = []; } }
+  const done = ()=>{ if(P.redo && S.profile){ if(prev && prev.at) S.profile.at = prev.at; if(S.g){ S.g.sub = (S.profile.level || 0) * 10; S.g.win = []; S.g.gk = S.profile.level || 0; } }
     document.querySelector('.tabs').style.display = ''; delete S.onb; save(); S.tab = (S.guide && S.guide.hi) ? 'g' : 'menu'; home(); };   // legelső indulás: a főmenüben, Oko ott mutat be mindent
   if(P.step === 1){
     app.innerHTML = onbBg() + `<div class="onb"><img src="${typeof logoSrc === 'function' ? logoSrc() : 'logo.svg'}" alt="Okoling" class="onblogo"><div class="big"><span class="mslot" data-size="96" data-mood="wave"></span></div>
@@ -590,6 +610,7 @@ const gDistr = () => { const lv = S.profile && S.profile.level != null ? S.profi
 async function learnWord(w){
   const g = G();
   if(!w) return homeG();
+  if(gramGate(() => learnWord(w))) return;                      // új nyelvtani lépés: előbb Oko bemutatja
   kzTabs(false); app.classList.add('clean');
   const rec = g.words[w] || (g.words[w] = { items:[], n:0 });
   if(!rec.items.length){
@@ -889,6 +910,7 @@ function freePractice(){
   const g = G();
   const all = Object.entries(g.words).flatMap(([w,v])=>(v.items||[]).map(it=>({ it, l:gLesson(w,it), w })));
   if(!all.length) return homeG();
+  if(gramGate(freePractice)) return;
   if(!fpLeft()) return fpOut();
   const N = Math.min(8, all.length, fpLeft());
   const wk = w => { const v = g.words[w]; return v && v.weak && Date.now() - v.weak < 14*86400000 ? 40 : 0; };   // kirakásnál elrontott ismert szó: előrébb jön
@@ -1015,4 +1037,85 @@ function gWeak(bad){
   let hit = false;
   bad.forEach(t=>{ const w = keys.get(wKey(t)); if(w){ g.words[w].weak = Date.now(); hit = true; } });
   if(hit) save();
+}
+
+// ---------- új nyelvtan bemutatása (2026-12-22) ----------
+// Szintenként 2–4 lépés nyílik fokozatosan (gramSteps). Az első gyakorlás előtt Oko röviden bemutatja az új lépést:
+// magyarázat, 3 példa, 3 kirakós próbamondat. Ami a kezdő szintig tart (felmérés), azt ismertnek vesszük.
+// Ha a szinten belül elakad (az utolsó 6 mondatból 4 rossz), a bemutató egyszer újra feljön. Mindenkinek jár, nem prémium.
+const gramKnownLv = () => { const g = G(); return g.gk != null ? g.gk : (S.profile && S.profile.startLv != null ? S.profile.startLv : (S.profile && S.profile.level) || 0); };
+function gramPending(){
+  const g = G(), sub = g.sub || 0, L = Math.min(10, Math.floor(sub / 10)), s = sub % 10;
+  if(L <= gramKnownLv()) return null;
+  const st = gramSteps(L), seen = g.gs || (g.gs = {});
+  if(g.gre && seen[g.gre]){ const [l, j] = g.gre.split(':').slice(1).map(Number); if(st[j] && l === L) return { L, j, step:st[j], key:g.gre, again:true }; delete g.gre; }
+  for(let j = 0; j < st.length; j++){
+    if(s < Math.floor(j * 10 / st.length)) break;
+    const key = `${TGT}:${L}:${j}`; if(!seen[key]) return { L, j, step:st[j], key };
+  }
+  return null;
+}
+function gramStuck(g){
+  const w = g.win || []; if(w.length < 6) return;
+  const bad = w.slice(-6).reduce((a, x) => a + x[0], 0), L = Math.min(10, Math.floor((g.sub || 0) / 10)), seen = g.gs || {};
+  if(bad < 4 || g.greDay === today()) return;
+  const st = gramSteps(L); for(let j = st.length - 1; j >= 0; j--){ const k = `${TGT}:${L}:${j}`; if(seen[k]){ g.gre = k; g.greDay = today(); return; } }
+}
+function gramGate(then){
+  const p = gramPending(); if(!p) return false;
+  gramIntro(p, then); return true;
+}
+async function gramIntro(p, then){
+  const g = G(), ck = `${p.key}:${LANG}`; S.gic = S.gic || {};
+  const done = () => { g.gs = g.gs || {}; g.gs[p.key] = Date.now(); if(p.again) delete g.gre; save(); then(); };
+  kzTabs(false); app.classList.add('clean');
+  let c = S.gic[ck];
+  if(!c){
+    app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="think"></span><span>${T('Oko előkészíti az új nyelvtant…')}</span></div>`;
+    try{
+      const sample = await claudeSample; if(!sample) throw { code:'unavailable' };
+      const known = LV10().slice(0, p.L).join('; ') + (p.j ? '; ' + gramSteps(p.L).slice(0, p.j).join('; ') : '');
+      const r = await sample(`You are a friendly ${TGT_NAME} teacher for an adult learner (native language ${LANG_NAME}) at level ${p.L} of 10. The learner now starts this new grammar step: ${p.step}. Already known: ${known}.
+Write in simple ${LANG_NAME}:
+- "title": the name of the step, 2–5 words;
+- "explain": 2–4 short, simple sentences: what it is for and how it is built (a mini pattern is welcome, e.g. "habe + … + gekauft"), no heavy grammar terms;
+- "examples": 3 short everyday ${TGT_NAME} sentences that use it, each with its ${LANG_NAME} translation;
+- "drill": 3 more short ${TGT_NAME} sentences that practise exactly this step, for a word-tile exercise, with "verb" (the verb words as written) and "distractors" (3 similar wrong ${TGT_NAME} words).
+Use only common words and only grammar that is already known plus this step. ${TGT_CFG.variety}. ${typeof FAITH === 'function' ? FAITH() : ''}
+Reply ONLY with compact JSON: {"title":"…","explain":"…","examples":[{"de":"${TGT_NAME}","hu":"${LANG_NAME}"}],"drill":[{"de":"${TGT_NAME}","hu":"${LANG_NAME}","verb":["…"],"distractors":["…"]}]}`, { modelTier:'default', maxTokens:1300 });
+      const j = pickJson(r && r.text);
+      if(!j || !j.explain || !Array.isArray(j.examples)) throw { code:'parse' };
+      c = { title:String(j.title || p.step).slice(0, 60), explain:String(j.explain).slice(0, 600),
+        ex:j.examples.filter(x => x && x.de && x.hu).slice(0, 3).map(x => ({ de:String(x.de), hu:String(x.hu) })),
+        dr:(j.drill || []).filter(x => x && x.de && x.hu).slice(0, 3).map(x => ({ de:String(x.de), hu:String(x.hu), verb:(x.verb || []).map(String), dis:(x.distractors || []).map(String).slice(0, 4) })) };
+      S.gic[ck] = c; save();
+    }catch(e){ return then(); }                                   // ha most nem megy, a gyakorlás nem akad el – legközelebb újra próbálja
+  }
+  app.innerHTML = `<div class="masc"><span class="mslot" data-size="56" data-mood="happy"></span><span>${p.again ? T('Nézzük meg újra együtt, ez most nehezebben megy.') : T('Új nyelvtan jön! Előbb megmutatom, aztán kipróbáljuk.')}</span></div>
+    <div class="card gram"><div style="flex:1"><div class="mut" style="font-size:13px">🎓 ${p.again ? T('Ismétlés') : T('Új nyelvtan')} · ${T('{n}. szint', {n:p.L})}</div>
+      <h2 style="margin:4px 0 8px">${esc(c.title)}</h2><p style="margin:0 0 10px">${esc(c.explain)}</p>
+      ${c.ex.map((x, i) => `<div class="gex"><button class="ghost gsay" data-i="${i}" aria-label="${T('Felolvasás')}">🔊</button><div><b>${esc(x.de)}</b><div class="mut">${esc(x.hu)}</div></div></div>`).join('')}</div></div>
+    <div class="row">${c.dr.length ? `<button class="pri" id="gTry">${T('Kipróbálom')}</button>` : ''}<button id="gGo">${c.dr.length ? T('Kihagyom') : T('Értem, mehetünk')}</button></div>`;
+  app.querySelectorAll('.gsay').forEach(b => b.onclick = () => say(c.ex[+b.dataset.i].de));
+  $('gGo').onclick = done;
+  if($('gTry')) $('gTry').onclick = () => {
+    let queue = c.dr.map((x, i) => { const it = { id:Date.now() + i, de:x.de, hu:x.hu, forms:x.verb, extra:x.dis }; return { it, l:gLesson(c.title, it) }; });
+    const N = queue.length, again = new Set(); let n = 0, okF = 0;
+    const next = () => {
+      if(!queue.length){
+        app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="happy"></span></div><h2 class="center">${okF} / ${N} ${T('elsőre jó')}</h2><p class="center mut">${esc(c.title)} – ${T('a gyakorlásban mostantól egyre többször jön.')}</p><div class="row"><button class="pri" id="gGo2">${T('Tovább')}</button></div>`;
+        $('gGo2').onclick = done; return;
+      }
+      const x = queue[0];
+      ask({ l:x.l, idx:0, ty:'sent', head:'🎓 ' + esc(c.title), progTxt:`${Math.min(n, N)} / ${N}`, prog:Math.min(n, N) / N, onQuit:done, clean:true, maxExtra:gDistr(),
+        onDone: res => { queue.shift(); if(!again.has(x.it.id)){ n++; if(res.ok) okF++; } if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); } next(); } });
+    };
+    next();
+  };
+}
+// a Nyelvtan menüből visszanézhető: az eddigi bemutatók
+function gramList(){
+  const g = G(), seen = g.gs || {}, out = [];
+  Object.keys(seen).filter(k => k.startsWith(TGT + ':')).forEach(k => { const c = (S.gic || {})[k + ':' + LANG]; if(c) out.push([k, c]); });
+  return out.sort((a, b) => { const [, l1, j1] = a[0].split(':').map(Number), [, l2, j2] = b[0].split(':').map(Number); return l2 - l1 || j2 - j1; });
 }

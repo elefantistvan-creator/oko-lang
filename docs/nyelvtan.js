@@ -212,8 +212,10 @@ function homeN(){
     <div class="sec"><h3>⭐ ${T('Saját hibáim')}</h3>${ mine
       ? mine + `<button class="ghost nyown" id="nyOwn">${T('Gyakorold a hibás mondataidat')} (${Math.min(5, own)})</button>`
       : `<p class="mut">${T('Itt jelennek meg a gyakorlásban sűrűn előforduló hibáid. Még nincs ilyen.')}</p>`}</div>
+    ${(() => { const gl = typeof gramList === 'function' ? gramList() : []; return gl.length ? `<div class="sec"><h3>🎓 ${T('Eddigi nyelvtani bemutatók')}</h3>${gl.map(([k, c]) => `<div class="nyrow grow" data-k="${esc(k)}"><span>${esc(c.title)}</span><span class="mut">${T('{n}. szint', {n:k.split(':')[1]})}</span></div>`).join('')}</div>` : ''; })()}
     <div class="sec"><h3>${T('Témák')}</h3>${nyGroups(L)}</div>`;
-  app.querySelectorAll('.nyrow').forEach(e=>e.onclick=()=>nyTopic(e.dataset.id));
+  app.querySelectorAll('.nyrow:not(.grow)').forEach(e=>e.onclick=()=>nyTopic(e.dataset.id));
+  app.querySelectorAll('.grow').forEach(e=>e.onclick=()=>{ const [, l, j] = e.dataset.k.split(':'); gramIntro({ L:+l, j:+j, step:gramSteps(+l)[+j] || '', key:e.dataset.k }, homeN); });
   if($('nyOwn')) $('nyOwn').onclick = nyOwnPractice;
 }
 function nyTopic(id){

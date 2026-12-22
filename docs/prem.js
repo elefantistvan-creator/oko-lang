@@ -106,6 +106,7 @@ Do all checking silently. Reply ONLY with one compact JSON object, no markdown:
   return g.mix;
 }
 async function dailyMix(){
+  if(typeof gramGate === 'function' && gramGate(dailyMix)) return;
   let m = mixToday();
   if(m && m.done && S.unl){ G().mix = null; m = null; }   // korlátlan teszt: új, friss 10 mondat
   if(!m || !m.items){
