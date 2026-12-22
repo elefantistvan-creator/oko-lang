@@ -8,7 +8,7 @@ function ptS(){ S.pt = S.pt || { n:0 }; return S.pt; }
 const ptN = () => ptS().n;
 function ptAdd(n, why){
   const p = ptS(); p.n += n; p.log = (p.log || []).concat([[Date.now(), n, why]]).slice(-50); save();
-  if(n > 0 && typeof okoShow === 'function' && why !== 'month') setTimeout(() => okoShow(T('+{n} pont', {n}) + ' · ' + T('{a} / {b} pont', {a:ptN(), b:PT_DAY}), 'happy'), 400);
+  if(n > 0 && typeof okoShow === 'function' && why !== 'month') setTimeout(() => { okoShow(T('+{n} pont', {n}) + ' · ' + T('{a} / {b} pont', {a:ptN(), b:PT_DAY}), 'happy'); if(typeof okoLast !== 'undefined' && okoLast) okoLast.pt = 1; }, 400);   // pont-értesítés: a Kérdezd Okot lapra nem kerül fel
 }
 function ptSpend(n, why){ const p = ptS(); if(p.n < n) return false; ptAdd(-n, why); return true; }
 // prémiumban havonta egyszer 150 pont

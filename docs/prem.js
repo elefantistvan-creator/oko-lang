@@ -222,7 +222,7 @@ function okoCtx(){ const rt = app.querySelector('.rtext'); if(rt) return { de:''
 // gyakorlás közben: koppintás Okóra → kérdező lap a mondat fölött, a feladat megmarad (prémium)
 function okoSheet(ctx){
   if(document.getElementById('osh')) return;
-  const last = typeof okoLast !== 'undefined' && okoLast && Date.now() - okoLast.t < 10 * 60000 && !/koppints rám|tap me|kérdezhetsz tőlem/i.test(okoLast.text) ? okoLast : null;   // az utolsó üzenete (10 percen belül)
+  const last = typeof okoLast !== 'undefined' && okoLast && Date.now() - okoLast.t < 10 * 60000 && !okoLast.pt && !/koppints rám|tap me|kérdezhetsz tőlem/i.test(okoLast.text) ? okoLast : null;   // az utolsó üzenete (10 percen belül)
   if(!S.premium){
     if(last){ okoShow(last.text, last.mood); return; }   // ingyen: újra elmondja az utolsót
     if(typeof okoShow === 'function') okoShow(T('Prémiumban gyakorlás közben is kérdezhetsz tőlem: koppints rám.') + (premLeftTxt() ? ' ' + premLeftTxt() : ''), 'calm'); return; }
