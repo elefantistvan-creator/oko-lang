@@ -413,6 +413,20 @@ function sentHasWord(w, x, j){
   const tw = wNorm(x.w || '').split(/\s+/).filter(t => t && !W_STOP.has(t) && !art.has(t));
   return tw.length > 0 && tw.every(t => toks.includes(t)) && tw.some(t => stems.some(st => ge(t)[0] === st[0]));
 }
+// nyelvtani elnevezések a tanuló nyelvén (2026-12-22): a bevett iskolai kifejezések, nem kitalált vagy kevert szavak
+const GTERM_EX = {
+  hu:'módbeli segédigék, főnévi igenév, múlt idő, jövő idő, tárgyeset, részes eset, birtokos eset, elváló igekötős igék, feltételes mód, felszólító mód, szenvedő szerkezet, mellékmondat, vonatkozó névmás',
+  ro:'verbe modale, infinitiv, timpul trecut, viitor, acuzativ, dativ, genitiv, verbe cu particulă separabilă, modul condițional, imperativ, diateza pasivă, propoziție subordonată',
+  en:'modal verbs, infinitive, past tense, future tense, accusative, dative, genitive, separable verbs, conditional, imperative, passive voice, subordinate clause, relative pronoun',
+  de:'Modalverben, Infinitiv, Vergangenheit, Futur, Akkusativ, Dativ, Genitiv, trennbare Verben, Konjunktiv II, Imperativ, Passiv, Nebensatz, Relativpronomen',
+  uk:'модальні дієслова, інфінітив, минулий час, майбутній час, знахідний відмінок, давальний відмінок, родовий відмінок, дієслова з відокремлюваним префіксом, умовний спосіб, наказовий спосіб, пасив, підрядне речення',
+  ar:'الأفعال الناقصة (أفعال الكيفية)، المصدر/صيغة المصدر، الزمن الماضي، المستقبل، حالة المفعول به، حالة المفعول غير المباشر، الإضافة، الأفعال ذات البادئة المنفصلة، صيغة الشرط، فعل الأمر، المبني للمجهول، الجملة التابعة',
+  es:'verbos modales, infinitivo, pasado, futuro, acusativo, dativo, genitivo, verbos separables, condicional, imperativo, voz pasiva, oración subordinada, pronombre relativo',
+  it:'verbi modali (servili), infinito, passato, futuro, accusativo, dativo, genitivo, verbi separabili, condizionale, imperativo, forma passiva, proposizione subordinata, pronome relativo',
+  fr:'verbes modaux, infinitif, passé, futur, accusatif, datif, génitif, verbes à particule séparable, conditionnel, impératif, voix passive, proposition subordonnée, pronom relatif',
+  pl:'czasowniki modalne, bezokolicznik, czas przeszły, czas przyszły, biernik, celownik, dopełniacz, czasowniki rozdzielnie złożone, tryb przypuszczający, tryb rozkazujący, strona bierna, zdanie podrzędne'
+};
+const GTERM = () => `Grammar names: use the established terms that ${LANG_NAME} schools and grammar books use${GTERM_EX[LANG] ? ' (for example: ' + GTERM_EX[LANG] + ')' : ''}; never invent a term and never mix two languages inside one term (wrong: "modalige igék"); you may add the ${TGT_NAME} name in brackets.`;
 // fordítás-hűség minden nyelvpárra (2026-12-22): ki kinek mit – ugyanaz a személy, irány, idő, kérdés/állítás
 const FAITH = () => `The ${LANG_NAME} and ${TGT_NAME} sentences must say exactly the same thing: same person (I / you / he / we), same direction of the action (giving vs. asking for, coming vs. going, buying vs. selling, lending vs. borrowing), same tense, a question stays a question, a request stays a request.`;
 async function genWord(w, sub, old, count){
@@ -1081,7 +1095,7 @@ Write in simple ${LANG_NAME}:
 - "explain": 2–4 short, simple sentences: what it is for and how it is built (a mini pattern is welcome, e.g. "habe + … + gekauft"), no heavy grammar terms;
 - "examples": 3 short everyday ${TGT_NAME} sentences that use it, each with its ${LANG_NAME} translation;
 - "drill": 3 more short ${TGT_NAME} sentences that practise exactly this step, for a word-tile exercise, with "verb" (the verb words as written) and "distractors" (3 similar wrong ${TGT_NAME} words).
-Grammar names: use the established term that ${LANG_NAME} schools and grammar books use (for Hungarian, e.g. "módbeli segédigék", "főnévi igenév", "múlt idő", "tárgyeset", "részes eset", "elváló igekötős igék", "feltételes mód"); never invent a term, never mix languages inside one term (not "modalige igék"), and you may add the ${TGT_NAME} name in brackets (Modalverben). Use only common words and only grammar that is already known plus this step. ${TGT_CFG.variety}. ${typeof FAITH === 'function' ? FAITH() : ''}
+${GTERM()} Use only common words and only grammar that is already known plus this step. ${TGT_CFG.variety}. ${typeof FAITH === 'function' ? FAITH() : ''}
 Reply ONLY with compact JSON: {"title":"…","explain":"…","examples":[{"de":"${TGT_NAME}","hu":"${LANG_NAME}"}],"drill":[{"de":"${TGT_NAME}","hu":"${LANG_NAME}","verb":["…"],"distractors":["…"]}]}`, { modelTier:'default', maxTokens:1300 });
       const j = pickJson(r && r.text);
       if(!j || !j.explain || !Array.isArray(j.examples)) throw { code:'parse' };
