@@ -115,16 +115,21 @@ public class MainActivity extends Activity {
     // ---------- Mondd ki! (2026-12-23): a telefon beszédfelismerője; a hangerő-jel élőben megy a weboldalnak a hullámhoz ----------
     SpeechRecognizer rec; String pendingListen, pendingTag;
     long rmsT;
-    void startListen(String tag, String id) {
+    // Javítás (2026-12-23): újrainduláskor az Android felismerője néha azonnal „nem hallott semmit” hibát ad, mielőtt figyelne
+    // (ERROR_NO_MATCH / BUSY / CLIENT a hallgatás előtt). Ilyenkor csendben újraindítjuk (legfeljebb 3-szor), és csak valódi csend
+    // után mondjuk, hogy nem hallottunk semmit. A felismerőt nem bontjuk le minden alkalommal (az okozza a hibát), csak leállítjuk.
+    void startListen(String tag, String id) { startListen(tag, id, 0); }
+    void startListen(String tag, String id, int retry) {
         runOnUiThread(() -> {
             if (!SpeechRecognizer.isRecognitionAvailable(this)) { callback(id, false, "na"); return; }
             if (tts != null) tts.stop();
-            if (rec != null) { try { rec.destroy(); } catch (Exception e) {} }
-            rec = SpeechRecognizer.createSpeechRecognizer(this);
-            final boolean[] done = { false };
+            if (rec == null) rec = SpeechRecognizer.createSpeechRecognizer(this);
+            else { try { rec.cancel(); } catch (Exception e) {} }
+            final boolean[] done = { false }, heard = { false };
+            final long t0 = System.currentTimeMillis();
             rec.setRecognitionListener(new RecognitionListener() {
                 public void onReadyForSpeech(Bundle b) {}
-                public void onBeginningOfSpeech() {}
+                public void onBeginningOfSpeech() { heard[0] = true; }
                 public void onRmsChanged(float v) {
                     long now = System.currentTimeMillis(); if (now - rmsT < 50) return; rmsT = now;
                     web.evaluateJavascript("window.__okoRms&&__okoRms(" + v + ")", null);
@@ -133,6 +138,13 @@ public class MainActivity extends Activity {
                 public void onEndOfSpeech() {}
                 public void onError(int e) {
                     if (done[0]) return; done[0] = true;
+                    boolean early = !heard[0] && System.currentTimeMillis() - t0 < 1500
+                        && (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || e == SpeechRecognizer.ERROR_CLIENT);
+                    if (early && retry < 3) {                                // hamis „semmi” – újra, rövid szünet után
+                        if (e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || retry >= 1) { try { rec.destroy(); } catch (Exception x) {} rec = null; }
+                        web.postDelayed(() -> startListen(tag, id, retry + 1), 250 + retry * 200);
+                        return;
+                    }
                     // nem értett / nem hallott semmit: üres eredmény (a weboldal nem számolja bele a keretbe)
                     if (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) callback(id, true, "[]");
                     else callback(id, false, e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "perm" : "e" + e);
@@ -154,7 +166,8 @@ public class MainActivity extends Activity {
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag).putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, tag)
                 .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5).putExtra(RecognizerIntent.EXTRA_CONFIDENCE_SCORES, true);
-            try { rec.startListening(in); } catch (Exception e) { callback(id, false, "err"); }
+            try { rec.startListening(in); }
+            catch (Exception e) { if (retry < 3) { rec = null; web.postDelayed(() -> startListen(tag, id, retry + 1), 300); } else callback(id, false, "err"); }
         });
     }
 

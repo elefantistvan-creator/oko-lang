@@ -103,6 +103,8 @@ function spkOpen(de){
     $('spkB').innerHTML = ''; $('spkR').innerHTML = '';
     info(T('Hallgasd meg…')); await play();
     if(!document.body.contains(ov)) return;
+    await new Promise(r => setTimeout(r, 300));   // a felolvasás hangja lecsengjen, mielőtt a mikrofon indul
+    if(!document.body.contains(ov)) return;
     info(T('Most te! Mondd ki a mondatot.')); ov.classList.add('rec');
     const mine = [], max = Math.max(24, ow.length * 3);
     let alts = null, err = null;
@@ -161,6 +163,7 @@ function rsOpen(t){
     $('rsGo').onclick = async () => {
       stopSay(); if(!rsS().ids.includes(t.id)){ rsS().ids.push(t.id); save(); }   // a keretbe az első kimondáskor számít bele
       $('rsB').style.visibility = 'hidden'; $('rsI').textContent = T('Most te! Mondd ki a mondatot.'); cv.classList.add('rec');
+      await new Promise(r => setTimeout(r, 250));
       const mine = []; let alts = null, err = null;
       try{ alts = await spkListen(v => { mine.push(Math.max(.06, Math.min(1, (v + 2) / 12))); if(mine.length > 60) mine.shift(); spkDraw(cv, mine, 1, '#f39a2b'); }); }catch(e){ err = e; }
       cv.classList.remove('rec'); if(!$('rsB')) return; $('rsB').style.visibility = '';
