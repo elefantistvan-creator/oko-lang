@@ -157,7 +157,7 @@ function jSk(){
     st.last = st.tent.map(t => t.slice(0, 3)); st.tent = []; st.ps += e.score; st.pass = 0;
     { const M = {}; e.words.forEach(w => M[wKey(w)] = wMeanLocal(w));
       st.msg = `✓ ${wMeanTxt(e.words, M)} +${e.score}${e.own ? ' (' + T('saját szó bónusz') + ')' : ''}`;
-      if(e.words.some(w => !M[wKey(w)])){ const ws = e.words, old = st.msg; wMeans(ws).then(M2 => { if(st.msg.startsWith(old)){ st.msg = st.msg.replace(old, `✓ ${wMeanTxt(ws, M2)} +${e.score}${e.own ? ' (' + T('saját szó bónusz') + ')' : ''}`); if(document.querySelector('.skg')) draw(); } }); } }
+      if(e.words.some(w => !M[wKey(w)])){ const ws = e.words, old = st.msg; wMeanP(ws).then(M2 => { if(st.msg.startsWith(old)){ st.msg = st.msg.replace(old, `✓ ${wMeanTxt(ws, M2)} +${e.score}${e.own ? ' (' + T('saját szó bónusz') + ')' : ''}`); if(document.querySelector('.skg')) draw(); } }); } }
     if(!st.me.length && !st.bag.length) return end();
     draw(); setTimeout(okoTurn, 900);
   };
@@ -184,7 +184,7 @@ function jSk(){
     st.os += m.score; st.pass = 0; st.last = m.tiles;
     const nw = m.words.find(w => !known.has(w)), inList = nw && (typeof WORDS !== 'undefined' ? WORDS : []).find(x => wKey(x) === nw);
     const okoLine = M => `🔵 Oko: ${wMeanTxt(m.words, M)} +${m.score}`, M0 = {}; m.words.forEach(w => M0[wKey(w)] = wMeanLocal(w));
-    if(m.words.some(w => !M0[wKey(w)])){ const l0 = okoLine(M0); wMeans(m.words).then(M2 => { if(st.msg.includes(l0)){ st.msg = st.msg.replace(l0, okoLine(M2)); if(document.querySelector('.skg')) draw(); } }); }
+    if(m.words.some(w => !M0[wKey(w)])){ const l0 = okoLine(M0); wMeanP(m.words).then(M2 => { if(st.msg.includes(l0)){ st.msg = st.msg.replace(l0, okoLine(M2)); if(document.querySelector('.skg')) draw(); } }); }
     st.msg += `<br>${okoLine(M0)}${inList ? ` · <button class="ghost" id="skNew">➕ ${T('{w} gyakorlásba', {w:esc(nw)})}</button>` : ''}`;
     if(!st.oko.length && !st.bag.length) return end();
     draw();

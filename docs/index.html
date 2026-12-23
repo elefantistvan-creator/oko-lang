@@ -65,6 +65,7 @@ main{padding:14px 16px 40px;max-width:640px;margin:0 auto}
 /* arab (jobbról balra) felületen a tanult nyelv szövegei a saját irányukban maradnak: a pont nem ugrik a mondat elejére, a szórend nem fordul meg */
 html[dir=rtl] :is(.kzex b,.kzw,.kzde,.kzt b,.nyexr b,.jib>span:first-child,.jaok,.li b,.rtext,.gwr b,.pchip,.otc .pchip){direction:var(--tdir,ltr);unicode-bidi:isolate}
 html[dir=rtl] :is(.nyf,.jis,.gwt){direction:var(--tdir,ltr)}
+html[dir=rtl] :is(.hvs,.lci b,.lcin input,.gpde,.gpfull,.spkde,.msnw b,.msdl b,.rsl span,.czde,.vtw,.czin,.lcl){direction:var(--tdir,ltr);unicode-bidi:isolate}   /* 2026-12-23: az új feladatok célnyelvi szövege arab felületen is balról jobbra */
 html[dir=rtl] input[lang]{direction:var(--tdir,ltr)}
 html[dir=rtl] :is(.nyexr .mut,.kzex .mut,.jib .mut,.nyx){unicode-bidi:plaintext}
 .adov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center}.adbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 34px;text-align:center;position:relative;min-width:220px}.adsec{font-size:44px;font-weight:700;margin:10px 0}.adbox #adX{position:absolute;top:6px;right:6px;padding:2px 9px}
@@ -1373,7 +1374,7 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('button[id],[data-tab],[data-go]'); if(!b) return;
   const id = b.id || ('tab:' + (b.dataset.tab || b.dataset.go)); if(/^ad|^tp|^pc|^sc/.test(id)) return; evLog('tap', String(id).slice(0, 40)); }, true);
 window.addEventListener('error', e => evLog('err', String((e && e.message) || 'error').slice(0, 160) + ' @' + String((e && e.filename) || '').split('/').pop() + ':' + ((e && e.lineno) || 0)));
-const SERVER_CODES = { limit:'limit', rate_limited:'rate_limited', bad:'error' };   // a szerver belső hibái (vészfék, egyenleg, kulcs) a felhasználónak: „próbáld később”
+const SERVER_CODES = { limit:'limit', srv_brake:'limit', rate_limited:'rate_limited', bad:'error' };   // srv_brake: a napi költségfék egész napra szól, ne „pár perc múlva” legyen az üzenet   // a szerver belső hibái (vészfék, egyenleg, kulcs) a felhasználónak: „próbáld később”
 if(!S.aiOwn && !(window.claude && window.claude.use)){
   claudeSample = Promise.resolve(async (prompt, opts) => {
     let r, j;
@@ -1521,7 +1522,7 @@ const tLesson = it => ({ id:'X'+it.id, verb:T('téma'), icon:'🎯', forms:(it.f
 const tFocus = t => t.kind==='topic' ? `Topic: ${t.name}. Every sentence should relate to this situation.`
   : t.kind==='verbs' ? `In every sentence the main verb should be one of these ${TGT_NAME} verbs (in varied forms): ${t.name}. Everyday situations.`
   : `Every sentence should be in this ${TGT_NAME} tense: ${t.name}. Everyday situations, varied verbs.`;
-const keyErr = e => e && ({ nokey:'Ehhez Claude kulcs kell: ⚙️ Beállítások → 🔑 Claude kulcs.', limit:'Mára elfogyott a napi Claude-keret. Holnap újra megy.', credit:'Elfogyott a Claude-egyenleg – a console.anthropic.com oldalon lehet feltölteni.', auth:'A Claude kulcs nem jó vagy le lett tiltva – ⚙️ Beállítások → 🔑 Claude kulcs.', offline:'Nincs internet.' })[e.code];
+const keyErr = e => e && ({ nokey:'Ehhez Claude kulcs kell: ⚙️ Beállítások → 🔑 Claude kulcs.', limit:'Mára elfogyott a napi keret. Holnap újra megy.', credit:'Elfogyott a Claude-egyenleg – a console.anthropic.com oldalon lehet feltölteni.', auth:'A Claude kulcs nem jó vagy le lett tiltva – ⚙️ Beállítások → 🔑 Claude kulcs.', offline:'Nincs internet.' })[e.code];
 const aiErr = e => keyErr(e) ? T(keyErr(e)) : T(e && e.code==='unavailable' ? (NATIVE ? 'A Téma fülhöz AI-kulcs kell – ez a listán van, később kapcsoljuk be.' : 'Ez itt nem érhető el – a Claude appban vagy a claude.ai-on nyisd meg az oldalt.')
   : e && e.code==='not_granted' ? 'Ehhez engedélyezni kell, hogy az oldal Claude-ot kérdezzen.'
   : e && e.code==='rate_limited' ? 'Most túl sok kérés ment ki, próbáld újra pár perc múlva.'

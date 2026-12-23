@@ -41,6 +41,21 @@ async function wMeans(keys){
   }
   const o = {}; keys.forEach(k => o[wKey(k)] = wMeanLocal(k)); return o;
 }
+// gyűjtve kéri a hiányzó jelentéseket (2026-12-23): ne menjen el minden lépésnél külön AI-hívás – 3 szó vagy 12 mp után egyszerre, a játék végén a maradék
+let wmQ = [], wmW = [], wmT = null;
+function wMeanFlush(){
+  clearTimeout(wmT); wmT = null; if(!wmQ.length) return;
+  const ks = [...new Set(wmQ)], ws = wmW; wmQ = []; wmW = [];
+  wMeans(ks).then(() => ws.forEach(([keys, res]) => { const o = {}; keys.forEach(k => o[wKey(k)] = wMeanLocal(k)); res(o); }));
+}
+function wMeanP(keys){
+  return new Promise(res => {
+    const miss = keys.map(wKey).filter(k => !wMeanLocal(k));
+    if(!miss.length){ const o = {}; keys.forEach(k => o[wKey(k)] = wMeanLocal(k)); return res(o); }
+    wmQ.push(...miss); wmW.push([keys, res]);
+    if(new Set(wmQ).size >= 3) wMeanFlush(); else { clearTimeout(wmT); wmT = setTimeout(wMeanFlush, 12000); }
+  });
+}
 const wMeanTxt = (ws, M) => ws.map(w => `${esc(w.toUpperCase())}${M[wKey(w)] ? ` <span class="mut">(${esc(M[wKey(w)])})</span>` : ''}`).join(', ');
 // saját játékikonok (ic.js); ha az nincs betöltve, marad az emoji
 const jIc = (k, e) => typeof icSvg === 'function' && ICONS[k] ? icSvg(k) : e;
@@ -85,6 +100,7 @@ function jOut(){
   if($('jBuy')) $('jBuy').onclick = () => { if(ptBuy('jt')) homeJ(); };
 }
 function jEnd(kind, score, extra){
+  if(typeof wMeanFlush === 'function') wMeanFlush();
   const j = J(); j.n++; if(score > (j.best[kind] || 0)) j.best[kind] = score; save();
   app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${score ? 'happy' : 'wave'}"></span></div>
     <h2 class="center">${extra}</h2><p class="center">${T('Pont')}: <b>${score}</b> · ${T('legjobb')}: ${j.best[kind]}</p>
