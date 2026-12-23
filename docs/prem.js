@@ -299,6 +299,8 @@ function homeO(pre){
   const o = OK(), left = OKO_ASK_CAP - o.n;
   app.innerHTML = `<div class="top"><button class="ghost bkc" id="oX">←</button><span>💬 Oko</span><span></span></div>
     <div class="masc"><span class="mslot" data-size="56" data-mood="wave"></span><span>${T('Kérdezz bátran, a saját szavaiddal. Ha kell, mini tanfolyamot építek rá.')}</span></div>
+    ${typeof msnSecHtml === 'function' ? msnSecHtml() : ''}
+    <h3 style="margin:16px 4px 6px">💬 ${T('Kérdezd Okot')}</h3>
     <div id="oAns"></div>
     <textarea id="oQ" class="inp" rows="3" maxlength="300" placeholder="${T('Mit nem értesz?')}">${esc(pre || '')}</textarea>
     <div class="row"><button class="pri" id="oGo"${left > 0 ? '' : ' disabled'}>${T('Kérdezem Okot')}</button><button class="ghost" id="oNew" style="display:none">${T('Új kérdés')}</button></div>
@@ -312,6 +314,7 @@ function homeO(pre){
     ${o.q.length ? `<div class="sec"><h3>${T('Korábbi kérdéseid')}</h3>${o.q.slice(-6).reverse().map(x => `<details class="oqa"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}</div>` : ''}`;
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { $('oQ').value = b.dataset.s; $('oQ').focus(); window.scrollTo({ top:0, behavior:'smooth' }); });
   $('oX').onclick = () => { S.tab = 'menu'; save(); home(); };
+  if(typeof msnWire === 'function') msnWire();
   app.querySelectorAll('.otc [data-t]').forEach(b => b.onclick = () => { $('oT').value = b.dataset.t; });
   $('oTGo').onclick = () => okoTheme($('oT').value);
   app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = o.courses.find(x => String(x.id) === b.dataset.c); if(c) okoCourseRun(c); });
