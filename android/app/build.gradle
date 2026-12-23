@@ -7,7 +7,7 @@ android {
         minSdk 24
         targetSdk 36
         versionCode 16
-        versionName '0.15'
+        versionName '0.16'
     }
     // fix aláíró kulcs: így az új verzió a régi fölé telepíthető (nem kell törölni)
     signingConfigs {
