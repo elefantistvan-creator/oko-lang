@@ -398,7 +398,7 @@ try{ var th = localStorage.getItem('oko.th'); if(th && /^th-[a-z]+$/.test(th)){ 
 <script src="mascot.js"></script>
 <script src="three.min.js"></script>
 <script src="mascot3d.js"></script>
-<script src="mood.js"></script>
+<script>try{ localStorage.removeItem('oko.mood'); localStorage.removeItem('oko.moodAmp'); }catch(e){}   /* a hangulat-rendszer kikerült (2026-12-23) */</script>
 <script src="guide.js"></script>
 <script src="words.x.js"></script>
 <script src="words.en.js"></script>
@@ -771,7 +771,6 @@ function ask(o){
   const t0 = performance.now();
   const mq = $('qm')._m = Mascot($('qm'), { size:o.clean ? 56 : 66, style:'line' });
   mq.read(app.querySelector('.hu'));   // új feladat: Oko végigolvassa, aztán gondolkodik
-  const moodT0 = performance.now();   // a hangulat-tükörnek: mennyi idő alatt válaszolt
   if(o.clean && !o.calm && typeof okoHint === 'function') okoHint(de);   // cinkos súgás visszatérő hibánál
   if(o.clean && !o.calm && l.vf) vfNote(l.vf);   // egy ismert ige új alakja: Oko egyszer szól róla
   if(o.clean && !o.calm){ const q = $('qm'); q.classList.add('okotap'); q.style.pointerEvents = 'auto'; q.onclick = ()=>okoSheet({ de, hu });   // a kabala alapból átengedi a koppintást (pointer-events:none) – itt visszakapcsoljuk   // koppintás Okóra: kérdezés (prémium)
@@ -818,7 +817,6 @@ function ask(o){
       return;
     }
     mq.react(Mascot.ansMood(ok === true, g.warns > 0, c === 'DK'), 2600);
-    if(window.OkoMood) OkoMood.answer(ok === true, g.warns > 0, c === 'DK', performance.now() - moodT0);
     if(!ok && $('shBox')) $('shBox').style.display = '';
     if(su !== null) $('ans').innerHTML = picked.map((t,i)=>`<span class="tile ${g.res[i]}">${t.t}</span>`).join('');
     $('pool').innerHTML = ''; $('dkRow').innerHTML = '';
@@ -1251,7 +1249,7 @@ function okoDev(){
 }
 // ---------- mentőkód: a haladás a szerveren, egy kódhoz kötve (telefoncsere, újratelepítés, később asztali gép) ----------
 // Mit visz: minden tanult nyelv haladását, a felület nyelvét, a tanult nyelvet, a hangulatot. Mit NEM: a saját AI-kulcsot és a fordítás-gyorstárat.
-const SYNC_KEEP = k => /^satzbau\.v1/.test(k) || k === 'oko.lang' || k === 'oko.target' || k === 'oko.mood' || k === 'oko.moodAmp' || /^oko\.wx\./.test(k);
+const SYNC_KEEP = k => /^satzbau\.v1/.test(k) || k === 'oko.lang' || k === 'oko.target' || /^oko\.wx\./.test(k);
 const realNow = () => Math.round(performance.timeOrigin + performance.now());   // a Tesztpult időeltolása ne zavarja
 const syncMeta = () => { try{ return JSON.parse(localStorage.getItem('oko.sync')) || {}; }catch(e){ return {}; } };
 const syncMetaPut = m => { try{ localStorage.setItem('oko.sync', JSON.stringify(m)); }catch(e){} };
@@ -1738,12 +1736,6 @@ function settings(){
       <p><button class="ghost" id="tpOko">Oko első üzenetei újra</button></p>
       <p><button class="ghost" id="tpGram">🎓 Nyelvtani bemutató most (a mostani lépcsőhöz)</button></p>
       <p>🔔 Napi jelzés próba: <button class="ghost tpn" data-m="5">5 perc múlva</button><button class="ghost tpn" data-m="60">1 óra múlva</button><button class="ghost tpn" data-m="-1">szokásos időben</button><br><span class="mut" style="font-size:13px" id="tpNi">${window.OkoApp && OkoApp.notifyTest ? 'Zárd be az appot, és várd meg. A telefon pár percet csúsztathat.' : 'Csak a telefonos appban működik.'}</span></p>
-      <h3>🎨 Oko hangulat-rendszer</h3>
-      <p class="mut" style="font-size:13px" id="mdInfo"></p>
-      <p>Napszak: <input type="range" id="mdHour" min="-1" max="24" step="0.5" value="${window.OkoMood && OkoMood.test.getHour() != null ? OkoMood.test.getHour() : -1}" style="width:60%"> <b id="mdH"></b></p>
-      <p><button class="ghost" id="mdBad">Rossz nap</button><button class="ghost" id="mdGood">Jó nap</button><button class="ghost" id="mdPlus">+5 jó válasz</button><button class="ghost" id="mdReset">Alaphelyzet</button></p>
-      <p><label><input type="checkbox" id="mdAmp" ${window.OkoMood && OkoMood.test.amp() ? 'checked' : ''}> 🔍 Erős, gyors színváltás (teszt)</label></p>
-      <p><label><input type="checkbox" id="mdCam" ${window.OkoMood && OkoMood.face.on ? 'checked' : ''}> 📷 Oko lát (arcelemzés a kamerával)</label> <span class="mut" id="mdCamSt"></span></p>
     </div>
 ` : ''}
     <p><button id="rs">${T('Haladás törlése')}</button></p>
@@ -1767,18 +1759,6 @@ function settings(){
   if($('tpPt')) $('tpPt').onclick = ()=>{ ptAdd(100, 'test'); };
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ try{ localStorage.setItem('oko.tshift', tpShift() + b.dataset.d * 86400000); }catch(e){} save(); location.reload(); });
   $('tp0').onclick = ()=>{ try{ localStorage.removeItem('oko.tshift'); }catch(e){} save(); location.reload(); };
-  if(window.OkoMood){   // hangulat-rendszer teszt: napszak, rossz/jó nap, fény, kamera – a számok csak itt látszanak
-    const hl = v => v < 0 ? 'valódi idő' : String(Math.floor(v)).padStart(2,'0') + ':' + (v % 1 ? '30' : '00');
-    const upd = () => { if(!$('mdInfo')) return clearInterval(mdT); const i = OkoMood.info(); $('mdInfo').textContent = Object.entries(i).map(([k,v])=>k+': '+v).join(' · '); $('mdH').textContent = hl(+$('mdHour').value); $('mdCamSt').textContent = OkoMood.face.msg || ''; };
-    const mdT = setInterval(upd, 500); upd();
-    $('mdHour').oninput = () => { const v = +$('mdHour').value; OkoMood.test.hour(v < 0 ? null : v); upd(); };
-    $('mdBad').onclick = () => { OkoMood.test.day('bad'); upd(); };
-    $('mdGood').onclick = () => { OkoMood.test.day('good'); upd(); };
-    $('mdPlus').onclick = () => { OkoMood.test.plus(5); upd(); };
-    $('mdReset').onclick = () => { OkoMood.test.reset(); upd(); };
-    $('mdAmp').onchange = () => { OkoMood.test.amp($('mdAmp').checked); upd(); };
-    $('mdCam').onchange = async () => { if($('mdCam').checked){ $('mdCamSt').textContent = 'Indul…'; const err = await OkoMood.camStart(); if(err){ $('mdCam').checked = false; OkoMood.face.msg = err; } } else OkoMood.camStop(); upd(); };
-  }
   if($('tpGram')) $('tpGram').onclick = ()=>{ if(typeof gramTest === 'function') gramTest(); };
   document.querySelectorAll('.tpn').forEach(b => b.onclick = () => {   // napi jelzés próbája: külön ébresztő, a rendes napi időzítést nem bántja
     const out = $('tpNi');
@@ -2094,7 +2074,7 @@ function drill(t){
       <p class="center"><button id="quit" style="margin-top:12px">${T('Vissza a szöveghez')}</button></p>`;
     $('huIn').focus();
     const t0 = performance.now();
-    const mq = Mascot($('qm'), { size:60, style:'line' }); mq.read(app.querySelector('.ctx')); const moodT1 = performance.now();
+    const mq = Mascot($('qm'), { size:60, style:'line' }); mq.read(app.querySelector('.ctx'));
     $('snd').onclick = ()=>say(item.w);
     $('quit').onclick = ()=>readText(t);
     const check = su=>{
@@ -2103,7 +2083,6 @@ function drill(t){
       const e = AD.record({ k:wk, ty:'word', ok, su, ms:Math.round(performance.now()-t0), n:1, g:AD.tagsWord(k, isPart(k)) });
       const c = AD.cls(e);
       mq.react(Mascot.ansMood(ok === true, false, c === 'DK'), 2600);
-      if(window.OkoMood) OkoMood.answer(ok === true, false, c === 'DK', performance.now() - moodT1);
       item.n = ok ? item.n+1 : 0; save();
       const [fc, head, sub] = { SR:['ok',T('Jó')], SRs:['ok',T('Jó')], UR:['ok',T('Jó!'),T('Nem voltál biztos – visszajön még.')],
         UW:['bad',T('Nem jó – a számláló nulláról indul')], SW:['bad',T('Nem jó – a számláló nulláról indul'),T('Ez a szó gyakrabban jön.')],

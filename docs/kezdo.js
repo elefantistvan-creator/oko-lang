@@ -248,7 +248,7 @@ function kzRound(w, idx, review, done){
     <div class="kzlab">${!review && idx < 2 ? `<span>${T('Ki?')}</span><span>${T('IGE')}</span><span>${T('többi')}</span>` : ''}</div>
     <div class="kztray" id="kTray">${pieces.map(p=>`<button class="pz s-${p.sh}" data-k="${p.k}">${esc(p.t)}</button>`).join('')}</div>
     <div id="kFb"></div></div>`;
-  const oko = Mascot($('kOko'), { size:58 }); oko.read(app.querySelector('.kzq')); const moodT0 = performance.now();
+  const oko = Mascot($('kOko'), { size:58 }); oko.read(app.querySelector('.kzq'));
   const hand = !review && idx === 0 && typeof guideHandWanted === 'function' && guideHandWanted();   // legelső feladat: kéz mutatja, mire koppints
   if(hand) guideHand(app.querySelector('#kTray .pz[data-k="0"]'));
   $('kOko').style.pointerEvents = 'auto'; $('kOko').onclick = ()=>okoSheet({ de:kzJ(parts), hu:sObj.nat });   // koppintás Okóra: kérdezés (prémium)
@@ -262,7 +262,7 @@ function kzRound(w, idx, review, done){
       if(filled === 3) finish();
     } else {
       // hibamentes: nem büntet, csak megmozdul, és a jó darab felvillan
-      mistakes++; oko.react('sad', 900); if(window.OkoMood) OkoMood.answer(false, false, false, performance.now() - moodT0);
+      mistakes++; oko.react('sad', 900);
       b.classList.remove('wig'); void b.offsetWidth; b.classList.add('wig');
       const good = app.querySelector(`#kTray .pz[data-k="${filled}"]`);
       if(good){ good.classList.remove('glow'); void good.offsetWidth; good.classList.add('glow'); }
@@ -270,7 +270,7 @@ function kzRound(w, idx, review, done){
   });
   const finish = ()=>{
     if(hand) guideHandDone();
-    oko.react('happy', 2000); if(window.OkoMood) OkoMood.answer(true, mistakes > 0, false, performance.now() - moodT0);
+    oko.react('happy', 2000);
     const k = K();
     parts.forEach((t,i)=>{ if(i === 2 && KZ_WM[t]) k.ex[t] = 1; });     // új „többi” szavak (müde, hier, heute…) a szólistába
     save();
