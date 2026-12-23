@@ -117,6 +117,15 @@ async function dailyMix(){
   const next = () => {
     if(!queue.length) return end();
     const x = queue[0];
+    // beírós is: ugyanaz a létra, mint az ismétlésben, de egy szinttel szelídebb (a mix mondatai frissek, még nem látta őket) – 2026-12-23
+    const md = typeof revMode === 'function' ? revMode((G().sub || 0) - 10) : { m:'tile' };
+    const w = x.it.w || '', rec = G().words[w] || { items:[x.it], m:'' };
+    if((md.m === 'gap' || md.m === 'full') && typeof gGap === 'function' && w && czTarget(w, rec, x.it.de).idx.length){
+      const d1 = ok => { queue.shift();
+        if(!again.has(x.it.id)){ m.n++; if(ok) m.ok++; lvRecord(ok, 1); save(); }
+        if(!ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); } next(); };
+      return gGap(w, rec, { item:x.it, n:md.n || 1, full:md.m === 'full', hintW:md.hint, head:'🔀 ' + T('Napi mix'), progTxt:`${Math.min(m.n,N)} / ${N}`, prog:Math.min(m.n,N)/N, onQuit:home, done:ok => d1(!!ok) });
+    }
     ask({ l:x.l, idx:0, ty:'sent', head:'🔀 ' + T('Napi mix'), progTxt:`${Math.min(m.n,N)} / ${N}`, prog:Math.min(m.n,N)/N, onQuit:home, clean:true, maxExtra:gDistr(), onWeak:gWeak,
       onDone: res => { queue.shift();
         if(!again.has(x.it.id)){ m.n++; if(res.ok) m.ok++; lvRecord(res.ok, 1); save(); }

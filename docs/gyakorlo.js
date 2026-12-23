@@ -1258,8 +1258,8 @@ function vtEnd(marked, pick, good, mean){
 // 3. szinttől egyre több mondatban kell beírni: 1, 2, 3 hiányzó szót, a 7. szinttől egész mondatot is; ami nem beírós, kirakós.
 // [beírós arány, hiányzó szavak száma, egész mondat arány] szintenként; a szinten belül a következő szint felé nő
 const REV_TYPE = { 3:[.3,1,0], 4:[.5,1,0], 5:[.6,2,0], 6:[.7,3,0], 7:[.4,3,.3], 8:[.5,3,.5], 9:[.1,3,.9], 10:[.1,3,.9] };
-function revMode(){
-  const sub = G().sub || 0, L = Math.min(10, Math.floor(sub / 10)), s = sub % 10;
+function revMode(at){                                                  // at: más lépcső szerint (a Napi mix egy szinttel szelídebb)
+  const sub = Math.max(0, at != null ? at : G().sub || 0), L = Math.min(10, Math.floor(sub / 10)), s = sub % 10;
   if(L < 3) return { m:'cz' };
   const a = REV_TYPE[L], b = REV_TYPE[Math.min(10, L + 1)], f = L < 10 ? s / 10 : 0;
   const gap = a[0] + (b[0] - a[0]) * f, full = a[2] + (b[2] - a[2]) * f, r = Math.random();
