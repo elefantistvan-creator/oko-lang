@@ -3,6 +3,9 @@ package com.lfantstudio.okoling;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.webkit.JavascriptInterface;
@@ -80,6 +83,11 @@ public class MainActivity extends Activity {
     PermissionRequest pendingCam;
     @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
+        if (code == 43) {                                             // mikrofon a Mondd ki!-hez
+            String id = pendingListen; pendingListen = null;
+            if (id != null) { if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) startListen(pendingTag, id); else callback(id, false, "perm"); }
+            return;
+        }
         if (code == 42 && pendingCam != null) {
             if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) pendingCam.grant(new String[]{ PermissionRequest.RESOURCE_VIDEO_CAPTURE }); else pendingCam.deny();
             pendingCam = null;
@@ -98,9 +106,51 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         if (tts != null) tts.shutdown();
+        if (rec != null) { try { rec.destroy(); } catch (Exception e) {} }
         for (Translator t : trs.values()) t.close();
         web.destroy();
         super.onDestroy();
+    }
+
+    // ---------- Mondd ki! (2026-12-23): a telefon beszédfelismerője; a hangerő-jel élőben megy a weboldalnak a hullámhoz ----------
+    SpeechRecognizer rec; String pendingListen, pendingTag;
+    long rmsT;
+    void startListen(String tag, String id) {
+        runOnUiThread(() -> {
+            if (!SpeechRecognizer.isRecognitionAvailable(this)) { callback(id, false, "na"); return; }
+            if (tts != null) tts.stop();
+            if (rec != null) { try { rec.destroy(); } catch (Exception e) {} }
+            rec = SpeechRecognizer.createSpeechRecognizer(this);
+            final boolean[] done = { false };
+            rec.setRecognitionListener(new RecognitionListener() {
+                public void onReadyForSpeech(Bundle b) {}
+                public void onBeginningOfSpeech() {}
+                public void onRmsChanged(float v) {
+                    long now = System.currentTimeMillis(); if (now - rmsT < 50) return; rmsT = now;
+                    web.evaluateJavascript("window.__okoRms&&__okoRms(" + v + ")", null);
+                }
+                public void onBufferReceived(byte[] b) {}
+                public void onEndOfSpeech() {}
+                public void onError(int e) {
+                    if (done[0]) return; done[0] = true;
+                    // nem értett / nem hallott semmit: üres eredmény (a weboldal nem számolja bele a keretbe)
+                    if (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) callback(id, true, "[]");
+                    else callback(id, false, e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "perm" : "e" + e);
+                }
+                public void onResults(Bundle b) {
+                    if (done[0]) return; done[0] = true;
+                    java.util.ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    callback(id, true, new JSONArray(r == null ? new java.util.ArrayList<String>() : r).toString());
+                }
+                public void onPartialResults(Bundle b) {}
+                public void onEvent(int t, Bundle b) {}
+            });
+            Intent in = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag).putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, tag)
+                .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
+            try { rec.startListening(in); } catch (Exception e) { callback(id, false, "err"); }
+        });
     }
 
     /** Android 13-tól az értesítéshez egyszer engedélyt kell kérni: akkor kérjük, amikor már van miről kérdezni. */
@@ -247,6 +297,12 @@ public class MainActivity extends Activity {
             askNotifyPermission();
             return String.valueOf(Notify.testIn(MainActivity.this, min));
         }
+        @JavascriptInterface public void listen(String tag, String id) {
+            if (checkSelfPermission("android.permission.RECORD_AUDIO") == PackageManager.PERMISSION_GRANTED) { startListen(tag, id); return; }
+            pendingListen = id; pendingTag = tag;
+            runOnUiThread(() -> requestPermissions(new String[]{ "android.permission.RECORD_AUDIO" }, 43));
+        }
+        @JavascriptInterface public void listenStop() { runOnUiThread(() -> { if (rec != null) { try { rec.cancel(); rec.destroy(); } catch (Exception e) {} rec = null; } }); }
         @JavascriptInterface public String notifyAnswers() { return Notify.takeAnswers(MainActivity.this); }
 
         @JavascriptInterface public void openQuick() {

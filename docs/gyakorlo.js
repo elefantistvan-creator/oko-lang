@@ -836,7 +836,7 @@ function gCloze(w, rec, o){
     $('czFb').innerHTML = ok ? `<div class="okt">${T('Pontosan!')}</div>`
       : near ? `<div class="okt">${T('Majdnem jó – csak elírtad.')}</div><div class="mut">${T('Ezt írtad:')} <s>${esc(got)}</s> · ${T('Helyesen:')} <b>${esc(ans)}</b></div>${!o.nearHint ? '' : `<div class="mut" style="font-size:13px">${T('Holnap segítséggel újra jön, hogy az írása is meglegyen.')}</div>`}`
       : `<div class="badt">${T('Nem ez volt.')}</div><div class="mut">${T('Helyesen:')} <b>${esc(ans)}</b> · ${T('Holnap újra jön.')}</div>${memBtn(rec)}`;
-    $('czBtns').innerHTML = `<button id="czSay" aria-label="${T('Felolvasás')}">🔊</button><button class="pri" id="czNx">${T('Tovább')}</button>`;
+    $('czBtns').innerHTML = `<button id="czSay" aria-label="${T('Felolvasás')}">🔊</button>${typeof spkBtn === 'function' ? spkBtn(pk.it.de) : ''}<button class="pri" id="czNx">${T('Tovább')}</button>`;
     memWire(w, rec);
     $('czSay').onclick = ()=>say(pk.it.de); $('czNx').onclick = ()=>o.done(ok || near, false, near);
     if(typed) $('czIn').disabled = true;
@@ -1305,7 +1305,8 @@ function gGap(w, rec, o){
   app.querySelectorAll('.czum button').forEach(b => b.onclick = () => { const e = focus || ins[0]; e.value += b.dataset.c; e.focus(); });
   const finish = (ok, near, alt, html) => {
     $('czFb').innerHTML = html;
-    $('czBtns').innerHTML = `<button class="pri" id="czNx">${T('Tovább')}</button>`;
+    $('czBtns').innerHTML = `<button id="czSay" aria-label="${T('Felolvasás')}">🔊</button>${typeof spkBtn === 'function' ? spkBtn(pk.it.de) : ''}<button class="pri" id="czNx">${T('Tovább')}</button>`;
+    $('czSay').onclick = () => say(pk.it.de);
     if(!ok) memWire(w, rec);
     $('czNx').onclick = () => o.done(ok || near, false, near && !ok, o.full && ok && !near);
   };
