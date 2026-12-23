@@ -5,7 +5,7 @@
 'use strict';
 const SPK_FREE = 5, SPK_PREM = 10;
 function spkS(){ if(!S.spd || S.spd.d !== today()) S.spd = { d:today(), n:0 }; return S.spd; }
-const spkLeft = () => S.unl ? 99 : Math.max(0, (S.premium ? SPK_PREM : SPK_FREE) - spkS().n);
+const spkLeft = () => S.unl ? 99 : Math.max(0, (S.premium ? SPK_PREM : SPK_FREE) + (typeof ptXn === 'function' ? ptXn('spk') : 0) - spkS().n);
 const spkOk = () => !!((NATIVE && NATIVE.listen) || window.SpeechRecognition || window.webkitSpeechRecognition);
 const spkBtn = de => spkOk() ? `<button class="spkb" data-spk="${esc(de)}" aria-label="${T('Mondd ki')}">🎤</button>` : '';
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-spk]'); if(b){ e.preventDefault(); spkOpen(b.dataset.spk); } });
@@ -125,4 +125,77 @@ function spkOpen(de){
     if(spkLeft()) $('spkGo').innerHTML = '🎤 ' + T('Még egyszer');
   };
   btns();
+}
+
+// ---------- Hangos olvasás az Olvasóban (2026-12-23) ----------
+// A szöveget mondatonként olvassa fel; mindegyik % kap, a végén összegzés és csillag, amit a szöveghez ment. Pont: ⭐⭐⭐ 10 · ⭐⭐ 6 · ⭐ 3,
+// újraolvasásnál csak a javulásért. Napi keret: ingyen 1, prémium 3 szöveg (a feladatok 5 / 10 kimondásától külön).
+const RS_FREE = 1, RS_PREM = 3, RS_PT = [0, 3, 6, 10];
+const rsStars = p => p >= 85 ? 3 : p >= 70 ? 2 : p >= 50 ? 1 : 0;
+function rsS(){ if(!S.rsd || S.rsd.d !== today()) S.rsd = { d:today(), ids:[] }; return S.rsd; }
+const rsLeft = id => S.unl || rsS().ids.includes(id) ? 1 : Math.max(0, (S.premium ? RS_PREM : RS_FREE) - rsS().ids.length);
+function rsSents(t){
+  return t.body.replace(/\n+/g, ' ').replace(/[„“”"]/g, '').split(/(?<=[.!?…])\s+/).map(x => x.trim()).filter(x => /[\p{L}]/u.test(x));
+}
+const rsBadge = t => { const r = R()[t.id] || {}; return r.rs ? ' ' + '⭐'.repeat(r.rs.s || 0) + ` ${r.rs.p}%` : ''; };
+function rsOpen(t){
+  if(!spkOk()) return box(T('Ezen az eszközön nem érhető el a beszédfelismerés.'));
+  if(!rsLeft(t.id)) return box(T('Mára elfogyott a hangos olvasás. Holnap újra jön.') + (S.premium ? '' : ' ' + T('Prémiumban napi 3 szöveg.')));
+  stopSay();
+  const sents = rsSents(t), res = Array(sents.length).fill(null);
+  let k = 0;
+  const step = () => {
+    if(k >= sents.length) return rsEnd(t, sents, res);
+    const de = sents[k];
+    app.innerHTML = `<div class="top czs"><button class="ghost bkc" id="quit">←</button><span>🎤 ${T('Hangos olvasás')}</span><span>${k + 1} / ${sents.length}</span></div>
+      <div class="bar"><i style="width:${k / sents.length * 100}%"></i></div>
+      <p class="spkde" style="margin:18px 0 12px">${esc(de)}</p>
+      <canvas id="rsC" width="600" height="90" class="rsc"></canvas>
+      <div class="spkres" id="rsR"></div><p class="center mut" id="rsI" style="font-size:13px"></p>
+      <div class="row" id="rsB"><button id="rsH">🔊 ${T('Meghallgatom')}</button><button class="pri" id="rsGo">🎤 ${T('Mondom')}</button></div>
+      <p class="center"><button class="ghost" id="rsSk" style="font-size:13px">${T('Kihagyom (0%)')}</button></p>`;
+    $('quit').onclick = () => { if(confirmLeave()) readText(t); };
+    $('rsH').onclick = () => say(de);
+    $('rsSk').onclick = () => { res[k] = 0; k++; step(); };
+    const cv = $('rsC'); spkDraw(cv, [], 0, '#f39a2b');
+    $('rsGo').onclick = async () => {
+      stopSay(); if(!rsS().ids.includes(t.id)){ rsS().ids.push(t.id); save(); }   // a keretbe az első kimondáskor számít bele
+      $('rsB').style.visibility = 'hidden'; $('rsI').textContent = T('Most te! Mondd ki a mondatot.'); cv.classList.add('rec');
+      const mine = []; let alts = null, err = null;
+      try{ alts = await spkListen(v => { mine.push(Math.max(.06, Math.min(1, (v + 2) / 12))); if(mine.length > 60) mine.shift(); spkDraw(cv, mine, 1, '#f39a2b'); }); }catch(e){ err = e; }
+      cv.classList.remove('rec'); if(!$('rsB')) return; $('rsB').style.visibility = '';
+      const list = Array.isArray(alts) ? alts : (alts && alts.a) || [];
+      if(err === 'perm' || err === 'not-allowed'){ $('rsI').textContent = T('Ehhez engedélyezd a mikrofont.'); return; }
+      if(!list.length || !list.some(a => String(a).trim())){ $('rsI').textContent = T('Nem hallottam semmit. Próbáld újra, közelebb a telefonhoz.'); return; }
+      const pct = spkScore(alts, de); res[k] = Math.max(res[k] || 0, pct);
+      const col = pct < 30 ? 'var(--bad)' : pct < 70 ? 'var(--warn)' : 'var(--ok)';
+      $('rsR').innerHTML = `<b class="spkp" id="rsP" style="color:${col}">0%</b>`;
+      $('rsI').textContent = T('Ezt értette:') + ' „' + list[0] + '”';
+      const t0 = performance.now(), dur = 1600;
+      const up = () => { const p = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - p, 5); if($('rsP')) $('rsP').textContent = Math.round(pct * e) + '%'; if(p < 1) requestAnimationFrame(up); };
+      requestAnimationFrame(up);
+      $('rsB').innerHTML = `<button id="rsAg">🎤 ${T('Még egyszer')}</button><button class="pri" id="rsNx">${T('Tovább')}</button>`;
+      $('rsAg').onclick = () => step(); $('rsNx').onclick = () => { k++; step(); };
+    };
+  };
+  const confirmLeave = () => true;
+  step();
+}
+function rsEnd(t, sents, res){
+  const avg = Math.round(res.reduce((a, b) => a + (b || 0), 0) / Math.max(1, res.length)), st = rsStars(avg);
+  const r = R()[t.id], old = r.rs || { s:0, p:0 }, gain = Math.max(0, RS_PT[st] - RS_PT[old.s || 0]);
+  if(avg > (old.p || 0) || st > (old.s || 0)) r.rs = { s:Math.max(st, old.s || 0), p:Math.max(avg, old.p || 0), at:Date.now() };
+  save();
+  if(gain && typeof ptAdd === 'function') ptAdd(gain, 'read');
+  const mood = avg < 30 ? 'sad' : avg < 70 ? 'good' : 'happy', msg = avg < 30 ? T('Ez még jobb lesz!') : avg < 70 ? T('Egész jó!') : T('Ügyes!');
+  app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${mood}"></span></div>
+    <h2 class="center" style="margin-bottom:2px">${st ? '⭐'.repeat(st) : '–'} · <span id="rsA">0%</span></h2>
+    <p class="center"><b>${msg}</b>${gain ? ' · ' + T('+{n} pont', {n:gain}) : ''}${old.p && avg > old.p ? ' · ' + T('új rekord!') : ''}</p>
+    ${old.p ? `<p class="center mut" style="font-size:13px">${T('Eddigi legjobb: {p}%', {p:Math.max(avg, old.p)})}</p>` : ''}
+    <div class="rslist">${sents.map((s, i) => { const p = res[i] || 0; return `<div class="rsl"><span>${esc(s)}</span><b style="color:${p < 30 ? 'var(--bad)' : p < 70 ? 'var(--warn)' : 'var(--ok)'}">${p}%</b></div>`; }).join('')}</div>
+    <div class="row"><button id="rsBk">${T('Vissza a szöveghez')}</button><button class="pri" id="rsHm">${T('Kész')}</button></div>`;
+  $('rsBk').onclick = () => readText(t); $('rsHm').onclick = homeR;
+  const t0 = performance.now(), dur = 2000;
+  const up = () => { const p = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - p, 5); if($('rsA')) $('rsA').textContent = Math.round(avg * e) + '%'; if(p < 1) requestAnimationFrame(up); };
+  requestAnimationFrame(up);
 }

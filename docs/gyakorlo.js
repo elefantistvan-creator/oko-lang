@@ -850,7 +850,7 @@ function gCloze(w, rec, o){
 const REV_LV_W = 0;
 const SRS_LAD = [1, 3, 7, 21, 60], REV_CAP = 35, REV_SESSION = 10;   // 35: szimuláció szerint így alig marad el az új szavak száma a korlátlantól
 const dayN = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
-const revLeft = () => S.unl ? 999 : Math.max(0, REV_CAP - (G().revToday || 0));
+const revLeft = () => S.unl ? 999 : Math.max(0, REV_CAP + (typeof ptXn === 'function' && !S.premium ? ptXn('rev') : 0) - (G().revToday || 0));   // free: pontért +10
 function srsInit(rec){ if(rec.st == null){ rec.st = 0; rec.due = Date.now() - (rec.done || 0) > 20 * 3600000 ? dayN() : dayN() + 1; } }
 function srsDue(){
   const g = G(), d = dayN();

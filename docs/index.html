@@ -343,6 +343,7 @@ main{padding-top:8px}
 .vtg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.vtw{min-height:40px;font-size:16px}.vtw.on{background:var(--acc);color:var(--ontx);border-color:var(--acc)}
 .gpde{line-height:2.2}.gpi{display:inline-block;font-size:18px;padding:4px 6px;margin:2px 0;text-align:center}.gpfull{width:100%;font-size:19px;padding:10px 12px;margin:8px 0;resize:vertical}.gpok{border-color:var(--ok)!important;background:var(--okbg,#173d2a)}.gpnear{border-color:var(--warn)!important;background:var(--warnbg,#3d3416)}.gpbad{border-color:var(--bad)!important;background:var(--badbg,#45201e)}span.gpbad{color:var(--bad);font-weight:700;background:none}
 .spkb{font-size:20px}.spkov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}.spkbox{background:var(--card);color:var(--tx);width:100%;max-width:520px;max-height:calc(100% - 16px);overflow-y:auto;border-radius:20px;padding:14px 16px 18px;box-shadow:0 8px 30px #0008;animation:spkup .22s ease-out}@keyframes spkup{from{transform:scale(.94);opacity:0}}.spkhd{display:flex;justify-content:space-between;align-items:center}.spkhd .ghost{padding:4px 10px}.spkde{font-size:20px;font-weight:700;text-align:center;margin:8px 0 10px}.spkl{font-size:12px;margin:6px 0 2px;color:var(--mut,#9aa7b5)}.spkbox canvas{width:100%;height:46px;display:block;background:var(--inbg,rgba(127,127,127,.08));border-radius:10px}.spkov.rec #spkC2{box-shadow:0 0 0 2px #f39a2b}.spkres{display:flex;align-items:center;justify-content:center;gap:14px;min-height:20px;margin:12px 0 4px}.spkp{font-size:40px;font-variant-numeric:tabular-nums}.spkm{font-weight:700}.spkh{font-size:12px;margin-top:2px}
+.rsc{width:100%;height:46px;display:block;background:var(--inbg,rgba(127,127,127,.08));border-radius:10px}.rsc.rec{box-shadow:0 0 0 2px #f39a2b}.rslist{margin:10px 0 14px;max-height:40vh;overflow-y:auto}.rsl{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid var(--cellb,rgba(127,127,127,.2));font-size:15px}.rsl b{white-space:nowrap}.ptbox{max-height:86vh;overflow-y:auto}.pth{font-weight:700;margin:12px 0 4px}.ptl2{margin:0 0 6px;padding-left:20px}.ptl2 li{margin:2px 0}.ptrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--cellb,rgba(127,127,127,.2))}.ptrow .ghost{white-space:nowrap}
 /* ---------- témák (prémium, 2026-12-22): pasztell, kis kontraszt a háttér és a kártyák között; Oko színe fix ---------- */
 body.th-light{--bg:#eceee9;--card:#f5f6f2;--line:#d8dcd3;--tx:#33404b;--mut:#717e89;--mut2:#6c7b88;--acc:#5b93cc;--acc2:#4c7fb3;--ok:#4c9a72;--warn:#c39a3c;--bad:#c4625b;--inbg:#fbfbf8;--bub:#e3eaf2;--ontx:#fff;--pztx:#fff;--cell:#dfe3dc;--cellb:#cdd3c8;--cellc:#d3dfec;--tile:#ffffff;--tileb:#cfd5cc;--okbg:#d6ecdf;--warnbg:#f3e6c4;--badbg:#f4d6d3;--hicard:#e3ebf3}
 body.th-olive{--bg:#3c4234;--card:#465040;--line:#566050;--tx:#eceedf;--mut:#b4b99f;--mut2:#bcc2a6;--acc:#a7b77a;--acc2:#c9d4a4;--ok:#8fbf86;--warn:#d9bd6f;--bad:#d38a78;--inbg:#33392c;--bub:#525c47;--ontx:#2b3122;--pztx:#2b3122;--cell:#333a2c;--cellb:#4d5645;--cellc:#4b5838;--tile:#566049;--tileb:#6a755b;--okbg:#3f5a3c;--warnbg:#5c5536;--badbg:#5e3f37;--hicard:#4c573f}
@@ -1885,7 +1886,7 @@ const RD_DAY_FREE = 1, RD_DAY_PREM = 5;
 const rdToday = () => rdMine().filter(t => t.day === today());
 function homeR(){
   R(); save();
-  const tod = rdToday(), cap = S.premium ? RD_DAY_PREM : RD_DAY_FREE, canNew = tod.length < cap && !!claudeSample;
+  const tod = rdToday(), cap = (S.premium ? RD_DAY_PREM : RD_DAY_FREE) + (typeof ptXn === 'function' ? ptXn('rd') : 0), canNew = tod.length < cap && !!claudeSample;
   const card = t => { const r = R()[t.id], rem = remaining(t).length, open = textOpen(t);
     const chip = !open ? '🔒 '+T('zárva') : textDone(t) ? '✓ '+T('kész') : rem ? T('{n} szó hátra', {n:rem}) : r.read ? '✓ '+T('kész') : T('Olvasás');
     return `<div class="lesson ${open?'':'locked'}" data-id="${t.id}"><div class="ic">${(t.scene||'📖').split(' ')[0]}</div>
@@ -1961,10 +1962,11 @@ function readText(t){
   }).join('')+'</p>').join('');
   const n = Object.keys(r.words).length;
   app.innerHTML = `<div class="scene">${t.scene}</div><div class="masc" style="justify-content:center"><span class="mslot" data-size="34" data-mood="idle"></span><h2 class="center" style="margin:0">${esc(t.title)}</h2></div>${(IS_DE || TGT === 'en') && /class="w [^"]*\b(pt|pe)\b/.test(paras) ? LEGEND : ''}
-    <p class="center" style="margin:0 0 6px"><button id="rRead">🔊 ${T('Felolvasás')}</button></p><div class="rtext">${paras}</div>
+    <p class="center" style="margin:0 0 6px"><button id="rRead">🔊 ${T('Felolvasás')}</button>${typeof rsOpen === 'function' && spkOk() ? ` <button id="rSpk">🎤 ${T('Hangos olvasás')}${rsBadge(t)}</button>` : ''}</p><div class="rtext">${paras}</div>
     <div class="stickybar"><button id="rBack">${T('Vissza')}</button><button id="rWords">${T('Szavaim')} (${n})</button><button class="pri" id="rDone">${T('Elolvastam')}</button></div>`;
   rBack.onclick = ()=>{ stopSay(); rdReading = false; home(); };
   rdReading = false;
+  if($('rSpk')) $('rSpk').onclick = ()=>{ stopSay(); rdReading = false; rsOpen(t); };
   $('rRead').onclick = ()=>{
     if(rdReading){ stopSay(); rdReading=false; $('rRead').textContent='🔊 '+T('Felolvasás'); return; }
     rdReading = true; $('rRead').textContent='⏹ '+T('Állj');
@@ -2153,10 +2155,10 @@ function home(){
   // „Nem tudom” után: a szintfelmérő eredményéből lesz a 0–10
   if(S.profile.level == null && S.placed){ S.profile.level = levelFromPlacement(); delete S.g; save(); S.tab = 'g'; }
   if(!S.tab || !tgtHas(S.tab)) S.tab = 'g';
-  document.querySelectorAll('.tabs button').forEach(b=>{ b.classList.toggle('on', b.dataset.t===S.tab); b.classList.toggle('prem', !S.premium && !!PREMIUM_TABS[b.dataset.t]); });
+  document.querySelectorAll('.tabs button').forEach(b=>{ b.classList.toggle('on', b.dataset.t===S.tab); b.classList.toggle('prem', !S.premium && !!PREMIUM_TABS[b.dataset.t] && !(b.dataset.t === 'o' && typeof okoDayOn === 'function' && okoDayOn())); });
   if(S.tab === 't') S.tab = 'o';   // a Téma beolvadt az Okóba
   if(S.tab === 'm') S.tab = 'menu';   // a Privát kikerült
-  if(!S.premium && PREMIUM_TABS[S.tab]){ premiumLock(T(PREMIUM_TABS[S.tab])); return; }
+  if(!S.premium && PREMIUM_TABS[S.tab] && !(S.tab === 'o' && typeof okoDayOn === 'function' && okoDayOn())){ premiumLock(T(PREMIUM_TABS[S.tab])); return; }   // Oko egy napra pontért
   // a Privát fülön első alkalommal a régi szintfelmérő (kihagyható)
   if(!S.placed && S.tab==='m'){ placement(); return; }
   app.classList.remove('clean');

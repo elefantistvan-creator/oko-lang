@@ -233,7 +233,7 @@ function okoCtx(){ const rt = app.querySelector('.rtext'); if(rt) return { de:''
 function okoSheet(ctx){
   if(document.getElementById('osh')) return;
   const last = typeof okoLast !== 'undefined' && okoLast && Date.now() - okoLast.t < 10 * 60000 && !/koppints rám|tap me|kérdezhetsz tőlem/i.test(okoLast.text) ? okoLast : null;   // az utolsó üzenete (10 percen belül)
-  if(!S.premium){
+  if(!S.premium && !(typeof okoDayOn === 'function' && okoDayOn())){
     if(last){ okoShow(last.text, last.mood); return; }   // ingyen: újra elmondja az utolsót
     if(typeof okoShow === 'function') okoShow(T('Prémiumban gyakorlás közben is kérdezhetsz tőlem: koppints rám.') + (premLeftTxt() ? ' ' + premLeftTxt() : ''), 'calm'); return; }
   const o = OK(), left = OKO_ASK_CAP - o.n;
@@ -263,7 +263,7 @@ function okoSheet(ctx){
       const it = await okoAsk(q, ctx, thr);
       thr.push(it); $('oshQ').value = ''; $('oshQ').placeholder = T('Válaszolj Okonak, vagy kérdezz tovább…');
       sh.querySelectorAll('.osug').forEach(x => x.remove());
-      $('oshA').innerHTML = okoThreadHtml(thr) + (it.course && it.focus ? `<div class="row"><button id="oshC">💬 ${T('Építsünk rá mini tanfolyamot')}</button></div>` : '');
+      $('oshA').innerHTML = okoThreadHtml(thr) + (S.premium && it.course && it.focus ? `<div class="row"><button id="oshC">💬 ${T('Építsünk rá mini tanfolyamot')}</button></div>` : '');
       $('oshQ').blur(); const lastA = $('oshA').querySelectorAll('.oans'); if(lastA.length) setTimeout(() => lastA[lastA.length - 1].scrollIntoView({ block:'start', behavior:'smooth' }), 250);
       if($('oshC')) $('oshC').onclick = () => { okoCourseStart(it); $('oshC').outerHTML = `<p class="center mut" style="font-size:13px">${T('Elmentve az Oko menüben – a napi mondataidba is beleszövöm.')}</p>`; };
     }catch(e){ $('oshA').innerHTML = okoThreadHtml(thr) + `<p class="center">${e && e.code === 'cap' ? T('Mára elfogyott a kérdés-keret. Holnap folytatjuk!') : gErr(e)}</p>`; }
@@ -323,7 +323,7 @@ function homeO(pre){
     try{
       const it = await okoAsk(q, null, thr);
       thr.push(it); $('oQ').value = ''; $('oQ').placeholder = T('Válaszolj Okonak, vagy kérdezz tovább…'); $('oNew').style.display = '';
-      $('oAns').innerHTML = okoThreadHtml(thr) + (it.course && it.focus ? `<div class="row"><button class="pri" id="oC">💬 ${T('Építsünk rá mini tanfolyamot')}</button></div>` : '');
+      $('oAns').innerHTML = okoThreadHtml(thr) + (S.premium && it.course && it.focus ? `<div class="row"><button class="pri" id="oC">💬 ${T('Építsünk rá mini tanfolyamot')}</button></div>` : '');
       $('oQ').blur(); const lastO = $('oAns').querySelectorAll('.oans'); if(lastO.length) setTimeout(() => lastO[lastO.length - 1].scrollIntoView({ block:'start', behavior:'smooth' }), 250);
       if($('oC')) $('oC').onclick = () => { okoCourseStart(it); const c = OK().courses.find(x => x.id === it.id); if(c) okoCourseRun(c); };
     }catch(e){ $('oAns').innerHTML = okoThreadHtml(thr) + `<p class="center">${e && e.code === 'cap' ? T('Mára elfogyott a kérdés-keret. Holnap folytatjuk!') : gErr(e)}</p>`; }

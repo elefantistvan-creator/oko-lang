@@ -5,7 +5,7 @@ const J_FREE = 5;
 const T_MIN = 3200;   // tetrisz: 30 találatig a leggyorsabb esés 3,2 mp a tetejétől az aljáig
 const T_MIN2 = 1700;  // 30 találat után tovább gyorsul, egészen 1,7 mp-ig (a szót még el lehet olvasni)
 function J(){ if(!S.jt) S.jt = { day:'', n:0, best:{ v:0, t:0 } }; if(S.jt.day !== today()){ S.jt.day = today(); S.jt.n = 0; } return S.jt; }
-const jLeft = () => (S.premium || S.unl) ? Infinity : Math.max(0, J_FREE - J().n);
+const jLeft = () => (S.premium || S.unl) ? Infinity : Math.max(0, J_FREE + (typeof ptXn === 'function' ? ptXn('jt') : 0) - J().n);   // pontért +3 kör
 // a játék szavai: 10 legutóbb tanult + 5 régebbi (nehéz vagy rég látott) szó, célnyelv + jelentés az anyanyelven; jelentés nélküli szó nem
 function jPool(n = 15){
   const g = G(), all = Object.entries(g.words).filter(([, v]) => v.done && v.m && v.m !== '(teszt)').sort((a, b) => b[1].done - a[1].done);
@@ -51,8 +51,9 @@ function homeJ(){
 }
 function jOut(){
   app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="calm"></span></div><h2 class="center">${T('Mára ennyi játék, holnap folytatjuk!')}</h2>
-    <p class="center mut">${T('Ma {n} kört játszottál.', {n:J().n})} ⭐ ${T('Prémiumban korlátlan.')}</p><div class="row"><button class="pri" id="hm">${T('Vissza')}</button></div>`;
+    <p class="center mut">${T('Ma {n} kört játszottál.', {n:J().n})} ⭐ ${T('Prémiumban korlátlan.')}</p><div class="row">${typeof ptBuy === 'function' ? `<button id="jBuy"${ptN() < 10 ? ' disabled' : ''}>🪙 ${T('+3 kör: {n} pont', {n:10})}</button>` : ''}<button class="pri" id="hm">${T('Vissza')}</button></div>`;
   $('hm').onclick = homeJ;
+  if($('jBuy')) $('jBuy').onclick = () => { if(ptBuy('jt')) homeJ(); };
 }
 function jEnd(kind, score, extra){
   const j = J(); j.n++; if(score > (j.best[kind] || 0)) j.best[kind] = score; save();
