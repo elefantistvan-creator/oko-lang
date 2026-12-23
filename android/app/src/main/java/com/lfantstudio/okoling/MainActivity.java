@@ -243,6 +243,10 @@ public class MainActivity extends Activity {
             askNotifyPermission();
         }
         /** Az értesítésben adott válaszok (egyszer adja ki, utána törli). */
+        @JavascriptInterface public String notifyTest(int min) {           // Tesztpult: napi jelzés próbája (5 perc / 1 óra / szokásos idő)
+            askNotifyPermission();
+            return String.valueOf(Notify.testIn(MainActivity.this, min));
+        }
         @JavascriptInterface public String notifyAnswers() { return Notify.takeAnswers(MainActivity.this); }
 
         @JavascriptInterface public void openQuick() {

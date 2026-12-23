@@ -36,7 +36,7 @@ import java.util.List;
 public final class Notify extends BroadcastReceiver {
     static final String CH = "oko_q", P = "nt";
     static final int ID = 7001, WEEKLY_AFTER = 10, KEEP_OPENS = 20;
-    static final String A_FIRE = "oko.FIRE", A_ANS = "oko.ANS";
+    static final String A_FIRE = "oko.FIRE", A_ANS = "oko.ANS", A_TEST = "oko.TEST";
 
     static SharedPreferences sp(Context c) { return c.getSharedPreferences(P, Context.MODE_PRIVATE); }
 
@@ -102,11 +102,33 @@ public final class Notify extends BroadcastReceiver {
         p.edit().putLong("next", k.getTimeInMillis()).apply();
     }
 
+    // ---------- teszt (Tesztpult) ----------
+    /** Próba-értesítés: min perc múlva, vagy min < 0 esetén a szokásos időben (ma, ha még előttünk van, különben holnap).
+     *  Külön ébresztő, a napi időzítést nem bántja; akkor is megjelenik, ha ma már használta az appot. Visszaadja az időpontot (ms), 0 ha nincs szókészlet. */
+    static long testIn(Context c, int min) {
+        if (arr(sp(c).getString("pool", "[]")).length() == 0) return 0;
+        long at;
+        if (min >= 0) at = System.currentTimeMillis() + min * 60000L;
+        else {
+            int um = usualMinute(c); Calendar k = Calendar.getInstance();
+            k.set(Calendar.HOUR_OF_DAY, um / 60); k.set(Calendar.MINUTE, um % 60); k.set(Calendar.SECOND, 0); k.set(Calendar.MILLISECOND, 0);
+            if (k.getTimeInMillis() <= System.currentTimeMillis() + 60000) k.add(Calendar.DAY_OF_YEAR, 1);
+            at = k.getTimeInMillis();
+        }
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return 0;
+        PendingIntent pi = PendingIntent.getBroadcast(c, 2, new Intent(c, Notify.class).setAction(A_TEST), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        sp(c).edit().putLong("test", at).apply();
+        return at;
+    }
+
     // ---------- a rendszer felől ----------
     @Override public void onReceive(Context c, Intent in) {
         String a = in.getAction();
         if (A_FIRE.equals(a)) fire(c);
         else if (A_ANS.equals(a)) answer(c, in);
+        else if (A_TEST.equals(a)) { JSONObject it = pick(c); if (it != null) show(c, it); sp(c).edit().remove("test").apply(); }   // próba: nem számít kihagyásnak
         else schedule(c);                                             // újraindítás, frissítés után
     }
 

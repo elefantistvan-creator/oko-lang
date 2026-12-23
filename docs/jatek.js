@@ -20,20 +20,22 @@ function jSimilar(word, pool, side, k){
   const sc = x => { const a = wKey(word[side]), b = wKey(x[side]); let p = 0; while(p < a.length && p < b.length && a[p] === b[p]) p++; return p * 2 - Math.abs(a.length - b.length) * 0.5 + Math.random(); };
   return pool.filter(x => x !== word && x[side] !== word[side]).sort((a, b) => sc(b) - sc(a)).slice(0, k);
 }
+// saját játékikonok (ic.js); ha az nincs betöltve, marad az emoji
+const jIc = (k, e) => typeof icSvg === 'function' && ICONS[k] ? icSvg(k) : e;
 function homeJ(){
   const pool = jPool(), left = jLeft(), j = J();
   app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="happy"></span><span>${T('Játék a legutóbb tanult szavaiddal. Gyorsan, ügyesen!')}</span></div>
     ${pool.length < 6 ? `<p class="center">${T('Ehhez legalább 6 tanult szó kell. Most {n} van.', {n:pool.length})}</p>` : `
-    <div class="lesson" id="jV"><div class="ic">⚡</div><div class="nm"><b>${T('Villámjáték')}</b><span>${T('Gyorsan nyomd meg a jó párt!')} · ${T('legjobb')}: ${j.best.v || 0}</span></div><span class="chip go">${T('Indít')}</span></div>
-    <div class="lesson" id="jT"><div class="ic">🧱</div><div class="nm"><b>${T('Szó-tetrisz')}</b><span>${T('Húzd a téglát a párja fölé!')} · ${T('legjobb')}: ${j.best.t || 0}</span></div><span class="chip go">${T('Indít')}</span></div>
-    <div class="lesson" id="jX"><div class="ic">🧩</div><div class="nm"><b>${T('Keresztrejtvény')}</b><span>${T('Igazi rejtvény a szavaidból')} · ${T('legjobb')}: ${j.best.x || 0}</span></div><span class="chip go">${T('Indít')}</span></div>
-    <div class="lesson" id="jK"><div class="ic">🔤</div><div class="nm"><b>${T('Szókirakó Oko ellen')}</b><span>${T('Rakj ki szavakat a betűidből!')} · ${T('legjobb')}: ${j.best.k || 0}</span></div><span class="chip go">${T('Indít')}</span></div>`}
-    ${TGT === 'fr' ? `<div class="lesson" id="jF"><div class="ic">🗝️</div><div class="nm"><b>${T('avoir vagy être?')}</b><span>${T('je suis allé · j\'ai mangé')} · ${T('legjobb')}: ${j.best.f || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
-    ${TGT === 'it' ? `<div class="lesson" id="jIt"><div class="ic">🧭</div><div class="nm"><b>${T('essere vagy avere?')}</b><span>${T('sono andato · ho mangiato')} · ${T('legjobb')}: ${j.best.i || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
-    ${TGT === 'ro' ? `<div class="lesson" id="jR"><div class="ic">📌</div><div class="nm"><b>${T('A névelő a végén')}</b><span>${T('casă → casa, câine → câinele')} · ${T('legjobb')}: ${j.best.r || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
-    ${TGT === 'es' ? `<div class="lesson" id="jS"><div class="ic">⚖️</div><div class="nm"><b>${T('ser vagy estar?')}</b><span>${T('A két „lenni” – melyik kell?')} · ${T('legjobb')}: ${j.best.s || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
-    ${TGT === 'en' ? `<div class="lesson" id="jA"><div class="ic">🦘</div><div class="nm"><b>${T('A segédige ugrik')}</b><span>${T('Do, does, did – vagy maga az ige ugrik?')} · ${T('legjobb')}: ${j.best.a || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
-    ${IS_DE ? `<div class="lesson" id="jI"><div class="ic">🔀</div><div class="nm"><b>${T('Az ige vándorol')}</b><span>${T('Tedd az igét a helyére!')} · ${T('legjobb')}: ${j.best.g || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
+    <div class="lesson" id="jV"><div class="ic">${jIc('gV','⚡')}</div><div class="nm"><b>${T('Villámjáték')}</b><span>${T('Gyorsan nyomd meg a jó párt!')} · ${T('legjobb')}: ${j.best.v || 0}</span></div><span class="chip go">${T('Indít')}</span></div>
+    <div class="lesson" id="jT"><div class="ic">${jIc('gT','🧱')}</div><div class="nm"><b>${T('Szó-tetrisz')}</b><span>${T('Húzd a téglát a párja fölé!')} · ${T('legjobb')}: ${j.best.t || 0}</span></div><span class="chip go">${T('Indít')}</span></div>
+    <div class="lesson" id="jX"><div class="ic">${jIc('gX','🧩')}</div><div class="nm"><b>${T('Keresztrejtvény')}</b><span>${T('Igazi rejtvény a szavaidból')} · ${T('legjobb')}: ${j.best.x || 0}</span></div><span class="chip go">${T('Indít')}</span></div>
+    <div class="lesson" id="jK"><div class="ic">${jIc('gK','🔤')}</div><div class="nm"><b>${T('Szókirakó Oko ellen')}</b><span>${T('Rakj ki szavakat a betűidből!')} · ${T('legjobb')}: ${j.best.k || 0}</span></div><span class="chip go">${T('Indít')}</span></div>`}
+    ${TGT === 'fr' ? `<div class="lesson" id="jF"><div class="ic">${jIc('gF','🗝️')}</div><div class="nm"><b>${T('avoir vagy être?')}</b><span>${T('je suis allé · j\'ai mangé')} · ${T('legjobb')}: ${j.best.f || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
+    ${TGT === 'it' ? `<div class="lesson" id="jIt"><div class="ic">${jIc('gIt','🧭')}</div><div class="nm"><b>${T('essere vagy avere?')}</b><span>${T('sono andato · ho mangiato')} · ${T('legjobb')}: ${j.best.i || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
+    ${TGT === 'ro' ? `<div class="lesson" id="jR"><div class="ic">${jIc('gR','📌')}</div><div class="nm"><b>${T('A névelő a végén')}</b><span>${T('casă → casa, câine → câinele')} · ${T('legjobb')}: ${j.best.r || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
+    ${TGT === 'es' ? `<div class="lesson" id="jS"><div class="ic">${jIc('gS','⚖️')}</div><div class="nm"><b>${T('ser vagy estar?')}</b><span>${T('A két „lenni” – melyik kell?')} · ${T('legjobb')}: ${j.best.s || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
+    ${TGT === 'en' ? `<div class="lesson" id="jA"><div class="ic">${jIc('gA','🦘')}</div><div class="nm"><b>${T('A segédige ugrik')}</b><span>${T('Do, does, did – vagy maga az ige ugrik?')} · ${T('legjobb')}: ${j.best.a || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
+    ${IS_DE ? `<div class="lesson" id="jI"><div class="ic">${jIc('gI','🔀')}</div><div class="nm"><b>${T('Az ige vándorol')}</b><span>${T('Tedd az igét a helyére!')} · ${T('legjobb')}: ${j.best.g || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
     <p class="center mut" style="font-size:13px">${left === Infinity ? '⭐ ' + T('Korlátlan játék') : T('Ma még {n} kör', {n:left})}</p>`;
   const go = f => () => { if(jLeft() <= 0) return jOut(); f(pool); };
   if($('jV')) $('jV').onclick = go(jVillam);
