@@ -11,13 +11,26 @@ const spkBtn = de => spkOk() ? `<button class="spkb" data-spk="${esc(de)}" aria-
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-spk]'); if(b){ e.preventDefault(); spkOpen(b.dataset.spk); } });
 // a natív felismerő hangerő-jele (dB, kb. -2 … 10)
 let spkRmsCb = null; window.__okoRms = v => { if(spkRmsCb) spkRmsCb(v); };
-// érthetőség: a legjobb felismerési változat egyezése a mondattal (betűszinten, ékezet és írásjel nélkül)
-function spkScore(alts, de){
-  const nz = t => czBare(String(t || '').toLowerCase()).replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
-  const want = nz(de); if(!want) return 0;
-  let best = 0;
-  (alts || []).forEach(a => { const g = nz(a); if(!g) return; const d = czLev(g, want); best = Math.max(best, Math.round(100 * Math.max(0, 1 - d / Math.max(want.length, g.length)))); });
-  return best;
+// érthetőség, szigorúan (2026-12-23): csak a telefon első tippje számít, ékezettel együtt; betű- és szószinten is mér (kihagyott szó sokat von le);
+// ha a többi tippje mást mond, bizonytalan volt (levon); ha megadja, mennyire biztos, az is beszámít. 100% csak teljesen tiszta felismerésnél.
+function spkScore(res, de){
+  const alts = Array.isArray(res) ? res : (res && res.a) || [], conf = (res && res.c) || [];
+  const nz = t => String(t || '').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+  const want = nz(de); if(!want || !alts.length) return 0;
+  const one = a => {
+    const g = nz(a); if(!g) return 0;
+    const ch = Math.max(0, 1 - czLev(g, want) / Math.max(want.length, g.length));
+    const W = want.split(' '), G = g.split(' '), L = Array(G.length + 1).fill(0).map(() => Array(W.length + 1).fill(0));   // pontosan egyező szavak (LCS)
+    for(let x = 1; x <= G.length; x++) for(let y = 1; y <= W.length; y++) L[x][y] = G[x-1] === W[y-1] ? L[x-1][y-1] + 1 : Math.max(L[x-1][y], L[x][y-1]);
+    const wd = L[G.length][W.length] / Math.max(W.length, G.length);
+    return .3 * ch + .7 * wd * wd;                                       // a hiányzó vagy rossz szó erősen számít
+  };
+  const top = one(alts[0]);
+  const others = alts.slice(1, 5);
+  const agree = others.length ? others.filter(a => one(a) >= top - 1e-9).length / others.length : 1;   // a többi tipp is ugyanilyen jó volt?
+  let f = .82 + .18 * agree;
+  const c0 = +conf[0]; if(c0 > 0 && c0 <= 1) f *= .65 + .35 * c0;
+  return Math.max(0, Math.min(100, Math.round(100 * top * f)));
 }
 function spkListen(onRms){
   return new Promise((res, rej) => {
@@ -97,12 +110,13 @@ function spkOpen(de){
     ov.classList.remove('rec');
     if(!document.body.contains(ov)) return;
     if(err === 'perm' || err === 'not-allowed'){ btns(); return info(T('Ehhez engedélyezd a mikrofont.')); }
-    if(!alts || !alts.length || !alts.some(a => String(a).trim())){ btns(); return info(T('Nem hallottam semmit. Próbáld újra, közelebb a telefonhoz.')); }   // nem számít bele a keretbe
+    const list = Array.isArray(alts) ? alts : (alts && alts.a) || [];
+    if(!list.length || !list.some(a => String(a).trim())){ btns(); return info(T('Nem hallottam semmit. Próbáld újra, közelebb a telefonhoz.')); }   // nem számít bele a keretbe
     spkS().n++;
     const pct = spkScore(alts, de), k = wKey(de); S.spb = S.spb || {}; const rec = pct > (S.spb[k] || 0); const had = best; if(rec){ S.spb[k] = pct; best = pct; } save();
     const mood = pct < 30 ? 'sad' : pct < 70 ? 'good' : 'happy', msg = pct < 30 ? T('Ez még jobb lesz!') : pct < 70 ? T('Egész jó!') : T('Ügyes!');
     const col = pct < 30 ? 'var(--bad)' : pct < 70 ? 'var(--warn)' : 'var(--ok)';
-    $('spkR').innerHTML = `<span class="mslot" data-size="64" data-mood="${mood}"></span><div><b class="spkp" id="spkP" style="color:${col}">0%</b><div class="spkm">${msg}${rec && had ? ' · ' + T('új rekord!') : ''}</div><div class="mut spkh">${T('Ezt értette:')} „${esc(alts[0])}”</div></div>`;
+    $('spkR').innerHTML = `<span class="mslot" data-size="64" data-mood="${mood}"></span><div><b class="spkp" id="spkP" style="color:${col}">0%</b><div class="spkm">${msg}${rec && had ? ' · ' + T('új rekord!') : ''}</div><div class="mut spkh">${T('Ezt értette:')} „${esc(list[0])}”</div></div>`;
     const ms = $('spkR').querySelector('.mslot'); if(ms && typeof Mascot === 'function'){ ms.dataset.on = 1; try{ Mascot(ms, { size:64, style:'line' }).react(mood, 6000); }catch(e){} }
     const t0 = performance.now(), dur = 2200;   // a pörgés eleje gyors, a vége erősen lelassul
     const up = () => { const p = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - p, 5); if($('spkP')) $('spkP').textContent = Math.round(pct * e) + '%'; if(p < 1) requestAnimationFrame(up); };

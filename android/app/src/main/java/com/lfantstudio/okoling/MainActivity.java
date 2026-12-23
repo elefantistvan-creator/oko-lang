@@ -140,7 +140,12 @@ public class MainActivity extends Activity {
                 public void onResults(Bundle b) {
                     if (done[0]) return; done[0] = true;
                     java.util.ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                    callback(id, true, new JSONArray(r == null ? new java.util.ArrayList<String>() : r).toString());
+                    float[] cf = b.getFloatArray(SpeechRecognizer.CONFIDENCE_SCORES);   // mennyire biztos (nem minden telefon adja)
+                    JSONArray c = new JSONArray();
+                    if (cf != null) for (float f : cf) { try { c.put((double) f); } catch (Exception e) {} }
+                    JSONObject o = new JSONObject();
+                    try { o.put("a", new JSONArray(r == null ? new java.util.ArrayList<String>() : r)); o.put("c", c); } catch (Exception e) {}
+                    callback(id, true, o.toString());
                 }
                 public void onPartialResults(Bundle b) {}
                 public void onEvent(int t, Bundle b) {}
@@ -148,7 +153,7 @@ public class MainActivity extends Activity {
             Intent in = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag).putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, tag)
-                .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
+                .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5).putExtra(RecognizerIntent.EXTRA_CONFIDENCE_SCORES, true);
             try { rec.startListening(in); } catch (Exception e) { callback(id, false, "err"); }
         });
     }
