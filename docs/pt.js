@@ -34,14 +34,15 @@ function ptRedeem(){
 }
 // játéksegítség: g = a játék állapota (g.help: hányszor kért). Az első ingyen, utána 5 pont.
 // Visszaad: true, ha mehet a segítség. Ha nincs elég pont, Oko szól.
-function ptHelp(g){
+// cost: a segítség ára (alapból 5; keresztrejtvény-betű 1, hibavadász 1, szólánc 2 – 2026-12-23)
+function ptHelp(g, cost = PT_HELP){
   g.help = (g.help || 0);
   if(g.help === 0){ g.help++; return true; }
-  if(ptSpend(PT_HELP, 'help')){ g.help++; return true; }
-  if(typeof okoShow === 'function') okoShow(T('Ehhez {n} pont kell. Pontot a tanulásért és a videóért kapsz.', {n:PT_HELP}), 'calm');
+  if(ptSpend(cost, 'help')){ g.help++; return true; }
+  if(typeof okoShow === 'function') okoShow(T('Ehhez {n} pont kell. Pontot a tanulásért és a videóért kapsz.', {n:cost}), 'calm');
   return false;
 }
-const ptHelpLbl = g => (g.help || 0) === 0 ? T('Segítség (ingyen)') : T('Segítség ({n} pont)', {n:PT_HELP});
+const ptHelpLbl = (g, cost = PT_HELP) => (g.help || 0) === 0 ? T('Segítség (ingyen)') : T('Segítség ({n} pont)', {n:cost});
 // a menüben: pontsor + beváltás
 function ptMenuLine(){
   const n = ptN();
@@ -97,7 +98,7 @@ function ptInfo(){
     <p class="pth">${T('Erre költheted')}</p>
     <div class="ptrow"><div><b>${T('1 prémium nap')}</b><br><span class="mut">${T('hetente 1 váltható be · ezen a héten: {a} / {b}', {a:ptWk().n, b:PT_WEEK})}</span></div><button class="ghost ptb" data-k="day"${n < PT_DAY || !ptWeekLeft() ? ' disabled' : ''}>🪙 ${PT_DAY}</button></div>
     ${shop}
-    <div class="ptrow"><div><b>${T('Segítség a játékokban')}</b><br><span class="mut">${T('játékonként az első ingyen')}</span></div><span class="mut">🪙 ${PT_HELP}</span></div>
+    <div class="ptrow"><div><b>${T('Segítség a játékokban')}</b><br><span class="mut">${T('játékonként az első ingyen')} · ${T('rejtvénybetű és hibavadász 1, szólánc 2, szókirakó 5')}</span></div><span class="mut">🪙 1–5</span></div>
     <p class="mut" style="font-size:13px;margin:10px 0 0">${T('A pontok nem vesznek el. A napi extrák a nap végéig érvényesek.')}</p>
     <div class="row"><button class="pri" id="ptOk">${T('Rendben')}</button></div></div>`;
   document.body.appendChild(d);

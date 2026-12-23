@@ -20,16 +20,43 @@ function jSimilar(word, pool, side, k){
   const sc = x => { const a = wKey(word[side]), b = wKey(x[side]); let p = 0; while(p < a.length && p < b.length && a[p] === b[p]) p++; return p * 2 - Math.abs(a.length - b.length) * 0.5 + Math.random(); };
   return pool.filter(x => x !== word && x[side] !== word[side]).sort((a, b) => sc(b) - sc(a)).slice(0, k);
 }
+// szó jelentése anyanyelven (2026-12-23): először helyben (tanult szavak, Szótár), ami nincs meg, azt egy AI-hívás hozza és megjegyzi
+function wMeanLocal(k){
+  k = wKey(k); S.wmc = S.wmc || {};
+  if(S.wmc[k]) return S.wmc[k];
+  for(const [w, v] of Object.entries(G().words || {})) if(wKey(w) === k && v.m) return v.m;
+  if(typeof dAll === 'function'){ const d = dAll().find(x => wKey(x.de) === k && x.m); if(d) return d.m; }
+  if(typeof dSmall === 'function'){ const m = dSmall(k); if(m) return m; }
+  return '';
+}
+async function wMeans(keys){
+  const miss = [...new Set(keys.map(wKey))].filter(k => !wMeanLocal(k)).slice(0, 12);
+  if(miss.length){
+    try{
+      const sample = await claudeSample;
+      if(sample){ const r = await sample(`Give the most common ${LANG_NAME} meaning (1–3 words) of each ${TGT_NAME} word form. Reply ONLY with compact JSON {"word":"meaning"}. Words: ${miss.map(w => JSON.stringify(w)).join(', ')}`, { modelTier:'default', maxTokens:300 });
+        const j = pickJson(r && r.text) || {}; S.wmc = S.wmc || {}; Object.entries(j).forEach(([w, m]) => { if(m) S.wmc[wKey(w)] = String(m).slice(0, 40); });
+        const ks = Object.keys(S.wmc); if(ks.length > 400) ks.slice(0, ks.length - 400).forEach(k => delete S.wmc[k]); save(); }
+    }catch(e){}
+  }
+  const o = {}; keys.forEach(k => o[wKey(k)] = wMeanLocal(k)); return o;
+}
+const wMeanTxt = (ws, M) => ws.map(w => `${esc(w.toUpperCase())}${M[wKey(w)] ? ` <span class="mut">(${esc(M[wKey(w)])})</span>` : ''}`).join(', ');
 // saját játékikonok (ic.js); ha az nincs betöltve, marad az emoji
 const jIc = (k, e) => typeof icSvg === 'function' && ICONS[k] ? icSvg(k) : e;
 function homeJ(){
   const pool = jPool(), left = jLeft(), j = J();
   app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="happy"></span><span>${T('Játék a legutóbb tanult szavaiddal. Gyorsan, ügyesen!')}</span></div>
     ${pool.length < 6 ? `<p class="center">${T('Ehhez legalább 6 tanult szó kell. Most {n} van.', {n:pool.length})}</p>` : `
+    <h3 class="jcat">⚡ ${T('Ügyességi')}</h3>
     <div class="lesson" id="jV"><div class="ic">${jIc('gV','⚡')}</div><div class="nm"><b>${T('Villámjáték')}</b><span>${T('Gyorsan nyomd meg a jó párt!')} · ${T('legjobb')}: ${j.best.v || 0}</span></div><span class="chip go">${T('Indít')}</span></div>
     <div class="lesson" id="jT"><div class="ic">${jIc('gT','🧱')}</div><div class="nm"><b>${T('Szó-tetrisz')}</b><span>${T('Húzd a téglát a párja fölé!')} · ${T('legjobb')}: ${j.best.t || 0}</span></div><span class="chip go">${T('Indít')}</span></div>
+    <h3 class="jcat">📚 ${T('Szókincs')}</h3>
     <div class="lesson" id="jX"><div class="ic">${jIc('gX','🧩')}</div><div class="nm"><b>${T('Keresztrejtvény')}</b><span>${T('Igazi rejtvény a szavaidból')} · ${T('legjobb')}: ${j.best.x || 0}</span></div><span class="chip go">${T('Indít')}</span></div>
     <div class="lesson" id="jK"><div class="ic">${jIc('gK','🔤')}</div><div class="nm"><b>${T('Szókirakó Oko ellen')}</b><span>${T('Rakj ki szavakat a betűidből!')} · ${T('legjobb')}: ${j.best.k || 0}</span></div><span class="chip go">${T('Indít')}</span></div>`}
+    <div class="lesson" id="jLc"><div class="ic">${jIc('gL','🔗')}</div><div class="nm"><b>${T('Szólánc Oko ellen')}</b><span>${T('Az utolsó betűvel folytasd!')} · ${T('legjobb')}: ${j.best.l || 0}</span></div><span class="chip go">${T('Indít')}</span></div>
+    <h3 class="jcat">📐 ${T('Nyelvtan')}</h3>
+    <div class="lesson" id="jHv"><div class="ic">${jIc('gH','🔎')}</div><div class="nm"><b>${T('Hibavadász')}</b><span>${T('Találd meg a hibát a mondatban!')} · ${T('legjobb')}: ${j.best.h || 0}</span></div><span class="chip go">${T('Indít')}</span></div>
     ${TGT === 'fr' ? `<div class="lesson" id="jF"><div class="ic">${jIc('gF','🗝️')}</div><div class="nm"><b>${T('avoir vagy être?')}</b><span>${T('je suis allé · j\'ai mangé')} · ${T('legjobb')}: ${j.best.f || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
     ${TGT === 'it' ? `<div class="lesson" id="jIt"><div class="ic">${jIc('gIt','🧭')}</div><div class="nm"><b>${T('essere vagy avere?')}</b><span>${T('sono andato · ho mangiato')} · ${T('legjobb')}: ${j.best.i || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
     ${TGT === 'ro' ? `<div class="lesson" id="jR"><div class="ic">${jIc('gR','📌')}</div><div class="nm"><b>${T('A névelő a végén')}</b><span>${T('casă → casa, câine → câinele')} · ${T('legjobb')}: ${j.best.r || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
@@ -48,6 +75,8 @@ function homeJ(){
   if($('jR')) $('jR').onclick = () => { if(jLeft() <= 0) return jOut(); jRo(null); };
   if($('jIt')) $('jIt').onclick = () => { if(jLeft() <= 0) return jOut(); jIt(null); };   // saját azonosító: a német „Az ige vándorol” is jI volt, az olasz felülírta
   if($('jF')) $('jF').onclick = () => { if(jLeft() <= 0) return jOut(); jFr(null); };
+  if($('jHv')) $('jHv').onclick = () => { if(jLeft() <= 0) return jOut(); jHv(); };
+  if($('jLc')) $('jLc').onclick = () => { if(jLeft() <= 0) return jOut(); jLanc(); };
 }
 function jOut(){
   app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="calm"></span></div><h2 class="center">${T('Mára ennyi játék, holnap folytatjuk!')}</h2>
@@ -61,7 +90,7 @@ function jEnd(kind, score, extra){
     <h2 class="center">${extra}</h2><p class="center">${T('Pont')}: <b>${score}</b> · ${T('legjobb')}: ${j.best[kind]}</p>
     <p class="center mut">${jLeft() === Infinity ? '' : T('Ma még {n} kör', {n:jLeft()})}</p>
     <div class="row">${jLeft() > 0 ? `<button class="pri" id="ag">${T('Még egy kör')}</button>` : ''}<button id="hm">${T('Vissza')}</button></div>`;
-  if($('ag')) $('ag').onclick = () => kind === 'x' ? jXw() : kind === 'k' ? jSk() : kind === 'g' ? jIge() : kind === 'a' ? jAux() : kind === 's' ? jSer() : kind === 'r' ? jRo() : kind === 'i' ? jIt() : kind === 'f' ? jFr() : (kind === 'v' ? jVillam : jTetris)(jPool());
+  if($('ag')) $('ag').onclick = () => kind === 'h' ? jHv() : kind === 'l' ? jLanc() : kind === 'x' ? jXw() : kind === 'k' ? jSk() : kind === 'g' ? jIge() : kind === 'a' ? jAux() : kind === 's' ? jSer() : kind === 'r' ? jRo() : kind === 'i' ? jIt() : kind === 'f' ? jFr() : (kind === 'v' ? jVillam : jTetris)(jPool());
   $('hm').onclick = () => ((kind === 'g' || kind === 'a' || kind === 's' || kind === 'r' || kind === 'i' || kind === 'f') && jBack || homeJ)();
 }
 

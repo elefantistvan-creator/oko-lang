@@ -124,7 +124,7 @@ async function jXw(){
     app.innerHTML = `<div class="top czs"><button class="ghost bkc" id="quit">←</button><span>🧩 ${T('Keresztrejtvény')}</span><span>${st.solved.size} / ${b.placed.length}</span></div>
       <div class="xg" style="grid-template-columns:repeat(${XW_N},1fr)">${grid}</div>
       <div class="xclue"><b>${p.n} ${p.d ? '↓' : '→'}</b> ${esc(native ? p.cl.n : p.cl.t)} <span class="mut">(${p.k.length})</span></div>
-      <div class="xbtn">${p.useT && st.nat !== st.sel ? `<button class="ghost" id="xNat">🌐 ${T('Nem értem')}</button>` : ''}${!st.solved.has(st.sel) ? `<button class="ghost" id="xHelp">💡 ${ptHelpLbl(st)}</button>` : ''}</div>
+      <div class="xbtn">${p.useT && st.nat !== st.sel ? `<button class="ghost" id="xNat">🌐 ${T('Nem értem')}</button>` : ''}${!st.solved.has(st.sel) ? `<button class="ghost" id="xHelp">💡 ${ptHelpLbl(st, 1)}</button>` : ''}</div>
       ${st.solved.has(st.sel) ? '' : `<div class="czpool">${st.pool.map((ch, i) => `<button data-i="${i}">${esc(ch.toUpperCase())}</button>`).join('')}<button id="xBk" class="ghost">⌫</button></div>`}`;
     $('quit').onclick = homeJ;
     app.querySelectorAll('.xc').forEach(e => e.onclick = () => {
@@ -134,7 +134,7 @@ async function jXw(){
     if($('xNat')) $('xNat').onclick = () => { st.nat = st.sel; draw(); };
     if($('xHelp')) $('xHelp').onclick = () => {
       const free = cells(p).filter(([r, c]) => !st.fill[key(r, c)]); if(!free.length) return;
-      if(!ptHelp(st)) return; st.hint++;
+      if(!ptHelp(st, 1)) return; st.hint++;   // egy betű 1 pont
       const [r, c] = free[Math.floor(Math.random() * free.length)]; st.fill[key(r, c)] = b.G[r][c]; st.lock[key(r, c)] = true; st.pool = null; check();
     };
     app.querySelectorAll('.czpool [data-i]').forEach(e => e.onclick = () => {

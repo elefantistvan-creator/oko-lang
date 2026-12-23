@@ -9,8 +9,10 @@ const SK_BON = (() => { const b = {}, set = (t, l) => l.forEach(([r, c]) => b[r 
   set('TW', [[0,0],[0,8],[8,0],[8,8]]); set('DW', [[1,1],[2,2],[1,7],[2,6],[6,2],[7,1],[6,6],[7,7],[4,4]]);
   set('TL', [[0,4],[4,0],[4,8],[8,4]]); set('DL', [[3,3],[3,5],[5,3],[5,5],[2,4],[4,2],[4,6],[6,4]]); return b; })();
 // szótár: a szólista egyszavas elemei + a tanult szavak ragozott és többes számú alakjai (+ a kis szavak)
-function skDict(){
-  const d = new Set(), add = w => { const k = wKey(w); if(/^\p{L}{2,7}$/u.test(k)) d.add(k); };
+// a bónuszmezők felirata a tanuló nyelvén (2026-12-23): B = betű, Sz = szó
+const SK_BL = () => ({ DL:T('2B'), TL:T('3B'), DW:T('2Sz'), TW:T('3Sz') });
+function skDict(maxLen = 7){
+  const d = new Set(), re = new RegExp(`^\\p{L}{2,${maxLen}}$`, 'u'), add = w => { const k = wKey(w); if(re.test(k)) d.add(k); };
   (typeof WORDS !== 'undefined' ? WORDS : []).forEach(add);
   Object.entries(G().words || {}).forEach(([w, v]) => { add(w); Object.values(v.conj || {}).forEach(f => String(f).split(/\s+/).forEach(add)); if(v.pl) add(v.pl); });
   if(IS_DE && typeof D_SMALL !== 'undefined') Object.keys(D_SMALL).forEach(add);
@@ -112,11 +114,12 @@ function jSk(){
     let g = '';
     for(let r = 0; r < SK_N; r++) for(let c = 0; c < SK_N; c++){
       const k = r + ',' + c, ch = st.B[r][c] || tset[k], b = SK_BON[k];
-      g += `<div class="skc${ch ? ' has' : ''}${tset[k] ? ' tent' : ''}${lastSet.has(k) ? ' last' : ''}${!ch && b ? ' b' + b : ''}" data-r="${r}" data-c="${c}">${ch ? esc(ch.toUpperCase()) + `<sub>${val[ch] || 1}</sub>` : r === SK_C && c === SK_C ? '★' : b || ''}</div>`;
+      g += `<div class="skc${ch ? ' has' : ''}${tset[k] ? ' tent' : ''}${lastSet.has(k) ? ' last' : ''}${!ch && b ? ' b' + b : ''}" data-r="${r}" data-c="${c}">${ch ? esc(ch.toUpperCase()) + `<sub>${val[ch] || 1}</sub>` : r === SK_C && c === SK_C ? '★' : b ? SK_BL()[b] : ''}</div>`;
     }
     const used = st.tent.map(t => t[3]);
     app.innerHTML = `<div class="top czs"><button class="ghost bkc" id="quit">←</button><span>🔤 ${T('Te')}: <b>${st.ps}</b> · Oko: <b>${st.os}</b></span><span class="mut">🎒 ${st.bag.length}</span></div>
       <div class="skg">${g}</div>
+      <div class="sklg"><span><i class="skc bDL"></i>${T('betű ×2')}</span><span><i class="skc bTL"></i>${T('betű ×3')}</span><span><i class="skc bDW"></i>${T('szó ×2')}</span><span><i class="skc bTW"></i>${T('szó ×3')}</span></div>
       <div class="skmsg">${st.msg}</div>
       <div class="skr">${st.me.map((ch, i) => `<button class="skt${st.pick === i ? ' on' : ''}" data-i="${i}" ${used.includes(i) ? 'disabled' : ''}>${esc(ch.toUpperCase())}<sub>${val[ch] || 1}</sub></button>`).join('')}</div>
       <div class="row skb"><button class="pri" id="skOk" ${st.tent.length ? '' : 'disabled'}>✓ ${T('Lerakom')}</button><button id="skBack" ${st.tent.length ? '' : 'disabled'}>↺</button><button id="skPass">${st.bag.length >= st.me.length ? '🔄 ' + T('Csere') : T('Passz')}</button><button class="ghost" id="skHelp">💡 ${ptHelpLbl(st)}</button></div>`;
@@ -152,7 +155,9 @@ function jSk(){
     st.tent.forEach(([r, c, ch]) => st.B[r][c] = ch);
     const idx = st.tent.map(t => t[3]).sort((a, b) => b - a); idx.forEach(i => st.me.splice(i, 1)); fill(st.me);
     st.last = st.tent.map(t => t.slice(0, 3)); st.tent = []; st.ps += e.score; st.pass = 0;
-    st.msg = `✓ ${e.words.map(w => w.toUpperCase()).join(', ')} +${e.score}${e.own ? ' (' + T('saját szó bónusz') + ')' : ''}`;
+    { const M = {}; e.words.forEach(w => M[wKey(w)] = wMeanLocal(w));
+      st.msg = `✓ ${wMeanTxt(e.words, M)} +${e.score}${e.own ? ' (' + T('saját szó bónusz') + ')' : ''}`;
+      if(e.words.some(w => !M[wKey(w)])){ const ws = e.words, old = st.msg; wMeans(ws).then(M2 => { if(st.msg.startsWith(old)){ st.msg = st.msg.replace(old, `✓ ${wMeanTxt(ws, M2)} +${e.score}${e.own ? ' (' + T('saját szó bónusz') + ')' : ''}`); if(document.querySelector('.skg')) draw(); } }); } }
     if(!st.me.length && !st.bag.length) return end();
     draw(); setTimeout(okoTurn, 900);
   };
@@ -178,7 +183,9 @@ function jSk(){
     m.tiles.forEach(([r, c, ch]) => { st.B[r][c] = ch; st.oko.splice(st.oko.indexOf(ch), 1); }); fill(st.oko);
     st.os += m.score; st.pass = 0; st.last = m.tiles;
     const nw = m.words.find(w => !known.has(w)), inList = nw && (typeof WORDS !== 'undefined' ? WORDS : []).find(x => wKey(x) === nw);
-    st.msg += `<br>🔵 Oko: ${m.words.map(w => w.toUpperCase()).join(', ')} +${m.score}${inList ? ` · <button class="ghost" id="skNew">➕ ${T('{w} gyakorlásba', {w:esc(nw)})}</button>` : ''}`;
+    const okoLine = M => `🔵 Oko: ${wMeanTxt(m.words, M)} +${m.score}`, M0 = {}; m.words.forEach(w => M0[wKey(w)] = wMeanLocal(w));
+    if(m.words.some(w => !M0[wKey(w)])){ const l0 = okoLine(M0); wMeans(m.words).then(M2 => { if(st.msg.includes(l0)){ st.msg = st.msg.replace(l0, okoLine(M2)); if(document.querySelector('.skg')) draw(); } }); }
+    st.msg += `<br>${okoLine(M0)}${inList ? ` · <button class="ghost" id="skNew">➕ ${T('{w} gyakorlásba', {w:esc(nw)})}</button>` : ''}`;
     if(!st.oko.length && !st.bag.length) return end();
     draw();
     if($('skNew')) $('skNew').onclick = () => { const g = G(); g.queue = [inList].concat((g.queue || []).filter(x => x !== inList)); save(); $('skNew').outerHTML = '✓ ' + T('a sor elejére került'); };
