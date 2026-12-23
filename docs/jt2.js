@@ -27,7 +27,12 @@ function hvPool(){
   });
   return out.slice(0, 14);
 }
+// free-ben naponta legfeljebb 2 Hibavadász-kör (2026-12-23: egy kör egy nagyobb AI-hívás)
+const HV_FREE = 2;
+function hvS(){ const j = J(); if(!j.hv || j.hv.d !== today()) j.hv = { d:today(), n:0 }; return j.hv; }
+const hvLeft = () => (S.premium || S.unl) ? Infinity : Math.max(0, HV_FREE - hvS().n);
 async function jHv(){
+  if(!hvLeft()){ app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="calm"></span></div><h2 class="center">${T('Mára megvolt a 2 Hibavadász-kör.')}</h2><p class="center mut">${T('Holnap újra jöhet. Prémiumban korlátlan.')}</p><div class="row"><button class="pri" id="hm">${T('Vissza')}</button></div>`; $('hm').onclick = homeJ; return; }
   const pool = hvPool();
   if(pool.length < 4){ app.innerHTML = `<p class="center">${T('Ehhez legalább 4 tanult mondat kell.')}</p><div class="row"><button class="pri" id="hm">${T('Vissza')}</button></div>`; $('hm').onclick = homeJ; return; }
   app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="think"></span><span>${T('Oko elrejti a hibákat a mondataidban…')}</span></div>`;
@@ -52,6 +57,7 @@ Reply ONLY with JSON: {"items":[{"i":0,"bad":"…","why":"…"}]}`, { modelTier:
       list.push({ ...src, bad:String(x.bad), idx:d, why:String(x.why || '') }); });
   }catch(e){ app.innerHTML = `<p class="center">${gErr(e)}</p><div class="row"><button id="hm">${T('Vissza')}</button></div>`; $('hm').onclick = homeJ; return; }
   list = list.slice(0, HV_N);
+  if(list.length >= 3 && !S.premium){ hvS().n++; save(); }   // csak a sikeresen előkészített kör számít
   if(list.length < 3){ app.innerHTML = `<p class="center">${T('Most nem sikerült a mondatokat előkészíteni. Próbáld újra!')}</p><div class="row"><button class="pri" id="ag">${T('Újra')}</button><button id="hm">${T('Vissza')}</button></div>`; $('ag').onclick = jHv; $('hm').onclick = homeJ; return; }
   const st = { k:0, score:0, help:0 };
   const step = () => {
