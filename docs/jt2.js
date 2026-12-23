@@ -18,10 +18,14 @@ function hvDiff(good, bad){
   if(d.length === 2 && d[1] === d[0] + 1 && hvCore(A[d[0]]) === hvCore(B[d[1]]) && hvCore(A[d[1]]) === hvCore(B[d[0]])) return d;
   return null;
 }
+// szavanként legfeljebb egy mondat, és egy mondat csak egyszer (2026-12-23: ugyanaz a szó ne jöjjön 3×)
 function hvPool(){
-  const out = [];
-  Object.entries(G().words || {}).forEach(([w, v]) => (v.items || []).forEach(it => { if(it && it.de && it.hu && hvTok(it.de).length >= 3 && hvTok(it.de).length <= 14) out.push({ de:it.de, hu:it.hu, w }); }));
-  return out.sort(() => Math.random() - .5).slice(0, 14);
+  const out = [], seen = new Set();
+  Object.entries(G().words || {}).sort(() => Math.random() - .5).forEach(([w, v]) => {
+    const ok = (v.items || []).filter(it => it && it.de && it.hu && hvTok(it.de).length >= 3 && hvTok(it.de).length <= 14 && !seen.has(czN(it.de)));
+    if(!ok.length) return; const it = ok[Math.floor(Math.random() * ok.length)]; seen.add(czN(it.de)); out.push({ de:it.de, hu:it.hu, w });
+  });
+  return out.slice(0, 14);
 }
 async function jHv(){
   const pool = hvPool();
@@ -36,13 +40,16 @@ For each numbered correct sentence, write a version with EXACTLY ONE clear, unam
 - wrong verb form / conjugation (change one word),
 - a misspelled word (change 1–2 letters of one word so it is not a real word),
 - wrong word order (swap exactly two neighbouring words).
-Rules: keep every other word identical, same number of words, same punctuation. The mistake must not produce another correct sentence.
+Rules: keep every other word identical, same number of words, same punctuation. Never make the mistake in the same word twice across the sentences. The mistake must not produce another correct sentence.
 For each, give a one-sentence explanation in ${LANG_NAME} of what is wrong and the correct form (proper grammar terms in ${LANG_NAME}).
 Sentences:
 ${pool.map((x, i) => `${i}. ${x.de}`).join('\n')}
 Reply ONLY with JSON: {"items":[{"i":0,"bad":"…","why":"…"}]}`, { modelTier:'default', maxTokens:1800 });
     const j = pickJson(r && r.text);
-    ((j && j.items) || []).forEach(x => { const src = pool[+x.i]; if(!src || !x.bad) return; const d = hvDiff(src.de, x.bad); if(d) list.push({ ...src, bad:String(x.bad), idx:d, why:String(x.why || '') }); });
+    const usedW = new Set(), usedI = new Set();   // egy körben minden hibás szó és minden mondat más
+    ((j && j.items) || []).forEach(x => { const src = pool[+x.i]; if(!src || !x.bad || usedI.has(+x.i)) return; const d = hvDiff(src.de, x.bad); if(!d) return;
+      const key = d.map(i => hvCore(hvTok(src.de)[i])).join(' '); if(usedW.has(key)) return; usedW.add(key); usedI.add(+x.i);
+      list.push({ ...src, bad:String(x.bad), idx:d, why:String(x.why || '') }); });
   }catch(e){ app.innerHTML = `<p class="center">${gErr(e)}</p><div class="row"><button id="hm">${T('Vissza')}</button></div>`; $('hm').onclick = homeJ; return; }
   list = list.slice(0, HV_N);
   if(list.length < 3){ app.innerHTML = `<p class="center">${T('Most nem sikerült a mondatokat előkészíteni. Próbáld újra!')}</p><div class="row"><button class="pri" id="ag">${T('Újra')}</button><button id="hm">${T('Vissza')}</button></div>`; $('ag').onclick = jHv; $('hm').onclick = homeJ; return; }
@@ -100,15 +107,15 @@ function jLanc(){
     const list = st.chain.map(x => `${x.who === 'o' ? '🔵' : '🟠'} ${esc(x.k)}${st.M[x.k] ? ` <span class="mut">(${esc(st.M[x.k])})</span>` : ''}`).join(' → ');
     jEnd('l', st.score, why + `<div class="lcend">${list}</div>`); };
   const draw = () => {
-    const last = st.chain.slice(-6);
+    const last = st.chain.slice(-3);   // kevesebb sor, hogy a beíró és a gomb a billentyűzet fölött maradjon
     app.innerHTML = `<div class="top czs"><button class="ghost bkc" id="quit">←</button><span>🔗 ${T('Szólánc')} · ${st.score}</span><span>${st.chain.length}</span></div>
       <div class="bar lcbar"><i id="lcT" style="width:100%"></i></div>
       <div class="lclist" id="lcList">${last.map(x => `<div class="lci ${x.who}"><b>${esc(x.k)}</b>${st.M[x.k] ? `<span class="mut">${esc(st.M[x.k])}</span>` : ''}</div>`).join('')}</div>
-      <p class="center" style="margin:10px 0 4px">${T('A te szavad ezzel kezdődik:')}</p><div class="lcl">${esc(st.letter.toUpperCase())}</div>
-      <p class="center"><input id="lcIn" class="inp czin" autocomplete="off" autocapitalize="off" spellcheck="false"></p>
-      ${TGT_CFG.chars ? `<div class="czum">${[...TGT_CFG.chars].map(c => `<button data-c="${c}">${c}</button>`).join('')}</div>${czumNote()}` : ''}
+      <div class="lcrow"><span class="lcq">${T('A te szavad ezzel kezdődik:')}</span><span class="lcl">${esc(st.letter.toUpperCase())}</span></div>
+      <div class="lcin"><input id="lcIn" class="inp" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="pri" id="lcOk">${T('Mehet')}</button></div>
       <div class="fb" id="lcFb">${st.msg}</div>
-      <div class="row"><button class="ghost" id="lcH">💡 ${ptHelpLbl(st, 2)}</button><button class="ghost" id="lcG">${T('Feladom')}</button><button class="pri" id="lcOk">${T('Mehet')}</button></div>`;
+      ${TGT_CFG.chars ? `<div class="czum">${[...TGT_CFG.chars].map(c => `<button data-c="${c}">${c}</button>`).join('')}</div>${czumNote()}` : ''}
+      <div class="row"><button class="ghost" id="lcH">💡 ${ptHelpLbl(st, 2)}</button><button class="ghost" id="lcG">${T('Feladom')}</button></div>`;
     $('quit').onclick = () => { stopT(); homeJ(); };
     const inp = $('lcIn'); inp.focus(); inp.onkeydown = e => { if(e.key === 'Enter') $('lcOk').click(); };
     app.querySelectorAll('.czum button').forEach(b => b.onclick = () => { inp.value += b.dataset.c; inp.focus(); });
