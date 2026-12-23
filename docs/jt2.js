@@ -88,6 +88,18 @@ Reply ONLY with JSON: {"items":[{"i":0,"bad":"…","why":"…"}]}`, { modelTier:
 }
 
 // ---------- Szólánc Oko ellen ----------
+// a szólistán kívüli szó: létező szó-e (egy rövid AI-kérdés, megjegyezve; a jelentést is hozza)
+async function lcReal(w){
+  S.skW = S.skW || {}; const k = TGT + ':' + w;
+  if(k in S.skW) return S.skW[k];
+  try{
+    const sample = await claudeSample; if(!sample) return false;
+    const r = await sample(`Is "${w}" a real, correctly spelled ${TGT_NAME} word (any normal form: inflected verb, plural, case form, adjective ending – but no proper names, abbreviations or made-up words)? If yes, also give its most common ${LANG_NAME} meaning (1–3 words). Reply ONLY with compact JSON: {"ok":true,"m":"meaning"} or {"ok":false}`, { modelTier:'default', maxTokens:60 });
+    const j = pickJson(r && r.text); if(!j || typeof j.ok !== 'boolean') return false;
+    S.skW[k] = j.ok; if(j.ok && j.m){ S.wmc = S.wmc || {}; S.wmc[wKey(w)] = String(j.m).slice(0, 40); }
+    save(); return j.ok;
+  }catch(e){ return false; }
+}
 const LC_SEC = 20;
 const lcBare = k => czBare(String(k).toLowerCase());
 function jLanc(){
@@ -125,11 +137,19 @@ function jLanc(){
       const k = wKey(inp.value); if(!k) return;
       if(lcBare(k)[0] !== st.letter){ $('lcFb').innerHTML = `<div class="badt">${T('Ezzel a betűvel kell kezdődnie: {l}', {l:st.letter.toUpperCase()})}</div>`; return; }
       if(st.used.has(k)){ $('lcFb').innerHTML = `<div class="badt">${T('Ezt már mondtátok.')}</div>`; return; }
-      if(!dict.has(k)){ $('lcFb').innerHTML = `<div class="badt">${T('„{w}” nincs a szólistában.', {w:k.toUpperCase()})}</div>`; return; }
-      stopT(); st.score += k.length; add(k, 'p'); st.msg = `<div class="okt">+${k.length}</div>`; draw(); okoMove();
+      const accept = () => { stopT(); st.score += k.length; add(k, 'p'); st.msg = `<div class="okt">+${k.length}</div>`; draw(); okoMove(); };
+      if(dict.has(k)) return accept();
+      // nincs a szólistában: Oko megnézi, létező szó-e (az óra közben áll) – 2026-12-23
+      const rem = Math.max(1000, LC_SEC * 1000 - (Date.now() - st.t0)); stopT();
+      $('lcOk').disabled = true; $('lcFb').innerHTML = '🔎 ' + T('Oko megnézi, létezik-e ez a szó…');
+      lcReal(k).then(ok => {
+        if(!document.getElementById('lcIn')) return;
+        if(ok){ dict.add(k); return accept(); }
+        $('lcOk').disabled = false; $('lcFb').innerHTML = `<div class="badt">${T('„{w}” nem létező szó – próbálj mást!', {w:k.toUpperCase()})}</div>`; timer(rem); $('lcIn').focus();
+      });
     };
   };
-  const timer = () => { stopT(); st.t0 = Date.now();
+  const timer = (rem) => { stopT(); st.t0 = Date.now() - (rem ? LC_SEC * 1000 - rem : 0);   // rem: a megállított óra maradék ideje
     st.timer = setInterval(() => { const p = 1 - (Date.now() - st.t0) / (LC_SEC * 1000); const e = $('lcT'); if(e) e.style.width = Math.max(0, p * 100) + '%'; if(p <= 0) end(T('Lejárt az idő – Oko nyert.')); }, 100); };
   const okoMove = () => {
     if($('lcOk')) $('lcOk').disabled = true;
