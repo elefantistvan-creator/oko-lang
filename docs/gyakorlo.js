@@ -803,7 +803,7 @@ function gCloze(w, rec, o){
     <div class="hu">${esc(pk.it.hu)}</div>
     <div class="czde">${shown}</div>
     ${typed ? `<input id="czIn" class="inp czin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${T('a hiányzó szó')}">
-      ${TGT_CFG.chars ? `<p class="center mut" style="font-size:12px;margin:8px 0 2px">${T('Különleges betűk, ha a billentyűzeteden nincsenek meg:')}</p><div class="czum">${[...TGT_CFG.chars].map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>` : ''}`
+      ${TGT_CFG.chars ? `<div class="czum">${[...TGT_CFG.chars].map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>${czumNote()}` : ''}`
     : `<div class="czpool">${pool.map((c,i)=>`<button data-i="${i}">${esc(c)}</button>`).join('')}<button id="czBk" class="ghost">⌫</button></div>`}
     <div class="fb" id="czFb"></div>
     <div class="row" id="czBtns"><button class="pri" id="czOk">${T('Ellenőrzés')}</button></div>`;
@@ -1034,7 +1034,7 @@ function gWrite(rows, done){
   app.innerHTML = `<div class="kz"><div class="kzbar"><span></span><span class="mut">✍️ ${T('Írd be, ami hiányzik!')}</span><span></span></div>
     <div class="gw">${rows.map((r, i) => `<div class="gwr"><div>${r.miss === 'n' ? `<input class="inp gwi" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false">` : esc(r.m)}</div>
       <div${r.miss === 't' ? ' class="gwt"' : ''}>${r.miss === 't' ? `${(r.w.match(W_ART) || [''])[0].trim() ? `<span class="gwa">${esc(r.w.match(W_ART)[0].trim())}</span>` : ''}<input class="inp gwi" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${TGT_LOCALE}">` : `<b>${esc(r.w)}</b>`}</div></div>`).join('')}</div>
-    ${TGT_CFG.chars ? `<div class="czum">${[...TGT_CFG.chars].map(c => `<button data-c="${c}">${c}</button>`).join('')}</div>` : ''}
+    ${TGT_CFG.chars ? `<div class="czum">${[...TGT_CFG.chars].map(c => `<button data-c="${c}">${c}</button>`).join('')}</div>${czumNote()}` : ''}
     <div class="row"><button class="pri" id="gwGo">${T('Ellenőrzés')}</button></div></div>`;
   let foc = app.querySelector('.gwi');
   app.querySelectorAll('.gwi').forEach(e => { e.onfocus = () => foc = e; e.onkeydown = ev => { if(ev.key === 'Enter'){ const n = app.querySelectorAll('.gwi'), k = [...n].indexOf(e); if(n[k + 1]) n[k + 1].focus(); else $('gwGo').click(); } }; });
@@ -1231,7 +1231,7 @@ async function vtCheck(marked){
     app.innerHTML = `<div class="top czs"><span></span><span>📝 ${T('Szóteszt')}</span><span>${i + 1} / ${pick.length}</span></div>
       <p class="center mut" style="margin:14px 0 4px">${T('Írd be a célnyelven:')}</p><div class="hu">${esc(mean[w])}</div>
       <p class="center">${art ? `<span class="gwa">${esc(art)}</span> ` : ''}<input id="vtIn" class="inp czin" autocomplete="off" autocapitalize="off" spellcheck="false"></p>
-      ${TGT_CFG.chars ? `<div class="czum">${[...TGT_CFG.chars].map(c => `<button data-c="${c}">${c}</button>`).join('')}</div>` : ''}
+      ${TGT_CFG.chars ? `<div class="czum">${[...TGT_CFG.chars].map(c => `<button data-c="${c}">${c}</button>`).join('')}</div>${czumNote()}` : ''}
       <div class="fb" id="vtFb"></div><div class="row" id="vtB"><button class="pri" id="vtGo2">${T('Ellenőrzés')}</button></div>`;
     const inp = $('vtIn'); inp.focus(); inp.onkeydown = e => { if(e.key === 'Enter') $('vtGo2') && $('vtGo2').click(); };
     app.querySelectorAll('.czum button').forEach(b => b.onclick = () => { inp.value += b.dataset.c; inp.focus(); });
@@ -1294,7 +1294,7 @@ function gGap(w, rec, o){
     ${o.full ? `${o.hintW ? `<p class="center mut" style="font-size:13px;margin:6px 0">${T('Ezekből a szavakból:')} ${words.filter((x, i) => isW(i)).slice().sort(() => Math.random() - .5).map(esc).join(' · ')}</p>` : ''}
       <textarea id="gpFull" class="inp gpfull" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>`
       : `<div class="czde gpde">${raw.map((t, i) => gaps.includes(i) ? `${esc(pre(t))}<input class="inp gpi" data-i="${i}" style="width:${Math.max(3, words[i].length) * 0.7 + 1.2}em" autocomplete="off" autocapitalize="off" spellcheck="false">${esc(post(t))}` : esc(t)).join(' ')}</div>`}
-    ${TGT_CFG.chars ? `<div class="czum">${[...TGT_CFG.chars].map(c => `<button data-c="${c}">${c}</button>`).join('')}</div>` : ''}
+    ${TGT_CFG.chars ? `<div class="czum">${[...TGT_CFG.chars].map(c => `<button data-c="${c}">${c}</button>`).join('')}</div>${czumNote()}` : ''}
     <div class="fb" id="czFb"></div>
     <div class="row" id="czBtns"><button class="pri" id="czOk">${T('Ellenőrzés')}</button></div>`;
   $('quit').onclick = o.onQuit || home;
@@ -1333,4 +1333,11 @@ function gGap(w, rec, o){
     if(all1) return finish(false, true, false, `<div class="okt">${T('Majdnem jó – csak elírtad.')}</div>${right}<div class="mut" style="font-size:13px">${T('Holnap segítséggel újra jön, hogy az írása is meglegyen.')}</div>`);
     finish(false, false, false, `<div class="badt">${T('Nem ez volt.')}</div>${right} · ${T('Holnap újra jön.')}${memBtn(rec)}`);
   };
+}
+
+// a különleges betűk gombjai alatt rövid magyarázat az első 7 tanulónapon, amíg megszokja (2026-12-23)
+function czumNote(){
+  const d = today(); S.czd = S.czd || [];
+  if(!S.czd.includes(d)){ if(S.czd.length >= 7) return ''; S.czd.push(d); save(); }
+  return `<p class="center mut czumh">(${T('Ezekkel a gombokkal beírhatod azokat a betűket, amelyek nincsenek a billentyűzeteden.')})</p>`;
 }
