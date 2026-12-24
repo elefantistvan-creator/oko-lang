@@ -600,6 +600,7 @@ function homeG(){
   const learned = Object.entries(g.words).filter(([,v])=>v.done);
   const weakW = learned.filter(([,v])=>v.weak && Date.now() - v.weak < 30*86400000 && v.items && v.items.length).sort((x,y)=>y[1].weak-x[1].weak);
   const pool = Object.values(g.words).flatMap(v=>v.items||[]);
+  const ordN = (S.ordErr || []).filter(t => Date.now() - t < 7 * 864e5).length;
   const next = g.queue.slice(0, Math.max(left,1));
   const name = S.profile ? esc(S.profile.name) : '';
   app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="wave"></span><span>${left ? T('Szia, {n}! Mára {k} új szó vár.', {n:name, k:left}) : (gate ? T('Szia, {n}! Előbb átismételjük a régebbi szavaidat ({k}), utána jöhet az új.', {n:name, k:due}) : typeof mixDone === 'function' && mixDone() ? T('Szia, {n}! Mára mindent megcsináltál. Ügyes!', {n:name}) : T('Szia, {n}! Az új szavak és az ismétlés megvan. Jöhet a Napi mix vagy egy játék.', {n:name}))}</span></div>
@@ -611,11 +612,13 @@ function homeG(){
     ${learned.some(([,v])=>!v.known && !v.vt) ? `<div class="sec"><h3>🕘 ${T('Legutóbb tanult')}</h3>${gRecent(learned)}</div>` : ''}
     ${weakW.length ? `<div class="sec"><h3>⚠️ ${T('Ezeken csúsztál el')}</h3><div class="otc">${weakW.slice(0,8).map(([w])=>`<span class="pchip">${esc(w)}</span>`).join('')}</div>
       <div class="row" style="margin-top:10px"><button id="gWk">${T('Gyakorold ezeket')}</button></div></div>` : ''}
+    ${ordN ? `<div class="sec"><h3>🔀 ${T('Szórend')}</h3><p>${T('Az elmúlt héten {n} mondatban csúszott el a sorrend – a szavakat tudtad.', {n:ordN})}</p><div class="row" style="margin-top:6px"><button id="gOrd">📐 ${T('Gyakorold a Nyelvtanban')}</button></div></div>` : ''}
     <div class="sec"><h3>${T('Következő szavak')}</h3><p class="mut">${g.queue.slice(0,6).map(esc).join(' · ')}</p></div>
     ${learned.length ? `<p class="center"><button class="ghost" id="gAll">📚 ${T('Összes szavam ({n}) → Szótár', {n:learned.length})}</button></p>` : ''}`;
   if($('gAll')) $('gAll').onclick = ()=>{ S.tab = 'd'; save(); home(); };
   if($('vtGo')) $('vtGo').onclick = vTest;
   if($('gWk')) $('gWk').onclick = ()=>gWeakPractice(weakW.slice(0, 6).map(([w])=>w));
+  if($('gOrd')) $('gOrd').onclick = () => { S.tab = 'n'; save(); home(); };
   if(left){ $('gNew').onclick = ()=>learnWord(g.queue[0]); gPrefetch(g.queue[0]); }
   else if(S.premium && g.queue.length){ $('gNew').style.opacity = ''; $('gNew').onclick = ()=>{ xAdd(); learnWord(g.queue[0]); }; $('gNew').querySelector('.nm span').textContent = T('Még egy szó (teszt)'); }
   if(pool.length && $('gRev')) $('gRev').onclick = review;

@@ -367,6 +367,7 @@ body.th-light .bTW,body.th-beige .bTW,body.th-pink .bTW{background:#efc9c3}body.
 .ckgo{cursor:pointer}
 .shc{border:none!important;background:none!important;padding:0 2px!important;font-weight:700}
 .okofix{display:flex;gap:10px;align-items:center;margin:8px auto;max-width:520px;padding:10px 12px;border-radius:14px;background:#3b82f61f;border:1px solid #3b82f655}
+.dhint{margin:4px 0 8px;font-size:14px;text-align:center}
 </style>
 </head>
 <body>
@@ -820,7 +821,13 @@ function ask(o){
       if(!ok){ const a = swapOrder(picked.map(t=>t.t), de, l.forms); if(a){ g = grade(picked.map(t=>t.t), a); ok = g.errors === 0; if(ok) de = a; } } }
     if(gHand && typeof guideHandDone === 'function') guideHandDone();
     if(ok === false && o.clean && typeof nyRecord === 'function') nyRecord(picked.map(t=>t.t), de, hu, l);
-    if(ok === false && o.onWeak){ const ans = tokens(de); o.onWeak(ans.filter((a,i)=>g.res[i] !== 'ok')); }
+    // 2026-12-24: szóhiba csak az, ami nem volt meg a kirakásban (rossz alak, csali, kimaradt); ha minden szó megvolt, csak rossz sorrendben, az szórend-hiba
+    if(ok === false && su !== null){
+      const bag = {}; picked.forEach(t => { const x = lc(strip(t.t)); bag[x] = (bag[x] || 0) + 1; });
+      const ans = tokens(de), miss = ans.filter(a => { const x = lc(strip(a)); if(bag[x]){ bag[x]--; return false; } return !g.slips.some(sl => lc(strip(sl.a)) === x); });
+      if(miss.length){ if(o.onWeak) o.onWeak(miss); }
+      else if(o.clean && !o.calm){ S.ordErr = (S.ordErr || []).concat([Date.now()]).slice(-60); save(); }
+    }
     const e = AD.record({ k, ty:o.ty, ok, su, ms, n:tokens(de).length, g:AD.tagsSent(de,l) });
     const c = AD.cls(e); save();
     if(ok === true) delete ASK_F[fk]; else if(!o.calm) ASK_F[fk] = fN + 1;

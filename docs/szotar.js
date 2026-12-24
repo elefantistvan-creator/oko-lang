@@ -87,6 +87,7 @@ function dList(which, q){
   const base = which === 'learn' ? dAll().filter(x=>x.tag==='b') : dAll();
   const list = S.dSort === 'abc' ? base.slice().sort((a,b)=>wKey(a.de).localeCompare(wKey(b.de), TGT)) : base;
   app.innerHTML = `<div class="kz"><div class="kzbar"><button class="ghost" id="bk">←</button><span class="mut">${which === 'learn' ? T('Tanult szavaim') : T('Összes szó')}</span><span></span></div>
+    ${base.length && typeof dCard === 'function' ? `<p class="mut dhint">👆 ${T('Koppints egy szóra: jelentés, ragozás, példák.')}</p>` : ''}
     <input id="dQ" class="inp dq" type="search" autocomplete="off" placeholder="🔍 ${T('Keresés mindkét nyelven…')}" value="${esc(q || '')}">
     <div class="dsort"><span class="mut">${T('{n} szó', {n:base.length})}</span>
       <span><button class="${S.dSort==='learn'?'on':''}" data-s="learn">${T('Tanulási sorrend')}</button><button class="${S.dSort==='abc'?'on':''}" data-s="abc">${T('ABC')}</button></span></div>
