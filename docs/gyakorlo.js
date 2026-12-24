@@ -516,7 +516,30 @@ function gKnown(){
   return [...new Set(kz.concat(learned))].slice(-120);
 }
 // a szó adatait egy helyre teszi (generálás vagy előre készítés után)
-function gStore(rec, r){ if(S.g && r.preview) S.g.pv = Object.assign(S.g.pv || {}, r.preview); rec.m = r.meaning; rec.type = r.type; rec.pl = r.plural; rec.conj = r.conj; rec.items = r.items; if(r.irr) rec.irr = r.irr; }
+// a jelentés nem lehet a tanult nyelv egy alakja (2026-12-24: „in” → „im” volt). Rossz, ha minden szava a szó saját
+// célnyelvi mondataiban szerepel, a fordításokban viszont egyik sem.
+function mBad(rec){
+  if(rec && rec.mFixN >= 2) return false;   // kétszer újrakérve ugyanaz jött: elfogadjuk (pl. nemzetközi szó)
+  const m = String(rec && rec.m || '').toLowerCase().trim(); if(!m) return true;
+  const its = (rec.items || []); if(!its.length) return false;
+  const de = new Set(its.flatMap(it => String(it.de || '').toLowerCase().split(/[^\p{L}]+/u)).filter(Boolean)), hu = its.map(it => String(it.hu || '').toLowerCase()).join(' ');
+  const tk = m.split(/[^\p{L}]+/u).filter(x => x.length > 1); if(!tk.length) return false;
+  return tk.every(x => de.has(x)) && !tk.some(x => hu.includes(x));
+}
+const mFixing = {};
+async function mFix(w, rec){
+  if(mFixing[w] || (rec.mFixT && Date.now() - rec.mFixT < 864e5)) return; mFixing[w] = 1; rec.mFixT = Date.now();
+  try{
+    const sample = await claudeSample; if(!sample) return;
+    const ex = (rec.items || []).slice(0, 2).map(it => it.de).join(' | ');
+    const r = await sample(`Give the basic ${LANG_NAME} meaning (1–4 words) of the ${TGT_NAME} word ${JSON.stringify(w)}${ex ? ` as used in: ${ex}` : ''}. Write it ONLY in ${LANG_NAME}, never a ${TGT_NAME} word or form (not a contraction, not an inflected form of it). If ${LANG_NAME} expresses it with a suffix, write the suffix(es), e.g. "-ban/-ben, -ba/-be". Reply ONLY with JSON: {"meaning":"..."}`, { modelTier:'default', maxTokens:80 });
+    const j = pickJson(r && r.text), m = j && String(j.meaning || '').trim();
+    rec.mFixN = (rec.mFixN || 0) + 1;
+    if(m && m.length < 60 && !mBad({ m, items:rec.items })){ rec.m = m; delete rec.mFixT; delete rec.mFixN; }
+    save();
+  }catch(e){} finally{ delete mFixing[w]; }
+}
+function gStore(rec, r, w){ if(S.g && r.preview) S.g.pv = Object.assign(S.g.pv || {}, r.preview); rec.m = r.meaning; rec.type = r.type; rec.pl = r.plural; rec.conj = r.conj; rec.items = r.items; if(r.irr) rec.irr = r.irr; if(w && mBad(rec)) mFix(w, rec); }
 
 // nem német tanult nyelv: ha fogy a szósor, az AI utántölt 40 következő gyakori szót (a már ismerteket kihagyva)
 let gRefilling = false;
@@ -606,7 +629,7 @@ function gPrefetch(w){
   if(rec && rec.items && rec.items.length) return;
   gPre[w] = genWord(w, g.sub, []).then(r=>{
     const x = g.words[w] || (g.words[w] = { items:[], n:0 });
-    if(!x.items.length){ gStore(x, r); save(); }
+    if(!x.items.length){ gStore(x, r, w); save(); }
   }).catch(()=>{}).finally(()=>{ delete gPre[w]; });
 }
 // ragozás a bemutató kártyán: a szinthez illő személyek (0–3: ich, du · 4–5: + er, wir · 6-tól mind)
@@ -643,7 +666,7 @@ async function learnWord(w){
     tWait(T('Oko mondatokat ír ehhez: {w}', {w:esc(w)}));
     try{
       if(gPre[w]) await gPre[w];
-      if(!rec.items.length){ const r = await genWord(w, g.sub, []); gStore(rec, r); save(); }
+      if(!rec.items.length){ const r = await genWord(w, g.sub, []); gStore(rec, r, w); save(); }
     }
     catch(e){ app.innerHTML = `<p style="color:var(--bad)">${gErr(e)}</p><p class="center"><button class="pri" id="bk">${T('Vissza')}</button>${S.dbgRaw ? ` <button id="dbg">📋 ${T('Hiba részletei')}</button>` : ''}</p>`; $('bk').onclick = home;
       if($('dbg')) $('dbg').onclick = ()=>{ try{ navigator.clipboard.writeText(S.dbgRaw); $('dbg').textContent = '✓ ' + T('Kimásolva – illeszd be nekem'); }catch(x){ app.insertAdjacentHTML('beforeend', `<pre style="white-space:pre-wrap;font-size:11px">${esc(S.dbgRaw)}</pre>`); } };
@@ -981,7 +1004,7 @@ const gErr = e => keyErr(e) ? T(keyErr(e)) : T(e && e.code==='unavailable' ? (NA
 // ---------- szópárosító a szó végén: utolsó 5 tanult + max. 3 régebbi + 2 még nem tanult (jelentése a mondatokkal együtt jött) ----------
 function gMatchPairs(w){
   const g = G(), mix = a => a.slice().sort(()=>Math.random() - .5);
-  const learned = Object.entries(g.words).filter(([,v])=>v.done && v.m).sort((a,b)=>b[1].done - a[1].done).map(([x,v])=>({ de:x, m:v.m }));
+  const learned = Object.entries(g.words).filter(([x,v])=>v.done && v.m && !(mBad(v) && (mFix(x, v), true))).sort((a,b)=>b[1].done - a[1].done).map(([x,v])=>({ de:x, m:v.m }));
   const last = learned.slice(0, 5), older = mix(learned.slice(5)).slice(0, 3);
   const pv = g.queue.filter(x => (g.pv || {})[x] && !g.words[x]).slice(0, 2).map(x=>({ de:x, m:g.pv[x] }));
   const seen = new Set(), out = [];
