@@ -9,7 +9,7 @@ const ptN = () => ptS().n;
 // a pont-üzenet megmondja, miért járt a pont (2026-12-22): így a Kérdezd Okot lapon is érthető
 const ptWhy = (why, w) => why === 'word' ? T('az új szóért: {w}', {w}) : why === 'mix' ? T('a napi gyakorlásért') : why === 'video' || why === 'video2' ? T('a videóért') : why === 'read' ? T('a felolvasásért') : '';
 function ptAdd(n, why, w){
-  const p = ptS(); p.n += n; p.log = (p.log || []).concat([[Date.now(), n, why]]).slice(-50); save();
+  const p = ptS(); p.n += n; p.log = (p.log || []).concat([w ? [Date.now(), n, why, String(w)] : [Date.now(), n, why]]).slice(-50); save();
   if(n > 0 && typeof okoShow === 'function' && why !== 'month') setTimeout(() => okoShow(T('+{n} pont', {n}) + (ptWhy(why, w) ? ' ' + ptWhy(why, w) : '') + ' · ' + T('{a} / {b} pont', {a:ptN(), b:PT_DAY}), 'happy'), 400);
 }
 function ptSpend(n, why){ const p = ptS(); if(p.n < n) return false; ptAdd(-n, why); return true; }
@@ -81,6 +81,14 @@ function ptBuy(k){
   else if(k === 'fp' && typeof fpS === 'function') fpS().x += 10;
   save(); return true;
 }
+// pontnapló (2026-12-24): az utolsó mozgások, hogy minden pont visszakövethető legyen
+const PT_LOGN = {word:'új szó', mix:'napi gyakorlás', video:'nap végi videó', video2:'rövid videó', read:'felolvasás', month:'havi prémium pont', day:'1 prémium nap', help:'segítség a játékban',
+  spk:'+5 kimondás', rd:'+1 Olvasó-szöveg', jt:'+3 játékkör', rev:'+10 ismétlés', oko:'Oko egy napra', fp:'+10 gyakorlómondat'};
+function ptLogHtml(){
+  const L = (ptS().log || []).slice(-12).reverse(); if(!L.length) return '<p class="mut">' + T('Még nincs pontmozgás.') + '</p>';
+  return '<div class="ptlog">' + L.map(([t, n, why, w]) => { const d = new Date(t);
+    return `<div class="ptlr"><span class="mut">${d.getMonth()+1}.${d.getDate()}. ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span><span>${T(PT_LOGN[why] || why)}${w ? ': ' + esc(w) : ''}</span><b class="${n < 0 ? 'neg' : 'pos'}">${n > 0 ? '+' : ''}${n}</b></div>`; }).join('') + '</div>';
+}
 function ptInfo(){
   const old = document.getElementById('ptM'); if(old) old.remove();
   const d = document.createElement('div'); d.className = 'modal'; d.id = 'ptM';
@@ -99,6 +107,7 @@ function ptInfo(){
     <div class="ptrow"><div><b>${T('1 prémium nap')}</b><br><span class="mut">${T('hetente 1 váltható be · ezen a héten: {a} / {b}', {a:ptWk().n, b:PT_WEEK})}</span></div><button class="ghost ptb" data-k="day"${n < PT_DAY || !ptWeekLeft() ? ' disabled' : ''}>🪙 ${PT_DAY}</button></div>
     ${shop}
     <div class="ptrow"><div><b>${T('Segítség a játékokban')}</b><br><span class="mut">${T('játékonként az első ingyen')} · ${T('rejtvénybetű és hibavadász 1, szólánc 2, szókirakó 5')}</span></div><span class="mut">🪙 1–5</span></div>
+    <details class="ptlogd"><summary>${T('Pontnapló')}</summary>${ptLogHtml()}</details>
     <p class="mut" style="font-size:13px;margin:10px 0 0">${T('A pontok nem vesznek el. A napi extrák a nap végéig érvényesek.')}</p>
     <div class="row"><button class="pri" id="ptOk">${T('Rendben')}</button></div></div>`;
   document.body.appendChild(d);

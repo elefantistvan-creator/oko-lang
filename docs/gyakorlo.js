@@ -562,6 +562,12 @@ function gWeakPractice(words){
   };
   next();
 }
+// Legutóbb tanult (2026-12-24): csak a leckében tanult szavak (az „ismerem” / Szóteszt-jóváírás nem), a legfrissebb felül, nap-jelöléssel
+function gRecent(learned){
+  const L = learned.filter(([,v]) => !v.known && !v.vt).sort((x,y) => (y[1].done||0) - (x[1].done||0)).slice(0, 5), d0 = new Date(); d0.setHours(0,0,0,0);
+  return L.map(([w,v]) => { const dd = Math.round((d0 - new Date(v.done).setHours(0,0,0,0)) / 86400000), tag = dd <= 0 ? T('ma') : dd === 1 ? T('tegnap') : T('{n} napja', {n:dd});
+    return `<div class="li"><b>${esc(w)}</b> – ${esc(v.m||'')} <span class="mut" style="float:inline-end">${tag}</span></div>`; }).join('');
+}
 function homeG(){
   gWordRefill(); premCheckUnlock();
   const g = G(), due = srsDue().length, gate = due > 0 && !S.unl;   // korlátlan tesztben az ismétlés nem zárja el az új szót   // előbb az esedékes ismétlés, utána jöhet új szó (szimuláció: így marad meg a legtöbb)
@@ -577,7 +583,7 @@ function homeG(){
     <div class="lesson" id="gNew"${left?'':' style="opacity:.5"'}><div class="ic">🧩</div><div class="nm"><b>${T('Új szó')}</b><span>${left ? esc(next[0]||'') + ' · ' + T('{n} mondat', {n:PER_WORD}) : gate && revLeft() ? T('Előbb az ismétlés ({n} szó)', {n:due}) : gate ? T('Mára sok volt az ismétlés – holnap folytatjuk') : T('Holnap folytatjuk')}</span></div><span class="chip ${left?'go':''}">${left?T('Indít'):'✓'}</span></div>
     ${mixTiles()}
     ${due || S.premium ? `<div class="lesson" id="gRev"${pool.length?'':' style="opacity:.5"'}><div class="ic">🔁</div><div class="nm"><b>${T('Ismétlés')}</b><span>${due && revLeft() ? T('{n} szó esedékes ma', {n:due}) : pool.length ? T('Mára kész – szabad gyakorlás a tanult szavaidból') : T('Előbb tanulj egy szót')}</span></div><span class="chip ${pool.length?'go':''}">${T('Indít')}</span></div>` : ''}
-    ${learned.length ? `<div class="sec"><h3>🕘 ${T('Legutóbb tanult')}</h3>${learned.slice().sort((x,y)=>y[1].done-x[1].done).slice(0,5).map(([w,v])=>`<div class="li"><b>${esc(w)}</b> – ${esc(v.m||'')}</div>`).join('')}</div>` : ''}
+    ${learned.some(([,v])=>!v.known && !v.vt) ? `<div class="sec"><h3>🕘 ${T('Legutóbb tanult')}</h3>${gRecent(learned)}</div>` : ''}
     ${weakW.length ? `<div class="sec"><h3>⚠️ ${T('Ezeken csúsztál el')}</h3><div class="otc">${weakW.slice(0,8).map(([w])=>`<span class="pchip">${esc(w)}</span>`).join('')}</div>
       <div class="row" style="margin-top:10px"><button id="gWk">${T('Gyakorold ezeket')}</button></div></div>` : ''}
     <div class="sec"><h3>${T('Következő szavak')}</h3><p class="mut">${g.queue.slice(0,6).map(esc).join(' · ')}</p></div>
@@ -913,7 +919,12 @@ function review(){
     // egy „Folytatás” végigvisz: ha kész a mai ismétlés és jöhet új szó, rövid szünet után magától jön (a Vissza megállítja)
     const auto = !more && canNew ? setTimeout(()=>{ if($('nw')) learnWord(g.queue[0]); }, 1800) : null;
   };
-  next();
+  // 2026-12-24: bevezető lap, hogy az ismétlés ne keveredjen az új szóval
+  const ws = list.map(([w]) => esc(w)).slice(0, 6).join(', ') + (list.length > 6 ? ' …' : '');
+  app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="wave"></span></div><h2 class="center">🔁 ${T('Előbb ismétlünk')}</h2>
+    <p class="center">${T('{n} szó a korábbi napokról:', {n:N})}<br><b>${ws}</b></p><p class="center mut">${T('Így marad meg a fejedben. Utána jöhet az új szó.')}</p>
+    <div class="row"><button class="ghost" id="rvB">←</button><button class="pri" id="rvGo">${T('Kezdjük')}</button></div>`;
+  $('rvB').onclick = home; $('rvGo').onclick = next;
 }
 // szabad gyakorlás: ha mára nincs esedékes szó – a tanult szavak mondataiból, nem módosítja az időzítést
 // prémium szabad gyakorlás: napi 30 mondat, pontért +10 (2026-12-22 döntés); a VIP lesz korlátlan
