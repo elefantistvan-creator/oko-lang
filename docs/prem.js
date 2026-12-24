@@ -123,13 +123,13 @@ async function dailyMix(){
     if((md.m === 'gap' || md.m === 'full') && typeof gGap === 'function' && w && czTarget(w, rec, x.it.de).idx.length){
       const d1 = ok => { queue.shift();
         if(!again.has(x.it.id)){ m.n++; if(ok) m.ok++; lvRecord(ok, 1); save(); }
-        if(!ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); } next(); };
+        if(!ok){ again.add(x.it.id); queue.push(x); } next(); };
       return gGap(w, rec, { item:x.it, n:md.n || 1, full:md.m === 'full', hintW:md.hint, head:'🔀 ' + T('Napi mix'), progTxt:`${Math.min(m.n,N)} / ${N}`, prog:Math.min(m.n,N)/N, onQuit:home, done:ok => d1(!!ok) });
     }
     ask({ l:x.l, idx:0, ty:'sent', head:'🔀 ' + T('Napi mix'), progTxt:`${Math.min(m.n,N)} / ${N}`, prog:Math.min(m.n,N)/N, onQuit:home, clean:true, maxExtra:gDistr(), onWeak:gWeak,
       onDone: res => { queue.shift();
         if(!again.has(x.it.id)){ m.n++; if(res.ok) m.ok++; lvRecord(res.ok, 1); save(); }
-        if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); } next(); } });
+        if(!res.ok){ again.add(x.it.id); queue.push(x); } next(); } });
   };
   const end = () => {
     if(!m.done && typeof ptAdd === 'function') ptAdd(PT_MIX, 'mix');   // a napi gyakorló befejezése: +2 pont
@@ -222,7 +222,7 @@ Reply ONLY with compact JSON: {"sentences":[{"de":"${TGT_NAME} sentence","hu":"$
         $('hm').onclick = homeO; return; }
       const x = queue[0];
       ask({ l:x.l, idx:0, ty:'sent', head:'💬 ' + esc(c.title), progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit:homeO, clean:true, maxExtra:gDistr(),
-        onDone: res => { queue.shift(); if(!again.has(x.it.id)){ n++; if(res.ok) okF++; } if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); } next(); } });
+        onDone: res => { queue.shift(); if(!again.has(x.it.id)){ n++; if(res.ok) okF++; } if(!res.ok){ again.add(x.it.id); queue.push(x); } next(); } });
     };
     next();
   }catch(e){ app.innerHTML = `<p class="center">${gErr(e)}</p><div class="row"><button id="hm">${T('Vissza')}</button></div>`; $('hm').onclick = homeO; }

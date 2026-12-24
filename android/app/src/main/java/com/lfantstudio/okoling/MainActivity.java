@@ -39,6 +39,12 @@ public class MainActivity extends Activity {
     final java.util.Map<String, Translator> trs = new java.util.HashMap<>();   // "hu>de", "de>ro" … igény szerint
     String seqId;   // a futó felolvasás-sorozat visszahívása
 
+    int navB = 0;
+    void pushInsets() {
+        if (web == null) return;
+        float d = getResources().getDisplayMetrics().density;
+        web.evaluateJavascript("document.documentElement.style.setProperty('--nb','" + Math.round(navB / d) + "px')", null);
+    }
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         web = new WebView(this);
@@ -49,7 +55,11 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);          // a haladás (localStorage) itt marad meg
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        web.setWebViewClient(new WebViewClient());
+        // 2026-12-24: a telefon alsó menüsora (edge-to-edge) – a magasságát átadjuk az oldalnak (--nb), hogy a gombok ne csússzanak alá
+        web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView v, String url) { pushInsets(); }
+        });
+        web.setOnApplyWindowInsetsListener((v, ins) -> { navB = ins.getSystemWindowInsetBottom(); pushInsets(); return ins; });
         // kamera a weboldalnak (QR-beolvasás az asztali gép összekötéséhez): csak a saját oldalunk kaphatja meg, és csak a videót
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(PermissionRequest r) {

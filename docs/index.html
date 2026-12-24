@@ -11,7 +11,7 @@
 <style>
 :root{--bg:#16202c;--card:#1f2c3b;--line:#2d3e52;--tx:#e8eef5;--mut:#8ea2b8;--ok:#3fbf7f;--warn:#e8b730;--bad:#e5534b;--acc:#4ea1ff;--inbg:#0e151e;--bub:#26384c;--mut2:#9fb3c8;--acc2:#9fc8ff;--ontx:#fff;--pztx:#08121f;--fg:var(--tx)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 max(env(safe-area-inset-bottom), var(--nb, 0px))}
 header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
 header h1{font-size:20px;margin:0;flex:1}
 button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
@@ -296,7 +296,7 @@ main{padding-top:8px}
 .czpool{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0 10px}.czpool button{min-width:44px;padding:10px 12px;font-size:20px}.czpool button:disabled{opacity:.25}
 .okt{color:var(--ok);font-weight:700;text-align:center}.badt{color:var(--bad);font-weight:700;text-align:center}#czFb{text-align:center;min-height:44px}
 #muteBtn{padding:2px 8px;font-size:18px;margin-left:auto;margin-right:4px}#muteBtn+#setBtn{margin-left:0}
-.okob{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:max-content;max-width:min(380px,92vw);display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--acc);color:var(--tx);border-radius:16px;padding:6px 12px 6px 6px;font-size:15px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.4);animation:okoin .25s ease-out;cursor:pointer}
+.okob{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(14px + max(env(safe-area-inset-bottom), var(--nb, 0px)));width:max-content;max-width:min(380px,92vw);display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--acc);color:var(--tx);border-radius:16px;padding:6px 12px 6px 6px;font-size:15px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.4);animation:okoin .25s ease-out;cursor:pointer}
 .dbook.fz{transform:scale(.82);transform-origin:bottom center}.dnew .dbook.fz.dfly{transform:none}
 .okorow{display:flex!important;justify-content:flex-start!important;align-items:center;gap:14px;text-align:left}
 .okoc{position:relative;flex:1;min-width:0;background:var(--bub);border:1px solid var(--acc);color:var(--tx);border-radius:22px 22px 22px 8px;padding:9px 14px;font-size:15px;line-height:1.35;font-weight:normal;cursor:pointer;animation:okofade .25s ease-out;box-shadow:0 4px 14px rgba(0,0,0,.3)}
@@ -366,6 +366,7 @@ body.th-light .bTW,body.th-beige .bTW,body.th-pink .bTW{background:#efc9c3}body.
 .cklock{margin:12px 0 0;padding:10px;border-radius:12px;background:#f59e0b1f;cursor:pointer;font-size:14px}.ckbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ckbt button{flex:1 1 140px}
 .ckgo{cursor:pointer}
 .shc{border:none!important;background:none!important;padding:0 2px!important;font-weight:700}
+.okofix{display:flex;gap:10px;align-items:center;margin:8px auto;max-width:520px;padding:10px 12px;border-radius:14px;background:#3b82f61f;border:1px solid #3b82f655}
 </style>
 </head>
 <body>
@@ -769,8 +770,10 @@ const CLS_TXT = {
 };
 // kabala reakciója a négy mezőre
 const MOOD_OF = { SR:'happy', SRs:'good', UR:'good', UW:'meh', SW:'oops', DK:'dk' };
+// ugyanannál a mondatnál a 3. hiba után Oko megmutatja a helyes mondatot (2026-12-24)
+const ASK_F = {};
 function ask(o){
-  const l = o.l, hu = l.s[o.idx][0], k = sKey(l,o.idx); let de = l.s[o.idx][1];
+  const l = o.l, hu = l.s[o.idx][0], k = sKey(l,o.idx); let de = l.s[o.idx][1]; const fk = de, fN = ASK_F[fk] || 0;
   const tiles = makeTiles(de, l, o.maxExtra); let picked = [];
   app.classList.toggle('clean', !!o.clean);
   const shOn = !!o.clean && (IS_DE || !!(l.parts && l.parts.length));   // súgó: németnél mindig, más nyelvnél ha az AI megjelölte a részeket
@@ -779,6 +782,7 @@ function ask(o){
     <div class="bar"><i style="width:${o.prog*100}%"></i></div>
     ${o.calm ? '<p class="center mut" style="font-size:13px;margin:2px 0 4px">'+T('Szintfelmérő: itt nem jelzek hibát, csak mérek.')+'</p>' : ''}
     <div class="qhead"><span id="qm"></span>${o.clean ? '' : `<div class="pics">${pics(de,l)}</div>`}</div><div class="hu">${hu}</div>
+    ${fN >= 3 && !o.calm ? `<div class="okofix"><span class="mslot" data-size="34" data-mood="calm"></span><span>${T('Segítek: így kell kirakni.')}<br><b dir="ltr">${esc(de)}</b></span></div>` : ''}
     ${shOn ? `<div id="shBox"${helpAlways ? '' : ' style="display:none"'}>${satzHelp(de, l.forms, l.parts)}</div>` : ''}
     <div class="answer tg" id="ans"></div><div class="pool tg" id="pool"></div>
     <div id="fb"></div>
@@ -819,6 +823,7 @@ function ask(o){
     if(ok === false && o.onWeak){ const ans = tokens(de); o.onWeak(ans.filter((a,i)=>g.res[i] !== 'ok')); }
     const e = AD.record({ k, ty:o.ty, ok, su, ms, n:tokens(de).length, g:AD.tagsSent(de,l) });
     const c = AD.cls(e); save();
+    if(ok === true) delete ASK_F[fk]; else if(!o.calm) ASK_F[fk] = fN + 1;
     const res = { ok: ok===true, c, warn: g.warns>0 };
     if(o.calm){
       // szintfelmérő: csak egy százalék – a helyes mondatot nem mutatja
@@ -982,7 +987,7 @@ function satzRules(de, parts){
   return `<div class="sh shr"><div class="shn">${T('Szabályok ehhez a mondathoz')}</div>${out.map(r=>`<div class="shrl">• ${esc(T(r))}</div>`).join('')}</div>`;
 }
 // tagmondatokra bontás az AI címkéi és a vesszők alapján; null, ha egyszerű (egy tagmondatos, nem felszólító) mondat
-function satzClauses(de, parts){
+function satzSplit(de, parts){
   const norm = x => tokens(x).map(t=>lc(strip(t))).filter(Boolean);
   const dw = de.split(/\s+/).filter(Boolean), cut = new Set(); let n = 0;
   dw.forEach(w => { n++; if(/[,;:–-]$/.test(w)) cut.add(n); });
@@ -993,6 +998,25 @@ function satzClauses(de, parts){
     if(cut.has(cnt)) { cl.push(cur); com.push(true); cur = []; }
   });
   if(cur.length) cl.push(cur);
+  return { cl, com };
+}
+// önellenőrzés (2026-12-24): a gép címkéi megfelelnek-e a német szórend szabályainak; ha nem, nincs súgó (jobb semmi, mint egy rossz séma)
+function satzValid(de, parts){
+  const norm = x => tokens(x).map(t=>lc(strip(t))).filter(Boolean).join(' ');
+  if(norm(parts.map(p=>p[1]).join(' ')) !== norm(de)) return false;
+  const q = /\?\s*$/.test(de), SUB = SUB_C[TGT] || [], { cl } = satzSplit(de, parts);
+  return cl.every((c, ci) => {
+    const L = c.map(p => p[0]); if(!L.includes('V')) return true;
+    if(L[0] === 'C' && SUB.includes(lc(strip(c[0][1])))){   // mellékmondat: az ige a végén (utána legfeljebb az igevég vagy egy beágyazott rész nem állhat)
+      const last = L.lastIndexOf('V'); return L.slice(last + 1).every(x => x === 'V' || x === 'E');
+    }
+    const i = L[0] === 'C' ? 1 : 0, vi = L.indexOf('V', i);
+    if(vi === i) return ci === 0 || q;       // ige elöl: kérdés, felszólítás (vagy „dann”-os folytatás nélküli tagmondat)
+    return vi === i + 1;                                       // kijelentés: 2. hely
+  });
+}
+function satzClauses(de, parts){
+  const { cl, com } = satzSplit(de, parts);
   const vc = cl.filter(c => c.some(p => p[0] === 'V'));
   const imp = parts[0] && parts[0][0] === 'V' && !/\?\s*$/.test(de);
   if(vc.length < 2 && !imp) return null;
@@ -1025,6 +1049,7 @@ function satzHelp(de, forms, aiParts){
   // az AI mondatrész-címkéi alapján: ige nélküli mondatnál (Ja, eine Stunde, bitte.) nincs súgó; ha nem az alany áll elöl, az ige akkor is 2., az alany mögé kerül
   const AL = Array.isArray(aiParts) && aiParts.length ? aiParts.map(p=>p[0]) : null;
   if(AL ? !AL.includes('V') : (!fl.length && !q)) return '';
+  if(AL && IS_DE && !satzValid(de, aiParts)) return '';
   // 2026-12-24: több tagmondat (pl. „Geh einfach geradeaus, dann findest du den Weg.”) és felszólítás: tagmondatonként külön séma
   if(AL && !q){ const multi = satzClauses(de, aiParts); if(multi) return multi; }
   const inv = !q && AL && AL[0] !== 'S' && AL[0] !== 'C';
@@ -1117,7 +1142,7 @@ function train(onlyKeys){
       onDone: res=>{
         queue.shift(); seen.push(res.c);
         if(!again.has(it.k)) n++;
-        if(!res.ok && !again.has(it.k)){ again.add(it.k); queue.push(it); }   // egyszer visszajön a sor végén
+        if(!res.ok){ again.add(it.k); queue.push(it); }   // a sor végén visszajön, amíg nem jó (2026-12-24)
         next();
       }});
   }
@@ -1552,7 +1577,7 @@ function fPractice(){
     const x = queue[0];
     ask({ l:x.l, idx:0, ty:'sent', head:'📝 ' + T('Saját mondatok'), progTxt:`${Math.min(n,total)} / ${total}`, prog:Math.min(n,total)/total,
       onQuit: home,
-      onDone: res=>{ queue.shift(); seen.push(res.c); if(!again.has(x.it.id)) n++; if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); } next(); } });
+      onDone: res=>{ queue.shift(); seen.push(res.c); if(!again.has(x.it.id)) n++; if(!res.ok){ again.add(x.it.id); queue.push(x); } next(); } });
   }
   next();
 }
@@ -1707,7 +1732,7 @@ async function tPractice(t){
       onQuit: home,
       onDone: res=>{ queue.shift(); seen.push(res.c);
         if(!again.has(x.it.id)){ n++; if(res.ok) okFirst++; }
-        if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); }
+        if(!res.ok){ again.add(x.it.id); queue.push(x); }
         next(); } });
   };
   const end = ()=>{

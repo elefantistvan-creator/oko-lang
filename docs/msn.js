@@ -147,7 +147,7 @@ function msnSents(m){
       items.forEach(it => { if(!m.sents.some(s => s.de === it.de)) m.sents.push({ de:it.de, hu:it.hu, forms:it.forms, extra:it.extra }); });
       m.sents = m.sents.slice(-60); c.step = 2; save(); return msnStep(m);
     }
-    const it = queue[0], done = ok => { queue.shift(); if(!again.has(it.id)){ n++; lvRecord(!!ok, 1); save(); } if(!ok && !again.has(it.id)){ again.add(it.id); queue.push(it); } next(); };
+    const it = queue[0], done = ok => { queue.shift(); if(!again.has(it.id)){ n++; lvRecord(!!ok, 1); save(); } if(!ok){ again.add(it.id); queue.push(it); } next(); };
     const md = typeof revMode === 'function' ? revMode((G().sub || 0) - 10) : { m:'tile' };
     const w = m.words.find(x => czTarget(x, { items:[it] }, it.de).idx.length);
     const head = '🚩 ' + T('{a}. nap', {a:m.k + 1}), progTxt = `${Math.min(n, N)} / ${N}`, prog = Math.min(n, N) / N;

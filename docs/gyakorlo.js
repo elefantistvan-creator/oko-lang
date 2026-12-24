@@ -734,7 +734,7 @@ function runWord(w){
       clean:true, maxExtra:gDistr(), onQuit: home, onMark, markSkip, onSeen:(list, marked, conf)=>{ gSeen(list, marked, conf, w); dk = dKnownSet(); }, onWeak:gWeak,
       onDone: res=>{ queue.shift();
         if(!again.has(x.it.id)){ n++; if(res.ok) okFirst++; lvRecord(res.ok, 1); }
-        if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); }
+        if(!res.ok){ again.add(x.it.id); queue.push(x); }
         if(queue.length) keep();
         next(); } });
   };
@@ -927,7 +927,7 @@ function review(){
           else { delete x.rec.hint; srsGrade(x.rec, ok); if(ok) delete x.rec.weak;
             if(fullOk && x.rec.st < SRS_LAD.length - 1){ x.rec.st++; x.rec.due = dayN() + SRS_LAD[x.rec.st]; } }   // egész mondat hibátlanul: egy lépcsővel tovább
           if(REV_LV_W) lvRecord(ok, REV_LV_W); save(); }   // az ismétlés (felejtés) nem mozgatja a nehézségi szintet – lásd REV_LV_W
-        if(!ok && !again.has(x.w)){ again.add(x.w); queue.push(x); } next(); } };
+        if(!ok){ again.add(x.w); queue.push(x); } next(); } };
     if(fn) fn(x.w, x.rec, opt);
     else ask({ l:x.l, idx:0, ty:'sent', head:'🔁 ' + T('Ismétlés'), progTxt:opt.progTxt, prog:opt.prog, onQuit:home, clean:true, maxExtra:gDistr(), onDone: res => opt.done(!!res.ok, false, false) });   // kirakós
   };
@@ -982,7 +982,7 @@ function freePractice(){
     const x = queue[0];
     ask({ l:x.l, idx:0, ty:'sent', head:esc(x.w), progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home, clean:true, maxExtra:gDistr(), onWeak:gWeak,
       onDone: res=>{ queue.shift(); if(res.ok && g.words[x.w]) delete g.words[x.w].weak; if(!again.has(x.it.id)){ n++; fpS().n++; if(res.ok) okFirst++; lvRecord(res.ok, 1); }
-        if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); } next(); } });
+        if(!res.ok){ again.add(x.it.id); queue.push(x); } next(); } });
   };
   const end = ()=>{
     g.revT = Date.now(); save();
@@ -1169,7 +1169,7 @@ Reply ONLY with compact JSON: {"title":"…","explain":"…","examples":[{"de":"
       }
       const x = queue[0];
       ask({ l:x.l, idx:0, ty:'sent', head:'🎓 ' + esc(c.title), progTxt:`${Math.min(n, N)} / ${N}`, prog:Math.min(n, N) / N, onQuit:done, clean:true, maxExtra:gDistr(),
-        onDone: res => { queue.shift(); if(!again.has(x.it.id)){ n++; if(res.ok) okF++; } if(!res.ok && !again.has(x.it.id)){ again.add(x.it.id); queue.push(x); } next(); } });
+        onDone: res => { queue.shift(); if(!again.has(x.it.id)){ n++; if(res.ok) okF++; } if(!res.ok){ again.add(x.it.id); queue.push(x); } next(); } });
     };
     next();
   };
