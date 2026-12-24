@@ -547,7 +547,7 @@ function gDayRows(g, due){
   const row = (ok, label, val) => `<div class="gdr"><span>${ok ? '✅' : '▫️'} ${label}</span><b>${val}</b></div>`;
   return row(nw, T('Új szavak'), S.unl ? g.newToday : `${Math.min(g.newToday, D)} / ${D}`)
     + row(!due, T('Ismétlés'), due ? T('{n} szó vár', {n:due}) : T('kész'))
-    + row(md, T('Napi mix'), md ? T('kész') : m && m.n ? `${m.n} / ${m.items.length}` : T('az új szavak után'));
+    + row(md, T('Napi mix'), md ? T('kész') : m && m.n ? `${m.n} / ${m.items.length}` : nw ? T('jöhet') : T('az új szavak után'));   // új szavak után már „jöhet”
 }
 // a „nehéz” szavak gyakorlása: felidézős mondat szavanként; ha megy, lekerül róla a jel (az ismétlés időzítését nem bántja)
 function gWeakPractice(words){
@@ -571,7 +571,7 @@ function homeG(){
   const pool = Object.values(g.words).flatMap(v=>v.items||[]);
   const next = g.queue.slice(0, Math.max(left,1));
   const name = S.profile ? esc(S.profile.name) : '';
-  app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="wave"></span><span>${left ? T('Szia, {n}! Mára {k} új szó vár.', {n:name, k:left}) : T('Szia, {n}! Mára megvan az új adag – ismételni bármennyit lehet.', {n:name})}</span></div>
+  app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="wave"></span><span>${left ? T('Szia, {n}! Mára {k} új szó vár.', {n:name, k:left}) : (gate ? T('Szia, {n}! Előbb átismételjük a régebbi szavaidat ({k}), utána jöhet az új.', {n:name, k:due}) : typeof mixDone === 'function' && mixDone() ? T('Szia, {n}! Mára mindent megcsináltál. Ügyes!', {n:name}) : T('Szia, {n}! Az új szavak és az ismétlés megvan. Jöhet a Napi mix vagy egy játék.', {n:name}))}</span></div>
     <div class="sec gday"><h3>📋 ${T('Mai nap')}</h3>${gDayRows(g, due)}</div>
     ${vocGateHtml()}
     <div class="lesson" id="gNew"${left?'':' style="opacity:.5"'}><div class="ic">🧩</div><div class="nm"><b>${T('Új szó')}</b><span>${left ? esc(next[0]||'') + ' · ' + T('{n} mondat', {n:PER_WORD}) : gate && revLeft() ? T('Előbb az ismétlés ({n} szó)', {n:due}) : gate ? T('Mára sok volt az ismétlés – holnap folytatjuk') : T('Holnap folytatjuk')}</span></div><span class="chip ${left?'go':''}">${left?T('Indít'):'✓'}</span></div>
@@ -888,7 +888,7 @@ function review(){
     const x = queue[0];
     const md = x.md || { m:'cz' }, L = Math.min(10, Math.floor((g.sub || 0) / 10));
     const fn = md.m === 'tile' ? null : md.m === 'cz' || L < 3 ? gCloze : gGap;
-    const opt = { item:x.it, hint:!!x.rec.hint, nearHint:true, n:md.n || 1, full:md.m === 'full', hintW:md.hint, progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home,
+    const opt = { head:'🔁 ' + T('Ismétlés'), item:x.it, hint:!!x.rec.hint, nearHint:true, n:md.n || 1, full:md.m === 'full', hintW:md.hint, progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home,
       done: (ok, sk, near, fullOk)=>{ queue.shift();
         if(!again.has(x.w)){ n++; if(ok) okFirst++; g.revToday = (g.revToday || 0) + 1;
           if(near) srsNear(x.rec);                                              // elírás: holnap segítséggel
@@ -898,7 +898,7 @@ function review(){
           if(REV_LV_W) lvRecord(ok, REV_LV_W); save(); }   // az ismétlés (felejtés) nem mozgatja a nehézségi szintet – lásd REV_LV_W
         if(!ok && !again.has(x.w)){ again.add(x.w); queue.push(x); } next(); } };
     if(fn) fn(x.w, x.rec, opt);
-    else ask({ l:x.l, idx:0, ty:'sent', head:T('Emlékszel?'), progTxt:opt.progTxt, prog:opt.prog, onQuit:home, clean:true, maxExtra:gDistr(), onDone: res => opt.done(!!res.ok, false, false) });   // kirakós
+    else ask({ l:x.l, idx:0, ty:'sent', head:'🔁 ' + T('Ismétlés'), progTxt:opt.progTxt, prog:opt.prog, onQuit:home, clean:true, maxExtra:gDistr(), onDone: res => opt.done(!!res.ok, false, false) });   // kirakós
   };
   const end = ()=>{
     g.revT = Date.now(); save();   // ismétlés: a könyvespolc nem porosodik
