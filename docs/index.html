@@ -365,6 +365,7 @@ body.th-light .bTW,body.th-beige .bTW,body.th-pink .bTW{background:#efc9c3}body.
 .cktw{overflow-x:auto}.ckt{border-collapse:collapse;font-size:14px}.ckt th,.ckt td{padding:4px 8px;border-bottom:1px solid #ffffff1a;text-align:start}
 .cklock{margin:12px 0 0;padding:10px;border-radius:12px;background:#f59e0b1f;cursor:pointer;font-size:14px}.ckbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ckbt button{flex:1 1 140px}
 .ckgo{cursor:pointer}
+.shc{border:none!important;background:none!important;padding:0 2px!important;font-weight:700}
 </style>
 </head>
 <body>
@@ -980,6 +981,38 @@ function satzRules(de, parts){
   if(R.pron){ const toks = parts.flatMap(p => tokens(p[1]).map(t => [p[0], lc(strip(t))])); if(toks.some((t, i) => (['lo','la','le','les','los','las','me','te','se','nos','os','îl','îi','îmi','îți','mă','vă','ne'].includes(t[1]) || TGT === 'it' && ['li','gli','mi','ti','ci','vi','si','ne'].includes(t[1]) || TGT === 'fr' && ['lui','leur','y','en','nous','vous'].includes(t[1])) && toks[i + 1] && toks[i + 1][0] === 'V')) out.push(R.pron); }
   return `<div class="sh shr"><div class="shn">${T('Szabályok ehhez a mondathoz')}</div>${out.map(r=>`<div class="shrl">• ${esc(T(r))}</div>`).join('')}</div>`;
 }
+// tagmondatokra bontás az AI címkéi és a vesszők alapján; null, ha egyszerű (egy tagmondatos, nem felszólító) mondat
+function satzClauses(de, parts){
+  const norm = x => tokens(x).map(t=>lc(strip(t))).filter(Boolean);
+  const dw = de.split(/\s+/).filter(Boolean), cut = new Set(); let n = 0;
+  dw.forEach(w => { n++; if(/[,;:–-]$/.test(w)) cut.add(n); });
+  const cl = [], com = []; let cur = [], cnt = 0;
+  parts.forEach(p => {
+    if(p[0] === 'C' && cur.length) { cl.push(cur); com.push(false); cur = []; }
+    cur.push(p); cnt += norm(p[1]).length;
+    if(cut.has(cnt)) { cl.push(cur); com.push(true); cur = []; }
+  });
+  if(cur.length) cl.push(cur);
+  const vc = cl.filter(c => c.some(p => p[0] === 'V'));
+  const imp = parts[0] && parts[0][0] === 'V' && !/\?\s*$/.test(de);
+  if(vc.length < 2 && !imp) return null;
+  const V = t => `<span class="v">${t}</span>`, P = t => `<span>${t}</span>`, SUB = SUB_C[TGT] || [];
+  const one = c => {
+    const L = c.map(p => p[0]), out = [];
+    if(!L.includes('V')) return [P(T('többi'))];
+    if(L[0] === 'C' && SUB.includes(lc(strip(c[0][1])))){ out.push(P(esc(c[0][1])), P(T('Ki? / Mi?')), P(T('többi')), V(T('IGE') + ' <small>' + T('a végén') + '</small>')); return out; }
+    let i = 0; if(L[0] === 'C'){ out.push(P(esc(c[0][1]))); i = 1; }
+    if(L[i] === 'V'){ out.push(V(T('IGE') + ' <small>' + T('elöl') + '</small>')); if(L[i+1] === 'S') out.push(P(T('Ki? / Mi?'))); out.push(P(T('többi'))); }
+    else if(L[i] === 'S'){ out.push(P(T('Ki? / Mi?')), V(T('IGE') + ' <small>' + T('2. hely') + '</small>'), P(T('többi'))); }
+    else { out.push(P(T('Más áll elöl')), V(T('IGE') + ' <small>' + T('2. hely') + '</small>'), P(T('Ki? / Mi?')), P(T('többi'))); }
+    if(L.includes('E')) out.push(V(T('ige vége')));
+    return out;
+  };
+  const rows = cl.map(one);
+  const name = imp ? T('Felszólítás') : T('Kijelentés');
+  const note = imp ? `<div class="shs">${T('felszólításnál az ige áll elöl, alany nélkül (du-nál)')}</div>` : '';
+  return `<div class="sh"><div class="shn">${name}${rows.length > 1 ? ' · ' + T('{n} tagmondat', {n:rows.length}) : ''}</div>${rows.map((r, i) => `<div class="shp">${i && com[i-1] ? '<span class="shc">,</span>' : ''}${r.join('')}</div>`).join('')}${note}</div>`;
+}
 function satzHelp(de, forms, aiParts){
   if((G().sub || 0) >= 40 || !IS_DE){ const x = satzRules(de, aiParts); if(x) return x; }
   if(!IS_DE) return '';
@@ -992,13 +1025,15 @@ function satzHelp(de, forms, aiParts){
   // az AI mondatrész-címkéi alapján: ige nélküli mondatnál (Ja, eine Stunde, bitte.) nincs súgó; ha nem az alany áll elöl, az ige akkor is 2., az alany mögé kerül
   const AL = Array.isArray(aiParts) && aiParts.length ? aiParts.map(p=>p[0]) : null;
   if(AL ? !AL.includes('V') : (!fl.length && !q)) return '';
+  // 2026-12-24: több tagmondat (pl. „Geh einfach geradeaus, dann findest du den Weg.”) és felszólítás: tagmondatonként külön séma
+  if(AL && !q){ const multi = satzClauses(de, aiParts); if(multi) return multi; }
   const inv = !q && AL && AL[0] !== 'S' && AL[0] !== 'C';
   let parts;
   if(q && W_WORDS.includes(first)) parts = [P(T('Kérdőszó')), V(T('IGE')), P(T('ki?')), P(T('többi'))];
   else if(q) parts = [V(T('IGE')), P(T('ki?')), P(T('többi'))];
   else if(inv) parts = [P(T('Más áll elöl')), V(T('IGE') + ' <small>' + T('2. hely') + '</small>'), P(T('Ki? / Mi?')), P(T('többi'))];
   else parts = [P(T('Ki? / Mi?')), V(T('IGE') + ' <small>' + T('2. hely') + '</small>'), P(T('többi'))];
-  if(end) parts.push(V(T('ige vége')));
+  if(AL ? AL.includes('E') : end) parts.push(V(T('ige vége')));   // az AI címkéi szerint (E = az ige vége), nem a szó alakjainak száma alapján
   const name = q && W_WORDS.includes(first) ? T('Kérdőszavas kérdés') : q ? T('Igen/nem kérdés') : T('Kijelentés');
   return `<div class="sh"><div class="shn">${name}</div><div class="shp">${parts.join('')}</div>${tag ? `<div class="shs">${T('a végén: „, oder?” = „…, ugye?” – a mondat maga kijelentés').replace(/,\s*oder\?/, ', ' + tagM[1] + '?')}</div>` : ''}${sub ? `<div class="shs">${T('weil, dass, wenn… után az ige a mondatrész végére kerül')}</div>` : ''}</div>`;
 }
