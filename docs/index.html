@@ -1250,12 +1250,19 @@ if(WEBKEY) claudeSample = Promise.resolve(async (prompt, opts) => ({ text: await
 // Okoling szerver: alapból MINDEN AI-kérés ide megy (telefon, iPhone, asztali gép). A szerver számolja a napi limitet,
 // és ő hívja az AI-t a saját titkos kulcsával – a felhasználónak nem kell kulcs. S.aiOwn = saját kulcs (csak adminnak, később az admin menüből).
 const OKO_API = 'https://okoling-api.elefantistvan.workers.dev';
+// eszközazonosító (2026-12-24): külön kulcsban, az egész eszközre egy. Korábban a nyelvenkénti haladásban volt, ezért
+// a „teljes haladás törlése” (vagy más tanult nyelv) új azonosítót adott – és elveszett vele a tesztelő-jel, a promó-prémium.
+const DEV_OK = d => typeof d === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(d);
 function okoDev(){
-  if(!S.dev || !/^[A-Za-z0-9_-]{8,64}$/.test(S.dev)){
-    const a = new Uint8Array(16); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.random() * 256 | 0);
-    S.dev = 'd' + [...a].map(x => x.toString(16).padStart(2, '0')).join(''); save();
+  let d = null; try{ d = localStorage.getItem('oko.dev'); }catch(e){}
+  if(!DEV_OK(d)){
+    d = DEV_OK(S.dev) ? S.dev : null;   // régi helyről átvesszük, hogy a meglévő eszköz ugyanaz maradjon
+    if(!d){ const a = new Uint8Array(16); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.random() * 256 | 0);
+      d = 'd' + [...a].map(x => x.toString(16).padStart(2, '0')).join(''); }
+    try{ localStorage.setItem('oko.dev', d); }catch(e){}
   }
-  return S.dev;
+  if(S.dev !== d){ S.dev = d; save(); }
+  return d;
 }
 // ---------- mentőkód: a haladás a szerveren, egy kódhoz kötve (telefoncsere, újratelepítés, később asztali gép) ----------
 // Mit visz: minden tanult nyelv haladását, a felület nyelvét, a tanult nyelvet, a hangulatot. Mit NEM: a saját AI-kulcsot és a fordítás-gyorstárat.
@@ -1287,7 +1294,7 @@ window.okoSyncTouch = () => {
 async function syncPush(keep){
   const m = syncMeta(); if(!m.c || (m.p || 0) >= (m.t || 0)) return;
   try{
-    const r = await fetch(OKO_API + '/sync/put', { method:'POST', keepalive:!!keep, headers:{ 'content-type':'application/json' }, body: JSON.stringify({ c:m.c, t:m.t, data:syncSnap() }) });
+    const r = await fetch(OKO_API + '/sync/put', { method:'POST', keepalive:!!keep, headers:{ 'content-type':'application/json' }, body: JSON.stringify({ c:m.c, t:m.t, d:okoDev(), data:syncSnap() }) });
     const j = await r.json();
     if(j.ok){ const n = syncMeta(); n.p = Math.max(n.p || 0, j.t); syncMetaPut(n); }
     else if(j.code === 'older') syncPull(true);   // közben egy másik eszközön frissebb lett: az nyer
@@ -1339,11 +1346,15 @@ async function promoRedeem(code){
 }
 // tesztelő eszköz: az Okoling Admin appban jelölöd ki (mentőkóddal). Csak ott látszik a Tesztpult, a teszt-kapcsolók és a hangulat-rendszer.
 const isTester = () => { try{ return localStorage.getItem('oko.tester') === '1'; }catch(e){ return false; } };
-setTimeout(async () => { try{
+async function testerCheck(){ try{
   const j = await (await fetch(OKO_API + '/tester?d=' + okoDev())).json(); if(!j.ok) return;
   const was = isTester(); try{ j.t ? localStorage.setItem('oko.tester', '1') : localStorage.removeItem('oko.tester'); }catch(e){}
   if(was !== !!j.t){ if(!j.t) testReset(); location.reload(); }
-}catch(e){} }, 2500);
+}catch(e){} }
+setTimeout(testerCheck, 2500);
+// a háttérből előhozva is (legfeljebb percenként): így az Admin appban kijelölt eszköz újraindítás nélkül is tesztelő lesz
+let testerAt = Date.now();
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && Date.now() - testerAt > 60000){ testerAt = Date.now(); testerCheck(); } });
 // nem tesztelő eszközön a teszt-beállítások nem maradhatnak bekapcsolva
 function testReset(){
   let ch = false;

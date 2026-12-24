@@ -127,7 +127,9 @@ async function syncPut(req, env) {
     return json({ ok: false, code: 'nocode' }, 404);
   }
   if (row.t > t) return json({ ok: false, code: 'older', t: row.t }, 409);   // a szerveren frissebb van (másik eszközről)
-  await env.DB.prepare('UPDATE sync SET t=?, data=? WHERE code=?').bind(t, data, c).run();
+  // a kódot legutóbb használó eszköz (2026-12-24): a mentőkóddal kijelölt tesztelő az lesz, aki most használja
+  if (devOk(b.d)) await env.DB.prepare('UPDATE sync SET t=?, data=?, dev=? WHERE code=?').bind(t, data, b.d, c).run();
+  else await env.DB.prepare('UPDATE sync SET t=?, data=? WHERE code=?').bind(t, data, c).run();
   return json({ ok: true, t });
 }
 async function syncGet(req, url, env) {
