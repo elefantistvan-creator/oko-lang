@@ -98,7 +98,7 @@ function ptInfo(){
   const shop = PT_SHOP.filter(x => x[2] === 'all' || x[2] === who).map(([k, c, , h, sub]) => {
     const own = k === 'oko' && okoDayOn();
     return `<div class="ptrow"><div><b>${T(h)}</b><br><span class="mut">${T(sub)}</span></div><button class="ghost ptb" data-k="${k}"${own || n < c ? ' disabled' : ''}>${own ? '✓' : '🪙 ' + c}</button></div>`; }).join('');
-  d.innerHTML = `<div class="mbox ptbox"><h3 style="margin-top:0">🪙 ${T('Pontbolt')} · ${T('{n} pont', {n})}</h3>
+  d.innerHTML = `<div class="mbox ptbox"><button class="ghost ckx" id="ptX" aria-label="${T('Bezárás')}">✕</button><h3 style="margin-top:0">🪙 ${T('Pontbolt')} · ${T('{n} pont', {n})}</h3>
     <p class="pth">${T('Így szerzel')}</p>
     <ul class="ptl2"><li>${T('minden új tanult szóért: {n}', {n:PT_WORD})}</li><li>${T('a napi gyakorló befejezéséért: {n}', {n:PT_MIX})}</li>
       <li>${T('a felolvasott szövegért: ⭐⭐⭐ 10 · ⭐⭐ 6 · ⭐ 3 (újraolvasásnál a javulásért)')}</li>
@@ -115,6 +115,7 @@ function ptInfo(){
   document.body.appendChild(d);
   const re = () => { ptInfo(); if(typeof home === 'function' && S.tab === 'm' && typeof homeMenu === 'function') homeMenu(); };
   d.querySelector('#ptOk').onclick = () => { d.remove(); if(typeof homeMenu === 'function' && !S.tab) homeMenu(); };
+  d.querySelector('#ptX').onclick = d.querySelector('#ptOk').onclick;
   if(d.querySelector('#ptV')) d.querySelector('#ptV').onclick = () => { d.remove(); ptVideo(ptInfo); };
   d.querySelectorAll('.ptb').forEach(b => b.onclick = () => {
     const k = b.dataset.k, ok = k === 'day' ? ptRedeem() : ptBuy(k);

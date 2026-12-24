@@ -95,6 +95,8 @@ function dList(which, q){
   $('bk').onclick = homeD;
   app.querySelectorAll('.dsort [data-s]').forEach(b=>b.onclick=()=>{ S.dSort = b.dataset.s; save(); dList(which, $('dQ').value); });
   app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
+  // a szóra kattintva szókártya (2026-12-24)
+  if(typeof dCard === 'function') app.querySelectorAll('#dL .kzli > span:first-child').forEach(sp => { sp.classList.add('ckgo'); sp.onclick = () => dCard(list[+sp.parentNode.dataset.i], () => dList(which, $('dQ') ? $('dQ').value : q)); });
   app.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>dPractice(list[+b.dataset.pr], () => dList(which, $('dQ') ? $('dQ').value : q)));
   // keresés: a célnyelvi szóban és az anyanyelvi jelentésben is; a még nem tanult szavak közül is ajánl (célnyelvi egyezés)
   const filt = () => {

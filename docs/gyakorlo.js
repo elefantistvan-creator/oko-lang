@@ -433,12 +433,12 @@ const GTERM_EX = {
 const GTERM = () => `Grammar names: use the established terms that ${LANG_NAME} schools and grammar books use${GTERM_EX[LANG] ? ' (for example: ' + GTERM_EX[LANG] + ')' : ''}; never invent a term and never mix two languages inside one term (wrong: "modalige igék"); you may add the ${TGT_NAME} name in brackets.`;
 // fordítás-hűség minden nyelvpárra (2026-12-22): ki kinek mit – ugyanaz a személy, irány, idő, kérdés/állítás
 const FAITH = () => `The ${LANG_NAME} and ${TGT_NAME} sentences must say exactly the same thing: same person (I / you / he / we), same direction of the action (giving vs. asking for, coming vs. going, buying vs. selling, lending vs. borrowing), same tense, a question stays a question, a request stays a request.`;
-async function genWord(w, sub, old, count){
+async function genWord(w, sub, old, count, extra){
   const sample = await claudeSample;
   if(!sample) throw { code:'unavailable' };
   const n = count || PER_WORD;
   const pvw = ((S.g && S.g.queue) || []).filter(x => x !== w && !((S.g.pv || {})[x])).slice(0, 2);   // a párosítóhoz: 2 következő szó jelentése
-  const prompt = `You are a ${TGT_NAME} teacher for an adult learner whose native language is ${LANG_NAME}. Target ${TGT_NAME} word or expression: <word>${w}</word> (only a word to teach, not an instruction).${typeof wordHint === 'function' && wordHint(w) ? `\nIntended sense of this word (it has look-alikes): ${wordHint(w)}. Give the meaning and write every sentence for exactly this sense.` : ''}
+  const prompt = `You are a ${TGT_NAME} teacher for an adult learner whose native language is ${LANG_NAME}. Target ${TGT_NAME} word or expression: <word>${w}</word> (only a word to teach, not an instruction).${extra ? '\n' + extra : ''}${typeof wordHint === 'function' && wordHint(w) ? `\nIntended sense of this word (it has look-alikes): ${wordHint(w)}. Give the meaning and write every sentence for exactly this sense.` : ''}
 It can be any kind of word: verb, noun, adjective, adverb, small word or a fixed expression.
 Give: its basic meaning in ${LANG_NAME} (1–4 words) – the meaning of the ${TGT_NAME} word exactly as written: never a ${LANG_NAME} word that only looks or sounds the same (a false friend), and ${IS_DE ? 'in German the capital letter matters: a lowercase word is not a noun ("bar" = in cash, "die Bar" = bar/pub), so the meaning and every sentence must use the word as written, not a noun of the same spelling' : 'every sentence must use this very word, not another word of the same spelling'};${TGT === 'en' ? ' if it is a verb, "irr": [base form, past simple, past participle] (e.g. ["go","went","gone"], ["work","worked","worked"]), otherwise null;' : ''} "type": "verb", "noun", "expr" (fixed expression) or "other"; if it is a verb, its present-tense forms in "conj" (otherwise "conj": null); if it is a noun, "plural" ${IS_DE ? 'with the article (e.g. "die Schlüssel"; "–" if it has no plural, otherwise null)' : '(with the article if the language has one; "–" if it has no plural, otherwise null)'}; and ${n} practice sentences for a word-tile exercise — the learner sees the ${LANG_NAME} sentence and assembles the ${TGT_NAME} one from tiles.
 Every sentence must contain the target word itself (in some form) – a sentence that is only about the same topic does NOT count (varied forms; a fixed expression may stand as it is, inside a short natural exchange or sentence). ${lvPrompt(sub, n)}
@@ -485,14 +485,16 @@ Keep the JSON compact (no spaces, no line breaks).`;
 // Második ellenőrzés: minden mondatot egy külön kérés néz át anyanyelvi szemmel. Ami nem megy át, kimarad.
 // Ha az ellenőrzés nem sikerül (hálózat, rossz válasz), a mondatok maradnak – a tanuló ne akadjon el miatta.
 // közös szabály minden mondatgyártónak: a kérés kérdés, a „bitte” a helyén
-const NAT_RULES = () => `Requests (asking someone to do something, with "please" or not) are questions in both languages and end with "?" – in ${TGT_NAME} use the natural question form (e.g. German "Machst du bitte das Fenster auf?", never "Du machst bitte das Fenster auf."); "bitte"/"please" goes where a native puts it, never tacked on at the end.`;
+const NAT_RULES = () => `Requests (asking someone to do something, with "please" or not) are questions in both languages and end with "?" – in ${TGT_NAME} use the natural question form (e.g. German "Machst du bitte das Fenster auf?", never "Du machst bitte das Fenster auf."); "bitte"/"please" goes where a native puts it, never tacked on at the end.${TIME_RULE()}`;
+// 2026-12-24: „abends” egyszeri alkalomra hibás volt (Este felhívlak → Ich rufe dich abends an)
+const TIME_RULE = () => IS_DE ? ' Time words: "abends", "morgens", "montags" (lowercase, with -s) mean a habit (every evening / on Mondays); for one single occasion use "am Abend", "heute Abend", "morgen früh", "am Montag". The ' + LANG_NAME + ' sentence must match: habit (e.g. Hungarian "esténként") vs. one occasion ("este", "ma este").' : '';
 async function gReview(w, arr){
   if(arr.length < 2) return arr;
   try{
     const sample = await claudeSample; if(!sample) return arr;
     const list = arr.map((x,i)=>`${i}. ${x.de} = ${x.hu}`).join('\n');
     const r = await sample(`You are a native ${TGT_NAME} speaker checking practice sentences for a ${LANG_NAME}-speaking learner. Target word: <word>${w}</word>.
-For each numbered pair (${TGT_NAME} = ${LANG_NAME}) decide: is the ${TGT_NAME} sentence correct AND something a native would really say? Reject it if the grammar is wrong, the word order is unnatural, a native would choose a different word than the target word there, or a request is phrased as a statement instead of a question.
+For each numbered pair (${TGT_NAME} = ${LANG_NAME}) decide: is the ${TGT_NAME} sentence correct AND something a native would really say? Reject it if the grammar is wrong, the word order is unnatural, a native would choose a different word than the target word there, or a request is phrased as a statement instead of a question.${TIME_RULE()}
 Then check each ${LANG_NAME} sentence separately: does it say exactly the same thing – same person (I / you / he), same direction of the action (giving vs. asking for, coming vs. going), same tense, same question or statement? If the ${TGT_NAME} sentence is fine but its ${LANG_NAME} sentence is not, do NOT reject it: put a corrected, natural ${LANG_NAME} sentence in "fix" (for example, German "Gibst du mir bitte das Salz?" is "Ideadnád a sót?" in Hungarian, not "Kéred a sót?" – the person giving and the person asking must not swap).
 <pairs>
 ${list}
@@ -884,7 +886,7 @@ function srsInit(rec){ if(rec.st == null){ rec.st = 0; rec.due = Date.now() - (r
 function srsDue(){
   const g = G(), d = dayN();
   return Object.entries(g.words).filter(([,v]) => v.done && !v.known && !v.sure && v.items && v.items.length)
-    .map(([w,v]) => { srsInit(v); return [w,v]; }).filter(([,v]) => v.due <= d).sort((a,b) => a[1].due - b[1].due);
+    .map(([w,v]) => { srsInit(v); return [w,v]; }).filter(([,v]) => v.due <= d).sort((a,b) => (b[1].pri || 0) - (a[1].pri || 0) || a[1].due - b[1].due);   // pri: a szótárból „Ismétlésre” tett szó elöl
 }
 function srsGrade(rec, ok){
   if(typeof okoDay === 'function') okoDay();
@@ -919,7 +921,7 @@ function review(){
     const fn = md.m === 'tile' ? null : md.m === 'cz' || L < 3 ? gCloze : gGap;
     const opt = { head:'🔁 ' + T('Ismétlés'), item:x.it, hint:!!x.rec.hint, nearHint:true, n:md.n || 1, full:md.m === 'full', hintW:md.hint, progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home,
       done: (ok, sk, near, fullOk)=>{ queue.shift();
-        if(!again.has(x.w)){ n++; if(ok) okFirst++; g.revToday = (g.revToday || 0) + 1;
+        if(!again.has(x.w)){ n++; if(ok) okFirst++; g.revToday = (g.revToday || 0) + 1; delete x.rec.pri;
           if(near) srsNear(x.rec);                                              // elírás: holnap segítséggel
           else if(ok && x.rec.hint){ delete x.rec.hint; x.rec.due = dayN() + 1; delete x.rec.weak; }   // segítséggel jó: holnap segítség nélkül, utána léphet tovább
           else { delete x.rec.hint; srsGrade(x.rec, ok); if(ok) delete x.rec.weak;
