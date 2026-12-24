@@ -12,6 +12,7 @@
 - Muse: valódi folytatás végpont, előző klip + Oko képei. Kling: nincs folytatás végpont, az utolsó kockából indul + Oko képei.
 - A mezőneveket a szerver a fal.ai saját leírásához igazítja; amit a modell nem fogad, azt az oldal kiírja.
 - Ál-fal.ai-jal kipróbálva (test/), élesben még nem.
+- A titkok (`FAL_KEY`, `OKOMOV_KOD`) a GitHubon vannak; csak új feltöltéskor kerülnek a szerverre.
 
 ## Következik
 - Első éles próba: kék Oko, öt klip egymás után, Muse és Kling.
