@@ -1,0 +1,22 @@
+import json,time
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=b.new_page(viewport={'width':1100,'height':900})
+    pg.on('pageerror',lambda e:print('ERR',e));pg.on('console',lambda m:m.type=='error' and print('con',m.text[:150]))
+    pg.goto('http://127.0.0.1:8790/');pg.fill('#kod','rossz');pg.click('#bef button');pg.wait_for_timeout(800);print('rossz kód:',pg.inner_text('#uzi'))
+    pg.fill('#kod','elefant-proba');pg.click('#bef button');pg.wait_for_selector('#s1:not([hidden])');pg.wait_for_timeout(700);print(pg.inner_text('#kgo'))
+    pg.click('#kgo');pg.wait_for_timeout(6500);print('uzi',pg.inner_text('#uzi'));print([x.replace('\n',' | ') for x in pg.locator('#kepek .db').all_inner_texts()],pg.inner_text('#keret'))
+    pg.screenshot(path='shots/1.png',full_page=True)
+    pg.locator('#kepek button:has-text("Ez az")').first.click();pg.wait_for_timeout(600);print(pg.locator('#vgo button').all_inner_texts())
+    pg.fill('#vs',"Oko: I'm Oko. I can help.");pg.locator('#vgo button').first.click();pg.wait_for_timeout(7000)
+    print(pg.locator('#fgo button').all_inner_texts(),pg.locator('#mgo button').all_inner_texts())
+    pg.locator('#fgo button').first.click();pg.wait_for_timeout(7500);print('lánc',pg.locator('#lanc button').all_inner_texts(),'kezdés',pg.evaluate("document.getElementById('nagy').currentTime"))
+    pg.locator('#fgo button').nth(1).click();pg.wait_for_timeout(9000);print('lánc',pg.locator('#lanc button').all_inner_texts())
+    pg.fill('#mp','A taxi legyen zöld.');pg.locator('#mgo button').nth(1).click();pg.wait_for_timeout(8000);print('lánc',pg.locator('#lanc button').all_inner_texts(),pg.inner_text('#keret'))
+    pg.screenshot(path='shots/2.png',full_page=True)
+    pg.locator('#vgo button').nth(1).click();pg.wait_for_timeout(6500)
+    pg.locator('#vgo button').nth(1).click();pg.wait_for_timeout(1500);print('keret:',pg.inner_text('#uzi'),pg.inner_text('#keret'))
+    pg.reload();pg.wait_for_timeout(1500);print('újratöltés után',pg.locator('#videok .db').count(),'videó')
+    m=b.new_page(viewport={'width':390,'height':844});m.goto('http://127.0.0.1:8790/');m.fill('#kod','elefant-proba');m.click('#bef button');m.wait_for_timeout(2000);print('mobil túllóg:',m.evaluate("document.documentElement.scrollWidth>innerWidth"));m.screenshot(path='shots/m.png')
+    b.close()
+for e,i,a in json.load(open('/tmp/t/log.json')):print(e,a=='Key proba',{k:(v if k!='prompt' else v[:40]) for k,v in i.items()})

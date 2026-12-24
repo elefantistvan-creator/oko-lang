@@ -1,0 +1,39 @@
+name: Okomov szerver (Cloudflare Worker)
+on:
+  push:
+    branches: [main]
+    paths: ['okomov/**', '.github/workflows/okomov.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      FAL_KEY: ${{ secrets.FAL_KEY }}
+      OKOMOV_KOD: ${{ secrets.OKOMOV_KOD }}
+    defaults:
+      run:
+        working-directory: okomov
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Wrangler
+        run: npm i -g wrangler@4 >/dev/null 2>&1 && wrangler --version
+      - name: D1 adatbázis (létrehozás, ha még nincs)
+        run: |
+          set -e
+          id() { wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const x=JSON.parse(s).find(d=>d.name==="okomov");process.stdout.write(x?x.uuid:"")})'; }
+          ID=$(id); if [ -z "$ID" ]; then wrangler d1 create okomov >/dev/null; ID=$(id); fi
+          [ -n "$ID" ]; sed -i "s/__D1_ID__/$ID/" wrangler.toml
+      - name: Táblák
+        run: wrangler d1 execute okomov --remote --file schema.sql -y
+      - name: Feltöltés
+        run: wrangler deploy
+      - name: Titkok (a kulcs csak a szerverre kerül)
+        run: |
+          [ -z "$FAL_KEY" ] || printf %s "$FAL_KEY" | wrangler secret put FAL_KEY
+          [ -z "$OKOMOV_KOD" ] || printf %s "$OKOMOV_KOD" | wrangler secret put OKOMOV_KOD

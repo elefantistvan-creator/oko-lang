@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Okomov műhely</title><link rel="icon" href="/oko/elol.png">
+<style>
+:root{--bg:#eef2fa;--card:#fff;--ink:#14203f;--mut:#5b6886;--line:#d5ddee;--blue:#2459cf;--soft:#e4ecfd;--red:#b3261e;--ok:#19703f}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1424;--card:#182036;--ink:#e9eefb;--mut:#9dabcb;--line:#2c3856;--blue:#7ba2ff;--soft:#22305a;--red:#ff9d94;--ok:#7fd6a1}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:8px 16px}
+header img{width:44px;height:44px;object-fit:cover;border-radius:50%}header b{font-size:18px}
+#keret{margin-left:auto;text-align:right;font-size:14px;color:var(--mut)}#keret strong{color:var(--ink);font-size:16px}
+main{max-width:1080px;margin:0 auto;padding:16px;display:grid;gap:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{margin:0 0 4px;font-size:20px}p{margin:0 0 12px}.mut{color:var(--mut);font-size:14px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+textarea,input[type=password]{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:96px;resize:vertical}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px}
+button.fo{background:var(--blue);border-color:var(--blue);color:#fff}@media(prefers-color-scheme:dark){button.fo{color:#0b1330}}
+button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sor{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.refs{display:flex;flex-wrap:wrap;gap:8px}.refs button{padding:3px;width:74px;height:74px;border-width:2px;background:#fff}.refs button[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.refs button[aria-pressed=false] img{opacity:.45}.refs img{width:100%;height:100%;object-fit:cover;border-radius:6px}.refs .uj{background:var(--card);font-size:26px}
+.racs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
+.db{border:2px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}.db.val{border-color:var(--blue)}
+.db .kep{position:relative;aspect-ratio:16/9;background:var(--bg);display:grid;place-items:center;text-align:center;padding:0;font-size:14px;color:var(--mut)}
+.db .kep>*{max-width:100%}.db img,.db video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#000}.db .hiba{padding:10px;color:var(--red);overflow:auto;max-height:100%}
+.db .al{padding:10px;display:grid;gap:8px;font-size:14px}.db button{padding:6px 10px;font-size:14px}
+#film{display:grid;gap:12px}#nagy{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}
+.lanc{display:flex;gap:6px;flex-wrap:wrap}.lanc button{padding:6px 12px}.lanc button.most{border-color:var(--blue);background:var(--soft)}
+#uzi{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:12px 18px;border-radius:12px;max-width:min(92vw,640px);z-index:9}
+details{margin-top:12px}summary{cursor:pointer;color:var(--mut);font-size:14px}pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:10px;font-size:13px;margin:8px 0 0}
+input[type=range]{width:220px;accent-color:var(--blue)}
+</style></head><body>
+<header><img src="/oko/elol.png" alt=""><b>Okomov műhely</b><div id="keret"></div></header>
+<main>
+<section id="be"><h2>Belépőkód</h2><p class="mut">Hogy csak te költhess innen.</p><form id="bef"><input type="password" id="kod" autocomplete="current-password" aria-label="Belépőkód"><div class="sor"><button class="fo">Belépek</button></div></form></section>
+
+<section id="s1" hidden><h2>1. A kép</h2><p class="mut">Több AI is megrajzolja ugyanazt. Te mondod meg, melyik az.</p>
+<label>Szereplő képei</label><div class="refs" id="refs"></div><input type="file" id="fajl" accept="image/*" hidden>
+<label for="kp">Mit lássunk?</label><textarea id="kp">Forgalmas városi utca nappal. Két ember áll a járdán, az egyik térképet tart, értetlenül néznek egymásra. Mellettük egy sárga taxi, a lehúzott ablakán a kék Oko hajol ki, mosolyog. Élethű, filmes kép.</textarea>
+<div class="sor" id="kmod"></div><div class="sor"><button class="fo" id="kgo"></button></div>
+<div class="racs" id="kepek"></div></section>
+
+<section id="s2" hidden><h2>2. Megmozdul</h2><p class="mut" id="s2t"></p>
+<label for="vp">Mi történjen?</label><textarea id="vp">A taxiban ülő Oko int a két embernek, akik felé fordulnak és elmosolyodnak.</textarea>
+<label for="vs">Ki mit mond? <span class="mut">(ha üres, senki sem beszél)</span></label><textarea id="vs" placeholder="Oko: I'm Oko. I can help."></textarea>
+<div class="sor"><label for="hossz" style="margin:0">Hossz</label><input type="range" id="hossz" min="4" max="10" value="5"><output id="hosszo"></output></div>
+<div class="sor" id="vgo"></div><details><summary>Pontosan ezt küldöm</summary><pre id="nyers"></pre></details></section>
+
+<section id="s3" hidden><h2>3. A film</h2><p class="mut">A kijelölt klipig játssza le, sorban. Bármelyik korábbira visszaléphetsz, semmi sem vész el.</p>
+<div id="film"><video id="nagy" controls playsinline></video><div class="lanc" id="lanc"></div></div>
+<div class="sor"><button id="egyben">Lejátszás elejétől</button><button id="tolt">Klip letöltése</button></div>
+<label for="mp">Módosítás: mi változzon ezen a klipen? <span class="mut">Minden más marad.</span></label><textarea id="mp" placeholder="A taxi legyen zöld."></textarea><div class="sor" id="mgo"></div>
+<p class="mut" style="margin:14px 0 0">Folytatáshoz írd át fent, a 2. pontban, mi történjen ezután.</p><div class="sor" id="fgo"></div></section>
+
+<section id="s4" hidden><h2>Minden eddigi videó</h2><div class="racs" id="videok"></div></section>
+</main><div id="uzi" role="status" hidden></div>
+<script>
+const $=i=>document.getElementById(i), usd=x=>x.toFixed(2).replace('.',',')+' $';
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e;};
+let kod='',S=null,jobs=new Map(),kep=null,klip=null,dur={},foglalt=false,refs=[],kval={nano:1,gpt:1,grok:1,muse:1};
+try{kod=localStorage.kod||'';refs=JSON.parse(localStorage.refs||'[]');}catch{}
+const OKO=['elol','felprofil-bal','felprofil-jobb','oldal','boldog','integet'];
+if(!refs.length)refs=OKO.map(n=>({u:`/oko/${n}.png`,on:['elol','felprofil-jobb','boldog'].includes(n)}));
+const mentRefs=()=>{try{localStorage.refs=JSON.stringify(refs);}catch{}};
+let ut=0;const uzi=(t,ms=6000)=>{$('uzi').textContent=t;$('uzi').hidden=false;clearTimeout(ut);ut=setTimeout(()=>$('uzi').hidden=true,ms);};
+async function api(p,o={}){const r=await fetch('/api/'+p,{...o,headers:{...(o.headers||{}),'x-kod':kod}});const j=await r.json().catch(()=>({ok:false,msg:'A szerver nem válaszol rendesen ('+r.status+').'}));if(!j.ok)throw Object.assign(new Error(j.msg),{st:r.status});return j;}
+
+const aRefs=()=>refs.filter(r=>r.on).map(r=>r.u);
+const SZEREPLO='Keep the character from the reference images exactly identical: same shape, same colours, same face, same proportions.';
+const kepPrompt=()=>$('kp').value.trim()+'\n\n'+SZEREPLO;
+function vidPrompt(){const b=$('vs').value.trim();
+  return $('vp').value.trim()+'\n\n'+(b?'Spoken dialogue, exactly these lines and nothing else (names only show who speaks, do not read them aloud):\n'+b:'Nobody speaks. Only natural background sound.')+(aRefs().length?'\n\n'+SZEREPLO:'')+'\nOne continuous shot, no cuts.';}
+const modPrompt=()=>'Change only this: '+$('mp').value.trim()+'\n\nKeep everything else exactly the same: characters, faces, colours, background, camera, motion, timing and sound.';
+
+// a film: a kijelölt kliptől visszafelé; a módosított klip az eredetije helyére lép
+function lanc(id){const L=[];let j=jobs.get(id);while(j&&j.op!=='image'){L.unshift(j);let p=jobs.get(j.parent);if(j.op==='edit'&&p)p=jobs.get(p.parent);j=p;}return L;}
+// ha a folytatás az előző részt is tartalmazza, azt átugorjuk
+const eleje=j=>j.op==='next'&&dur[j.id]&&dur[j.id]>j.sec+1.5?dur[j.id]-j.sec:0;
+
+function rajz(){
+  $('keret').innerHTML='';$('keret').append('ma ',el('strong',{textContent:usd(S.spent)}),' / '+usd(S.cap));
+  $('refs').replaceChildren(...refs.map(r=>{const b=el('button',{type:'button',title:r.on?'Kihagyom':'Hozzáadom'},el('img',{src:r.u,alt:'Szereplőkép'}));b.setAttribute('aria-pressed',!!r.on);b.onclick=()=>{r.on=!r.on;mentRefs();rajz();};return b;}),
+    (()=>{const b=el('button',{type:'button',className:'uj',textContent:'+',title:'Saját kép'});b.setAttribute('aria-label','Saját kép hozzáadása');b.onclick=()=>$('fajl').click();return b;})());
+  $('kmod').replaceChildren(...Object.entries(S.img).map(([k,m])=>{const c=el('input',{type:'checkbox',checked:!!kval[k]});c.onchange=()=>{kval[k]=c.checked;arak();};return el('label',{style:'margin:0;font-weight:500'},c,' '+m.name);}));
+  const all=[...jobs.values()],im=all.filter(j=>j.op==='image'),vi=all.filter(j=>j.op!=='image');
+  $('kepek').replaceChildren(...im.map(j=>kartya(j,j.id===kep,'Ez az',()=>{kep=j.id;rajz();$('s2').scrollIntoView({behavior:'smooth'});})));
+  $('videok').replaceChildren(...vi.map(j=>kartya(j,j.id===klip,'Ezt választom',()=>{valaszt(j.id);$('s3').scrollIntoView({behavior:'smooth'});})));
+  $('s2').hidden=!kep&&!klip;$('s3').hidden=!klip;$('s4').hidden=!vi.length;
+  $('s2t').textContent=kep?'A kijelölt képből indul: '+S.img[jobs.get(kep).model].name+'.':'';
+  if(klip){const L=lanc(klip);$('lanc').replaceChildren(...L.map((j,i)=>{const b=el('button',{type:'button',className:j.id===klip?'most':'',textContent:(i+1)+'. klip'+(j.op==='edit'?' (módosított)':'')});b.onclick=()=>valaszt(j.id);return b;}));}
+  arak();
+}
+const kesz=new Map();
+function kartya(j,val,felirat,fn){
+  const alap=j.status+(j.url||'');let c=kesz.get(j.id);
+  if(!c||c.alap!==alap){
+    const k=el('div',{className:'kep'});
+    if(j.status==='ok'){if(j.op==='image')k.append(el('img',{src:j.url,alt:'Elkészült kép',loading:'lazy'}));else{const v=el('video',{src:j.url,controls:true,preload:'metadata',playsInline:true});v.onloadedmetadata=()=>{dur[j.id]=v.duration;arak();};k.append(v);}}
+    else if(j.status==='err')k.append(el('div',{className:'hiba',textContent:j.err}));else k.append(el('div',{textContent:'Készül…'}));
+    c={alap,e:el('div',{className:'db'},k,el('div',{className:'al'}))};kesz.set(j.id,c);
+  }
+  c.e.classList.toggle('val',val);const nev=(j.op==='image'?S.img:S.vid)[j.model]?.name||j.model,mi={image:'',start:'első klip',next:'folytatás',edit:'módosítás'}[j.op];
+  const al=c.e.lastChild;al.replaceChildren(el('div',{},el('b',{textContent:nev}),` ${mi} · ${usd(j.cost)}`));
+  if(j.dropped.length)al.append(el('div',{className:'mut',textContent:'Ez a modell ezt nem fogadta: '+j.dropped.join(', ')}));
+  if(j.status==='ok'){const b=el('button',{type:'button',textContent:val?'Kiválasztva':felirat});b.onclick=fn;al.append(b);}
+  return c.e;
+}
+function gombok(hova,op,felirat,fn,fil){hova.replaceChildren(...Object.entries(S.vid).filter(([k])=>!fil||fil(k)).map(([k,m])=>{const b=el('button',{type:'button',className:'fo',disabled:foglalt});b.dataset.k=k;b.dataset.f=felirat+' · '+m.name;b.textContent=b.dataset.f;b.onclick=()=>fn(k);return b;}));
+  const s=$('hossz').value,src=op==='start'?0:dur[klip]||jobs.get(klip)?.sec||0;
+  api(`price?op=${op}&sec=${s}&src=${src}`).then(r=>{for(const b of hova.children)b.textContent=b.dataset.f+' · '+usd(r.price[b.dataset.k]);}).catch(()=>{});}
+let at=0;function arak(){clearTimeout(at);at=setTimeout(()=>{
+  $('hosszo').textContent=$('hossz').value+' mp';$('nyers').textContent=vidPrompt();
+  const n=Object.keys(S.img).filter(k=>kval[k]);
+  api('price?op=image&n='+aRefs().length).then(r=>{$('kgo').textContent=n.length?`Rajzolják meg (${n.length} kép) · ${usd(n.reduce((a,k)=>a+r.price[k],0))}`:'Válassz legalább egy modellt';$('kgo').disabled=foglalt||!n.length;}).catch(()=>{});
+  if(kep)gombok($('vgo'),'start','Induljon',k=>indit('start',k));else $('vgo').replaceChildren();
+  if(klip){gombok($('fgo'),'next','Folytatás',k=>indit('next',k));gombok($('mgo'),'edit','Módosítsd',k=>indit('edit',k));}
+},60);}
+
+async function kuld(o){const r=await api('submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)});
+  jobs=new Map([[r.id,{id:r.id,t:Date.now(),op:o.op,model:o.model,parent:o.parent,prompt:o.prompt,sec:o.sec,cost:r.cost,status:'run',dropped:r.dropped}],...jobs]);S.spent+=r.cost;return r.id;}
+$('kgo').onclick=async()=>{if(foglalt)return;if(!$('kp').value.trim())return uzi('Írd le, mit lássunk.');if(!aRefs().length)return uzi('Jelölj ki legalább egy szereplőképet.');
+  foglalt=true;$('kgo').disabled=true;const p=kepPrompt(),R=aRefs();
+  const e=await Promise.allSettled(Object.keys(S.img).filter(k=>kval[k]).map(k=>kuld({op:'image',model:k,prompt:p,refs:R})));
+  foglalt=false;const h=e.find(x=>x.status==='rejected');if(h)uzi(h.reason.message,9000);rajz();figyel();};
+async function utolsoKocka(id){
+  const r=await fetch('/api/media?id='+id,{headers:{'x-kod':kod}});if(!r.ok)throw new Error('Nem érem el az előző klipet.');
+  const u=URL.createObjectURL(await r.blob()),v=el('video',{muted:true,src:u,preload:'auto'});
+  try{await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('Nem tudom megnyitni az előző klipet.'));});
+    await new Promise(ok=>{v.onseeked=ok;v.currentTime=Math.max(0,v.duration-.04);});
+    const c=el('canvas',{width:v.videoWidth,height:v.videoHeight});c.getContext('2d').drawImage(v,0,0);
+    return await feltolt(await new Promise(ok=>c.toBlob(ok,'image/jpeg',.95)));}finally{URL.revokeObjectURL(u);}}
+const feltolt=async b=>(await api('upload',{method:'POST',headers:{'content-type':b.type},body:b})).url;
+async function indit(op,k){if(foglalt)return;const forr=op==='start'?jobs.get(kep):jobs.get(klip);
+  if(op==='edit'?!$('mp').value.trim():!$('vp').value.trim())return uzi(op==='edit'?'Írd le, mi változzon.':'Írd le, mi történjen.');
+  foglalt=true;arak();
+  try{const o={op,model:k,parent:forr.id,prompt:op==='edit'?modPrompt():vidPrompt(),refs:aRefs(),sec:+$('hossz').value,src:dur[forr.id]||forr.sec};
+    if(op==='start')o.image=forr.url;else if(op==='next'&&S.vid[k].frame){uzi('Kiveszem az utolsó kockát…');o.image=await utolsoKocka(forr.id);}else o.video=forr.url;
+    await kuld(o);uzi('Elindult. Ez pár percig is tarthat, közben be is zárhatod az oldalt.');$('s4').hidden=false;}
+  catch(e){uzi(e.message,9000);}foglalt=false;rajz();figyel();}
+
+function valaszt(id){klip=id;const j=jobs.get(id),v=$('nagy');sor=null;v.src=j.url;v.onloadedmetadata=()=>{dur[id]=v.duration;v.currentTime=eleje(j);arak();};rajz();}
+let sor=null;$('egyben').onclick=()=>{sor=lanc(klip);lep();};
+function lep(){const j=sor&&sor.shift(),v=$('nagy');if(!j){sor=null;return;}v.src=j.url;v.onloadedmetadata=()=>{dur[j.id]=v.duration;v.currentTime=eleje(j);v.play().catch(()=>{});};}
+$('nagy').onended=()=>{if(sor)lep();};
+$('tolt').onclick=async()=>{try{const r=await fetch('/api/media?id='+klip,{headers:{'x-kod':kod}});if(!r.ok)throw 0;const a=el('a',{href:URL.createObjectURL(await r.blob()),download:'okomov-'+klip.slice(0,6)+'.mp4'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);}catch{uzi('Most nem sikerült letölteni.');}};
+$('fajl').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=await createImageBitmap(f),s=Math.min(1,1536/Math.max(b.width,b.height)),c=el('canvas',{width:Math.round(b.width*s),height:Math.round(b.height*s)}),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);
+  refs.push({u:await feltolt(await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92))),on:true});mentRefs();rajz();}catch(x){uzi(x.message||'Ezt a képet nem tudom megnyitni.');}};
+for(const i of ['vp','vs','hossz','mp'])$(i).oninput=()=>{$('hosszo').textContent=$('hossz').value+' mp';$('nyers').textContent=vidPrompt();if(i==='hossz')arak();};
+
+let fut=false;async function figyel(){if(fut)return;fut=true;
+  while([...jobs.values()].some(j=>j.status==='run'||j.status==='send')){await new Promise(r=>setTimeout(r,4000));let v=false;
+    for(const j of [...jobs.values()].filter(j=>j.status==='run'||j.status==='send')){try{const n=(await api('job/'+j.id)).job;if(n.status!==j.status){S.spent+=n.cost-j.cost;jobs.set(j.id,n);v=true;if(n.status==='ok'&&n.op!=='image'){if(!klip||klip===n.parent||n.op==='start')valaszt(n.id);uzi('Elkészült a klip.');}}}catch{}}
+    if(v)rajz();}fut=false;}
+async function be(){S=await api('state');jobs=new Map(S.jobs.map(j=>[j.id,j]));try{localStorage.kod=kod;}catch{}
+  $('be').hidden=true;$('s1').hidden=false;const u=S.jobs.find(j=>j.op!=='image'&&j.status==='ok');if(u)valaszt(u.id);else rajz();
+  if(!S.ready)uzi('A fal.ai kulcs még hiányzik a szerverről, addig nem tudok generálni.',12000);figyel();}
+$('bef').onsubmit=e=>{e.preventDefault();kod=$('kod').value.trim();be().catch(x=>uzi(x.message));};
+if(kod)be().catch(x=>{if(x.st!==401)uzi(x.message);});
+</script></body></html>
