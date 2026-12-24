@@ -81,6 +81,7 @@
       ex:['That is a good plan.','I\'ll take the red jumper.','We have a new flat.'],
       pr:['I drink cold water.','That is a new car.','He has an old dog.','The small kitchen is clean.','I am looking for a big bag.'] }
   };
+  EN.tkmlo = {"t": "When, what, where? (word order)", "x": "After the verb, German usually puts when before what, and where last: Ich mache heute den Abwasch in der Küche. English puts time at the end (\"…in the kitchen today\") — German does not. Any part can go first, but then the verb stays 2nd and the subject moves behind it: Heute mache ich den Abwasch in der Küche.", "ex": ["I am doing the dishes in the kitchen today.", "Today I am doing the dishes in the kitchen.", "We have a coffee at the café in the evening."], "pr": ["Today I am cooking the food at home.", "Tomorrow I am meeting my friend in the park.", "At the weekend we buy bread in town.", "Now I am drinking a tea in the kitchen.", "Today I work in the office until five."]};   // Mikor, mit, hol? (2026-12-24)
   NY.forEach(tp => { const e = EN[tp.id]; if(!e) return; tp.t.en = e.t; tp.x.en = e.x; tp.exEn = e.ex; tp.prEn = e.pr; });
-  NY_LBL.en = { 'Ki?/Mi?':'Who?/What?', 'többi':'the rest', 'Kérdőszó':'Question word', 'Ki?':'Who?', 'Hol?':'Where?', 'Hová?':'Where to?', 'Kinek?':'To whom?', 'ha':'if', 'amikor (régen)':'when (in the past)', '-e':'whether' };
+  NY_LBL.en = { "Mikor?":"When?", "Mit?":"What?", 'Ki?/Mi?':'Who?/What?', 'többi':'the rest', 'Kérdőszó':'Question word', 'Ki?':'Who?', 'Hol?':'Where?', 'Hová?':'Where to?', 'Kinek?':'To whom?', 'ha':'if', 'amikor (régen)':'when (in the past)', '-e':'whether' };
 })();

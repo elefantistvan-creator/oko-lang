@@ -81,6 +81,7 @@
       ex:['To dobry plan.','Biorę czerwony sweter.','Mamy nowe mieszkanie.'],
       pr:['Piję zimną wodę.','To jest nowy samochód.','On ma starego psa.','Mała kuchnia jest czysta.','Szukam dużej torby.'] }
   };
+  PL.tkmlo = {"t": "Kiedy, co, gdzie? (szyk zdania)", "x": "Po czasowniku w niemieckim zwykle stoi kiedy, potem co, a na końcu gdzie: Ich mache heute den Abwasch in der Küche. Każda część może stanąć na początku, ale czasownik zostaje na 2. miejscu, a podmiot przechodzi za niego: Heute mache ich den Abwasch in der Küche. Kiedy prawie zawsze stoi przed gdzie.", "ex": ["Dziś zmywam naczynia w kuchni.", "Dziś zmywam naczynia w kuchni.", "Wieczorem pijemy kawę w kawiarni."], "pr": ["Dziś gotuję jedzenie w domu.", "Jutro spotykam się z przyjacielem w parku.", "W weekend kupujemy chleb w mieście.", "Teraz piję herbatę w kuchni.", "Dziś pracuję w biurze do piątej."]};   // Mikor, mit, hol? (2026-12-24)
   NY.forEach(tp => { const e = PL[tp.id]; if(!e) return; tp.t.pl = e.t; tp.x.pl = e.x; tp.exT = tp.exT || {}; tp.prT = tp.prT || {}; tp.exT.pl = e.ex; tp.prT.pl = e.pr; });
-  NY_LBL.pl = { 'Ki?/Mi?':'Kto?/Co?', 'többi':'reszta', 'Kérdőszó':'Słowo pytające', 'Ki?':'Kto?', 'Hol?':'Gdzie?', 'Hová?':'Dokąd?', 'Kinek?':'Komu?', 'ha':'jeśli', 'amikor (régen)':'kiedy (w przeszłości)', '-e':'czy' };
+  NY_LBL.pl = { "Mikor?":"Kiedy?", "Mit?":"Co?", 'Ki?/Mi?':'Kto?/Co?', 'többi':'reszta', 'Kérdőszó':'Słowo pytające', 'Ki?':'Kto?', 'Hol?':'Gdzie?', 'Hová?':'Dokąd?', 'Kinek?':'Komu?', 'ha':'jeśli', 'amikor (régen)':'kiedy (w przeszłości)', '-e':'czy' };
 })();

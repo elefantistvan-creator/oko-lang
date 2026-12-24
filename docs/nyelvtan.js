@@ -20,6 +20,12 @@ const NY = [
    f:['@Kérdőszó','*ige','@Ki?','@többi'],
    ex:['Kommst du morgen?|Jössz holnap?|Vii mâine?','Wo wohnst du?|Hol laksz?|Unde locuiești?','Wann beginnt die Arbeit?|Mikor kezdődik a munka?|Când începe munca?'],
    pr:['Hast du Zeit?|Van időd?|Ai timp?|hast|hat','Wo ist der Schlüssel?|Hol van a kulcs?|Unde e cheia?|ist|bin','Was machst du heute?|Mit csinálsz ma?|Ce faci azi?|machst|macht','Arbeitest du am Samstag?|Dolgozol szombaton?|Lucrezi sâmbătă?|arbeitest|arbeitet','Wann kommt der Bus?|Mikor jön a busz?|Când vine autobuzul?|kommt|kommst'] },
+ { id:'tkmlo', lv:'3',
+   t:{ hu:'Mikor, mit, hol? (szórend)', ro:'Când, ce, unde? (ordinea cuvintelor)' },
+   x:{ hu:'A német mondatban az ige a 2. helyen áll, utána a mikor, aztán a mit, végül a hol: Ich mache heute den Abwasch in der Küche. Bármelyik rész előrekerülhet, de az ige akkor is a 2. helyen marad, és az alany mögé csúszik: Heute mache ich den Abwasch in der Küche. A mikor szinte mindig a hol előtt áll.', ro:'În propoziția germană verbul stă pe locul 2, apoi vine când, apoi ce, la sfârșit unde: Ich mache heute den Abwasch in der Küche. Oricare parte poate veni în față, dar verbul rămâne pe locul 2, iar subiectul trece după el: Heute mache ich den Abwasch in der Küche. Când stă aproape mereu înainte de unde.' },
+   f:['@Ki?','*ige','@Mikor?','@Mit?','@Hol?'],
+   ex:['Ich mache heute den Abwasch in der Küche.|Ma én mosogatok a konyhában.|Azi spăl vasele în bucătărie.','Heute mache ich den Abwasch in der Küche.|Ma én mosogatok a konyhában.|Azi spăl vasele în bucătărie.','Wir trinken am Abend einen Kaffee im Café.|Este megiszunk egy kávét a kávézóban.|Seara bem o cafea la cafenea.'],
+   pr:['Heute koche ich das Essen zu Hause.|Ma én főzöm az ételt otthon.|Azi gătesc mâncarea acasă.|koche|ich','Morgen treffe ich meinen Freund im Park.|Holnap a barátommal találkozom a parkban.|Mâine mă întâlnesc cu prietenul meu în parc.|treffe|ich','Am Wochenende kaufen wir Brot in der Stadt.|Hétvégén kenyeret veszünk a városban.|În weekend cumpărăm pâine în oraș.|kaufen|wir','Jetzt trinke ich einen Tee in der Küche.|Most teát iszom a konyhában.|Acum beau un ceai în bucătărie.|trinke|ich','Im Büro arbeite ich heute bis fünf.|Ma ötig dolgozom az irodában.|Azi lucrez la birou până la cinci.|arbeite|ich'] },
  { id:'nevelo', lv:'2–3',
    t:{ hu:'der / die / das', ro:'der / die / das' },
    x:{ hu:'Minden főnévnek van neme: der (hímnem), die (nőnem), das (semleges). Többes számban mindig die. Nem kell kitalálni, a szóval együtt tanuld. Ha rontasz, attól még megértenek.', ro:'Fiecare substantiv are gen: der (masculin), die (feminin), das (neutru). La plural mereu die. Nu se ghicește, se învață odată cu cuvântul. Dacă greșești, tot te înțeleg.' },
@@ -118,7 +124,7 @@ const NY = [
    pr:['Ich trinke kaltes Wasser.|Hideg vizet iszom.|Beau apă rece.|trinke|kalte,kalter','Das ist ein neues Auto.|Ez egy új autó.|E o mașină nouă.|ist|neue,neuer','Er hat einen alten Hund.|Van egy öreg kutyája.|Are un câine bătrân.|hat|alte,alter','Die kleine Küche ist sauber.|A kis konyha tiszta.|Bucătăria mică e curată.|ist|kleinen,kleiner','Ich suche eine große Tasche.|Egy nagy táskát keresek.|Caut o geantă mare.|suche|großen,großer'] }
 ];
 // cimke-szótár a képlethez (@-os címkék)
-const NY_LBL = { ro:{ 'Ki?/Mi?':'Cine?/Ce?', 'többi':'restul', 'Kérdőszó':'Cuvânt interogativ', 'Ki?':'Cine?', 'Hol?':'Unde?', 'Hová?':'Încotro?', 'Kinek?':'Cui?', 'ha':'dacă', 'amikor (régen)':'când (în trecut)', '-e':'dacă' } };
+const NY_LBL = { ro:{ 'Mikor?':'Când?', 'Mit?':'Ce?', 'Ki?/Mi?':'Cine?/Ce?', 'többi':'restul', 'Kérdőszó':'Cuvânt interogativ', 'Ki?':'Cine?', 'Hol?':'Unde?', 'Hová?':'Încotro?', 'Kinek?':'Cui?', 'ha':'dacă', 'amikor (régen)':'când (în trecut)', '-e':'dacă' } };
 // a tanult nyelv témái: német itt fent (NY), a többi a ny.<nyelv>.js-ben (NY_T)
 const NY_CUR = TGT === 'de' ? NY : (window.NY_T && NY_T[TGT]) || null;
 const nyHas = () => !!NY_CUR;

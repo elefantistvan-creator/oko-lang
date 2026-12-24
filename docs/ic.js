@@ -26,6 +26,7 @@ const ICONS = {
   gI:`<path d="M3 7h4c4 0 6 10 10 10h4"/><path d="M18 14l3 3-3 3"/><path d="M3 17h4c4 0 6-10 10-10h4" stroke="${IC_A}" stroke-width="2"/><path d="M18 4l3 3-3 3" stroke="${IC_A}" stroke-width="2"/>`,
   gH:`<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M8 8l5 5M13 8l-5 5" stroke="${IC_A}" stroke-width="2"/>`,
   gL:`<rect x="2.5" y="8.5" width="10" height="7" rx="3.5"/><rect x="11.5" y="8.5" width="10" height="7" rx="3.5" stroke="${IC_A}" stroke-width="2"/>`,
+  gW:`<rect x="2.5" y="5" width="8" height="5.5" rx="1.5"/><rect x="13.5" y="5" width="8" height="5.5" rx="1.5" fill="${IC_A}" stroke="${IC_A}"/><rect x="2.5" y="13.5" width="8" height="5.5" rx="1.5" fill="${IC_A}" stroke="${IC_A}"/><rect x="13.5" y="13.5" width="8" height="5.5" rx="1.5"/><path d="M10.5 7.75h3M10.5 16.25h3"/>`,
   lock:`<rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="${IC_A}" stroke="${IC_A}"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>`
 };
 const icSvg = k => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] || ''}</svg>`;

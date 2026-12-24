@@ -77,14 +77,14 @@ function homeJ(){
     ${TGT === 'ro' ? `<div class="lesson" id="jR"><div class="ic">${jIc('gR','📌')}</div><div class="nm"><b>${T('A névelő a végén')}</b><span>${T('casă → casa, câine → câinele')} · ${T('legjobb')}: ${j.best.r || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
     ${TGT === 'es' ? `<div class="lesson" id="jS"><div class="ic">${jIc('gS','⚖️')}</div><div class="nm"><b>${T('ser vagy estar?')}</b><span>${T('A két „lenni” – melyik kell?')} · ${T('legjobb')}: ${j.best.s || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
     ${TGT === 'en' ? `<div class="lesson" id="jA"><div class="ic">${jIc('gA','🦘')}</div><div class="nm"><b>${T('A segédige ugrik')}</b><span>${T('Do, does, did – vagy maga az ige ugrik?')} · ${T('legjobb')}: ${j.best.a || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
-    ${IS_DE ? `<div class="lesson" id="jI"><div class="ic">${jIc('gI','🔀')}</div><div class="nm"><b>${T('Az ige vándorol')}</b><span>${T('Tedd az igét a helyére!')} · ${T('legjobb')}: ${j.best.g || 0}</span></div><span class="chip go">${T('Indít')}</span></div>` : ''}
+    ${typeof woOn === 'function' && woOn() ? `<div class="lesson${woOpen() ? '' : ' lockd'}" id="jWo"><div class="ic">${jIc('gW','🧩')}</div><div class="nm"><b>${T('Mikor, mit, hol?')}</b><span>${woOpen() ? T('Rakd sorba a mondatot!') + ' · ' + T('legjobb') + ': ' + (j.best.m || 0) : '🔒 ' + T('A 3. szinttől nyílik meg.')}</span></div><span class="chip go">${woOpen() ? T('Indít') : '🔒'}</span></div>` : ''}
     <p class="center mut" style="font-size:13px">${left === Infinity ? '⭐ ' + T('Korlátlan játék') : T('Ma még {n} kör', {n:left})}</p>`;
   const go = f => () => { if(jLeft() <= 0) return jOut(); f(pool); };
   if($('jV')) $('jV').onclick = go(jVillam);
   if($('jT')) $('jT').onclick = go(jTetris);
   if($('jX')) $('jX').onclick = () => { if(jLeft() <= 0) return jOut(); jXw(); };
   if($('jK')) $('jK').onclick = () => { if(jLeft() <= 0) return jOut(); jSk(); };
-  if($('jI')) $('jI').onclick = () => { if(jLeft() <= 0) return jOut(); jIge(null); };
+  if($('jWo')) $('jWo').onclick = () => { if(!woOpen()) return box(T('Ez a játék a 3. szinttől nyílik meg.')); if(jLeft() <= 0) return jOut(); jWo(); };   // a régi „Az ige vándorol” helyett (2026-12-24)
   if($('jA')) $('jA').onclick = () => { if(jLeft() <= 0) return jOut(); jAux(null); };
   if($('jS')) $('jS').onclick = () => { if(jLeft() <= 0) return jOut(); jSer(null); };
   if($('jR')) $('jR').onclick = () => { if(jLeft() <= 0) return jOut(); jRo(null); };
@@ -106,7 +106,7 @@ function jEnd(kind, score, extra){
     <h2 class="center">${extra}</h2><p class="center">${T('Pont')}: <b>${score}</b> · ${T('legjobb')}: ${j.best[kind]}</p>
     <p class="center mut">${jLeft() === Infinity ? '' : T('Ma még {n} kör', {n:jLeft()})}</p>
     <div class="row">${jLeft() > 0 ? `<button class="pri" id="ag">${T('Még egy kör')}</button>` : ''}<button id="hm">${T('Vissza')}</button></div>`;
-  if($('ag')) $('ag').onclick = () => kind === 'h' ? jHv() : kind === 'l' ? jLanc() : kind === 'x' ? jXw() : kind === 'k' ? jSk() : kind === 'g' ? jIge() : kind === 'a' ? jAux() : kind === 's' ? jSer() : kind === 'r' ? jRo() : kind === 'i' ? jIt() : kind === 'f' ? jFr() : (kind === 'v' ? jVillam : jTetris)(jPool());
+  if($('ag')) $('ag').onclick = () => kind === 'm' ? jWo() : kind === 'h' ? jHv() : kind === 'l' ? jLanc() : kind === 'x' ? jXw() : kind === 'k' ? jSk() : kind === 'g' ? jIge() : kind === 'a' ? jAux() : kind === 's' ? jSer() : kind === 'r' ? jRo() : kind === 'i' ? jIt() : kind === 'f' ? jFr() : (kind === 'v' ? jVillam : jTetris)(jPool());
   $('hm').onclick = () => ((kind === 'g' || kind === 'a' || kind === 's' || kind === 'r' || kind === 'i' || kind === 'f') && jBack || homeJ)();
 }
 
