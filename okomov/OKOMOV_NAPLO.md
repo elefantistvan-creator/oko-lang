@@ -11,9 +11,24 @@
 - Oko képei a 3D-s modellből készültek (public/oko).
 - Muse: valódi folytatás végpont, előző klip + Oko képei. Kling: nincs folytatás végpont, az utolsó kockából indul + Oko képei.
 - A mezőneveket a szerver a fal.ai saját leírásához igazítja; amit a modell nem fogad, azt az oldal kiírja.
-- Ál-fal.ai-jal kipróbálva (test/), élesben még nem.
+- Ál-fal.ai-jal kipróbálva (test/), élesben akkor még nem.
 - A titkok (`FAL_KEY`, `OKOMOV_KOD`) a GitHubon vannak; csak új feltöltéskor kerülnek a szerverre.
 
+## 2026-12-25 – első éles képek
+- A fal.ai élesben megy: a taxis jelenetet mind a négy képmodell megrajzolta, együtt 0,20 $ (listaár, áfa nélkül).
+- István választása: Grok Imagine 2.0 (finom árnyékok Okón, közepes kameratávolság).
+- Tanulság: amit az utasítás nem mond ki, azt mindegyik modell hasonló sablonnal tölti ki (turistapár, zöld felső, taxi jobbra). A tolmács ezekre kérdezzen rá.
+
+### István ötlete: előfizetés előbb, API felette
+- A kép először egy meglévő általános AI-előfizetés keretéből készül; ha az elfogyott vagy nem elérhető, jön az API-kulcs, kiírt árral.
+- Lehetséges út: a hivatalos Codex (ChatGPT) vagy Grok Build program István gépén, egy kis segédprogrammal. A Grok Build videót is tud. Nem hivatalos kerülőutat nem használunk.
+- Még nincs kipróbálva. Előtte ellenőrizni: felhasználási feltételek, valódi keret.
+- A képforrás legyen cserélhető darab, hogy a többihez ne kelljen nyúlni.
+
+### Két külön irány, közös motor
+- Saját műhely: költséghatékony, lehet barkács. Most csak ez épül.
+- Mások által használt app: később, abból, amit a sajátján tanult. Csak API, előre látott ár, nulla beállítás.
+
 ## Következik
-- Első éles próba: kék Oko, öt klip egymás után, Muse és Kling.
+- Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
