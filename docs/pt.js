@@ -10,6 +10,8 @@ const ptN = () => ptS().n;
 const ptWhy = (why, w) => why === 'word' ? T('az új szóért: {w}', {w}) : why === 'mix' ? T('a napi gyakorlásért') : why === 'video' || why === 'video2' ? T('a videóért') : why === 'read' ? T('a felolvasásért') : '';
 function ptAdd(n, why, w){
   const p = ptS(); p.n += n; p.log = (p.log || []).concat([w ? [Date.now(), n, why, String(w)] : [Date.now(), n, why]]).slice(-50); save();
+  // a látható pontsor azonnal frissüljön (2026-12-24: videó után csak menüváltáskor frissült)
+  document.querySelectorAll('.ptl').forEach(el => el.textContent = '🪙 ' + T('{n} pont', {n:ptN()}) + ' · ' + T('Pontbolt'));
   if(n > 0 && typeof okoShow === 'function' && why !== 'month') setTimeout(() => okoShow(T('+{n} pont', {n}) + (ptWhy(why, w) ? ' ' + ptWhy(why, w) : '') + ' · ' + T('{a} / {b} pont', {a:ptN(), b:PT_DAY}), 'happy'), 400);
 }
 function ptSpend(n, why){ const p = ptS(); if(p.n < n) return false; ptAdd(-n, why); return true; }
