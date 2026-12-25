@@ -138,6 +138,12 @@ export default {
         const id = uid(); await env.DB.prepare('INSERT INTO files(id,t,type,data) VALUES(?,?,?,?)').bind(id, Date.now(), type, data).run();
         return json({ ok: true, url: '/api/file/' + id });
       }
+      if (p === '/api/own' && req.method === 'POST') {   // saját kész kép: ingyenes „munka”, hogy videó indulhasson belőle
+        const url = String((await req.json().catch(() => ({}))).url || ''), id = uid();
+        if (!/^\/api\/file\/[0-9a-f]{32}$/.test(url) || !await env.DB.prepare('SELECT 1 FROM files WHERE id=?').bind(url.slice(10)).first()) return bad('Nincs ilyen feltöltött kép.');
+        await env.DB.prepare("INSERT INTO jobs(id,t,day,op,model,prompt,sec,cost,status,url,meta) VALUES(?,?,?,'image','sajat','',0,0,'ok',?,'{}')").bind(id, Date.now(), day(), url).run();
+        return json({ ok: true, job: view(await env.DB.prepare('SELECT * FROM jobs WHERE id=?').bind(id).first()) });
+      }
       if (p === '/api/media') {   // a kész videót saját címről adjuk, hogy az utolsó kockát ki lehessen venni belőle
         const j = await env.DB.prepare('SELECT url FROM jobs WHERE id=?').bind(u.searchParams.get('id') || '').first();
         if (!j || !j.url || !okUrl(j.url)) return new Response('', { status: 404 });

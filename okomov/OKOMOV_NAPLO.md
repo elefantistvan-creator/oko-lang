@@ -57,6 +57,17 @@
 ### Három réteg próba (0 $)
 - A két ember képe ChatGPT-vel készült (István előfizetése/fiókja, API nélkül), zöld háttér előtt; a kivágás tiszta. Oko mögöttük, közöttük, az utca elmosva, mozgó foltokkal. Forrás: `jelenet/comp3.py`.
 
+### A módszer (István összefoglalása, 2026-12-25)
+Az AI ott csúszik el, ahol sok eseményt kell összehangolnia, ezért részfeladatokra bontjuk, és mindegyikkel külön dolgozik:
+1. **Oko-klip**, egyszer kell eltalálni, utána minden videóban ugyanaz: aggódva balra-jobbra néz, ötlete támad, flegma vigyorral csettint, a keze fent marad, közben visszateker a film. A felhő külön, ugyanígy egyszer.
+2. **Utca:** mozgalmas életkép, bal oldalt járda a szereplőknek; a perspektíva számít, a háttér cserélhető.
+3. **A két szereplő klipje:** pontos leírás, ha kell, köztes képekkel. Ez videónként új.
+Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú, álló kamera mindhárom rétegben; előbb Oko, a két ember ideje hozzá igazodik.
+- Oko képei ChatGPT-vel (István Oko-lapja a mérvadó: gömbkéz, hüvelykujj és három ujj). A Claude-féle 3D-s Oko tartalék és mozgásminta.
+
+### 0.3
+- Saját kész képből is indul videó; egyszínű hátterű képet 16:9-re egészít ki.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
