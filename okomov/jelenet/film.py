@@ -4,18 +4,19 @@ from scipy.signal import butter,sosfilt
 W,H=1280,720;M='../muse/'
 A,B,P1,P2=[d.read(M+f) for f in ('A1.mp4','B2.mp4','P1.mp4','P2.mp4')]
 P3=d.read(M+'P3.mp4') if os.path.exists(M+'P3.mp4') else P1[:1]
+S4=len(P3)-1;P3=list(P3)+list(d.read(M+'P4.mp4'))[1:]   # záró duma: pontosan a 3. klip utolsó kockájáról folytatódik
 KX,KY,KO=642,205,.57;c.K=.66;c.CX,c.CY=KX,KY+6
 oseq=[A[i] for i in range(76,0,-1)]+[B[i] for i in range(0,28,2)]+[B[i] for i in range(28,120)]
 o_at=lambda k:oseq[k] if k<len(oseq) else oseq[len(oseq)-1-abs((k-len(oseq))%40-20)]
 n1,n2=len(P1),len(P2);POP=n1+22;SNAP=POP+76+14+40;REW=n1+n2;back=list(range(n1+n2-1,-1,-7));RE=REW+len(back);TAIL=RE+5
-n3=len(P3);TOT=TAIL+n3+104;LOGO=TAIL+168
+n3=len(P3);VEG=404;TOT=TAIL+VEG;PAN=TAIL+S4+50;LOGO=TAIL+S4+94   # fordul: a két mondat között; logó: az Okoling név végén
 lg=cv2.imread(M+'logo_hd.png',-1)
 import os
 STREET=np.load('/tmp/utca_kesz.npy',mmap_mode='r')   # utcajav.py + utcakesz.py készíti
 yy=np.arange(H,dtype=np.float32)[:,None,None];MEL=np.clip((yy-185)/(H-185),0,1)   # 1 = a kamera lábánál, 0 = távol
 def melyseg(f): return f   # István: ne legyen homályos a háttér
 def bg(t,Z=None):   # Z: ugyanaz a kameramozgás, mint a szereplőké
-    f=STREET[min(max(round(t*24),0),len(STREET)-1)]
+    q=min(max(t*24,0),len(STREET)-1.001);k=int(q);f=np.array(STREET[k]) if q-k<.02 else cv2.addWeighted(np.array(STREET[k]),1-q+k,np.array(STREET[k+1]),q-k,0)
     if Z is None:return np.array(f[100:820,:1280])
     m=Z.copy();m[1,2]-=100*Z[1,1];return cv2.warpAffine(np.array(f),m,(W,H),flags=cv2.INTER_LINEAR)
 def bg_regi(t):
@@ -43,7 +44,7 @@ FENY=np.linspace(1.05,.80,H,dtype=np.float32)[:,None,None]   # borult ég: fentr
 def ppl(im,f,M_=None,t=0,kez=False):
     p=f.astype(np.float32);G=np.median(p[2:60,560:760].reshape(-1,3),0);dd=p[...,1]-np.maximum(p[...,0],p[...,2]);D=G[1]-max(G[0],G[2])
     # kivágás a szomszédos valódi színből: minden perempontnál tudjuk, milyen szín van beljebb (bőr, haj, kabát), abból jön ki a zöld aránya
-    mx=np.maximum(p[...,0],p[...,2]);El=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n));near=cv2.dilate((dd>D*.55).astype(np.uint8),El(15))>0
+    mx=np.maximum(p[...,0],p[...,2]);El=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n));near=(cv2.dilate((dd>D*.55).astype(np.uint8),El(15))>0)|(cv2.dilate((dd>48).astype(np.uint8),El(9))>0)
     solid=cv2.erode((dd<26).astype(np.uint8),El(7)).astype(np.float32);solid2=cv2.erode((dd<12).astype(np.uint8),El(3)).astype(np.float32)*.02;ws=solid+solid2
     sm=lambda x,sg:cv2.resize(cv2.GaussianBlur(cv2.resize(x,(W//2,H//2),interpolation=cv2.INTER_AREA),(0,0),sg),(W,H))
     n1_,n2_=sm(ws,2.2),sm(ws,9);C1,C2=sm(p*ws[...,None],2.2),sm(p*ws[...,None],9);t1=np.clip(n1_/.03,0,1)[...,None];IN=C1/np.maximum(n1_,1e-4)[...,None]*t1+C2/np.maximum(n2_,1e-4)[...,None]*(1-t1)
@@ -71,7 +72,7 @@ def csik(m,k):   # ugyanaz az eltolás, mint a visszatekerés csíkjai
     for _ in range(5):
         y=int(r.integers(0,H-40));hh=int(r.integers(6,34));o[y:y+hh]=np.roll(o[y:y+hh],int(r.integers(-46,46)),1)
     return o
-J0,JN=156,n3+104   # a záró mosoly: J0-tól egyre lassul és végig él egy kicsit (nincs oda-vissza játszás)
+J0,JN=S4+110,VEG   # a záró mosoly: J0-tól egyre lassul és végig él egy kicsit (nincs oda-vissza játszás)
 def p3(j):
     if j<=J0 or n3<=J0:return P3[min(j,n3-1)]
     D=n3-1-J0;N=JN-1-J0;u=(j-J0)/N;C=.12;pw=(1-C)/(D/N-C)-1;q=J0+N*(C*u+(1-C)*(1-(1-u)**(pw+1))/(pw+1));k=min(int(q),n3-1);r=q-k
@@ -89,15 +90,15 @@ def fr(i):
     src=back[i-REW] if rw else i if i<REW else 0
     if i>=TAIL:src=None
     tt=(src if src is not None else i-TAIL)/24;
-    e=min(max((i-LOGO+18)/34,0),1);e=e*e*e*(10+e*(6*e-15));z=1-.1*e;Z=np.float32([[z,0,-118*e],[0,z,H*(1-z)]]) if e>0 else None
-    im=bg(tt,Z)
+    e=min(max((i-PAN)/36,0),1);e=e*e*e*(10+e*(6*e-15));z=1-.1*e;Z=np.float32([[z,0,-118*e],[0,z,H*(1-z)]]) if e>0 else None
+    im=bg(tt if src is not None else tt*(len(STREET)-1)/VEG,Z)
     t1=(i-POP)/24+.55;t2=(i-(RE+3))/24+.62
     for t in (t1,t2):c.puffs(im,t,False)
     ok=POP<=i<RE+5;k=i-POP
     al=1 if i<RE+1 else [.85,.6,.35,.12][i-RE-1] if i<RE+5 else 0
     if ok and not rw:d.oko(im,o_at(k),K=KO*pop((k+1)/9),x=KX,y=KY,al=al)
     for t in (t1,t2):c.puffs(im,t,True)
-    pa=ppl(im,allp(src) if src is not None else p3(i-TAIL),Z,tt,e==0)
+    pa=ppl(im,allp(src) if src is not None else p3(i-TAIL),Z,tt,src is not None or i-TAIL<130)
     if not rw:im=kamera(kozos(im),tt)
     if rw:
         im=c.rew(im,i);tiszta=im.copy();d.oko(im,o_at(k),K=KO,x=KX,y=KY);m=csik(pa,i)[...,None];im=(im*(1-m)+tiszta*m).astype(np.uint8)   # Oko itt is mögöttük
@@ -123,10 +124,10 @@ if __name__=='__main__':
     b=aud('B1.mp4');s=b[int(62/24*S):int(84/24*S)].copy();s[:800]*=np.linspace(0,1,800);s[-3000:]*=np.linspace(1,0,3000);put(s,(SNAP-6)/24,min(5,.85/np.abs(s).max()))
     r=np.concatenate([a1[:n1*S//24],a2[:n2*S//24]])[::-1][::7];put(r*.55,REW/24,1);dd=len(back)/24;x=np.arange(int(dd*S))/S;put((np.sin(2*np.pi*np.cumsum(900+500*np.sin(2*np.pi*11*x)+700*x/dd)/S)*.35+nrm(bp(R.normal(size=len(x)),1500,6000))*.4)*np.minimum(1,np.minimum(x/.04,(dd-x)/.05)),REW/24,.16)
     uh=aud('utca_hang.mp4').copy();z1=uh[:REW*S//24].copy();z1[-2000:]*=np.linspace(1,0,2000);put(z1,0,.55);put(z1[::-1][::7],REW/24,.3)   # utcazaj, a visszatekerésnél az is visszafelé
-    z2=uh[:(TOT-TAIL)*S//24].copy();z2[:4000]*=np.linspace(0,1,4000);z2[-S:]*=np.linspace(1,0,S);put(z2,TAIL/24,.5)
-    if len(P3)>1:put(aud('P3.mp4'),TAIL/24,1.25)
+    xf=S//2;z2=np.concatenate([uh[:-xf],uh[-xf:]*np.linspace(1,0,xf)+uh[:xf]*np.linspace(0,1,xf),uh[xf:]])[:(TOT-TAIL)*S//24].copy();z2[:4000]*=np.linspace(0,1,4000);z2[-S:]*=np.linspace(1,0,S);put(z2,TAIL/24,.5)
+    if len(P3)>1:a3=aud('P3.mp4').copy();a3=a3[:(S4+1)*S//24];a3[-3000:]*=np.linspace(1,0,3000);put(a3,TAIL/24,1.25);a4=aud('P4.mp4').copy();a4[:3000]*=np.linspace(0,1,3000);a4[-9000:]*=np.linspace(1,0,9000);put(a4,(TAIL+S4)/24,1.25)
     for f_,t_ in ((784,0),(988,.1),(1318,.2)):
-        x=np.arange(int(1.1*S))/S;put(np.sin(2*np.pi*f_*x)*np.exp(-x*4.5)*np.minimum(1,x/.004)+.3*np.sin(4*np.pi*f_*x)*np.exp(-x*7),LOGO/24+t_,.13)
+        x=np.arange(int(1.1*S))/S;put(np.sin(2*np.pi*f_*x)*np.exp(-x*4.5)*np.minimum(1,x/.004)+.3*np.sin(4*np.pi*f_*x)*np.exp(-x*7),LOGO/24+.08+t_,.13)
     X=X[:int(TOT/24*S)];w=wave.open('hf.wav','wb');w.setparams((1,2,S,0,'NONE',''));w.writeframes((np.clip(X,-.97,.97)*32767).astype('<i2').tobytes());w.close()
     p=subprocess.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt rgb24 -s 1920x1080 -r 24 -i - -i hf.wav -c:v libx264 -crf 20 -preset faster -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart ../kuld/Okoling_film.mp4'.split(),stdin=subprocess.PIPE)
     for i in range(TOT):p.stdin.write(cv2.cvtColor(fin(i),cv2.COLOR_BGR2RGB).tobytes())

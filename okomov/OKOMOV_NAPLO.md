@@ -127,6 +127,10 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 - István: „Igen jó lett Barátom." Egy zavarta: elmosódott szélek az arcokon. A kivágás újraírva: minden peremponton a mellette lévő valódi szín (bőr, haj, kabát) adja a zöld arányát, így megmaradnak a hajszálak és éles az arcvonal.
 - Következő darab: záró duma a pártól, a 3. klip utolsó kockájáról folytatva (`klipek/zaro_duma_kezdokep.png`).
 
+- Záró duma kész, elsőre (Muse, 6 mp, 0,24 $): „Now we understand each other!" / „Thanks to Okoling!" (`klipek/par-4-zaro-duma.mp4`). Az előző klip utolsó kockájáról indult, a varrat nem látszik: **a folytatás így működik.** A kamera a két mondat között fordul, a logó a kimondott név végén ugrik be.
+- **Szabály: kitalált szereplő ne mondjon ügyfélvéleményt („mi is ezzel tanultunk"), a mondat a történetből jöjjön.**
+- A teljes film: 33 mp, Full HD. Videók összesen: 2,28 $ (áfa nélkül), benne a hibás utca is.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
