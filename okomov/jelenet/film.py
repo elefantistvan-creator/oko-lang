@@ -92,7 +92,7 @@ def fr(i):
     al=1 if i<RE+1 else [.85,.6,.35,.12][i-RE-1] if i<RE+5 else 0
     if ok and not rw:d.oko(im,o_at(k),K=KO*pop((k+1)/9),x=KX,y=KY,al=al)
     for t in (t1,t2):c.puffs(im,t,True)
-    pa=ppl(im,allp(src) if src is not None else p3(i-TAIL),Z,tt,src is not None)
+    pa=ppl(im,allp(src) if src is not None else p3(i-TAIL),Z,tt,e==0)
     if not rw:im=kamera(kozos(im),tt)
     if rw:
         im=c.rew(im,i);tiszta=im.copy();d.oko(im,o_at(k),K=KO,x=KX,y=KY);m=csik(pa,i)[...,None];im=(im*(1-m)+tiszta*m).astype(np.uint8)   # Oko itt is mögöttük

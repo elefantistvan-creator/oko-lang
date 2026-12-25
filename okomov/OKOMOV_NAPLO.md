@@ -120,6 +120,10 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 
 - István észrevételei az élő utcás változatra, javítva: (1) szürke sáv = a kivett szellembusz **árnyéka**; (2) a végén csak a pár mozgott, az utca nem; (3) pixeles logó; plusz a nő ujjainak zöldes széle. **Szabályok: ha tárgyat veszünk ki, az árnyéka is menjen vele. Kameramozgás mindig az egész képre. A logó vektorból (SVG), a kész képre, szemcse nélkül. Kimenet: Full HD.**
 
+- Második utca (0,40 $), István ötlete: **csak az mozogjon, ami már a kezdőképen van, és minden maradjon végig a képen** (araszoló forgalom). Bevált: egyetlen hiba az első mp-ben (autó hajt ki a taxiból), István javaslatára levágva, a maradék 14 mp-re nyújtva. Ez van a filmben: `klipek/utca-2-araszolo.mp4`, `jelenet/utcakesz2.py`. Kezdőkép: `klipek/utca_kezdokep_szeles.png`.
+- **Szabály: a hiba sokszor a klip elején van. Kérjünk 1-2 mp-cel többet, mint ami kell, hogy legyen mit levágni.**
+- A film videói összesen: 2,04 $ (áfa nélkül).
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
