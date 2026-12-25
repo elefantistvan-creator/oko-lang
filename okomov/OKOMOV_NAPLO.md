@@ -109,7 +109,7 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 - István javításai útközben: turista a bácsi helyett, kéz alja, felvillanó kis fej, késő ijedség, Oko végig a szereplők mögött.
 - Hátravan: igazi utca az elmosott próbaháttér helyére; a nő gyors kézmozdulatainál halvány zöldes szél.
 
-- Új utca (Muse-kép, 1 cent): a próbaháttér azért hatott vászonnak, mert a látóhatár nem a szereplők szemvonalában volt. Kivágva: `klipek/utca-kezdokep.png`. **Szabály: a háttér látóhatára = a szereplők szemmagassága.** Elöl élesebb, hátrafelé puhább; a szereplők színe a háttér fényéhez igazítva.
+- Új utca (Muse-kép, 1 cent): a próbaháttér azért hatott vászonnak, mert a látóhatár nem a szereplők szemvonalában volt. Kivágva: `klipek/utca-kezdokep.png`. **Szabály: a háttér látóhatára = a szereplők szemmagassága.** **A háttér nem homályos (István döntése): a homálytól körbevágottnak látszottak a szereplők.** A kivágás fűrészfogas éle kisimítva; a szereplők színe a háttér fényéhez igazítva.
 
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
