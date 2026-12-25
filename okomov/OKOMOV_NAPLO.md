@@ -87,6 +87,14 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 
 - Szereplők: harmincas városi turista (mustársárga dzseki, hátizsák, fényképezőgép, térkép) és a piros kabátos nő; indulókép: `klipek/ket-szereplo-zold.png` (ChatGPT). István kérése: olyan szereplő, akiben a nyelvtanuló magára ismer.
 
+### Végleges forgatókönyv (István)
+1. Nem értik egymást: a férfi halandzsázik és a térképre mutat, a nő is halandzsával, gesztusokkal jelzi, hogy nem érti. **Kész, elsőre:** `klipek/par-1-nem-ertik.mp4` (7 mp, 0,28 $).
+2. Oko megjelenik, ők csodálkozva nézik (az 1. klip utolsó kockájából indul).
+3. Oko gondolkodik, csettint; minden visszateker körülötte, ő a helyén marad, aztán eltűnik.
+4. Ugyanaz elölről, angolul (az eredeti indulóképből): hol az Okopark? A nő a térképen mutatja: itt, ennek az utcának a végén.
+5. Mindketten mosolyogva a kamerába néznek, Okoling felirat.
+- Műhelyhez, következő frissítés: a 2. résznél látszódjon a kiválasztott indulókép is.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
