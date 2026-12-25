@@ -18,6 +18,9 @@ aL=poly([80,82,84,86,88,104,106,108],[970,975,980,985,992,1050,1058,1067]);aR=po
 vL=poly([88,92,96,106,108,112],[850,855,858,887,891,899]);vR=poly([88,92,96,106,108,112],[910,917,924,962,968,980]);vL=lambda k:np.interp(k,[96,106],[858,887]);vR=lambda k:np.interp(k,[96,106],[924,962]);vB=lambda k:np.interp(k,[96,106],[387,391])
 EK,EX=[80,82,84,86,88,90,92,94,96,98,100,102,104,108],[1290,1248,1175,1120,1070,1035,1000,972,947,923,903,885,862,850]
 yy,xx=np.mgrid[0:720,0:1280].astype(np.float32);roof=205-(xx-913)*.47-30
+for k in range(66,114):   # a szellembusz árnyéka és tükröződése: a talaj és a homlokzat végig az üres utcából
+    e=q(EK,EX,k)+4 if k>=80 else 1040;t=q([66,72,108,113],[0,1,1,0],k);g=np.clip((xx-600)/80,0,1)*np.clip((yy-408)/12,0,1);h=np.clip((xx-830)/30,0,1)*np.clip((326-yy)/10,0,1)*np.clip((1052+(k-80)*3.4-14-xx)/6+(100 if k>92 else 0),0,1)   # az igazi busz teteje maradjon
+    m=np.asarray(np.maximum(g,h)*(np.clip((e-xx)/20+.5,0,1) if k<100 else 1)*t);m=np.maximum(m,np.clip((xx-600)/80,0,1)*np.clip((yy-424)/12,0,1)*t);m=(m)[...,None];O[k]=np.clip(O[k]*(1-m)+P*m,0,255)
 for k in range(80,108):   # szellembusz
     e=q(EK,EX,k)-26;m=np.clip((xx-e)/18+.5,0,1)*np.clip((yy-np.minimum(roof,240))/40+.5,0,1);w=q([80,82,104,107.5],[0,1,1,0],k);im=P.astype(np.float32)
     if k<=90:   # az igazi busz vége még látszik jobb oldalt

@@ -9,13 +9,15 @@ oseq=[A[i] for i in range(76,0,-1)]+[B[i] for i in range(0,28,2)]+[B[i] for i in
 o_at=lambda k:oseq[k] if k<len(oseq) else oseq[len(oseq)-1-abs((k-len(oseq))%40-20)]
 n1,n2=len(P1),len(P2);POP=n1+22;SNAP=POP+76+14+40;REW=n1+n2;back=list(range(n1+n2-1,-1,-7));RE=REW+len(back);TAIL=RE+5
 n3=len(P3);TOT=TAIL+n3+104;LOGO=TAIL+168
-lg=cv2.imread(M+'logo.png',-1).astype(np.float32)
+lg=cv2.imread(M+'logo_hd.png',-1)
 import os
 STREET=np.load('/tmp/utca_kesz.npy',mmap_mode='r')   # utcajav.py + utcakesz.py készíti
 yy=np.arange(H,dtype=np.float32)[:,None,None];MEL=np.clip((yy-185)/(H-185),0,1)   # 1 = a kamera lábánál, 0 = távol
 def melyseg(f): return f   # István: ne legyen homályos a háttér
-def bg(t):
-    return np.array(STREET[min(max(round(t*24),0),len(STREET)-1)])
+def bg(t,Z=None):   # Z: ugyanaz a kameramozgás, mint a szereplőké
+    f=STREET[min(max(round(t*24),0),len(STREET)-1)]
+    if Z is None:return np.array(f[100:820,:1280])
+    m=Z.copy();m[1,2]-=100*Z[1,1];return cv2.warpAffine(np.array(f),m,(W,H),flags=cv2.INTER_LINEAR)
 def bg_regi(t):
     im=cv2.warpAffine(c.st,np.float32([[1,0,-64],[0,1,-36]]),(W,H)).copy();q=np.zeros((H//4,W//4,4),np.float32)
     def box(x,y,w,h,cc):cv2.rectangle(q,(int(x/4),int(y/4)),(int((x+w)/4),int((y+h)/4)),(*cc,1.),-1)
@@ -38,13 +40,20 @@ def kozos(im):
     b=cv2.resize(im,(W//4,H//4),interpolation=cv2.INTER_AREA);b=cv2.GaussianBlur(cv2.subtract(b,(150,150,150)),(0,0),9);im=cv2.addWeighted(im,1,cv2.resize(b,(W,H)),.22,0)
     return cv2.LUT(cv2.multiply(im,VIG,dtype=cv2.CV_8U),LUT)
 FENY=np.linspace(1.05,.80,H,dtype=np.float32)[:,None,None]   # borult ég: fentről fény, lent sötétebb
-def ppl(im,f,M_=None,t=0):
+def ppl(im,f,M_=None,t=0,kez=False):
     p=f.astype(np.float32);G=np.median(p[2:60,560:760].reshape(-1,3),0);dd=p[...,1]-np.maximum(p[...,0],p[...,2]);D=G[1]-max(G[0],G[2])
     a=np.clip(1-(dd-24)/(D*.86-24),0,1);near=cv2.dilate((dd>D*.55).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(13,13)))>0;a=np.where(near,a,1).astype(np.float32);a[a<.05]=0
     fg=np.clip((p-(1-a[...,None])*G)/np.maximum(a[...,None],.05),0,255);e=near;fg[...,1]=np.where(e,np.minimum(fg[...,1],np.maximum(fg[...,0],fg[...,2])),fg[...,1])
     lim=np.maximum(fg[...,0],fg[...,2]);wide=cv2.dilate((dd>D*.55).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(41,41)))>0;fg[...,1]=np.where(wide&((dd>34)|(fg.min(2)<70)),np.minimum(fg[...,1],lim),fg[...,1]);fg[...,1]=np.where(wide&((dd>12)|((fg[...,1]>fg[...,0]*.88)&(fg[...,2]<fg[...,1]*.76))),np.minimum(fg[...,1],fg[...,0]*.5+fg[...,2]*.5),fg[...,1])
     a=np.where(wide&(dd>50),np.minimum(a,np.clip(1-(dd-50)/(D*.45),0,1)),a);a=np.clip((cv2.GaussianBlur(a,(0,0),1.5)-.36)/.56,0,1);a=cv2.GaussianBlur(a,(0,0),.6);inn=cv2.erode((a>.97).astype(np.uint8),np.ones((5,5))).astype(np.float32);wb=cv2.GaussianBlur(inn,(0,0),2.5);cc=cv2.GaussianBlur(fg*inn[...,None],(0,0),2.5)/np.maximum(wb[...,None],1e-3)
     u=((inn<.5)&(wb>.03)&near)[...,None];fg=np.where(u,cc,fg)   # a perem színe belülről jön, zöld nélkül
+    if kez:   # a nő keze: a zöld arányát a bőrszínből számoljuk, így az elmosódott ujjak is tiszták
+        r=p[250:560,670:];h=((r[...,2]>185)&(r[...,2]-r[...,1]>28)&(r[...,1]>120)&(r[...,0]>105)&(abs(r[...,1]-r[...,0])<45)).astype(np.uint8);h=cv2.morphologyEx(h,cv2.MORPH_OPEN,np.ones((5,5)))
+        if h.sum()>150:
+            S_=np.median(r[h>0],0);A_=np.stack([S_,G],1);uv=r@np.linalg.pinv(A_).T;v=np.clip(uv[...,1],0,1);res=np.linalg.norm(r-np.clip(uv[...,:1],0,2)*S_-v[...,None]*G,axis=2)
+            al=np.clip((1-v-.06)/.88,0,1);f2=np.clip((r-v[...,None]*G)/np.maximum(1-v[...,None],.12),0,255);f2=np.where((al<.75)[...,None],S_*.97,f2)
+            reg=cv2.dilate(h,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(45,45)));k_=reg*np.clip((46-res)/14,0,1)*(cv2.dilate((v>.12).astype(np.uint8),np.ones((9,9)))>0);k_=cv2.GaussianBlur(k_.astype(np.float32),(0,0),.8)
+            a[250:560,670:]=a[250:560,670:]*(1-k_)+al*k_;fg[250:560,670:]=fg[250:560,670:]*(1-k_[...,None])+f2*k_[...,None];a=a.astype(np.float32);fg=fg.astype(np.float32)
     px,py=leng(t);M_=np.float32([[1,0,0],[0,1,0]]) if M_ is None else M_.copy();M_[0,2]+=.55*px;M_[1,2]+=.55*py+2   # közelebb vannak: kicsit jobban mozdulnak
     if M_ is not None:
         pm=cv2.warpAffine(np.dstack([fg*a[...,None],a*255]).astype(np.float32),M_,(W,H),flags=cv2.INTER_AREA);a=pm[...,3]/255;fg=pm[...,:3]/np.maximum(a[...,None],1e-3)
@@ -74,27 +83,31 @@ def fr(i):
     rw=REW<=i<RE
     src=back[i-REW] if rw else i if i<REW else 0
     if i>=TAIL:src=None
-    tt=(src if src is not None else i-TAIL)/24;im=bg(tt).copy()
+    tt=(src if src is not None else i-TAIL)/24;
+    e=min(max((i-LOGO+18)/34,0),1);e=e*e*e*(10+e*(6*e-15));z=1-.1*e;Z=np.float32([[z,0,-118*e],[0,z,H*(1-z)]]) if e>0 else None
+    im=bg(tt,Z)
     t1=(i-POP)/24+.55;t2=(i-(RE+3))/24+.62
     for t in (t1,t2):c.puffs(im,t,False)
     ok=POP<=i<RE+5;k=i-POP
     al=1 if i<RE+1 else [.85,.6,.35,.12][i-RE-1] if i<RE+5 else 0
     if ok and not rw:d.oko(im,o_at(k),K=KO*pop((k+1)/9),x=KX,y=KY,al=al)
     for t in (t1,t2):c.puffs(im,t,True)
-    e=min(max((i-LOGO+14)/22,0),1);e=e*e*(3-2*e);z=1-.1*e
-    pa=ppl(im,allp(src) if src is not None else p3(i-TAIL),np.float32([[z,0,-118*e],[0,z,H*(1-z)]]) if e>0 else None,tt)
+    pa=ppl(im,allp(src) if src is not None else p3(i-TAIL),Z,tt,src is not None)
     if not rw:im=kamera(kozos(im),tt)
-    if i>=LOGO:
-        q=pop((i-LOGO+1)/10)*.5;hh,ww=lg.shape[:2];m=np.float32([[q,0,1056-ww/2*q],[0,q,330-hh/2*q]]);L=cv2.warpAffine(np.dstack([lg[...,:3]*lg[...,3:]/255,lg[...,3]]),m,(W,H),flags=cv2.INTER_AREA);la=L[...,3]/255
-        sh=np.roll(cv2.GaussianBlur(la,(0,0),14),10,0);im=(im*(1-.28*sh[...,None])).astype(np.uint8);c.over(im,np.clip(L[...,:3]/np.maximum(la[...,None],1e-3),0,255).astype(np.uint8),la)
     if rw:
         im=c.rew(im,i);tiszta=im.copy();d.oko(im,o_at(k),K=KO,x=KX,y=KY);m=csik(pa,i)[...,None];im=(im*(1-m)+tiszta*m).astype(np.uint8)   # Oko itt is mögöttük
     if rw:im=kamera(kozos(im),tt)
     return c.grain(im,i)
+def fin(i):   # Full HD; a logó nagyításba, szemcse nélkül, vektoros forrásból kerül rá
+    im=cv2.resize(fr(i),(1920,1080),interpolation=cv2.INTER_LANCZOS4)
+    if i<LOGO:return im
+    q=pop((i-LOGO+1)/10);ww,hh=max(2,round(582*q/2)*2),max(2,round(324*q/2)*2);L=cv2.resize(lg,(ww,hh),interpolation=cv2.INTER_AREA).astype(np.float32);x,y=1584-ww//2,495-hh//2;m=np.zeros((270,480),np.float32)
+    x0,y0=max(x,0),max(y,0);x1,y1=min(x+ww,1920),min(y+hh,1080);L=L[y0-y:y1-y,x0-x:x1-x];a=L[...,3:]/255;m[y0//4:y1//4,x0//4:x1//4]=1
+    sh=1-.28*cv2.resize(cv2.GaussianBlur(np.roll(m,4,0),(0,0),5.2),(1920,1080));im=cv2.multiply(im,cv2.merge([sh]*3),dtype=cv2.CV_8U);im[y0:y1,x0:x1]=np.clip(im[y0:y1,x0:x1]*(1-a)+L[...,:3]*a+.5,0,255);return im
 if __name__=='__main__':
     print('hossz',TOT/24,'pop',POP/24,'csett',SNAP/24,'teker',REW/24,RE/24)
     if len(sys.argv)>1:
-        L=[int(x) for x in sys.argv[1:]];cv2.imwrite('ell.png',np.vstack([np.hstack([cv2.resize(fr(i),(960,540)) for i in L[k:k+2]]) for k in range(0,len(L),2)]));sys.exit()
+        L=[int(x) for x in sys.argv[1:]];cv2.imwrite('ell.png',np.vstack([np.hstack([cv2.resize(fin(i),(960,540),interpolation=cv2.INTER_AREA) for i in L[k:k+2]]) for k in range(0,len(L),2)]));sys.exit()
     S=44100;X=np.zeros(int(TOT/24*S)+S);R=np.random.default_rng(1)
     def put(x,t,g):i=int(t*S);x=x[:len(X)-i];X[i:i+len(x)]+=x*g
     bp=lambda x,a,b:sosfilt(butter(2,[a,b],'band',fs=S,output='sos'),x);nrm=lambda x:x/np.abs(x).max()
@@ -110,6 +123,6 @@ if __name__=='__main__':
     for f_,t_ in ((784,0),(988,.1),(1318,.2)):
         x=np.arange(int(1.1*S))/S;put(np.sin(2*np.pi*f_*x)*np.exp(-x*4.5)*np.minimum(1,x/.004)+.3*np.sin(4*np.pi*f_*x)*np.exp(-x*7),LOGO/24+t_,.13)
     X=X[:int(TOT/24*S)];w=wave.open('hf.wav','wb');w.setparams((1,2,S,0,'NONE',''));w.writeframes((np.clip(X,-.97,.97)*32767).astype('<i2').tobytes());w.close()
-    p=subprocess.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r 24 -i - -i hf.wav -c:v libx264 -crf 19 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart ../kuld/Okoling_film.mp4'.split(),stdin=subprocess.PIPE)
-    for i in range(TOT):p.stdin.write(cv2.cvtColor(fr(i),cv2.COLOR_BGR2RGB).tobytes())
+    p=subprocess.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt rgb24 -s 1920x1080 -r 24 -i - -i hf.wav -c:v libx264 -crf 20 -preset faster -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart ../kuld/Okoling_film.mp4'.split(),stdin=subprocess.PIPE)
+    for i in range(TOT):p.stdin.write(cv2.cvtColor(fin(i),cv2.COLOR_BGR2RGB).tobytes())
     p.stdin.close();p.wait()
