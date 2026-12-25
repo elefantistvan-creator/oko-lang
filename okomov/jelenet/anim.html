@@ -1,0 +1,34 @@
+<body style="margin:0"><div id=h></div>
+<script src="package/build/three.min.js"></script><script src="kez.js"></script>
+<script>let NOW=1000;performance.now=()=>NOW;window.Oko=()=>{};Math.random=()=>.5;</script><script src="engine.js"></script>
+<script>
+const HAND=.92;
+POZ.csettintett.f[0]=[[.02,.18,-.12],[.03,.42,-.1],[-.06,.55,.02]];
+POZ.laza={f:[[[-.12,.16,.03],[-.15,.34,.07],[-.13,.45,.18]],[[.03,.18,.03],[.04,.38,.07],[.05,.49,.18]],[[.16,.12,.03],[.21,.3,.07],[.21,.4,.17]]],t:[[-.15,-.04,.06],[-.31,.08,.12],[-.31,.22,.19]]};
+const o=Oko(document.getElementById('h'),{size:100}),G=o.G,W=1280,H=720,U=150,OX=905,OY=385;
+G.shadow.visible=false;
+const mH=G.hands[0].material.clone();mH.color.multiplyScalar(HAND);mH.clearcoat=.12;mH.roughness=.52;mH.envMapIntensity=.3;G.hands.forEach(h=>h.material=mH);
+const rr=G.R.render.bind(G.R);G.R.render=()=>{};
+const tx=new THREE.DirectionalLight(0xffc83c,.55);tx.position.set(3,-2,2);G.scene.add(tx);
+G.R.setPixelRatio(1);G.R.setSize(W,H);G.R.setClearColor(0,0);o.setSpeed(110);
+const mix=(a,b,t)=>({f:a.f.map((l,i)=>l.map((p,j)=>p.map((v,k)=>v+(b.f[i][j][k]-v)*t))),t:a.t.map((p,j)=>p.map((v,k)=>v+(b.t[j][k]-v)*t))});
+const C={},geo=(a,b,q)=>{q=Math.round(q*8)/8;const k=a+b+q;return C[k]||(C[k]=meshOf(sdfHand(mix(POZ[a],POZ[b],q))));};
+const cl=v=>v<0?0:v>1?1:v,ez=v=>{v=cl(v);return v*v*(3-2*v);};
+let started=false;
+window.frame=t=>{
+  const look=t<1.15?{x:0,y:0}:t<1.95?{x:-1,y:-.1}:t<2.65?{x:-.55,y:.02}:t<3.55?{x:.35,y:-.1}:{x:0,y:0};
+  o.setExpr(t<1.1?{open:1.2,smile:.7,browY:.8}:t<2.65?{smile:.5,browY:.4}:t<3.55?{smile:.55,browY:.7,open:.92}:{smile:1,browY:.8});
+  for(let i=0;i<3;i++){NOW+=1000/72;o.update({cx:0,floor:0,target:{x:0,y:0},look});}
+  const ry=G.root.position.y,b=Math.sin(t*3)*.03;
+  // jobb kéz: nyitott → feszül → csettint
+  const up=ez((t-2.65)/.5),sn=cl((t-3.55)/.085),kick=t>3.55?Math.exp(-(t-3.55)*7)*Math.sin((t-3.55)*26)*.09:0,sq=ez((t-3.2)/.3)*(1-sn);
+  const R=G.hands[1],L=G.hands[0];
+  R.geometry=sn>0?geo('csettint','csettintett',sn):geo('laza','csettint',up);
+  R.scale.set(1,1,1).multiplyScalar(1+.12*up-.05*sq);R.position.set(1.42+.28*up,-.2+.43*up+ry+b+kick-.03*sq,.1+.4*up);R.rotation.set(Math.PI*(1-up),0,.16*(1-up)+kick*1.5);
+  const wv=t<1.3?Math.sin(t*13)*.2*(1-ez((t-1)/.3)):0;
+  L.geometry=geo('laza','csettint',0);L.scale.set(-1,1,1);L.position.set(-1.42,-.2-.03*up+ry-b,.1);L.rotation.set(Math.PI,0,-.16+wv*.3);
+  const p=cl((t-.54)/.42),q=p-1,s=p<=0?.001:Math.max(.02,1+2.2*q*q*q+1.2*q*q);
+  const k=U*Math.max(.02,s)*(1+(t>3.55?.025*Math.exp(-(t-3.55)*8):0));
+  Object.assign(G.cam,{left:-OX/k,right:(W-OX)/k,top:OY/k,bottom:-(H-OY)/k});G.cam.updateProjectionMatrix();
+  rr(G.scene,G.cam);return G.R.domElement.toDataURL('image/png');};
+</script>

@@ -44,6 +44,11 @@
 - Próbánként egy változtatás, mindet ide felírjuk. Ha most nem megy: „még nem”, és új modellnél újra ezzel mérünk.
 - Első lépés, pár cent: megmarad-e a két ember, ha az induló fotóból új jeleneteket kérünk?
 
+### Csettintős próba (0 $)
+- Oko nem AI: a saját 3D-s modellje ujjas kézzel, pontosan vezérelve, utólag a képre téve (felhő, nézés, csettintés, visszatekerés, hang). Forrás: `jelenet/`. Az AI-nak csak a két ember és a háttér marad.
+- István javításai: laza, lelógó kéz a pantomimes helyett; a kezek fénye a fejhez igazítva.
+- Mérés a videós AI-hoz: ugyanaz a klip háromszor; ha legalább kettő használható, érdemes folytatni, különben „még nem”.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
