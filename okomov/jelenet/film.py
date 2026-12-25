@@ -11,11 +11,11 @@ n1,n2=len(P1),len(P2);POP=n1+22;SNAP=POP+76+14+40;REW=n1+n2;back=list(range(n1+n
 n3=len(P3);TOT=TAIL+n3+104;LOGO=TAIL+168
 lg=cv2.imread(M+'logo.png',-1).astype(np.float32)
 import os
-STREET=d.read(M+'utca.mp4') if os.path.exists(M+'utca.mp4') else cv2.imread(M+'utca0.png')[None]
+STREET=np.load('/tmp/utca_kesz.npy',mmap_mode='r')   # utcajav.py + utcakesz.py készíti
 yy=np.arange(H,dtype=np.float32)[:,None,None];MEL=np.clip((yy-185)/(H-185),0,1)   # 1 = a kamera lábánál, 0 = távol
 def melyseg(f): return f   # István: ne legyen homályos a háttér
 def bg(t):
-    k=int(t*24*(len(STREET)-1)/(14*24)) if len(STREET)>1 else 0;return melyseg(STREET[min(max(k,0),len(STREET)-1)])
+    return np.array(STREET[min(max(round(t*24),0),len(STREET)-1)])
 def bg_regi(t):
     im=cv2.warpAffine(c.st,np.float32([[1,0,-64],[0,1,-36]]),(W,H)).copy();q=np.zeros((H//4,W//4,4),np.float32)
     def box(x,y,w,h,cc):cv2.rectangle(q,(int(x/4),int(y/4)),(int((x+w)/4),int((y+h)/4)),(*cc,1.),-1)
@@ -104,6 +104,8 @@ if __name__=='__main__':
     a1=aud('P1.mp4');put(a1,0,.9);a2=aud('P2.mp4');put(a2,n1/24,.6);poof((POP-2)/24);poof((RE-1)/24)
     b=aud('B1.mp4');s=b[int(62/24*S):int(84/24*S)].copy();s[:800]*=np.linspace(0,1,800);s[-3000:]*=np.linspace(1,0,3000);put(s,(SNAP-6)/24,min(5,.85/np.abs(s).max()))
     r=np.concatenate([a1[:n1*S//24],a2[:n2*S//24]])[::-1][::7];put(r*.55,REW/24,1);dd=len(back)/24;x=np.arange(int(dd*S))/S;put((np.sin(2*np.pi*np.cumsum(900+500*np.sin(2*np.pi*11*x)+700*x/dd)/S)*.35+nrm(bp(R.normal(size=len(x)),1500,6000))*.4)*np.minimum(1,np.minimum(x/.04,(dd-x)/.05)),REW/24,.16)
+    uh=aud('utca_hang.mp4').copy();z1=uh[:REW*S//24].copy();z1[-2000:]*=np.linspace(1,0,2000);put(z1,0,.55);put(z1[::-1][::7],REW/24,.3)   # utcazaj, a visszatekerésnél az is visszafelé
+    z2=uh[:(TOT-TAIL)*S//24].copy();z2[:4000]*=np.linspace(0,1,4000);z2[-S:]*=np.linspace(1,0,S);put(z2,TAIL/24,.5)
     if len(P3)>1:put(aud('P3.mp4'),TAIL/24,1.25)
     for f_,t_ in ((784,0),(988,.1),(1318,.2)):
         x=np.arange(int(1.1*S))/S;put(np.sin(2*np.pi*f_*x)*np.exp(-x*4.5)*np.minimum(1,x/.004)+.3*np.sin(4*np.pi*f_*x)*np.exp(-x*7),LOGO/24+t_,.13)

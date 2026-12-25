@@ -1,0 +1,17 @@
+# kivágás a szereplőkhöz, lassítás 10 -> 14 mp, részletek az állóképről
+import cv2,numpy as np
+O=np.load('/tmp/utca_jav.npy');still=cv2.imread('../muse/utca0.png');W,H=1280,720;R=336
+s=.952/(1280/2064);M=np.float32([[s,0,-405*.952],[0,s,-(.952*592-174)+(.0)]])
+up=lambda f:cv2.warpAffine(f,M,(W,H),flags=cv2.INTER_CUBIC)
+u0=up(O[0]);e=[cv2.cvtColor(x,cv2.COLOR_BGR2GRAY).astype(np.float32) for x in (cv2.GaussianBlur(still,(0,0),2),cv2.GaussianBlur(u0,(0,0),2))]
+_,A=cv2.findTransformECC(e[0],e[1],np.eye(2,3,dtype=np.float32),cv2.MOTION_AFFINE,(cv2.TERM_CRITERIA_EPS|cv2.TERM_CRITERIA_COUNT,100,1e-6));print('illesztes',A.round(4).tolist())
+M=(np.vstack([M,[0,0,1]]));Ai=np.linalg.inv(np.vstack([A,[0,0,1]]));M=np.float32((Ai@M)[:2]);u0=up(O[0]);HF=still.astype(np.int16)-u0.astype(np.int16);print('elteres',abs(HF).mean())
+HF=np.clip(HF,-60,60).astype(np.float32);out=np.lib.format.open_memmap('/tmp/utca_kesz.npy','w+',np.uint8,(R,H,W,3))
+dis=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM);X,Y=np.meshgrid(np.arange(1280,dtype=np.float32),np.arange(720,dtype=np.float32));last=-1
+for i in range(R):
+    q=i*(len(O)-1)/(R-1);k=min(int(q),len(O)-2);r=q-k;a,b=O[k],O[k+1]
+    if k!=last:G=dis.calc(cv2.cvtColor(a,6),cv2.cvtColor(b,6),None);last=k
+    w=lambda x,m:cv2.remap(x,X+G[...,0]*m,Y+G[...,1]*m,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE);f=a if r<.03 else cv2.addWeighted(w(a,-r),1-r,w(b,1-r),r,0)
+    u=up(f);d=cv2.GaussianBlur(cv2.absdiff(u,u0).max(2),(0,0),2).astype(np.float32);st=np.clip(1.6-d/11,0,1)[...,None]
+    sharp=cv2.addWeighted(u,1.5,cv2.GaussianBlur(u,(0,0),1.6),-.5,0).astype(np.float32);out[i]=np.clip((u+HF)*st+sharp*(1-st),0,255)
+out.flush();cv2.imwrite('s2.png',np.vstack([np.hstack([out[i][:400] for i in p]) for p in((60,150),(230,330))]))

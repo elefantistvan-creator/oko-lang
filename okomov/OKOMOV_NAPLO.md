@@ -115,6 +115,9 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 
 - Feltűnőek voltak a rétegek (István): **közös kamera, közös fény, közös szín.** Kézi kamera finom lengése minden rétegen (a közelebbiek kicsit jobban mozdulnak), lágy árnyék a járdán, a szereplőkön fentről jövő fény, a kész képen egyetlen közös színezés.
 
+- Élő utca (Muse, 10 mp, 0,40 $): elsőre 3 hiba (szellembusz, semmiből jövő ezüst autó, szétfoszló taxi). **Nem kellett újra fizetni:** az üres út és a járművek a klip saját jó kockáiból visszatéve (`jelenet/plate.py`, `utcajav.py`, `utcakesz.py`), 14 mp-re lassítva, az álló részek élessége az állóképről. **Szabály: hibás klipet előbb megnézünk, mi menthető, csak utána fizetünk újra. A „végig jöjjenek új autók” típusú kérés szellemeket szül.**
+- A film videói összesen: 1,64 $ (áfa nélkül).
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
