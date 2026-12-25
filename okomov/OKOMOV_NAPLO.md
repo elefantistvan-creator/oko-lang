@@ -68,6 +68,12 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 ### 0.3
 - Saját kész képből is indul videó; egyszínű hátterű képet 16:9-re egészít ki.
 
+### Első éles videó: Oko „B” rész (csettintés), Muse Video 2, 5 mp
+- Elsőre jó. `klipek/oko-B-csettint-1.mp4`, 1280×720, 24 kép/mp. Indulókép: a kivágott gondolkodó Oko zöldön, mintakép nélkül, angol leírással.
+- Oko végig ugyanaz marad, a zöld egyenletes, jól kivágható; csettintés kb. 2,85 mp-nél, a keze utána fent marad.
+- Terv: az „A” rész (mosoly, jobbra-balra nézés) ugyanabból a képből indul, és visszafelé játsszuk le, így a kettő a gondolkodó pózban ér össze. Eltűnés = a megjelenés visszafelé.
+- Ár: a listaár 0,40 $; a valódi levonást István egyenlegén még meg kell nézni.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
