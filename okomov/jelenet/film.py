@@ -10,7 +10,15 @@ o_at=lambda k:oseq[k] if k<len(oseq) else oseq[len(oseq)-1-abs((k-len(oseq))%40-
 n1,n2=len(P1),len(P2);POP=n1+22;SNAP=POP+76+14+40;REW=n1+n2;back=list(range(n1+n2-1,-1,-7));RE=REW+len(back);TAIL=RE+5
 n3=len(P3);TOT=TAIL+n3+44;LOGO=TAIL+168
 lg=cv2.imread(M+'logo.png',-1).astype(np.float32)
+import os
+STREET=d.read(M+'utca.mp4') if os.path.exists(M+'utca.mp4') else cv2.imread(M+'utca0.png')[None]
+yy=np.arange(H,dtype=np.float32)[:,None,None];MEL=np.clip((yy-185)/(H-185),0,1)   # 1 = a kamera lábánál, 0 = távol
+def melyseg(f):   # mélységélesség: elöl élesebb, hátrafelé puhább
+    b1=cv2.GaussianBlur(f,(0,0),1.5).astype(np.float32);b2=cv2.GaussianBlur(f,(0,0),3.6).astype(np.float32);w=np.clip(MEL*1.5,0,1);o=b2*(1-w)+b1*w
+    return np.clip(o*(1-.10*MEL),0,255).astype(np.uint8)
 def bg(t):
+    k=int(t*24*(len(STREET)-1)/(14*24)) if len(STREET)>1 else 0;return melyseg(STREET[min(max(k,0),len(STREET)-1)])
+def bg_regi(t):
     im=cv2.warpAffine(c.st,np.float32([[1,0,-64],[0,1,-36]]),(W,H)).copy();q=np.zeros((H//4,W//4,4),np.float32)
     def box(x,y,w,h,cc):cv2.rectangle(q,(int(x/4),int(y/4)),(int((x+w)/4),int((y+h)/4)),(*cc,1.),-1)
     def car(x,cc):box(x,362,290,92,cc);box(x+55,316,180,56,(110,98,88))
@@ -18,6 +26,8 @@ def bg(t):
     x=1600-((190*t+1500)%3900);box(x,170,560,270,(38,30,185));box(x+20,200,520,60,(120,105,90));box(x+20,310,520,56,(120,105,90))
     for x0,v,cc in [(420,34,(70,60,55)),(900,-28,(95,120,160)),(200,22,(130,90,60)),(1150,-36,(60,70,60))]:box((x0+v*t+100)%1500-100,265,46,190,cc)
     q=cv2.resize(cv2.GaussianBlur(q,(0,0),4.2),(W,H));a=q[...,3:]*.86;return np.clip(im*(1-a)+q[...,:3]*.86,0,255).astype(np.uint8)
+def szin(f):
+    g=f.mean(2,keepdims=True);f=g+(f-g)*.9;return 255*np.clip(f/255,0,1)**1.12*np.float32([.93,.955,.975])
 def ppl(im,f,M_=None):
     p=f.astype(np.float32);G=np.median(p[2:60,560:760].reshape(-1,3),0);dd=p[...,1]-np.maximum(p[...,0],p[...,2]);D=G[1]-max(G[0],G[2])
     a=np.clip(1-(dd-24)/(D*.86-24),0,1);near=cv2.dilate((dd>D*.55).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(13,13)))>0;a=np.where(near,a,1).astype(np.float32);a[a<.05]=0
@@ -27,8 +37,8 @@ def ppl(im,f,M_=None):
     u=((inn<.5)&(wb>.03)&near)[...,None];fg=np.where(u,cc,fg)   # a perem színe belülről jön, zöld nélkül
     if M_ is not None:
         pm=cv2.warpAffine(np.dstack([fg*a[...,None],a*255]).astype(np.float32),M_,(W,H),flags=cv2.INTER_AREA);a=pm[...,3]/255;fg=pm[...,:3]/np.maximum(a[...,None],1e-3)
-    pin=np.clip((1-cv2.GaussianBlur(a,(0,0),5))*a*.6,0,.22)[...,None];env=cv2.blur(im,(41,41)).astype(np.float32)
-    c.over(im,np.clip(fg*np.float32([.96,.97,.985])*(1-pin)+env*pin,0,255).astype(np.uint8),a);return a
+    pin=np.clip((1-cv2.GaussianBlur(a,(0,0),5))*a*.6,0,.3)[...,None];env=cv2.blur(im,(41,41)).astype(np.float32)
+    c.over(im,np.clip(szin(fg)*(1-pin)+env*pin,0,255).astype(np.uint8),a);return a
 def csik(m,k):   # ugyanaz az eltolás, mint a visszatekerés csíkjai
     r=np.random.default_rng(k);o=m.copy()
     for _ in range(5):
