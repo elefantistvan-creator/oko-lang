@@ -1,5 +1,7 @@
 # Okomov napló
 
+> „Nem nézni akarom, hanem eszközt adni a kezükbe.” (István, 2026-12-25)
+
 ## Alapok (István, 2026-12-21)
 1. Először magának: addig csiszoljuk, amíg neki jó. 2. A folytatás és a módosítás az alap. 3. Csak az változik, amit kért.
 4. Tolmács AI az ember és a videós AI-k között. 5. Legegyszerűbb utasítás, legjobb eredmény. 6. Ha van szereplő, önmaga marad (nála Oko, másnál más vagy semmi).
@@ -28,6 +30,19 @@
 ### Két külön irány, közös motor
 - Saját műhely: költséghatékony, lehet barkács. Most csak ez épül.
 - Mások által használt app: később, abból, amit a sajátján tanult. Csak API, előre látott ár, nulla beállítás.
+
+### István terve: egy elfogadott fotó, a többi a háttérben
+- A felhasználó egy induló fotót fogad el (szereplők, háttér, hangulat). Ebből és a leírásból a rendszer a háttérben megrajzolja a jelenet képkockáit, a videó ezek közé készül.
+- Kiegészítés (Claude): ellenőr AI veti össze a kockákat a fotóval; videó előtt ingyenes képregény-lejátszás, hogy a történet is stimmeljen.
+- Kling 4.0: kezdő- és zárókép, közte legfeljebb 8 kulcskocka. Muse-nál ilyet nem találtunk.
+- Szabály: egy klip, egy történés. A változatosságot a vágás adja. A legolcsóbb modell, amelyik még pontos.
+
+### Próbajelenet (kb. 26 mp, „mindenkori” Okoling videó)
+1. Két turista térképpel, közepes kamera, homályos háttér; az egyik nem létező nyelven beszél, a kamera közelít. 2. A másik értetlenül csóválja a fejét.
+3a. Felhőből Oko, a két ember hátrahőköl. 3b. Oko jobbra-balra néz. 3c. Csettint (ujjas kézzel; a képet István máshol csináltatja).
+4. Visszatekerés (vágással, ingyen). 5. Ugyanaz angolul, értik egymást. 6. Okoling felirat.
+- Próbánként egy változtatás, mindet ide felírjuk. Ha most nem megy: „még nem”, és új modellnél újra ezzel mérünk.
+- Első lépés, pár cent: megmarad-e a két ember, ha az induló fotóból új jeleneteket kérünk?
 
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
