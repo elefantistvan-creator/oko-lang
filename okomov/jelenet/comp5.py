@@ -3,7 +3,7 @@ A0=sys.argv;sys.argv=['x'];import comp4 as d;c=d.c;sys.argv=A0
 from scipy.signal import butter,sosfilt
 W,H=1280,720;A=d.read('../muse/A1.mp4');B=d.read('../muse/B2.mp4')
 seq=[A[i] for i in range(84,0,-1)]+[B[i] for i in range(0,28,2)]+[B[i] for i in range(28,112)]
-nA=84;PRE=12;OUT=len(seq)+PRE;TOT=OUT+22;c.K=.66;c.CX,c.CY=668,212
+nA=84;PRE=12;OUT=len(seq)+PRE;TOT=OUT+22;c.K=.72;c.CX,c.CY=655,225
 print('hossz',TOT/24)
 def pop(q):   # megjelenés rugózása
     q=min(max(q,0),1);u=q-1;return max(.05,1+2.2*u**3+1.2*u*u)
@@ -11,7 +11,7 @@ def fr(i):
     im=c.bg(i/24*.8).copy();t1=(i-PRE)/24+.55;t2=(i-OUT)/24+.62
     for t in (t1,t2):c.puffs(im,t,False)
     if PRE<=i<OUT+2:   # eltűnéskor nem zsugorodik: a legsűrűbb felhő mögött elhalványul
-        k=min(i-PRE,len(seq)-1);s=pop((i-PRE+1)/9);d.oko(im,seq[k],K=.6*s,al=1 if i<OUT-2 else [.85,.6,.35,.12][i-OUT+2])
+        k=min(i-PRE,len(seq)-1);s=pop((i-PRE+1)/9);d.oko(im,seq[k],K=.66*s,al=1 if i<OUT-2 else [.85,.6,.35,.12][i-OUT+2])
     for t in (t1,t2):c.puffs(im,t,True)
     d.people(im);return c.grain(im,i)
 if len(sys.argv)>1:

@@ -17,12 +17,12 @@ def bg(t):
     q=cv2.resize(cv2.GaussianBlur(q,(0,0),4.2),(W,H));A=q[...,3:]*.86
     return np.clip(im*(1-A)+q[...,:3]*.86,0,255).astype(np.uint8)
 # 3. réteg: a két ember a zöldből kivágva
-p=cv2.imread('/mnt/user-data/uploads/6be5ad2f-image.png').astype(np.float32);G=np.median(p[5:60,500:900].reshape(-1,3),0);print('zöld',G)
+p=cv2.imread('/home/claude/okomov/muse/par2.png')[:-4].astype(np.float32);G=np.median(p[5:60,500:900].reshape(-1,3),0);print('zöld',G)
 dd=p[...,1]-np.maximum(p[...,0],p[...,2]);D0=G[1]-max(G[0],G[2]);al=np.clip(1-(dd-28)/(D0*.88-28),0,1)
 al[al<.03]=0
 near=cv2.dilate((dd>130).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(17,17)))>0;al=np.where(near,al,1).astype(np.float32);al3=al[...,None];fg=np.where(al3>.02,(p-(1-al3)*G)/np.maximum(al3,.02),0);fg=np.clip(fg,0,255)
 edge=cv2.dilate((al<.98).astype(np.uint8),np.ones((5,5)))>0;lim=np.maximum(fg[...,0],fg[...,2]);fg[...,1]=np.where(edge,np.minimum(fg[...,1],lim),fg[...,1])
-pm=np.dstack([fg*al3,al*255]);pm=cv2.copyMakeBorder(pm,0,0,142,142,cv2.BORDER_CONSTANT);pm=cv2.resize(pm,(W,H),interpolation=cv2.INTER_AREA)
+pm=np.dstack([fg*al3,al*255]);pad=max(0,int(round((pm.shape[0]*16/9-pm.shape[1])/2)));pm=cv2.copyMakeBorder(pm,0,0,pad,pad,cv2.BORDER_CONSTANT);pm=cv2.resize(pm,(W,H),interpolation=cv2.INTER_AREA)
 PA=pm[...,3]/255;PF=pm[...,:3]/np.maximum(PA[...,None],1e-3)
 PF=PF*np.float32([.96,.97,.985]);PIN=np.clip((1-cv2.GaussianBlur(PA,(0,0),5))*PA*.7,0,.28)[...,None]
 rng=np.random.default_rng(4)

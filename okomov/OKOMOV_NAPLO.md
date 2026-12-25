@@ -85,6 +85,8 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 
 - István vette észre: a „B” klipben a Muse kb. egy másodpercre laposra vágta a másik kéz alját. Javítva újrakérés nélkül (`klipek/oko-B-csettint-2-javitott.mp4`, ezt használjuk). Tanulság az ellenőrnek: a kezek körvonalát is nézni kell.
 
+- Szereplők: harmincas városi turista (mustársárga dzseki, hátizsák, fényképezőgép, térkép) és a piros kabátos nő; indulókép: `klipek/ket-szereplo-zold.png` (ChatGPT). István kérése: olyan szereplő, akiben a nyelvtanuló magára ismer.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
