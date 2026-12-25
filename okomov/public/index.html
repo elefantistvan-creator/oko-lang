@@ -37,8 +37,8 @@ input[type=range]{width:220px;accent-color:var(--blue)}
 <section id="be"><h2>Belépőkód</h2><p class="mut">Hogy csak te költhess innen.</p><form id="bef"><input type="password" id="kod" autocomplete="current-password" aria-label="Belépőkód"><div class="sor"><button class="fo">Belépek</button></div></form></section>
 
 <section id="s1" hidden><h2>1. A kép</h2><p class="mut">Több AI is megrajzolja ugyanazt. Te mondod meg, melyik az.</p>
-<label>Szereplő képei</label><div class="refs" id="refs"></div><input type="file" id="fajl" accept="image/*" hidden>
-<label for="kp">Mit lássunk?</label><textarea id="kp">Forgalmas városi utca nappal. Két ember áll a járdán, az egyik térképet tart, értetlenül néznek egymásra. Mellettük egy sárga taxi, a lehúzott ablakán a kék Oko hajol ki, mosolyog. Élethű, filmes kép.</textarea>
+<label>Mintaképek <span class="mut">(ha egyik sincs kijelölve, csak a leírásból rajzol)</span></label><div class="refs" id="refs"></div><input type="file" id="fajl" accept="image/*" hidden>
+<label for="kp">Mit lássunk?</label><textarea id="kp">Két ember derékig, egymással szemben állnak, közöttük széles üres hely. Balra egy hatvanas férfi, ősz bajusz, barna zakó, kezében kihajtott papírtérkép. Jobbra egy huszonéves nő, rövid fekete haj, piros kabát. Mindketten tanácstalanok. A háttér teljesen egyszínű élénkzöld, árnyék nélkül. Lágy nappali fény, élethű fotó.</textarea>
 <div class="sor" id="kmod"></div><div class="sor"><button class="fo" id="kgo"></button></div>
 <div class="racs" id="kepek"></div></section>
 
@@ -68,8 +68,8 @@ let ut=0;const uzi=(t,ms=6000)=>{$('uzi').textContent=t;$('uzi').hidden=false;cl
 async function api(p,o={}){const r=await fetch('/api/'+p,{...o,headers:{...(o.headers||{}),'x-kod':kod}});const j=await r.json().catch(()=>({ok:false,msg:'A szerver nem válaszol rendesen ('+r.status+').'}));if(!j.ok)throw Object.assign(new Error(j.msg),{st:r.status});return j;}
 
 const aRefs=()=>refs.filter(r=>r.on).map(r=>r.u);
-const SZEREPLO='Keep the character from the reference images exactly identical: same shape, same colours, same face, same proportions.';
-const kepPrompt=()=>$('kp').value.trim()+'\n\n'+SZEREPLO;
+const SZEREPLO='Unless told otherwise above, keep every person and character from the reference images exactly identical: same face, hair, clothes, shape, colours and proportions.';
+const kepPrompt=()=>$('kp').value.trim()+(aRefs().length?'\n\n'+SZEREPLO:'');
 function vidPrompt(){const b=$('vs').value.trim();
   return $('vp').value.trim()+'\n\n'+(b?'Spoken dialogue, exactly these lines and nothing else (names only show who speaks, do not read them aloud):\n'+b:'Nobody speaks. Only natural background sound.')+(aRefs().length?'\n\n'+SZEREPLO:'')+'\nOne continuous shot, no cuts.';}
 const modPrompt=()=>'Change only this: '+$('mp').value.trim()+'\n\nKeep everything else exactly the same: characters, faces, colours, background, camera, motion, timing and sound.';
@@ -104,9 +104,10 @@ function kartya(j,val,felirat,fn){
   c.e.classList.toggle('val',val);const nev=(j.op==='image'?S.img:S.vid)[j.model]?.name||j.model,mi={image:'',start:'első klip',next:'folytatás',edit:'módosítás'}[j.op];
   const al=c.e.lastChild;al.replaceChildren(el('div',{},el('b',{textContent:nev}),` ${mi} · ${usd(j.cost)}`));
   if(j.dropped.length)al.append(el('div',{className:'mut',textContent:'Ez a modell ezt nem fogadta: '+j.dropped.join(', ')}));
-  if(j.status==='ok'){const b=el('button',{type:'button',textContent:val?'Kiválasztva':felirat});b.onclick=fn;al.append(b);}
+  if(j.status==='ok'){const b=el('button',{type:'button',textContent:val?'Kiválasztva':felirat});b.onclick=fn;al.append(b);if(j.op==='image'){const t=el('button',{type:'button',textContent:'Ebből tovább',title:'Ez lesz az egyetlen kijelölt mintakép'}),d=el('button',{type:'button',textContent:'Letöltés'});t.onclick=()=>mintanak(j);d.onclick=()=>letolt(j.id,'png');al.append(t,d);}}
   return c.e;
 }
+function mintanak(j){refs.forEach(r=>r.on=false);const v=refs.find(r=>r.u===j.url);if(v)v.on=true;else refs.push({u:j.url,on:true});mentRefs();rajz();uzi('Mostantól ebből a képből rajzol. Írd át, mi történjen.');$('s1').scrollIntoView({behavior:'smooth'});}
 function gombok(hova,op,felirat,fn,fil){hova.replaceChildren(...Object.entries(S.vid).filter(([k])=>!fil||fil(k)).map(([k,m])=>{const b=el('button',{type:'button',className:'fo',disabled:foglalt});b.dataset.k=k;b.dataset.f=felirat+' · '+m.name;b.textContent=b.dataset.f;b.onclick=()=>fn(k);return b;}));
   const s=$('hossz').value,src=op==='start'?0:dur[klip]||jobs.get(klip)?.sec||0;
   api(`price?op=${op}&sec=${s}&src=${src}`).then(r=>{for(const b of hova.children)b.textContent=b.dataset.f+' · '+usd(r.price[b.dataset.k]);}).catch(()=>{});}
@@ -120,7 +121,7 @@ let at=0;function arak(){clearTimeout(at);at=setTimeout(()=>{
 
 async function kuld(o){const r=await api('submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)});
   jobs=new Map([[r.id,{id:r.id,t:Date.now(),op:o.op,model:o.model,parent:o.parent,prompt:o.prompt,sec:o.sec,cost:r.cost,status:'run',dropped:r.dropped}],...jobs]);S.spent+=r.cost;return r.id;}
-$('kgo').onclick=async()=>{if(foglalt)return;if(!$('kp').value.trim())return uzi('Írd le, mit lássunk.');if(!aRefs().length)return uzi('Jelölj ki legalább egy szereplőképet.');
+$('kgo').onclick=async()=>{if(foglalt)return;if(!$('kp').value.trim())return uzi('Írd le, mit lássunk.');
   foglalt=true;$('kgo').disabled=true;const p=kepPrompt(),R=aRefs();
   const e=await Promise.allSettled(Object.keys(S.img).filter(k=>kval[k]).map(k=>kuld({op:'image',model:k,prompt:p,refs:R})));
   foglalt=false;const h=e.find(x=>x.status==='rejected');if(h)uzi(h.reason.message,9000);rajz();figyel();};
@@ -144,7 +145,8 @@ function valaszt(id){klip=id;const j=jobs.get(id),v=$('nagy');sor=null;v.src=j.u
 let sor=null;$('egyben').onclick=()=>{sor=lanc(klip);lep();};
 function lep(){const j=sor&&sor.shift(),v=$('nagy');if(!j){sor=null;return;}v.src=j.url;v.onloadedmetadata=()=>{dur[j.id]=v.duration;v.currentTime=eleje(j);v.play().catch(()=>{});};}
 $('nagy').onended=()=>{if(sor)lep();};
-$('tolt').onclick=async()=>{try{const r=await fetch('/api/media?id='+klip,{headers:{'x-kod':kod}});if(!r.ok)throw 0;const a=el('a',{href:URL.createObjectURL(await r.blob()),download:'okomov-'+klip.slice(0,6)+'.mp4'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);}catch{uzi('Most nem sikerült letölteni.');}};
+async function letolt(id,v){try{const r=await fetch('/api/media?id='+id,{headers:{'x-kod':kod}});if(!r.ok)throw 0;const a=el('a',{href:URL.createObjectURL(await r.blob()),download:'okomov-'+id.slice(0,6)+'.'+v});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);}catch{uzi('Most nem sikerült letölteni.');}}
+$('tolt').onclick=()=>letolt(klip,'mp4');
 $('fajl').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=await createImageBitmap(f),s=Math.min(1,1536/Math.max(b.width,b.height)),c=el('canvas',{width:Math.round(b.width*s),height:Math.round(b.height*s)}),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);
   refs.push({u:await feltolt(await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92))),on:true});mentRefs();rajz();}catch(x){uzi(x.message||'Ezt a képet nem tudom megnyitni.');}};
 for(const i of ['vp','vs','hossz','mp'])$(i).oninput=()=>{$('hosszo').textContent=$('hossz').value+' mp';$('nyers').textContent=vidPrompt();if(i==='hossz')arak();};

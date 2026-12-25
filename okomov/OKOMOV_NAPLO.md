@@ -49,6 +49,11 @@
 - István javításai: laza, lelógó kéz a pantomimes helyett; a kezek fénye a fejhez igazítva.
 - Mérés a videós AI-hoz: ugyanaz a klip háromszor; ha legalább kettő használható, érdemes folytatni, különben „még nem”.
 
+### 0.2 (2026-12-25)
+- Mintakép nélkül, csak leírásból is rajzol; „Ebből tovább” (az elkészült kép lesz az egyetlen minta) és képletöltés.
+- Rétegek: élő utca (szabadon használható valódi videó, elmosva), két ember AI-val zöld háttér előtt, Oko 3D-ben, kameramozgás vágáskor. Oko a felhőből jön, taxi nem kell.
+- Kieséses próba: a legolcsóbb képmodellel kezdünk; ha egy fotóból több jelenetben is megtartja a két embert, a drágábbakat ki sem próbáljuk.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.

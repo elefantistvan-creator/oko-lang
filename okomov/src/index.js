@@ -53,9 +53,9 @@ async function submit(req, env, origin) {
   let ep, input, cost, sec = 0;
   if (b.op === 'image') {
     const m = Object.hasOwn(IMG, b.model) && IMG[b.model]; if (!m) return bad('Ismeretlen modell.');
-    if (!refs.length) return bad('Legalább egy kép kell mintának.');
     refs = refs.slice(0, m.maxRefs || 6);
-    ep = m.ep; input = m.input(prompt, refs); cost = m.cost(refs.length);
+    ep = refs.length ? m.ep : m.szoveg; input = m.input(prompt, refs); if (!refs.length) delete input.image_urls;
+    cost = m.cost(refs.length);
   } else {
     const m = Object.hasOwn(VID, b.model) && VID[b.model], o = m && ['start', 'next', 'edit'].includes(b.op) && m[b.op]; if (!o) return bad('Ismeretlen modell vagy művelet.');
     sec = Math.min(m.max, Math.max(m.min, Math.round(+b.sec || 5)));
@@ -126,7 +126,7 @@ export default {
       if (p === '/api/price') {
         const q = u.searchParams, sec = +q.get('sec') || 5, src = +q.get('src') || 0, out = {};
         for (const [k, m] of Object.entries(VID)) { const o = m[q.get('op')]; if (o && typeof o === 'object') out[k] = o.cost(Math.min(m.max, Math.max(m.min, sec)), src); }
-        for (const [k, m] of Object.entries(IMG)) if (q.get('op') === 'image') out[k] = m.cost(+q.get('n') || 1);
+        for (const [k, m] of Object.entries(IMG)) if (q.get('op') === 'image') out[k] = m.cost(+q.get('n') || 0);
         return json({ ok: true, price: out });
       }
       if (p === '/api/submit' && req.method === 'POST') return await submit(req, env, u.origin);

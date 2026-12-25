@@ -1,13 +1,14 @@
 // Az egyetlen hely, ahol modellek és árak vannak. Új modell = új sor.
+// ep: mintaképből rajzol, szoveg: mintakép nélkül, csak leírásból.
 // cost(): becsült LISTAÁR dollárban (akciót nem számol, így a keret inkább óvatos).
 export const IMG = {
-  nano:  { name: 'Nano Banana 3',   ep: 'google/nano-banana-3/edit',            cost: () => .04,
+  nano:  { name: 'Nano Banana 3',   ep: 'google/nano-banana-3/edit', szoveg: 'google/nano-banana-3',            cost: () => .04,
            input: (p, refs) => ({ prompt: p, image_urls: refs, aspect_ratio: '16:9', output_format: 'png' }) },
-  gpt:   { name: 'GPT Image 2.5',   ep: 'openai/gpt-image-2.5/flare/edit',      cost: () => .06,
+  gpt:   { name: 'GPT Image 2.5',   ep: 'openai/gpt-image-2.5/flare/edit', szoveg: 'openai/gpt-image-2.5/flare/text-to-image',      cost: () => .06,
            input: (p, refs) => ({ prompt: p, image_urls: refs, image_size: 'landscape_16_9', quality: 'high', output_format: 'png' }) },
-  grok:  { name: 'Grok Imagine 2.0', ep: 'xai/grok-imagine-image/v2.0/edit',    cost: n => .06 + .01 * Math.min(n, 3), maxRefs: 3,
+  grok:  { name: 'Grok Imagine 2.0', ep: 'xai/grok-imagine-image/v2.0/edit', szoveg: 'xai/grok-imagine-image/v2.0/text-to-image',    cost: n => .06 + .01 * Math.min(n, 3), maxRefs: 3,
            input: (p, refs) => ({ prompt: p, image_urls: refs, aspect_ratio: '16:9', resolution: '1k', quality: 'medium', output_format: 'png' }) },
-  muse:  { name: 'Muse Image 2',    ep: 'meta/muse-image-2/edit',               cost: () => .01,
+  muse:  { name: 'Muse Image 2',    ep: 'meta/muse-image-2/edit', szoveg: 'meta/muse-image-2',               cost: () => .01,
            input: (p, refs) => ({ prompt: p, image_urls: refs, aspect_ratio: '16:9' }) }
 };
 export const VID = {

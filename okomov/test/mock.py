@@ -10,7 +10,7 @@ class H(BaseHTTPRequestHandler):
         b=json.loads(s.rfile.read(int(s.headers['content-length'])));ep=s.path[3:];log.append([ep,b,s.headers['authorization']]);json.dump(log,open('/tmp/t/log.json','w'))
         n[0]+=1;i=n[0]
         if ep.startswith('xai'): return s.out({'detail':'Exhausted balance'},c=403)
-        k='img' if 'image-2' in ep or 'banana' in ep or 'gpt' in ep else ('b' if 'continue' in ep else 'a')
+        k='img' if 'image-2' in ep or 'imagine-image' in ep or 'banana' in ep or 'gpt' in ep else ('b' if 'continue' in ep else 'a')
         u=f'http://127.0.0.1:9100/r/{k}/{i}';s.out({'request_id':str(i),'status_url':u+'/status','response_url':u})
     def do_GET(s):
         p=urlparse(s.path)
