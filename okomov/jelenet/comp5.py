@@ -10,8 +10,8 @@ def pop(q):   # megjelenés rugózása
 def fr(i):
     im=c.bg(i/24*.8).copy();t1=(i-PRE)/24+.55;t2=(i-OUT)/24+.62
     for t in (t1,t2):c.puffs(im,t,False)
-    if PRE<=i<OUT+3:
-        k=min(i-PRE,len(seq)-1);s=pop((i-PRE+1)/9) if i<OUT else [.8,.5,.25][i-OUT];d.oko(im,seq[k],K=.6*s)
+    if PRE<=i<OUT+2:   # eltűnéskor nem zsugorodik: a legsűrűbb felhő mögött elhalványul
+        k=min(i-PRE,len(seq)-1);s=pop((i-PRE+1)/9);d.oko(im,seq[k],K=.6*s,al=1 if i<OUT-2 else [.85,.6,.35,.12][i-OUT+2])
     for t in (t1,t2):c.puffs(im,t,True)
     d.people(im);return c.grain(im,i)
 if len(sys.argv)>1:

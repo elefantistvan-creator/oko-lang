@@ -1,8 +1,9 @@
 // Az egyetlen hely, ahol modellek és árak vannak. Új modell = új sor.
 // ep: mintaképből rajzol, szoveg: mintakép nélkül, csak leírásból.
-// cost(): becsült LISTAÁR dollárban (akciót nem számol, így a keret inkább óvatos).
+// cost(): becsült ár dollárban, áfa nélkül. A Muse-videó 2026. december 31-ig féláron megy (István egyenlegén igazolva), utána magától listaár.
+const mv = () => Date.now() < Date.UTC(2027, 0, 1) - 36e5 ? .04 : .08;
 export const IMG = {
-  nano:  { name: 'Nano Banana 3',   ep: 'google/nano-banana-3/edit', szoveg: 'google/nano-banana-3',            cost: () => .04,
+  nano:  { name: 'Nano Banana 3',   ep: 'google/nano-banana-3/edit', szoveg: 'google/nano-banana-3',            cost: () => .06,
            input: (p, refs) => ({ prompt: p, image_urls: refs, aspect_ratio: '16:9', output_format: 'png' }) },
   gpt:   { name: 'GPT Image 2.5',   ep: 'openai/gpt-image-2.5/flare/edit', szoveg: 'openai/gpt-image-2.5/flare/text-to-image',      cost: () => .06,
            input: (p, refs) => ({ prompt: p, image_urls: refs, image_size: 'landscape_16_9', quality: 'high', output_format: 'png' }) },
@@ -13,12 +14,12 @@ export const IMG = {
 };
 export const VID = {
   muse: { name: 'Muse Video 2', min: 4, max: 15,
-    start:  { ep: 'meta/muse-video-2/image-to-video', cost: s => .08 * s,
+    start:  { ep: 'meta/muse-video-2/image-to-video', cost: s => mv() * s,
               input: x => ({ prompt: x.prompt, image_url: x.image, duration: x.sec }) },
     // a folytatás az előző klipet és Oko eredeti képeit is megkapja
-    next:   { ep: 'meta/muse-video-2/continue-video', cost: (s, src) => .08 * (s + src),
+    next:   { ep: 'meta/muse-video-2/continue-video', cost: (s, src) => mv() * (s + src),
               input: x => ({ prompt: x.prompt, video_url: x.video, image_urls: x.refs, duration: x.sec }) },
-    edit:   { ep: 'meta/muse-video-2/video-to-video', cost: (s, src) => .08 * 2 * src,
+    edit:   { ep: 'meta/muse-video-2/video-to-video', cost: (s, src) => mv() * 2 * src,
               input: x => ({ prompt: x.prompt, video_urls: [x.video], image_urls: x.refs, duration: Math.max(4, Math.round(x.src)) }) } },
   kling: { name: 'Kling 4.0', min: 3, max: 15,
     start:  { ep: 'kling/v4/image-to-video', cost: s => .157 * s,

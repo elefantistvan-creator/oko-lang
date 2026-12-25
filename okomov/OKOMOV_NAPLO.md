@@ -78,6 +78,11 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 - Ez is elsőre jó: `klipek/oko-A-erkezes-1.mp4`. Visszafelé lejátszva: mosoly, jobbra néz, balra néz, gondolkodó póz; a „B” résszel a közös indulóképen illeszkedik.
 - Összerakva, 9 mp (`jelenet/comp5.py`). A felhő még próbafelhő, helyére a Muse-füst jön (fekete háttér előtt), megérkezéshez és eltűnéshez is.
 
+### Valós költség és 0.4 (2026-12-25)
+- fal.ai egyenleg: 10,00 → 9,41 $. Négy kép 0,23 $, két Muse-videó (9 mp) 0,36 $, tehát a féláras akció él. Nano Banana valójában 0,06 $.
+- A műhely már a valós árakat írja; január 1-től a Muse-videó magától listaárra vált.
+- A felhő marad a saját (nem Muse) felhő, István szerint jó. Javítva: eltűnéskor felvillant egy kicsi Oko-fej.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
