@@ -113,6 +113,8 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 
 - A film végén a pár plusz oda-vissza mozgást csinált (István vette észre), mert a hiányzó időt oda-vissza játszás pótolta. Most a mosoly lelassul, a felirat 2,5 mp-cel tovább látszik. **Szabály: hiányzó időt lassítással töltünk ki, nem oda-vissza játszással.**
 
+- Feltűnőek voltak a rétegek (István): **közös kamera, közös fény, közös szín.** Kézi kamera finom lengése minden rétegen (a közelebbiek kicsit jobban mozdulnak), lágy árnyék a járdán, a szereplőkön fentről jövő fény, a kész képen egyetlen közös színezés.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.

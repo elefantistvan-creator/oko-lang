@@ -26,17 +26,32 @@ def bg_regi(t):
     q=cv2.resize(cv2.GaussianBlur(q,(0,0),4.2),(W,H));a=q[...,3:]*.86;return np.clip(im*(1-a)+q[...,:3]*.86,0,255).astype(np.uint8)
 def szin(f):
     g=f.mean(2,keepdims=True);f=g+(f-g)*.9;return 255*np.clip(f/255,0,1)**1.06*np.float32([.97,.98,.99])
-def ppl(im,f,M_=None):
+def leng(t):   # kézben tartott kamera: alig látható, lassú lengés; minden réteg együtt mozog
+    q=np.sin;return 3.4*q(.9*t)+1.5*q(2.1*t+.7)-1.5*.644,2.3*q(1.15*t)+1.1*q(2.6*t+.4)-1.1*.389
+def kamera(im,t):
+    x,y=leng(t);z=1.022;m=np.float32([[z,0,W/2*(1-z)+x],[0,z,H/2*(1-z)+y]]);return cv2.warpAffine(im,m,(W,H),flags=cv2.INTER_CUBIC)
+LUT=np.zeros((1,256,3),np.uint8);_v=np.arange(256)/255.
+_k=.022+.955*(_v+.10*(_v-.5)*4*_v*(1-_v))   # közös film-szín: puhább fekete és fehér, kicsi kontraszt
+for _c,(_l,_h) in enumerate(((1.35,.955),(1.0,.99),(.8,1.015))):LUT[0,:,_c]=np.clip(255*(_k*_h+.012*_l*(1-_v)**3),0,255)
+vx,vy=np.meshgrid(np.linspace(-1,1,W),np.linspace(-1,1,H));VIG=cv2.merge([(1-.16*np.clip((vx**2+vy**2)/2,0,1)**1.3).astype(np.float32)]*3)
+def kozos(im):
+    b=cv2.resize(im,(W//4,H//4),interpolation=cv2.INTER_AREA);b=cv2.GaussianBlur(cv2.subtract(b,(150,150,150)),(0,0),9);im=cv2.addWeighted(im,1,cv2.resize(b,(W,H)),.22,0)
+    return cv2.LUT(cv2.multiply(im,VIG,dtype=cv2.CV_8U),LUT)
+FENY=np.linspace(1.05,.80,H,dtype=np.float32)[:,None,None]   # borult ég: fentről fény, lent sötétebb
+def ppl(im,f,M_=None,t=0):
     p=f.astype(np.float32);G=np.median(p[2:60,560:760].reshape(-1,3),0);dd=p[...,1]-np.maximum(p[...,0],p[...,2]);D=G[1]-max(G[0],G[2])
     a=np.clip(1-(dd-24)/(D*.86-24),0,1);near=cv2.dilate((dd>D*.55).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(13,13)))>0;a=np.where(near,a,1).astype(np.float32);a[a<.05]=0
     fg=np.clip((p-(1-a[...,None])*G)/np.maximum(a[...,None],.05),0,255);e=near;fg[...,1]=np.where(e,np.minimum(fg[...,1],np.maximum(fg[...,0],fg[...,2])),fg[...,1])
     lim=np.maximum(fg[...,0],fg[...,2]);wide=cv2.dilate((dd>D*.55).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(41,41)))>0;fg[...,1]=np.where(wide&((dd>34)|(fg.min(2)<70)),np.minimum(fg[...,1],lim),fg[...,1]);fg[...,1]=np.where(wide&((dd>12)|((fg[...,1]>fg[...,0]*.88)&(fg[...,2]<fg[...,1]*.76))),np.minimum(fg[...,1],fg[...,0]*.5+fg[...,2]*.5),fg[...,1])
     a=np.where(wide&(dd>50),np.minimum(a,np.clip(1-(dd-50)/(D*.45),0,1)),a);a=np.clip((cv2.GaussianBlur(a,(0,0),1.5)-.36)/.56,0,1);a=cv2.GaussianBlur(a,(0,0),.6);inn=cv2.erode((a>.97).astype(np.uint8),np.ones((5,5))).astype(np.float32);wb=cv2.GaussianBlur(inn,(0,0),2.5);cc=cv2.GaussianBlur(fg*inn[...,None],(0,0),2.5)/np.maximum(wb[...,None],1e-3)
     u=((inn<.5)&(wb>.03)&near)[...,None];fg=np.where(u,cc,fg)   # a perem színe belülről jön, zöld nélkül
+    px,py=leng(t);M_=np.float32([[1,0,0],[0,1,0]]) if M_ is None else M_.copy();M_[0,2]+=.55*px;M_[1,2]+=.55*py+2   # közelebb vannak: kicsit jobban mozdulnak
     if M_ is not None:
         pm=cv2.warpAffine(np.dstack([fg*a[...,None],a*255]).astype(np.float32),M_,(W,H),flags=cv2.INTER_AREA);a=pm[...,3]/255;fg=pm[...,:3]/np.maximum(a[...,None],1e-3)
     pin=np.clip((1-cv2.GaussianBlur(a,(0,0),5))*a*.6,0,.3)[...,None];env=cv2.blur(im,(41,41)).astype(np.float32)
-    c.over(im,np.clip(szin(fg)*(1-pin)+env*pin,0,255).astype(np.uint8),a);return a
+    q=cv2.resize(a,(W//4,H//4),interpolation=cv2.INTER_AREA);sh=np.zeros_like(q);sh[:,:]=cv2.GaussianBlur(np.roll(q,7,1),(0,0),17)*.75+cv2.GaussianBlur(q,(0,0),5)*.35
+    g=np.clip((yy[:,:,0]-260)/420,0,1)**1.1;sh=1-.50*cv2.resize(sh,(W,H))*g;im[:]=cv2.multiply(im,cv2.merge([sh.astype(np.float32)]*3),dtype=cv2.CV_8U)   # lágy árnyék a járdán
+    c.over(im,np.clip(szin(fg)*FENY*(1-pin)+env*pin,0,255).astype(np.uint8),a);return a
 def csik(m,k):   # ugyanaz az eltolás, mint a visszatekerés csíkjai
     r=np.random.default_rng(k);o=m.copy()
     for _ in range(5):
@@ -59,7 +74,7 @@ def fr(i):
     rw=REW<=i<RE
     src=back[i-REW] if rw else i if i<REW else 0
     if i>=TAIL:src=None
-    im=bg((src if src is not None else i-TAIL)/24).copy()
+    tt=(src if src is not None else i-TAIL)/24;im=bg(tt).copy()
     t1=(i-POP)/24+.55;t2=(i-(RE+3))/24+.62
     for t in (t1,t2):c.puffs(im,t,False)
     ok=POP<=i<RE+5;k=i-POP
@@ -67,12 +82,14 @@ def fr(i):
     if ok and not rw:d.oko(im,o_at(k),K=KO*pop((k+1)/9),x=KX,y=KY,al=al)
     for t in (t1,t2):c.puffs(im,t,True)
     e=min(max((i-LOGO+14)/22,0),1);e=e*e*(3-2*e);z=1-.1*e
-    pa=ppl(im,allp(src) if src is not None else p3(i-TAIL),np.float32([[z,0,-118*e],[0,z,H*(1-z)]]) if e>0 else None)
+    pa=ppl(im,allp(src) if src is not None else p3(i-TAIL),np.float32([[z,0,-118*e],[0,z,H*(1-z)]]) if e>0 else None,tt)
+    if not rw:im=kamera(kozos(im),tt)
     if i>=LOGO:
         q=pop((i-LOGO+1)/10)*.5;hh,ww=lg.shape[:2];m=np.float32([[q,0,1056-ww/2*q],[0,q,330-hh/2*q]]);L=cv2.warpAffine(np.dstack([lg[...,:3]*lg[...,3:]/255,lg[...,3]]),m,(W,H),flags=cv2.INTER_AREA);la=L[...,3]/255
         sh=np.roll(cv2.GaussianBlur(la,(0,0),14),10,0);im=(im*(1-.28*sh[...,None])).astype(np.uint8);c.over(im,np.clip(L[...,:3]/np.maximum(la[...,None],1e-3),0,255).astype(np.uint8),la)
     if rw:
         im=c.rew(im,i);tiszta=im.copy();d.oko(im,o_at(k),K=KO,x=KX,y=KY);m=csik(pa,i)[...,None];im=(im*(1-m)+tiszta*m).astype(np.uint8)   # Oko itt is mögöttük
+    if rw:im=kamera(kozos(im),tt)
     return c.grain(im,i)
 if __name__=='__main__':
     print('hossz',TOT/24,'pop',POP/24,'csett',SNAP/24,'teker',REW/24,RE/24)
