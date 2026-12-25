@@ -103,6 +103,12 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 - Magára ismer a szereplőben, akinek szól? (bácsi helyett turista) Hihető az öltözete azon a helyen?
 - Hány dolog történik egyszerre? Ha több, külön klip.
 
+### ELSŐ KÉSZ FILM: Okoling, 26 mp (2026-12-25)
+- 3. klip kész, elsőre: `klipek/par-3-ertik.mp4` (8 mp, 0,32 $). A film: `jelenet/film.py`, záró logóval (`klipek/zaro-logo.png`).
+- Öt Muse-videó, mind az öt elsőre használható, összesen 31 mp, 1,24 $ (féláras akcióval, áfa nélkül). A képek ChatGPT-vel, ingyen.
+- István javításai útközben: turista a bácsi helyett, kéz alja, felvillanó kis fej, késő ijedség, Oko végig a szereplők mögött.
+- Hátravan: igazi utca az elmosott próbaháttér helyére; a nő gyors kézmozdulatainál halvány zöldes szél.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.

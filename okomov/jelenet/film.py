@@ -4,11 +4,12 @@ from scipy.signal import butter,sosfilt
 W,H=1280,720;M='../muse/'
 A,B,P1,P2=[d.read(M+f) for f in ('A1.mp4','B2.mp4','P1.mp4','P2.mp4')]
 P3=d.read(M+'P3.mp4') if os.path.exists(M+'P3.mp4') else P1[:1]
-KX,KY,KO=640,212,.66;c.K=.72;c.CX,c.CY=KX,KY+6
-oseq=[A[i] for i in range(84,0,-1)]+[B[i] for i in range(0,28,2)]+[B[i] for i in range(28,120)]
+KX,KY,KO=642,205,.57;c.K=.66;c.CX,c.CY=KX,KY+6
+oseq=[A[i] for i in range(76,0,-1)]+[B[i] for i in range(0,28,2)]+[B[i] for i in range(28,120)]
 o_at=lambda k:oseq[k] if k<len(oseq) else oseq[len(oseq)-1-abs((k-len(oseq))%40-20)]
-n1,n2=len(P1),len(P2);POP=n1+12;SNAP=POP+84+14+40;REW=n1+n2;back=list(range(n1+n2-1,-1,-7));RE=REW+len(back);TAIL=RE+16
-TOT=TAIL+(len(P3) if len(P3)>1 else 10)
+n1,n2=len(P1),len(P2);POP=n1+22;SNAP=POP+76+14+40;REW=n1+n2;back=list(range(n1+n2-1,-1,-7));RE=REW+len(back);TAIL=RE+5
+n3=len(P3);TOT=TAIL+n3+44;LOGO=TAIL+168
+lg=cv2.imread(M+'logo.png',-1).astype(np.float32)
 def bg(t):
     im=cv2.warpAffine(c.st,np.float32([[1,0,-64],[0,1,-36]]),(W,H)).copy();q=np.zeros((H//4,W//4,4),np.float32)
     def box(x,y,w,h,cc):cv2.rectangle(q,(int(x/4),int(y/4)),(int((x+w)/4),int((y+h)/4)),(*cc,1.),-1)
@@ -17,14 +18,25 @@ def bg(t):
     x=1600-((190*t+1500)%3900);box(x,170,560,270,(38,30,185));box(x+20,200,520,60,(120,105,90));box(x+20,310,520,56,(120,105,90))
     for x0,v,cc in [(420,34,(70,60,55)),(900,-28,(95,120,160)),(200,22,(130,90,60)),(1150,-36,(60,70,60))]:box((x0+v*t+100)%1500-100,265,46,190,cc)
     q=cv2.resize(cv2.GaussianBlur(q,(0,0),4.2),(W,H));a=q[...,3:]*.86;return np.clip(im*(1-a)+q[...,:3]*.86,0,255).astype(np.uint8)
-def ppl(im,f):
+def ppl(im,f,M_=None):
     p=f.astype(np.float32);G=np.median(p[2:60,560:760].reshape(-1,3),0);dd=p[...,1]-np.maximum(p[...,0],p[...,2]);D=G[1]-max(G[0],G[2])
     a=np.clip(1-(dd-24)/(D*.86-24),0,1);near=cv2.dilate((dd>D*.55).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(13,13)))>0;a=np.where(near,a,1).astype(np.float32);a[a<.05]=0
     fg=np.clip((p-(1-a[...,None])*G)/np.maximum(a[...,None],.05),0,255);e=near;fg[...,1]=np.where(e,np.minimum(fg[...,1],np.maximum(fg[...,0],fg[...,2])),fg[...,1])
-    a=np.clip((a-.3)/.7,0,1);inn=cv2.erode((a>.97).astype(np.uint8),np.ones((5,5))).astype(np.float32);wb=cv2.GaussianBlur(inn,(0,0),2.5);cc=cv2.GaussianBlur(fg*inn[...,None],(0,0),2.5)/np.maximum(wb[...,None],1e-3)
+    lim=np.maximum(fg[...,0],fg[...,2]);wide=cv2.dilate((dd>D*.55).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(41,41)))>0;fg[...,1]=np.where(wide&((dd>34)|(fg.min(2)<70)),np.minimum(fg[...,1],lim),fg[...,1]);fg[...,1]=np.where(wide&((dd>12)|((fg[...,1]>fg[...,0]*.88)&(fg[...,2]<fg[...,1]*.76))),np.minimum(fg[...,1],fg[...,0]*.5+fg[...,2]*.5),fg[...,1])
+    a=np.where(wide&(dd>50),np.minimum(a,np.clip(1-(dd-50)/(D*.45),0,1)),a);a=np.clip((a-.3)/.7,0,1);inn=cv2.erode((a>.97).astype(np.uint8),np.ones((5,5))).astype(np.float32);wb=cv2.GaussianBlur(inn,(0,0),2.5);cc=cv2.GaussianBlur(fg*inn[...,None],(0,0),2.5)/np.maximum(wb[...,None],1e-3)
     u=((inn<.5)&(wb>.03)&near)[...,None];fg=np.where(u,cc,fg)   # a perem színe belülről jön, zöld nélkül
+    if M_ is not None:
+        pm=cv2.warpAffine(np.dstack([fg*a[...,None],a*255]).astype(np.float32),M_,(W,H),flags=cv2.INTER_AREA);a=pm[...,3]/255;fg=pm[...,:3]/np.maximum(a[...,None],1e-3)
     pin=np.clip((1-cv2.GaussianBlur(a,(0,0),5))*a*.6,0,.22)[...,None];env=cv2.blur(im,(41,41)).astype(np.float32)
-    c.over(im,np.clip(fg*np.float32([.96,.97,.985])*(1-pin)+env*pin,0,255).astype(np.uint8),a)
+    c.over(im,np.clip(fg*np.float32([.96,.97,.985])*(1-pin)+env*pin,0,255).astype(np.uint8),a);return a
+def csik(m,k):   # ugyanaz az eltolás, mint a visszatekerés csíkjai
+    r=np.random.default_rng(k);o=m.copy()
+    for _ in range(5):
+        y=int(r.integers(0,H-40));hh=int(r.integers(6,34));o[y:y+hh]=np.roll(o[y:y+hh],int(r.integers(-46,46)),1)
+    return o
+p3=lambda j:P3[j] if j<n3 else P3[n3-1-abs((j-n3)%28-14)]
+def zaro(im,i):   # a pár balra húzódik, jobbra kerül a logó
+    pass
 def pop(q):q=min(max(q,0),1);u=q-1;return max(.05,1+2.2*u**3+1.2*u*u)
 allp=lambda j:P1[j] if j<n1 else P2[j-n1]
 def fr(i):
@@ -38,9 +50,13 @@ def fr(i):
     al=1 if i<RE+1 else [.85,.6,.35,.12][i-RE-1] if i<RE+5 else 0
     if ok and not rw:d.oko(im,o_at(k),K=KO*pop((k+1)/9),x=KX,y=KY,al=al)
     for t in (t1,t2):c.puffs(im,t,True)
-    ppl(im,allp(src) if src is not None else P3[min(i-TAIL,len(P3)-1)])
+    e=min(max((i-LOGO+14)/22,0),1);e=e*e*(3-2*e);z=1-.1*e
+    pa=ppl(im,allp(src) if src is not None else p3(i-TAIL),np.float32([[z,0,-118*e],[0,z,H*(1-z)]]) if e>0 else None)
+    if i>=LOGO:
+        q=pop((i-LOGO+1)/10)*.5;hh,ww=lg.shape[:2];m=np.float32([[q,0,1056-ww/2*q],[0,q,330-hh/2*q]]);L=cv2.warpAffine(np.dstack([lg[...,:3]*lg[...,3:]/255,lg[...,3]]),m,(W,H),flags=cv2.INTER_AREA);la=L[...,3]/255
+        sh=np.roll(cv2.GaussianBlur(la,(0,0),14),10,0);im=(im*(1-.28*sh[...,None])).astype(np.uint8);c.over(im,np.clip(L[...,:3]/np.maximum(la[...,None],1e-3),0,255).astype(np.uint8),la)
     if rw:
-        im=c.rew(im,i);d.oko(im,o_at(k),K=KO,x=KX,y=KY)
+        im=c.rew(im,i);tiszta=im.copy();d.oko(im,o_at(k),K=KO,x=KX,y=KY);m=csik(pa,i)[...,None];im=(im*(1-m)+tiszta*m).astype(np.uint8)   # Oko itt is mögöttük
     return c.grain(im,i)
 if __name__=='__main__':
     print('hossz',TOT/24,'pop',POP/24,'csett',SNAP/24,'teker',REW/24,RE/24)
@@ -55,7 +71,9 @@ if __name__=='__main__':
     a1=aud('P1.mp4');put(a1,0,.9);a2=aud('P2.mp4');put(a2,n1/24,.6);poof((POP-2)/24);poof((RE-1)/24)
     b=aud('B1.mp4');s=b[int(62/24*S):int(84/24*S)].copy();s[:800]*=np.linspace(0,1,800);s[-3000:]*=np.linspace(1,0,3000);put(s,(SNAP-6)/24,min(5,.85/np.abs(s).max()))
     r=np.concatenate([a1[:n1*S//24],a2[:n2*S//24]])[::-1][::7];put(r*.55,REW/24,1);dd=len(back)/24;x=np.arange(int(dd*S))/S;put((np.sin(2*np.pi*np.cumsum(900+500*np.sin(2*np.pi*11*x)+700*x/dd)/S)*.35+nrm(bp(R.normal(size=len(x)),1500,6000))*.4)*np.minimum(1,np.minimum(x/.04,(dd-x)/.05)),REW/24,.16)
-    if len(P3)>1:put(aud('P3.mp4'),TAIL/24,.9)
+    if len(P3)>1:put(aud('P3.mp4'),TAIL/24,1.25)
+    for f_,t_ in ((784,0),(988,.1),(1318,.2)):
+        x=np.arange(int(1.1*S))/S;put(np.sin(2*np.pi*f_*x)*np.exp(-x*4.5)*np.minimum(1,x/.004)+.3*np.sin(4*np.pi*f_*x)*np.exp(-x*7),LOGO/24+t_,.13)
     X=X[:int(TOT/24*S)];w=wave.open('hf.wav','wb');w.setparams((1,2,S,0,'NONE',''));w.writeframes((np.clip(X,-.97,.97)*32767).astype('<i2').tobytes());w.close()
     p=subprocess.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r 24 -i - -i hf.wav -c:v libx264 -crf 19 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart ../kuld/Okoling_film.mp4'.split(),stdin=subprocess.PIPE)
     for i in range(TOT):p.stdin.write(cv2.cvtColor(fr(i),cv2.COLOR_BGR2RGB).tobytes())
