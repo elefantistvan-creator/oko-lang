@@ -111,6 +111,8 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 
 - Új utca (Muse-kép, 1 cent): a próbaháttér azért hatott vászonnak, mert a látóhatár nem a szereplők szemvonalában volt. Kivágva: `klipek/utca-kezdokep.png`. **Szabály: a háttér látóhatára = a szereplők szemmagassága.** **A háttér nem homályos (István döntése): a homálytól körbevágottnak látszottak a szereplők.** A kivágás fűrészfogas éle kisimítva; a szereplők színe a háttér fényéhez igazítva.
 
+- A film végén a pár plusz oda-vissza mozgást csinált (István vette észre), mert a hiányzó időt oda-vissza játszás pótolta. Most a mosoly lelassul, a felirat 2,5 mp-cel tovább látszik. **Szabály: hiányzó időt lassítással töltünk ki, nem oda-vissza játszással.**
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.

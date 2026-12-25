@@ -8,7 +8,7 @@ KX,KY,KO=642,205,.57;c.K=.66;c.CX,c.CY=KX,KY+6
 oseq=[A[i] for i in range(76,0,-1)]+[B[i] for i in range(0,28,2)]+[B[i] for i in range(28,120)]
 o_at=lambda k:oseq[k] if k<len(oseq) else oseq[len(oseq)-1-abs((k-len(oseq))%40-20)]
 n1,n2=len(P1),len(P2);POP=n1+22;SNAP=POP+76+14+40;REW=n1+n2;back=list(range(n1+n2-1,-1,-7));RE=REW+len(back);TAIL=RE+5
-n3=len(P3);TOT=TAIL+n3+44;LOGO=TAIL+168
+n3=len(P3);TOT=TAIL+n3+104;LOGO=TAIL+168
 lg=cv2.imread(M+'logo.png',-1).astype(np.float32)
 import os
 STREET=d.read(M+'utca.mp4') if os.path.exists(M+'utca.mp4') else cv2.imread(M+'utca0.png')[None]
@@ -42,7 +42,15 @@ def csik(m,k):   # ugyanaz az eltolás, mint a visszatekerés csíkjai
     for _ in range(5):
         y=int(r.integers(0,H-40));hh=int(r.integers(6,34));o[y:y+hh]=np.roll(o[y:y+hh],int(r.integers(-46,46)),1)
     return o
-p3=lambda j:P3[j] if j<n3 else P3[n3-1-abs((j-n3)%28-14)]
+J0,JN=156,n3+104   # a záró mosoly: J0-tól egyre lassul és végig él egy kicsit (nincs oda-vissza játszás)
+def p3(j):
+    if j<=J0 or n3<=J0:return P3[min(j,n3-1)]
+    D=n3-1-J0;N=JN-1-J0;u=(j-J0)/N;C=.12;pw=(1-C)/(D/N-C)-1;q=J0+N*(C*u+(1-C)*(1-(1-u)**(pw+1))/(pw+1));k=min(int(q),n3-1);r=q-k
+    if r<.04 or k+1>=n3:return P3[k]
+    a,b=P3[k],P3[k+1];g=lambda x:cv2.cvtColor(x,cv2.COLOR_BGR2GRAY)
+    F=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM).calc(g(a),g(b),None)
+    X,Y=np.meshgrid(np.arange(W,dtype=np.float32),np.arange(H,dtype=np.float32));w=lambda x,m:cv2.remap(x,X+F[...,0]*m,Y+F[...,1]*m,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+    return cv2.addWeighted(w(a,-r),1-r,w(b,1-r),r,0)
 def zaro(im,i):   # a pár balra húzódik, jobbra kerül a logó
     pass
 def pop(q):q=min(max(q,0),1);u=q-1;return max(.05,1+2.2*u**3+1.2*u*u)
