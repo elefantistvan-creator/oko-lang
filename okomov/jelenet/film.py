@@ -42,11 +42,14 @@ def kozos(im):
 FENY=np.linspace(1.05,.80,H,dtype=np.float32)[:,None,None]   # borult ég: fentről fény, lent sötétebb
 def ppl(im,f,M_=None,t=0,kez=False):
     p=f.astype(np.float32);G=np.median(p[2:60,560:760].reshape(-1,3),0);dd=p[...,1]-np.maximum(p[...,0],p[...,2]);D=G[1]-max(G[0],G[2])
-    a=np.clip(1-(dd-24)/(D*.86-24),0,1);near=cv2.dilate((dd>D*.55).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(13,13)))>0;a=np.where(near,a,1).astype(np.float32);a[a<.05]=0
-    fg=np.clip((p-(1-a[...,None])*G)/np.maximum(a[...,None],.05),0,255);e=near;fg[...,1]=np.where(e,np.minimum(fg[...,1],np.maximum(fg[...,0],fg[...,2])),fg[...,1])
-    lim=np.maximum(fg[...,0],fg[...,2]);wide=cv2.dilate((dd>D*.55).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(41,41)))>0;fg[...,1]=np.where(wide&((dd>34)|(fg.min(2)<70)),np.minimum(fg[...,1],lim),fg[...,1]);fg[...,1]=np.where(wide&((dd>12)|((fg[...,1]>fg[...,0]*.88)&(fg[...,2]<fg[...,1]*.76))),np.minimum(fg[...,1],fg[...,0]*.5+fg[...,2]*.5),fg[...,1])
-    a=np.where(wide&(dd>50),np.minimum(a,np.clip(1-(dd-50)/(D*.45),0,1)),a);a=np.clip((cv2.GaussianBlur(a,(0,0),1.5)-.36)/.56,0,1);a=cv2.GaussianBlur(a,(0,0),.6);inn=cv2.erode((a>.97).astype(np.uint8),np.ones((5,5))).astype(np.float32);wb=cv2.GaussianBlur(inn,(0,0),2.5);cc=cv2.GaussianBlur(fg*inn[...,None],(0,0),2.5)/np.maximum(wb[...,None],1e-3)
-    u=((inn<.5)&(wb>.03)&near)[...,None];fg=np.where(u,cc,fg)   # a perem színe belülről jön, zöld nélkül
+    # kivágás a szomszédos valódi színből: minden perempontnál tudjuk, milyen szín van beljebb (bőr, haj, kabát), abból jön ki a zöld aránya
+    mx=np.maximum(p[...,0],p[...,2]);El=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n));near=cv2.dilate((dd>D*.55).astype(np.uint8),El(15))>0
+    solid=cv2.erode((dd<26).astype(np.uint8),El(7)).astype(np.float32);solid2=cv2.erode((dd<12).astype(np.uint8),El(3)).astype(np.float32)*.02;ws=solid+solid2
+    sm=lambda x,sg:cv2.resize(cv2.GaussianBlur(cv2.resize(x,(W//2,H//2),interpolation=cv2.INTER_AREA),(0,0),sg),(W,H))
+    n1_,n2_=sm(ws,2.2),sm(ws,9);C1,C2=sm(p*ws[...,None],2.2),sm(p*ws[...,None],9);t1=np.clip(n1_/.03,0,1)[...,None];IN=C1/np.maximum(n1_,1e-4)[...,None]*t1+C2/np.maximum(n2_,1e-4)[...,None]*(1-t1)
+    kk=np.clip(np.maximum(IN[...,0],IN[...,2])-IN[...,1],-10,230);v=np.clip((dd+kk)/(D+kk),0,1);v=np.where(near,v,0).astype(np.float32);v=np.where(solid>0,0,v).astype(np.float32);v=cv2.GaussianBlur(v,(0,0),.75)
+    a=np.clip((1-v-.07)/.86,0,1).astype(np.float32);fg=np.clip((p-v[...,None]*G)/np.maximum(1-v[...,None],.2),0,255)
+    w_=np.clip((v-.35)/.35,0,1)[...,None];fg=fg*(1-w_)+IN*w_;fg[...,1]=np.where(near,np.minimum(fg[...,1],np.maximum(fg[...,0],fg[...,2])-kk*.75+2),fg[...,1]);fg[...,1]=np.where(near&(IN.max(2)<95),np.minimum(fg[...,1],fg[...,0]*.5+fg[...,2]*.5+1),fg[...,1]);fg=np.clip(fg,0,255).astype(np.float32)   # sötét haj: semleges
     if kez:   # a nő keze: a zöld arányát a bőrszínből számoljuk, így az elmosódott ujjak is tiszták
         r=p[250:560,670:];h=((r[...,2]>185)&(r[...,2]-r[...,1]>28)&(r[...,1]>120)&(r[...,0]>105)&(abs(r[...,1]-r[...,0])<45)).astype(np.uint8);h=cv2.morphologyEx(h,cv2.MORPH_OPEN,np.ones((5,5)))
         if h.sum()>150:
@@ -54,10 +57,12 @@ def ppl(im,f,M_=None,t=0,kez=False):
             al=np.clip((1-v-.06)/.88,0,1);f2=np.clip((r-v[...,None]*G)/np.maximum(1-v[...,None],.12),0,255);f2=np.where((al<.75)[...,None],S_*.97,f2)
             reg=cv2.dilate(h,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(45,45)));k_=reg*np.clip((46-res)/14,0,1)*(cv2.dilate((v>.12).astype(np.uint8),np.ones((9,9)))>0);k_=cv2.GaussianBlur(k_.astype(np.float32),(0,0),.8)
             a[250:560,670:]=a[250:560,670:]*(1-k_)+al*k_;fg[250:560,670:]=fg[250:560,670:]*(1-k_[...,None])+f2*k_[...,None];a=a.astype(np.float32);fg=fg.astype(np.float32)
+            q_=fg[250:560,670:];gb=S_[1]-S_[0];y_=np.clip((q_[...,1]-q_[...,0]-gb-8)/14,0,1)*np.clip((q_[...,2]-70)/40,0,1)*reg*(cv2.dilate((v>.05).astype(np.uint8),np.ones((13,13)))>0);y_=cv2.GaussianBlur(y_.astype(np.float32),(0,0),.8)[...,None]
+            fg[250:560,670:]=q_*(1-y_)+S_*np.clip(np.maximum(q_[...,2],q_[...,1])/S_[2],.45,1)[...,None]*y_   # zöldes-sárgás ujjvég -> bőrszín
     px,py=leng(t);M_=np.float32([[1,0,0],[0,1,0]]) if M_ is None else M_.copy();M_[0,2]+=.55*px;M_[1,2]+=.55*py+2   # közelebb vannak: kicsit jobban mozdulnak
     if M_ is not None:
         pm=cv2.warpAffine(np.dstack([fg*a[...,None],a*255]).astype(np.float32),M_,(W,H),flags=cv2.INTER_AREA);a=pm[...,3]/255;fg=pm[...,:3]/np.maximum(a[...,None],1e-3)
-    pin=np.clip((1-cv2.GaussianBlur(a,(0,0),5))*a*.6,0,.3)[...,None];env=cv2.blur(im,(41,41)).astype(np.float32)
+    pin=np.clip((1-cv2.GaussianBlur(a,(0,0),5))*a*.35,0,.14)[...,None];env=cv2.blur(im,(41,41)).astype(np.float32)
     q=cv2.resize(a,(W//4,H//4),interpolation=cv2.INTER_AREA);sh=np.zeros_like(q);sh[:,:]=cv2.GaussianBlur(np.roll(q,7,1),(0,0),17)*.75+cv2.GaussianBlur(q,(0,0),5)*.35
     g=np.clip((yy[:,:,0]-260)/420,0,1)**1.1;sh=1-.50*cv2.resize(sh,(W,H))*g;im[:]=cv2.multiply(im,cv2.merge([sh.astype(np.float32)]*3),dtype=cv2.CV_8U)   # lágy árnyék a járdán
     c.over(im,np.clip(szin(fg)*FENY*(1-pin)+env*pin,0,255).astype(np.uint8),a);return a

@@ -124,6 +124,9 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 - **Szabály: a hiba sokszor a klip elején van. Kérjünk 1-2 mp-cel többet, mint ami kell, hogy legyen mit levágni.**
 - A film videói összesen: 2,04 $ (áfa nélkül).
 
+- István: „Igen jó lett Barátom." Egy zavarta: elmosódott szélek az arcokon. A kivágás újraírva: minden peremponton a mellette lévő valódi szín (bőr, haj, kabát) adja a zöld arányát, így megmaradnak a hajszálak és éles az arcvonal.
+- Következő darab: záró duma a pártól, a 3. klip utolsó kockájáról folytatva (`klipek/zaro_duma_kezdokep.png`).
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
