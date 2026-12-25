@@ -9,14 +9,14 @@ const o=Oko(document.getElementById('h'),{size:100}),G=o.G,W=1280,H=720,U=150,OX
 G.shadow.visible=false;
 const mH=G.hands[0].material.clone();mH.color.multiplyScalar(HAND);mH.clearcoat=.12;mH.roughness=.52;mH.envMapIntensity=.3;G.hands.forEach(h=>h.material=mH);
 const rr=G.R.render.bind(G.R);G.R.render=()=>{};
-const tx=new THREE.DirectionalLight(0xffc83c,.55);tx.position.set(3,-2,2);G.scene.add(tx);
+const tx=new THREE.DirectionalLight(0xffe0c0,.2);tx.position.set(3,-2,2);G.scene.add(tx);
 G.R.setPixelRatio(1);G.R.setSize(W,H);G.R.setClearColor(0,0);o.setSpeed(110);
 const mix=(a,b,t)=>({f:a.f.map((l,i)=>l.map((p,j)=>p.map((v,k)=>v+(b.f[i][j][k]-v)*t))),t:a.t.map((p,j)=>p.map((v,k)=>v+(b.t[j][k]-v)*t))});
 const C={},geo=(a,b,q)=>{q=Math.round(q*8)/8;const k=a+b+q;return C[k]||(C[k]=meshOf(sdfHand(mix(POZ[a],POZ[b],q))));};
 const cl=v=>v<0?0:v>1?1:v,ez=v=>{v=cl(v);return v*v*(3-2*v);};
 let started=false;
 window.frame=t=>{
-  const look=t<1.15?{x:0,y:0}:t<1.95?{x:-1,y:-.1}:t<2.65?{x:-.55,y:.02}:t<3.55?{x:.35,y:-.1}:{x:0,y:0};
+  const look=t<1.15?{x:0,y:0}:t<1.95?{x:-1,y:-.1}:t<2.65?{x:1,y:-.1}:t<3.55?{x:.35,y:-.1}:{x:0,y:0};
   o.setExpr(t<1.1?{open:1.2,smile:.7,browY:.8}:t<2.65?{smile:.5,browY:.4}:t<3.55?{smile:.55,browY:.7,open:.92}:{smile:1,browY:.8});
   for(let i=0;i<3;i++){NOW+=1000/72;o.update({cx:0,floor:0,target:{x:0,y:0},look});}
   const ry=G.root.position.y,b=Math.sin(t*3)*.03;

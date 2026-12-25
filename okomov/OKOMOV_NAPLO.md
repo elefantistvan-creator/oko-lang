@@ -54,6 +54,9 @@
 - Rétegek: élő utca (szabadon használható valódi videó, elmosva), két ember AI-val zöld háttér előtt, Oko 3D-ben, kameramozgás vágáskor. Oko a felhőből jön, taxi nem kell.
 - Kieséses próba: a legolcsóbb képmodellel kezdünk; ha egy fotóból több jelenetben is megtartja a két embert, a drágábbakat ki sem próbáljuk.
 
+### Három réteg próba (0 $)
+- A két ember képe ChatGPT-vel készült (István előfizetése/fiókja, API nélkül), zöld háttér előtt; a kivágás tiszta. Oko mögöttük, közöttük, az utca elmosva, mozgó foltokkal. Forrás: `jelenet/comp3.py`.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
