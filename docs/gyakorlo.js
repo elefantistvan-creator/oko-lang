@@ -720,8 +720,10 @@ function runWord(w){
   const ENDS = /^(e|n|en|er|es|em|s|st|est|t|et|te|ten|test|tet)$/;
   let dk = dKnownSet();   // a Szótárban már szereplő szavak (tanult, ismert, mondatokból ismert) – ezeket nem kérdezzük
   const markSkip = t => { const k = wKey(t); return dk.has(k) || tw.includes(k) || alt.includes(k) || stems.some(st => k.startsWith(st) && (k === st || ENDS.test(k.slice(st.length)))); };
+  // a mondatok szótári alakjai (vf): a megjelölt ragozott alak helyett az alapszó kerül a tanulási sorba (bleibt → bleiben)
+  const vfMap = {}; (rec.items || []).forEach(it => (it.vf || []).forEach(v => { if(v && v[0] && v[1]) vfMap[wKey(v[0])] = v[1]; }));
   const onMark = mw => {
-    let key = mw.replace(/[.,!?;:]/g,''); const kk = wKey(key);
+    let key = mw.replace(/[.,!?;:]/g,''); if(vfMap[wKey(key)]) key = vfMap[wKey(key)]; const kk = wKey(key);
     if(!key || kk === wKey(w) || Object.keys(g.words).some(x=>wKey(x)===kk)) return false;
     key = g.queue.find(x=>wKey(x)===kk) || WORDS.find(x=>wKey(x)===kk) || key;   // a listában névelővel szerepel (Küche → die Küche)
     g.queue = g.queue.filter(x=>x!==key);
@@ -1057,11 +1059,21 @@ function gWriteRows(){
     .sort(() => Math.random() - .5);
 }
 const gwN = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[.,!?;:()"„“”'’-]/g, ' ').replace(/\s+/g, ' ').trim();
+const GW_HU_IRR = { vinni:'visz', venni:'vesz', tenni:'tesz', hinni:'hisz', enni:'esz', eszik:'esz', inni:'isz', iszik:'isz', lenni:'van', lesz:'van', menni:'megy', jonni:'jon', aludni:'alsz', alszik:'alsz', fekudni:'feksz', fekszik:'feksz' };
+function gwVerb(x){
+  x = String(x).trim();
+  if(LANG === 'hu'){ if(GW_HU_IRR[x]) return GW_HU_IRR[x]; return x.replace(/ni$/, '').replace(/ik$/, '').replace(/^(.*?[^aeiou])(ani|eni)$/, '$1'); }
+  if(LANG === 'en') return x.replace(/^to /, '');
+  if(LANG === 'ro') return x.replace(/^a /, '');
+  return x;
+}
 function gwCheck(r, ans){
   ans = String(ans || '').trim(); if(!ans) return { ok:false };
   if(r.miss === 'n'){                                                     // anyanyelvi jelentés: bármelyik megadott jelentés jó, elnézőn
     const alts = String((G().words[r.w] || {}).m || r.m).split(/[;,/]/).map(gwN).filter(Boolean), a = gwN(ans);
-    return { ok: alts.some(x => x === a || (a.length >= 3 && (x.includes(a) || a.includes(x)))) };
+    // igéknél az alapalak és a szótári alak ugyanaz: maradni = marad, ülni = ül, vinni = visz (to stay = stay, a rămâne = rămâne)
+    const vb = gwVerb(a);
+    return { ok: alts.some(x => x === a || gwVerb(x) === vb || (a.length >= 3 && (x.includes(a) || a.includes(x)))) };
   }
   const core = lc(strip(ans.replace(W_ART, ''))).trim(), want = lc(strip(r.w.replace(W_ART, ''))).trim();   // a névelő előre adott; ha mégis beírja, levágjuk
   if(core === want) return { ok:true };
