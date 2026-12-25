@@ -1,7 +1,7 @@
 import sys,cv2,numpy as np,subprocess,wave
 A0=sys.argv;sys.argv=['x'];import comp4 as d;c=d.c;sys.argv=A0
 from scipy.signal import butter,sosfilt
-W,H=1280,720;A=d.read('../muse/A1.mp4');B=d.read('../muse/B1.mp4')
+W,H=1280,720;A=d.read('../muse/A1.mp4');B=d.read('../muse/B2.mp4')
 seq=[A[i] for i in range(84,0,-1)]+[B[i] for i in range(0,28,2)]+[B[i] for i in range(28,112)]
 nA=84;PRE=12;OUT=len(seq)+PRE;TOT=OUT+22;c.K=.66;c.CX,c.CY=668,212
 print('hossz',TOT/24)

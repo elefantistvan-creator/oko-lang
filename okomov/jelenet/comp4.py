@@ -6,7 +6,8 @@ def read(f):
 def key(im):
     f=im.astype(np.float32);G=np.median(f[4:40].reshape(-1,3),0);d=f[...,1]-np.maximum(f[...,0],f[...,2]);D=G[1]-max(G[0],G[2])
     a=np.clip(1-(d-14)/(D*.86-14),0,1);a[a<.04]=0;fg=np.clip((f-(1-a[...,None])*G)/np.maximum(a[...,None],.05),0,255)
-    fg[...,1]=np.minimum(fg[...,1],np.maximum(fg[...,0],fg[...,2])*.98);return fg,a
+    fg[...,1]=np.minimum(fg[...,1],np.maximum(fg[...,0],fg[...,2])*.98)
+    e=cv2.dilate((a<.97).astype(np.uint8),np.ones((7,7)))>0;lim=fg[...,2]+.6*np.maximum(fg[...,0]-fg[...,2],0)+6;fg[...,1]=np.where(e,np.minimum(fg[...,1],lim),fg[...,1]);return fg,a
 def oko(im,frame,K=.6,x=668,y=205,cx=625,cy=372,al=1.):
     fg,a=key(frame);a=a*al;M=np.float32([[K,0,x-cx*K],[0,K,y-cy*K]]);p=cv2.warpAffine(fg*a[...,None],M,(W,H),flags=cv2.INTER_AREA);A=cv2.warpAffine(a,M,(W,H),flags=cv2.INTER_AREA);C=p/np.maximum(A[...,None],1e-3)
     env=cv2.blur(im,(61,61)).astype(np.float32);w=np.clip((1-cv2.GaussianBlur(A,(0,0),4))*A*.7,0,.25)[...,None];C=C*np.float32([.93,.95,.97])*(1-w)+env*w

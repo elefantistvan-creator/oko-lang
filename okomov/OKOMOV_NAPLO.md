@@ -83,6 +83,8 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 - A műhely már a valós árakat írja; január 1-től a Muse-videó magától listaárra vált.
 - A felhő marad a saját (nem Muse) felhő, István szerint jó. Javítva: eltűnéskor felvillant egy kicsi Oko-fej.
 
+- István vette észre: a „B” klipben a Muse kb. egy másodpercre laposra vágta a másik kéz alját. Javítva újrakérés nélkül (`klipek/oko-B-csettint-2-javitott.mp4`, ezt használjuk). Tanulság az ellenőrnek: a kezek körvonalát is nézni kell.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
