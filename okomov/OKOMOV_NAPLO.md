@@ -95,6 +95,14 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 5. Mindketten mosolyogva a kamerába néznek, Okoling felirat.
 - Műhelyhez, következő frissítés: a 2. résznél látszódjon a kiválasztott indulókép is.
 
+- 2. klip kész, elsőre: `klipek/par-2-csodalkoznak.mp4` (7 mp, 0,28 $). A film eleje a visszatekerésig összerakva: `jelenet/film.py`. Javítandó a végén: apró zöld pötty a kép jobb szélén, amikor a nő hátralép.
+
+### A tolmács kérdései (István kérdéseiből gyűjtve)
+- Mit csinálnak közben végig? („8 mp-ig csinálnak valamit?”) Hova néznek? Mi van a kezükkel?
+- Mi az, ami közben nem változhat, és minek kell üresen maradnia?
+- Magára ismer a szereplőben, akinek szól? (bácsi helyett turista) Hihető az öltözete azon a helyen?
+- Hány dolog történik egyszerre? Ha több, külön klip.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
