@@ -74,6 +74,10 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 - Terv: az „A” rész (mosoly, jobbra-balra nézés) ugyanabból a képből indul, és visszafelé játsszuk le, így a kettő a gondolkodó pózban ér össze. Eltűnés = a megjelenés visszafelé.
 - Ár: a listaár 0,40 $; a valódi levonást István egyenlegén még meg kell nézni.
 
+### Oko „A” rész (érkezés), Muse Video 2, 4 mp
+- Ez is elsőre jó: `klipek/oko-A-erkezes-1.mp4`. Visszafelé lejátszva: mosoly, jobbra néz, balra néz, gondolkodó póz; a „B” résszel a közös indulóképen illeszkedik.
+- Összerakva, 9 mp (`jelenet/comp5.py`). A felhő még próbafelhő, helyére a Muse-füst jön (fekete háttér előtt), megérkezéshez és eltűnéshez is.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
