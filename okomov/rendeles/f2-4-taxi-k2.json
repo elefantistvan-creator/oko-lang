@@ -1,0 +1,16 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/film2/4-taxi.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Photorealistic vertical 9:16 photo, like a still from a high-quality, realistic TV commercial. Inside a standing Paris taxi in soft daylight. The camera is fixed at the windscreen on the dashboard and looks backwards into the car.\n\nFRONT ROW, close to the camera, on the right side of the picture: the taxi driver sits in the driver's seat, directly behind the steering wheel. The black steering wheel is clearly visible in the foreground at the lower right, between the camera and the driver, and one of his hands rests on it. The headrest and backrest of his own front seat are behind his head and back. His seat belt is on. He is a typical, ordinary Parisian taxi driver, a Frenchman of about fifty, dark brown wavy hair, clean-shaven, friendly lived-in face, no glasses, brown leather jacket over a light blue shirt, no scarf. He has turned his head back over his shoulder towards the passenger, we see his face in profile. He is asking something, mouth slightly open, serious, not smiling. He looks at the passenger, not at the camera.\n\nOn the left side of the picture: the empty front passenger seat, only its backrest and headrest, low and at the edge.\n\nBACK ROW, farther from the camera and therefore smaller, in the gap between the two front seats: the young passenger from the reference image sits alone on the back seat, with exactly the same face, tousled blond hair, denim jacket, white T-shirt and the brown bag on his lap, seat belt on. His face is fully visible, not covered by anything. He looks towards the camera with a quiet, puzzled, uncomprehending look, eyebrows a little raised, lips closed.\n\nNobody sits next to the passenger: the driver is in the front row, the passenger is alone in the back row. Through the side windows and the rear window a typical Paris street with light stone Haussmann houses and trees is visible, sharp.\n\nThe passenger's head is at about the middle height of the picture. The upper third is calm: only the light roof lining of the car, with room for a graphic to be added later. Correct, realistic left-hand-drive car interior, natural skin, real fabric, natural colours. No text, no signs, no logos, no speech bubbles. Exactly two people."
+  }
+ ]
+}
