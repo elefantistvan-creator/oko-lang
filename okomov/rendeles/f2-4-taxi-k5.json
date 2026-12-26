@@ -1,0 +1,16 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/film2/4-taxi.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Photorealistic vertical 9:16 photo, like a still from a high-quality, realistic TV commercial. A lively Paris street in soft daylight.\n\nA classic bright yellow taxi stands at the kerb, seen exactly from the side, parallel to the picture, its front pointing to the right. Only the middle part of the car fits into the picture: the front door with the driver's window, the closed rear door, the roof. On the roof a white illuminated sign with the word \"TAXI\". The windscreen is at the right edge of the picture, seen from the side; nobody is in it.\n\nRIGHT half of the picture: the glass of the front side window is completely lowered, the window opening is empty and open. The driver sits in the driver's seat and leans his head and one shoulder a little out through this open side window, his bent elbow and forearm resting on the lower edge of the window, on the yellow door. He is a typical, ordinary Parisian taxi driver, a Frenchman of about fifty, dark brown wavy hair, clean-shaven, no glasses, brown leather jacket over a light blue shirt. His head is turned to the left, towards the young man, his face is clearly visible. He asks him something, mouth slightly open, with a small questioning gesture of his hand. He does not smile and does not look at the camera.\n\nLEFT half of the picture: the young man from the reference image stands on the pavement directly beside the taxi, next to the rear door, at the same distance from the camera as the driver, so that both men are side by side in one line and their faces are nearly equally large. Exactly the same face, tousled blond hair, denim jacket, white T-shirt, black trousers, brown bag over his shoulder. Visible from the knees up, body facing the camera. He was just taking a walk and has stopped in surprise: quiet, puzzled, uncomprehending look towards the camera, eyebrows a little raised, lips closed.\n\nBehind the taxi, on the other side of the street: light stone Haussmann houses, trees, a small café with a few guests, a few pedestrians, and the Eiffel Tower clearly visible in the distance. Everything sharp and detailed.\n\nThe young man's head is at about the middle height of the picture. The upper third is calm: only pale sky, a few tree tops and the top of the Eiffel Tower, with room for a graphic to be added later. Correct, realistic car. Natural skin, real fabric, natural colours. No other text, no logos, no speech bubbles."
+  }
+ ]
+}
