@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.01,
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "7dbe62b268fe6b5b9d4a669ebf783aa4",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab7fe8c/_8UGmYLZu5DI488Sr_n5g_d87e769930754ca5abed005f901b7d12.webp",
+   "err": null,
+   "file": "okomov/klipek/f2-3-raktar-kep.webp"
+  }
+ ]
+}
