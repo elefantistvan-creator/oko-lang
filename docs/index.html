@@ -1349,14 +1349,15 @@ function syncSnap(){ const o = {}; try{ for(let i = 0; i < localStorage.length; 
   o['oko.lang'] = LANG; o['oko.target'] = TGT;   // a felület és a tanult nyelv mindig menjen át (akkor is, ha a telefon nyelvéből jött, és sosem lett elmentve)
   return JSON.stringify(o); }
 function syncApply(data, t, code){
-  let o; try{ o = JSON.parse(data); }catch(e){ return false; }
+  let o, merged = false; try{ o = JSON.parse(data); }catch(e){ return false; }
   if(!o || typeof o !== 'object') return false;
   try{
     const old = [], oldV = {}; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(SYNC_KEEP(k)){ old.push(k); oldV[k] = localStorage.getItem(k); } }
     old.forEach(k => localStorage.removeItem(k));
-    Object.keys(o).forEach(k => { if(SYNC_KEEP(k)) localStorage.setItem(k, /^satzbau\.v1/.test(k) ? syncPremMerge(oldV[k], o[k]) : o[k]); });
+    Object.keys(o).forEach(k => { if(!SYNC_KEEP(k)) return; const v = /^satzbau\.v1/.test(k) ? syncPremMerge(oldV[k], o[k]) : o[k]; if(v !== o[k]) merged = true; localStorage.setItem(k, v); });
   }catch(e){ return false; }
-  syncMetaPut({ c:code, t, p:t });
+  // ha itt volt prémium, ami a letöltöttben nem: visszaküldjük, hogy a másik eszköz is megkapja (különben csak ezen maradna)
+  syncMetaPut(merged ? { c:code, t:realNow(), p:t } : { c:code, t, p:t });
   return true;
 }
 // a prémium jogosultság nem „az utolsó nyer”: ha bármelyik eszközön elindult az ajándék / beváltott nap / promókód, az megmarad
@@ -1405,6 +1406,14 @@ async function syncPull(force){
 }
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') syncPush(true); });
 setTimeout(() => syncPull(false), 1200);
+// induláskor: ha itt van függő változás (pl. összefésült prémium), vagy itt indult/változott a prémium jogosultság, felküldjük,
+// hogy a párosított eszköz is megkapja – akkor is, ha ezen az eszközön azóta nem tanultál
+setTimeout(() => {
+  const m = syncMeta(); if(!m.c) return;
+  const pk = String(S.premUntil || 0) + '|' + JSON.stringify(S.promo || null) + '|' + !!(S.gift && S.gift.used);
+  if(((S.premUntil || 0) > Date.now() || S.promo) && m.pk !== pk){ m.pk = pk; m.t = realNow(); syncMetaPut(m); }
+  if((m.t || 0) > (m.p || 0)) syncPush();
+}, 4000);
 async function syncCreate(){
   const r = await fetch(OKO_API + '/sync/new', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ d: okoDev() }) });
   const j = await r.json(); if(!j.ok) throw j;
