@@ -37,7 +37,7 @@ for (const f of readdirSync(D).filter(f => f.endsWith('.json') && !existsSync(K 
       const veg = Date.now() + 25 * 6e4; let j;
       do { await var_(process.env.GYORS ? 200 : 6000); j = (await api('job/' + s.id, {}, 5)).job; } while (['run', 'send'].includes(j.status) && Date.now() < veg);
       Object.assign(e, { cost: j.cost, url: j.url, status: j.status, err: j.err });
-      if (j.status === 'ok') { e.file = KI + nev + '-' + t.nev + (t.op === 'image' ? '.png' : '.mp4'); writeFileSync(e.file, await api('media?id=' + s.id, {}, 5)); }
+      if (j.status === 'ok') { const b = await api('media?id=' + s.id, {}, 5), k = b.toString('latin1', 0, 12); e.file = KI + nev + '-' + t.nev + (t.op !== 'image' ? '.mp4' : k.startsWith('RIFF') ? '.webp' : k.startsWith('\xff\xd8') ? '.jpg' : '.png'); writeFileSync(e.file, b); }
     } catch (x) { e.status = 'err'; e.err = (e.err ? e.err + ' | ' : '') + x.message; } finally { kesz(); }
   }));
   const L = R.tetelek.map(t => E[t.nev]), ossz = L.reduce((a, e) => a + (e.cost || 0), 0);

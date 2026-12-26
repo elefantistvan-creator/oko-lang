@@ -12,6 +12,6 @@ def f():subprocess.run(['node',D+'futtat.mjs'],env={**os.environ,'GYORS':'1','OK
 try:
     f();print('--- másodszor (nem futhat)');f();os.remove(D+'kesz/proba.json');print('--- elveszett eredmény után (nem fizethet újra)');f()
 finally:
-    P.kill();os.remove('okomov/test/_r.mjs');os.remove(D+'proba.json');shutil.rmtree(D+'kesz',ignore_errors=True)
+    P.kill();os.remove('okomov/test/_r.mjs');os.remove(D+'proba.json');os.path.exists(D+'kesz/proba.json') and os.remove(D+'kesz/proba.json')
     for x in os.listdir('okomov/klipek'):
         if x.startswith('proba-'):os.remove('okomov/klipek/'+x)
