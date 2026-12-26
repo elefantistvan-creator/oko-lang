@@ -1,0 +1,16 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/film2/1-epito.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Photorealistic vertical 9:16 photo, like a still from a high-quality TV commercial. A real building site in soft daylight, scaffolding and a half-built brick house behind, sharp and detailed background.\n\nIn front, slightly left of centre, visible from the knees up and facing the camera: the construction worker from the reference image, with exactly the same face, short greying beard, white hard hat, orange high-visibility vest, grey long-sleeved shirt and work trousers. He is completely puzzled: he has pushed his hard hat up a little and scratches the side of his head with one hand, eyebrows raised, a lost, funny, helpless look towards the camera.\n\nOn the right, half turned towards him: his boss, a different, ordinary, friendly man of about fifty-five, clean-shaven, grey hair, white hard hat, light blue shirt with rolled-up sleeves, rolled building plans under one arm. He is explaining something to the worker and points upwards to the scaffolding with the other hand, mouth slightly open while speaking.\n\nThe heads of both people are at about the middle height of the picture. The upper third of the picture is calm and empty, only pale sky and a little scaffolding, with room for a graphic to be added later. Natural skin, real fabric, natural colours. No text, no signs, no logos, no speech bubbles. Exactly two people in the picture."
+  }
+ ]
+}
