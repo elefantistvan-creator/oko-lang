@@ -167,6 +167,11 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 - Védelem: `max` fölött a szerver nem indítja el; ugyanaz a tétel kétszer nem fizet; a napi keret érvényes; a kulcs és a kód GitHub-titok, Claude nem látja. Próba: `test/rendeles.py`.
 - A repó nyilvános: megrendelésbe és klipek közé magánjellegű kép ne kerüljön.
 
+## Kedvcsináló sorozat: „A lepel" (2026-12-26)
+- Miért: az app kb. 1 hónap múlva jön, a 2. film addig nem mehet ki. István kérése: Oko mint kabala, animációs mese, vicces, sejtelmes, gyors.
+- Terv, hetente egy rész, ugyanaz a padlásszoba: 1. bekukucskál a lepel alá és lebukik (kész); 2. őrzi, de elalszik, a lepel magától megmozdul; 3. csapkodja, mert egyre hangosabban beszél alatta valami; 4. kacsint és lerántja, ott az Okoling.
+- 1. rész: `klipek/lepel-1-v1-video.mp4` (elsőre, 0,28 $), kezdőkép `klipek/oko/kezdo-lepel-1.jpg`, Oko-minta a videókhoz `klipek/oko/film-mosoly.jpg`, `film-gondol.jpg`. Összerakás: `jelenet/lepel.py` (körzárás a szemére, „Hamarosan…", nyelvenként a `SZO` tábla).
+
 ## Miben más az Okomov (István jóváhagyta, 2026-12-26)
 **„Máshol klipet veszel, és reméled, hogy jó lesz. Az Okomovval filmet rendezel."** Nem a géphez kell érteni, hanem ahhoz, amit látni szeretnél: visszakérdez és szól, mielőtt pénzbe kerülne; előbb a kép, aztán a videó; darabokból áll, egy mondat is cserélhető; a szereplő ugyanaz marad.
 
