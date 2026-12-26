@@ -1,0 +1,29 @@
+{
+ "osszesen": 0.02,
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "34f53d131ad69be17859e51067077c07",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8040f/uh830DOKMG2QBVdVK2Lvw_54471d1d78034be88e27132424457ef4.webp",
+   "err": null,
+   "file": "okomov/klipek/lepel-1-kep-a.webp"
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "24746547cd49308086bced8769fdc77b",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8040e/QjMUnbdp2Rl8gODXjtdvR_127371a4e04547a9b17dd46dbd58a818.webp",
+   "err": null,
+   "file": "okomov/klipek/lepel-1-kep-b.webp"
+  }
+ ]
+}
