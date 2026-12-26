@@ -170,6 +170,8 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 ## Miben más az Okomov (István jóváhagyta, 2026-12-26)
 **„Máshol klipet veszel, és reméled, hogy jó lesz. Az Okomovval filmet rendezel."** Nem a géphez kell érteni, hanem ahhoz, amit látni szeretnél: visszakérdez és szól, mielőtt pénzbe kerülne; előbb a kép, aztán a videó; darabokból áll, egy mondat is cserélhető; a szereplő ugyanaz marad.
 
+**Alapelv (István): „Mi figyelmeztetünk, de nem mi döntünk. A célunk, hogy sikerrel járjanak és visszatérjenek."** A tolmács szól a várható hibáról, még fizetés előtt, ad egy jobb javaslatot, és a felhasználó választ. Ha mégis az eredetit kéri, azt kapja.
+
 ## Hol csúsznak el az AI-k (a tolmács és az ellenőr tudása)
 - **Ami a kezdőképen rajta van, az megmarad; ami menet közben úszna be (autó, busz, ember), abból szellem lehet, vagy eltűnik.** (István)
 - Túlzó szavak („funny", „completely lost") eltorzítják a szereplőt; a sok tiltás megbénítja. Mozgást másodpercre bontva kérünk.
