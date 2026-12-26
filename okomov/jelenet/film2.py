@@ -2,11 +2,12 @@
 import subprocess,wave,sys,cv2,numpy as np
 from jelenet import *
 K='/home/claude/r_oko-lang/okomov/klipek/';S=48000;NY=sys.argv[1] if len(sys.argv)>1 else 'hu'
-SZ={'hu':[['Most kirúgott,','vagy megdicsért?'],['Topf…','Az a mai menü?'],['Fel? Le?','Vagy vigyem haza?'],['Ismerem én','ezt az embert?']]}
+SZ={'hu':[['Most kirúgott,','vagy megdicsért?'],['Topf…','Az a mai menü?'],['Fel? Le?','Vagy vigyem haza?'],['Ismerem én','ezt az embert?'],['Ropa Sucia?','Ő melyik vendég?']]}
 JJ=[dict(V=K+'f2-1-epitkezes-v2-video.mp4',k0=8,k1=108,pop=60,hely=(540,440,880,320),fej=(325,725),fs=72,csend=(2.0,4.8),hang=[]),
     dict(V=K+'f2-2-konyha-v1-video.mp4',k0=5,k1=108,pop=70,hely=(560,395,800,320),fej=(440,665),fs=72,csend=(1.9,3.1),hang=[(3.1,3.75)]),
     dict(V=K+'f2-3-raktar-v2-video.mp4',k0=1,k1=119,pop=88,veg=.3,hely=(545,365,860,320),fej=(470,600),fs=72,csend=(2.1,4.8),hang=[]),
-    dict(V=K+'f2-4-taxi-v1-video.mp4',k0=5,k1=119,pop=82,veg=.38,hely=(545,365,840,320),fej=(690,590),fs=72,csend=(2.1,4.8),hang=[],zaj='../muse/utca_hang.mp4')]
+    dict(V=K+'f2-4-taxi-v1-video.mp4',k0=5,k1=119,pop=82,veg=.38,hely=(545,365,840,320),fej=(690,590),fs=72,csend=(2.1,4.8),hang=[],zaj='../muse/utca_hang.mp4'),
+    dict(V=K+'f2-5-szobalany-v1-video.mp4',k0=3,k1=119,pop=81,veg=.38,hely=(540,480,860,320),fej=(405,755),fs=72,csend=(2.9,4.8),hang=[])]
 def aud(V):return np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',V,'-ac','1','-ar',str(S),'-f','s16le','-'],capture_output=True).stdout,np.int16).astype(np.float64)/32768
 def hurok(x,n,xf=S//4):   # háttérzaj folytatása átúsztatva
     o=x.copy()
