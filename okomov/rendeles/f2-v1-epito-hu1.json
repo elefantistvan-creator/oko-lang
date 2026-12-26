@@ -1,0 +1,15 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "video",
+   "op": "start",
+   "model": "muse",
+   "ar": "9:16",
+   "kep": "okomov/klipek/film2/kezdo-v1-epito-hu1.jpg",
+   "sec": 4,
+   "max": 0.16,
+   "prompt": "A natural, honest interview moment, filmed like a high-quality TV commercial. The person speaks directly to the viewer, looking straight into the camera the whole time.\n\nHe speaks calmly, sincerely, in a warm, deep male voice, a little self-ironic, shakes his head slightly at the first words, small natural gestures. He is no longer lost, he talks about a past problem.\n\nThe person starts speaking right at the beginning and says the sentence once, at a natural, fluent pace, with clear lip movements matching the words. Afterwards the lips are closed and the person keeps looking into the camera.\n\nThe language is Hungarian. The voice is that of a native Hungarian speaker with standard Hungarian pronunciation from Budapest, no foreign accent, word stress always on the first syllable.\n\nThe person stays on the same spot, normal, realistic size and proportions, the same distance from the camera. Nobody else enters. Static camera, no zoom, no pan, sharp background with only very slight natural movement.\n\nSpoken dialogue in Hungarian, exactly this line and nothing else (the name only shows who speaks, do not read it aloud):\nWorker: Nem értettem, mit kér tőlem a főnököm.\n\nOnly quiet, natural background sound, no music. One continuous shot, no cuts."
+  }
+ ]
+}
