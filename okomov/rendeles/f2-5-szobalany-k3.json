@@ -1,0 +1,17 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/film2/szobalany-javitando.jpg",
+    "okomov/klipek/film2/5-szobalany.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Edit the first reference image into a photorealistic vertical 9:16 photo. Keep the same hotel room, light, furniture, the same three women with the same faces, hair and clothes, the same vacuum cleaner and the same housekeeping cart.\n\nChange only two things:\n\n1. The manager in the navy suit no longer points to the bed. The big beige canvas laundry basket with the used white linen stands directly beside her at the right, clearly visible. She points down with her outstretched arm and index finger exactly at this laundry basket, while she looks at the chambermaid in front and speaks to her, serious, not smiling.\n\n2. Natural framing: the two women in front are visible down to their feet or cut off naturally by the lower edge of the picture at the knees. The floor is one continuous, natural floor. Nothing covers or cuts off their legs, there is no edge or platform in front of them.\n\nThe chambermaid in front keeps the same pose, holding the tube of the switched-off vacuum cleaner with one hand, puzzled look towards the camera, lips closed. The blonde colleague keeps making the bed in the background. The upper third stays calm and empty: plain wall and ceiling. No text, no logos. Exactly three people."
+  }
+ ]
+}
