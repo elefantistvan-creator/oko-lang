@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.2,
+ "tetelek": [
+  {
+   "nev": "video",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "7749408db49c90e7511dd0242a1b1ad5",
+   "cost": 0.2,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab7ffdc/eDRb1bJHM6rwMG1mgFsrO_b3893b7e5dff44d9bf67e1e891ac83c3.mp4",
+   "err": null,
+   "file": "okomov/klipek/f2-5-szobalany-v1-video.mp4"
+  }
+ ]
+}
