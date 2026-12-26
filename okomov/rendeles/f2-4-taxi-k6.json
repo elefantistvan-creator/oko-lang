@@ -1,0 +1,17 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/film2/taxi-minta-istvan.jpg",
+    "okomov/klipek/film2/4-taxi.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Turn the first reference image into a photorealistic vertical 9:16 photo, like a still from a high-quality, realistic TV commercial. Keep its setting, camera angle and car exactly: the same Paris street with the Eiffel Tower in the background, the same café with the red awning on the right, the same pavement with bollards, and the same yellow taxi on the left with exactly the same construction: its front points to the lower left towards the camera, windscreen at the left, door mirror, open driver's window, two doors with their handles at the rear edge of each door, yellow roof sign \"TAXI\".\n\nChange the people and the action:\n\nThe driver sits in the same place behind the open driver's window. He is a different man: a typical, ordinary French taxi driver of about fifty, dark brown wavy hair, completely clean-shaven, no beard, no glasses, brown leather jacket over a light blue shirt. He leans a little out of the open side window, his forearm resting on the window edge, his other hand slightly raised in a questioning gesture, empty. He looks at the young man and asks him something, mouth slightly open, serious, not smiling. He does not hold or give anything.\n\nThe young man is the same person as in the reference images: the same face, tousled blond hair, denim jacket, white T-shirt, black trousers, brown bag over his shoulder. He stands still on the pavement right next to the driver's window, at the same distance from the camera as the driver, so that the two men are side by side. He was just taking a walk and has stopped in surprise. His body is turned to the camera, one hand on the strap of his bag, the other arm hanging down, empty hands. He looks towards the camera with a quiet, puzzled, uncomprehending look, eyebrows a little raised, lips closed. He does not smile.\n\nVertical composition: the young man slightly right of the centre, visible from the knees up, the driver and the front half of the taxi on the left, both faces fully visible. The young man's head is at about the middle height of the picture. The upper third is calm: only pale sky, tree tops and the top of the Eiffel Tower, with room for a graphic to be added later. A few pedestrians and café guests in the background. Natural skin, real fabric, natural colours, everything sharp. No speech bubbles, no logos."
+  }
+ ]
+}
