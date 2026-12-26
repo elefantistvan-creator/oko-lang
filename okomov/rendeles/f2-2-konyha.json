@@ -1,0 +1,16 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/film2/2-konyha.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Photorealistic vertical 9:16 photo, like a still from a high-quality, realistic TV commercial. A real, busy professional restaurant kitchen: stainless steel worktops, a big steel dishwashing sink with a hanging spray tap, shelves with pans, a little steam, warm and clean light, sharp and detailed background.\n\nIn front, slightly left of centre, visible from the knees up and facing the camera: the kitchen helper from the reference image, the same woman with exactly the same face, curly dark brown hair tied back, white short-sleeved kitchen top and long dark blue apron. She stands at the sink and holds one very small saucepan in her hands. She has a quiet, puzzled, slightly embarrassed look towards the camera, eyebrows a little raised, lips closed. Natural, everyday acting, no exaggeration.\n\nOn the right, half turned towards her: the head chef, a different, ordinary man of about fifty, bareheaded, no hat, short dark hair with some grey, trimmed short beard, wearing an elegant, perfectly fitting white double-breasted chef's jacket with dark buttons and dark trousers. He is seriously explaining something to her and points with his outstretched arm to a tall stack of large, used cooking pots standing on the steel worktop at the right edge, mouth slightly open while speaking. He does not smile.\n\nThe heads of both people are at about the middle height of the picture. The upper third of the picture is calm and almost empty: only plain light wall tiles and a steel extractor hood, with room for a graphic to be added later. Natural skin, real fabric, natural colours. Nobody wears a hat. No text, no signs, no logos, no speech bubbles. Exactly two people in the picture."
+  }
+ ]
+}
