@@ -882,3 +882,4 @@ Object.assign(I18N.ar, {"Bezárás": "إغلاق", "Oko előkészíti a kártyá
 Object.assign(I18N.ar, {"elöl": "أولًا", "Felszólítás": "صيغة الأمر", "{n} tagmondat": "{n} جمل", "felszólításnál az ige áll elöl, alany nélkül (du-nál)": "في صيغة الأمر يأتي الفعل أولًا بلا فاعل (مع du)"});
 Object.assign(I18N.ar, {"Segítek: így kell kirakni.": "سأساعدك: رتّبها هكذا."});
 Object.assign(I18N.ar, {"Szórend": "ترتيب الكلمات", "Az elmúlt héten {n} mondatban csúszott el a sorrend – a szavakat tudtad.": "في الأسبوع الماضي اختلّ الترتيب في {n} جمل – الكلمات كنت تعرفها.", "Gyakorold a Nyelvtanban": "تدرّب عليه في القواعد", "Koppints egy szóra: jelentés, ragozás, példák.": "المس كلمة: المعنى، الصيغ، الأمثلة."});
+Object.assign(I18N.ar, {"Még 1 nap tanulás, és jön a 3 nap ingyen prémium.": "يوم تعلم واحد آخر وتصلك 3 أيام بريميوم مجانية.", "Még {n} nap tanulás, és jön a 3 nap ingyen prémium.": "{n} أيام تعلم أخرى وتصلك 3 أيام بريميوم مجانية."});
