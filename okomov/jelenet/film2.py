@@ -5,7 +5,7 @@ K='/home/claude/r_oko-lang/okomov/klipek/';S=48000;NY=sys.argv[1] if len(sys.arg
 SZ={'hu':[['Most kirúgott,','vagy megdicsért?'],['Topf…','Az a mai menü?'],['Fel? Le?','Vagy vigyem haza?']]}
 JJ=[dict(V=K+'f2-1-epitkezes-v2-video.mp4',k0=8,k1=108,pop=60,hely=(540,440,880,320),fej=(325,725),fs=72,csend=(2.0,4.8),hang=[]),
     dict(V=K+'f2-2-konyha-v1-video.mp4',k0=5,k1=108,pop=70,hely=(560,395,800,320),fej=(440,665),fs=72,csend=(1.9,3.1),hang=[(3.1,3.75)]),
-    dict(V=K+'f2-3-raktar-v1-video.mp4',k0=4,k1=116,pop=68,hely=(560,365,860,320),fej=(415,610),fs=72,csend=(2.6,4.8),hang=[])]
+    dict(V=K+'f2-3-raktar-v2-video.mp4',k0=1,k1=119,pop=88,veg=.3,hely=(545,365,860,320),fej=(470,600),fs=72,csend=(2.1,4.8),hang=[])]
 def aud(V):return np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',V,'-ac','1','-ar',str(S),'-f','s16le','-'],capture_output=True).stdout,np.int16).astype(np.float64)/32768
 def hurok(x,n,xf=S//4):   # háttérzaj folytatása átúsztatva
     o=x.copy()
@@ -16,7 +16,7 @@ rng=np.random.default_rng(3);z=rng.normal(size=int(.55*S));u=np.linspace(0,1,len
 def epit(N=None):
     A=[];n=0;elozo=None;ki=[]
     for i,J in enumerate(JJ[:N]):
-        J['T']=SZ[NY][i];F=list(jelenet(J));L=ido(J['k0'],J['k1'],J['pop'])
+        J['T']=SZ[NY][i];F=list(jelenet(J));L=ido(**J)
         if elozo is not None:
             T=list(atvezeto(elozo,F[0],*JJ[i-1]['hely'][:2]));ki+=T;A.append((SUHI,n/FPS-.05));n+=len(T)
         x=aud(J['V']);sz=x[int(J['k0']/24*S):int(J['pop']/24*S)];g=.105/np.sqrt(np.mean(np.sort(abs(sz))[len(sz)//2:]**2));c0,c1=(int(v*S) for v in J['csend']);hz=len(F)+13;b=hurok(x[c0:c1],int(hz/FPS*S))*min(g,2.5)

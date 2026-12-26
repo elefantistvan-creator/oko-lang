@@ -14,12 +14,12 @@ def kocka(F,q):
     if r<.03 or k+1>=len(F):return F[k]
     a,b=F[k],F[k+1];g=_d.calc(cv2.cvtColor(a,6),cv2.cvtColor(b,6),None);h,w=a.shape[:2];X,Y=np.meshgrid(np.arange(w,dtype=np.float32),np.arange(h,dtype=np.float32));m=lambda x,s:cv2.remap(x,(X+g[...,0]*s).astype(np.float32),(Y+g[...,1]*s).astype(np.float32),1,borderMode=cv2.BORDER_REPLICATE)
     return cv2.addWeighted(m(a,-r),1-r,m(b,1-r),r,0)
-def ido(k0,k1,pop,veg=.42):   # forráskockák: a buborékig rendes tempó, utána folyamatosan lassul
+def ido(k0,k1,pop,veg=.42,**_):   # forráskockák: a buborékig rendes tempó, utána folyamatosan lassul
     q,L=float(k0),[]
     while q<k1-1:L.append(q);u=np.clip((q-pop)/(k1-pop),0,1);q+=1-(1-veg)*u**.6
     return L
 def jelenet(J):
-    F=olvas(J['V']);b,s=buborek(W,H,J['T'],*J['hely'][:4],J['fej'],J['fs']);fx,fy=J['fej'];L=ido(J['k0'],J['k1'],J['pop']);n=next(i for i,q in enumerate(L) if q>=J['pop'])
+    F=olvas(J['V']);b,s=buborek(W,H,J['T'],*J['hely'][:4],J['fej'],J['fs']);fx,fy=J['fej'];L=ido(**J);n=next(i for i,q in enumerate(L) if q>=J['pop'])
     for i,q in enumerate(L):
         im=cv2.resize(kocka(F,q),(W,H),interpolation=cv2.INTER_LANCZOS4)
         if i>=n:
