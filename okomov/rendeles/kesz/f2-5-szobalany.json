@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.01,
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "8b288ed603e9060771d4666c0a6963e4",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab7ffab/7InybrhHQXAAgVCE0j6G2_4bc0ff517bf245819bfb37d5f49531bd.webp",
+   "err": null,
+   "file": "okomov/klipek/f2-5-szobalany-kep.webp"
+  }
+ ]
+}
