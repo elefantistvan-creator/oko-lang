@@ -1,0 +1,16 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/film2/5-szobalany.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Photorealistic vertical 9:16 photo, like a still from a high-quality, realistic TV commercial. A large, spacious, bright, elegant hotel room in Spain in soft daylight, with a lot of free floor space, a big window with light curtains, warm plain walls. The guests have just left and the room is being cleaned: only a few traces, a slightly rumpled bed, one used white towel over the back of an armchair, an empty glass on a small table. Almost tidy, nothing lies on the floor. Everything sharp and detailed.\n\nIn front, slightly left of centre, visible from the knees up and facing the camera: the chambermaid from the reference image, with exactly the same face, dark hair in a tight bun, light grey hotel uniform dress with white collar and white apron. She was just vacuuming and has stopped: with one hand she holds the upright metal tube with the handle of a normal modern canister vacuum cleaner, which stands next to her, switched off. Her other hand is empty and hangs down. She holds no laundry. Quiet, puzzled, uncomprehending look towards the camera, eyebrows a little raised, lips closed. Natural, everyday acting.\n\nOn the right, beside her and half turned towards her: the hotel manager, a different woman of about fifty, elegant, shoulder-length chestnut hair, well-fitting navy blue skirt suit with a white blouse, no name badge. She looks at the chambermaid, speaks to her, mouth slightly open, serious, not smiling, and points with her outstretched arm behind them, exactly at the laundry basket on the cart.\n\nBehind the two women, between them and clearly visible in the room: a hotel housekeeping cart with folded clean towels on the shelves, and at its end one large open laundry basket made of beige canvas with some used white bed linen in it.\n\nFarther in the background on the left, small: a colleague, another chambermaid in the same grey uniform, blonde hair in a ponytail, bends over the big bed and straightens the white sheet, seen from the side, busy with her work, not looking at the camera.\n\nThe heads of the two women in front are at about the middle height of the picture. The upper third is calm and almost empty: only the plain light wall and the ceiling, with room for a graphic to be added later. Natural skin, real fabric, natural colours. No text, no signs, no logos, no speech bubbles. Exactly three people in the picture."
+  }
+ ]
+}
