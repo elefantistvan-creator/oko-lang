@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.28,
+ "tetelek": [
+  {
+   "nev": "video",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "6b3267c93ddfbf75efae26f78c680598",
+   "cost": 0.28,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8042b/7Sirns2EtMQ8qR0Hzb2aN_ddbb08fd7cdb4170a0085a8a2958bcd3.mp4",
+   "err": null,
+   "file": "okomov/klipek/lepel-1-v1-video.mp4"
+  }
+ ]
+}
