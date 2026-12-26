@@ -1,0 +1,16 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/film2/4-taxi.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Photorealistic vertical 9:16 photo, like a still from a high-quality, realistic TV commercial. A lively Paris street in soft daylight, light stone Haussmann houses, trees, a small café with a few guests far in the background, a few pedestrians far away. The Eiffel Tower is clearly visible in the distance between the houses, in the left half of the background. Everything sharp and detailed.\n\nIn front, slightly left of centre, standing on the pavement right at the kerb, visible from the knees up and facing the camera: the young man from the reference image, with exactly the same face, tousled blond hair, denim jacket, white T-shirt, black trousers, brown bag over his shoulder. He was just taking a walk and has stopped in surprise. Quiet, puzzled, uncomprehending look towards the camera, eyebrows a little raised, lips closed. Natural, everyday acting.\n\nOn the right, standing at the kerb next to him, partly behind him: a black Paris taxi, a modern saloon car, seen from the front at an angle, with an illuminated white roof sign with the word \"TAXI\" clearly visible on the roof. The driver's window is completely open. The driver sits inside behind the steering wheel, on the side of the car that is nearest to the young man, and leans a little out of the open window towards him, one forearm resting on the window frame: a typical, ordinary Parisian taxi driver, a Frenchman of about fifty, dark brown wavy hair, clean-shaven, no glasses, brown leather jacket over a light blue shirt. His face is clearly visible. He looks up at the young man and asks him something, mouth slightly open, with a questioning gesture of his free hand. He does not smile and does not look at the camera.\n\nThe young man's head is at about the middle height of the picture. The upper third is calm: only pale sky, a few tree tops and the top of the Eiffel Tower at the left, with room for a graphic to be added later. Natural skin, real fabric, natural colours. No other text, no logos, no readable number plate, no speech bubbles."
+  }
+ ]
+}
