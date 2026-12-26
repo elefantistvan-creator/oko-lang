@@ -1,0 +1,16 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/film2/3-raktar.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Photorealistic vertical 9:16 photo, like a still from a high-quality, realistic TV commercial. A real, big, bright warehouse: tall blue and orange pallet racks full of cardboard boxes on both sides, a wide clean concrete aisle, soft daylight from skylights, sharp and detailed background.\n\nIn front, slightly left of centre, visible from the knees up and facing the camera: the warehouse worker from the reference image, the same man with exactly the same face, bald head, thick black moustache, red work vest, dark grey T-shirt, beige cargo trousers and grey work gloves. He holds one plain medium-sized brown cardboard box in front of his stomach with both hands; his face and moustache are completely visible above the box. He has a quiet, puzzled, uncomprehending look, eyebrows a little raised, lips closed. Natural, everyday acting, no exaggeration.\n\nOn the right, a little behind him: a yellow forklift truck, standing still, seen from its front left side. In the driver's seat sits a colleague, a different, ordinary Italian man of about thirty-five, short dark hair, light stubble, dark blue work polo shirt and an orange safety vest, seat belt on. He leans out of the side of the forklift towards the worker, looks at him and calls something to him with his mouth open, one arm outstretched, pointing up to the high shelves. He does not smile.\n\nThe heads of both people are at about the middle height of the picture. The upper third of the picture is calm: only the high ceiling with skylights and the tops of the racks, with room for a graphic to be added later. Natural skin, real fabric, natural colours. No text, no signs, no logos, no labels on the boxes, no speech bubbles. Exactly two people in the picture."
+  }
+ ]
+}
