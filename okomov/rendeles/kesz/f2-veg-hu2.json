@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.2,
+ "tetelek": [
+  {
+   "nev": "szobalany",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "7f1e670b25dc000e5cfec327f078beef",
+   "cost": 0.2,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8021e/ueV94rlWpY46VzGFhB0XD_4e4bdd0e06b94ec68c61d6736aa46c06.mp4",
+   "err": null,
+   "file": "okomov/klipek/f2-veg-hu2-szobalany.mp4"
+  }
+ ]
+}
