@@ -136,6 +136,7 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 - Javasolt folytatás: Oko csettint (megvan), ugyanazok az emberek most azon a nyelven válaszolnak, amit eddig nem értettek, csoportkép, logó.
 - **Méret: álló, 9:16** (István döntése). Buborék és felirat a kép közepe felé, mert alul és jobb szélen a platformok gombjai takarnak.
 - Sorrend: először a csoportkép, abból jönnek a szereplők a jelenetekhez, hogy az arcok ugyanazok maradjanak.
+- Műhely: mappák („Munkák"): a most folyó munka egy gombbal eltehető egy elnevezett mappába, semmi nem törlődik (`test/mappa.py`).
 - Műhely: Álló/Fekvő választó a képnél, a videó a kezdőkép arányát veszi át; a 2. pontban látszik a kiválasztott kezdőkép (`test/allo.py`).
 
 ## Következik

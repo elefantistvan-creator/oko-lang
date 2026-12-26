@@ -3,6 +3,8 @@ import { IMG, VID } from './models.js';
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const day = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Budapest' });
 const bad = (msg, s = 400) => json({ ok: false, msg }, s);
+const mnev = x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+const mappaba = (env, id, nev) => nev ? env.DB.prepare('INSERT OR REPLACE INTO mappak(job,nev) VALUES(?,?)').bind(id, nev).run() : null;
 const uid = () => crypto.randomUUID().replace(/-/g, '');
 const cap = env => Math.max(0, +env.NAPI_KERET_USD || 0);
 const spent = async env => (await env.DB.prepare('SELECT COALESCE(SUM(cost),0) AS s FROM jobs WHERE day=?').bind(day()).first()).s;
@@ -73,6 +75,7 @@ async function submit(req, env, origin) {
   const ins = await env.DB.prepare("INSERT INTO jobs(id,t,day,op,model,parent,prompt,sec,cost,status,meta) SELECT ?,?,?,?,?,?,?,?,?,'send',? WHERE (SELECT COALESCE(SUM(cost),0) FROM jobs WHERE day=?)+?<=?")
     .bind(id, Date.now(), day(), b.op, b.model, b.parent || null, prompt, sec, cost, JSON.stringify({ ep, input: f.input, dropped: f.dropped }), day(), cost, cap(env)).run();
   if (!ins.meta.changes) return bad(`Ez ${cost.toFixed(2)} dollár lenne, de a mai ${cap(env)} dolláros keretbe már nem fér bele. Nem indítottam el.`, 402);
+  await mappaba(env, id, mnev(b.mappa));
   let r, j;
   try {
     r = await fetch('https://queue.fal.run/' + ep, { method: 'POST', headers: { authorization: 'Key ' + env.FAL_KEY, 'content-type': 'application/json' }, body: JSON.stringify(f.input) });
@@ -106,7 +109,7 @@ async function poll(id, env) {
   }
   return json({ ok: true, job: view(j) });
 }
-const view = j => ({ id: j.id, t: j.t, op: j.op, model: j.model, parent: j.parent, prompt: j.prompt, sec: j.sec, cost: j.cost, status: j.status, url: j.url, err: j.err, dropped: (JSON.parse(j.meta || '{}').dropped) || [] });
+const view = j => ({ id: j.id, t: j.t, op: j.op, model: j.model, parent: j.parent, prompt: j.prompt, sec: j.sec, cost: j.cost, status: j.status, mappa: j.mappa || '', url: j.url, err: j.err, dropped: (JSON.parse(j.meta || '{}').dropped) || [] });
 
 export default {
   async fetch(req, env) {
@@ -120,9 +123,17 @@ export default {
       if (!p.startsWith('/api/')) return env.ASSETS.fetch(req);
       const no = await auth(req, env); if (no) return no;
       if (p === '/api/state') {
-        const r = await env.DB.prepare('SELECT * FROM jobs ORDER BY t DESC LIMIT 200').all();
+        const r = await env.DB.prepare('SELECT jobs.*, mappak.nev AS mappa FROM jobs LEFT JOIN mappak ON mappak.job=jobs.id ORDER BY t DESC LIMIT 1000').all();
         const P = o => Object.fromEntries(Object.entries(o).map(([k, m]) => [k, { name: m.name, min: m.min, max: m.max, frame: !!(m.next && m.next.frame) }]));
         return json({ ok: true, jobs: r.results.map(view), spent: await spent(env), cap: cap(env), ready: !!env.FAL_KEY, img: P(IMG), vid: P(VID) });
+      }
+      // a megnyitott munka minden darabja átkerül a megadott nevű mappába (törlés nincs)
+      if (p === '/api/mappa' && req.method === 'POST') {
+        const b = await req.json().catch(() => ({})), honnan = mnev(b.honnan), hova = mnev(b.hova);
+        if (!hova) return bad('Adj nevet a mappának.');
+        if (honnan) await env.DB.prepare('UPDATE mappak SET nev=? WHERE nev=?').bind(hova, honnan).run();
+        else await env.DB.prepare('INSERT INTO mappak(job,nev) SELECT id,? FROM jobs WHERE id NOT IN (SELECT job FROM mappak)').bind(hova).run();
+        return json({ ok: true, nev: hova });
       }
       if (p === '/api/price') {
         const q = u.searchParams, sec = +q.get('sec') || 5, src = +q.get('src') || 0, out = {};
@@ -140,10 +151,11 @@ export default {
         return json({ ok: true, url: '/api/file/' + id });
       }
       if (p === '/api/own' && req.method === 'POST') {   // saját kész kép: ingyenes „munka”, hogy videó indulhasson belőle
-        const url = String((await req.json().catch(() => ({}))).url || ''), id = uid();
+        const b = await req.json().catch(() => ({})), url = String(b.url || ''), id = uid(), mp = mnev(b.mappa);
         if (!/^\/api\/file\/[0-9a-f]{32}$/.test(url) || !await env.DB.prepare('SELECT 1 FROM files WHERE id=?').bind(url.slice(10)).first()) return bad('Nincs ilyen feltöltött kép.');
         await env.DB.prepare("INSERT INTO jobs(id,t,day,op,model,prompt,sec,cost,status,url,meta) VALUES(?,?,?,'image','sajat','',0,0,'ok',?,'{}')").bind(id, Date.now(), day(), url).run();
-        return json({ ok: true, job: view(await env.DB.prepare('SELECT * FROM jobs WHERE id=?').bind(id).first()) });
+        await mappaba(env, id, mp);
+        return json({ ok: true, job: { ...view(await env.DB.prepare('SELECT * FROM jobs WHERE id=?').bind(id).first()), mappa: mp } });
       }
       if (p === '/api/media') {   // a kész videót saját címről adjuk, hogy az utolsó kockát ki lehessen venni belőle
         const j = await env.DB.prepare('SELECT url FROM jobs WHERE id=?').bind(u.searchParams.get('id') || '').first();

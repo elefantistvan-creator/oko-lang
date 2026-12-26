@@ -37,6 +37,8 @@ input[type=range]{width:220px;accent-color:var(--blue)}
 <main>
 <section id="be"><h2>Belépőkód</h2><p class="mut">Hogy csak te költhess innen.</p><form id="bef"><input type="password" id="kod" autocomplete="current-password" aria-label="Belépőkód"><div class="sor"><button class="fo">Belépek</button></div></form></section>
 
+<section id="s0" hidden><h2>Munkák</h2><div class="lanc" id="mappak" style="margin-top:8px"></div><div class="sor"><button type="button" id="arch"></button></div><form id="archf" hidden><label for="archn">A mappa neve</label><div class="sor" style="margin-top:4px"><input id="archn" maxlength="40" style="flex:1;min-width:180px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px"><button class="fo">Mehet</button><button type="button" id="archx">Mégse</button></div></form></section>
+
 <section id="s1" hidden><h2>1. A kép</h2><p class="mut">Több AI is megrajzolja ugyanazt. Te mondod meg, melyik az.</p>
 <label>Mintaképek <span class="mut">(ha egyik sincs kijelölve, csak a leírásból rajzol)</span></label><div class="refs" id="refs"></div><input type="file" id="fajl" accept="image/*" hidden>
 <label for="kp">Mit lássunk?</label><textarea id="kp">Két ember derékig, egymással szemben állnak, közöttük széles üres hely. Balra egy hatvanas férfi, ősz bajusz, barna zakó, kezében kihajtott papírtérkép. Jobbra egy huszonéves nő, rövid fekete haj, piros kabát. Mindketten tanácstalanok. A háttér teljesen egyszínű élénkzöld, árnyék nélkül. Lágy nappali fény, élethű fotó.</textarea>
@@ -66,6 +68,8 @@ let kod='',S=null,jobs=new Map(),kep=null,klip=null,dur={},foglalt=false,refs=[]
 try{kod=localStorage.kod||'';refs=JSON.parse(localStorage.refs||'[]');}catch{}
 const OKO=['elol','felprofil-bal','felprofil-jobb','oldal','boldog','integet'];
 if(!refs.length)refs=OKO.map(n=>({u:`/oko/${n}.png`,on:['elol','felprofil-jobb','boldog'].includes(n)}));
+let mappa='';const itt=()=>[...jobs.values()].filter(j=>(j.mappa||'')===mappa);
+function nyit(m){mappa=m;kep=null;klip=null;sor=null;$('nagy').removeAttribute('src');$('nagy').load();const u=itt().find(j=>j.op!=='image'&&j.status==='ok');if(u)valaszt(u.id);else rajz();}
 let ar='9:16';try{ar=localStorage.ar==='16:9'?'16:9':'9:16';}catch{}
 for(const r of document.getElementsByName('ar')){r.checked=r.value===ar;r.onchange=()=>{ar=r.value;try{localStorage.ar=ar;}catch{}};}
 const mentRefs=()=>{try{localStorage.refs=JSON.stringify(refs);}catch{}};
@@ -89,7 +93,10 @@ function rajz(){
   $('refs').replaceChildren(...refs.map(r=>{const b=el('button',{type:'button',title:r.on?'Kihagyom':'Hozzáadom'},el('img',{src:r.u,alt:'Szereplőkép'}));b.setAttribute('aria-pressed',!!r.on);b.onclick=()=>{r.on=!r.on;mentRefs();rajz();};return b;}),
     (()=>{const b=el('button',{type:'button',className:'uj',textContent:'+',title:'Saját kép'});b.setAttribute('aria-label','Saját kép hozzáadása');b.onclick=()=>$('fajl').click();return b;})());
   $('kmod').replaceChildren(...Object.entries(S.img).map(([k,m])=>{const c=el('input',{type:'checkbox',checked:!!kval[k]});c.onchange=()=>{kval[k]=c.checked;arak();};return el('label',{style:'margin:0;font-weight:500'},c,' '+m.name);}));
-  const all=[...jobs.values()],im=all.filter(j=>j.op==='image'),vi=all.filter(j=>j.op!=='image');
+  const nevek=[...new Set([...jobs.values()].map(j=>j.mappa||''))].filter(Boolean);if(mappa&&!nevek.includes(mappa))nevek.unshift(mappa);
+  $('mappak').replaceChildren(...['',...nevek].map(m=>{const n=[...jobs.values()].filter(j=>(j.mappa||'')===m).length,b=el('button',{type:'button',className:m===mappa?'most':'',textContent:(m||'Most folyó munka')+' ('+n+')'});b.setAttribute('aria-pressed',m===mappa);b.onclick=()=>nyit(m);return b;}));
+  $('arch').textContent=mappa?'Mappa átnevezése':'Archiválom mappába';$('arch').disabled=!itt().length;
+  const all=itt(),im=all.filter(j=>j.op==='image'),vi=all.filter(j=>j.op!=='image');
   $('kepek').replaceChildren(...im.map(j=>kartya(j,j.id===kep,'Ez az',()=>{kep=j.id;rajz();$('s2').scrollIntoView({behavior:'smooth'});})));
   $('videok').replaceChildren(...vi.map(j=>kartya(j,j.id===klip,'Ezt választom',()=>{valaszt(j.id);$('s3').scrollIntoView({behavior:'smooth'});})));
   $('s2').hidden=!kep&&!klip;$('s3').hidden=!klip;$('s4').hidden=!vi.length;
@@ -125,8 +132,8 @@ let at=0;function arak(){clearTimeout(at);at=setTimeout(()=>{
   if(klip){gombok($('fgo'),'next','Folytatás',k=>indit('next',k));gombok($('mgo'),'edit','Módosítsd',k=>indit('edit',k));}
 },60);}
 
-async function kuld(o){const r=await api('submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)});
-  jobs=new Map([[r.id,{id:r.id,t:Date.now(),op:o.op,model:o.model,parent:o.parent,prompt:o.prompt,sec:o.sec,cost:r.cost,status:'run',dropped:r.dropped}],...jobs]);S.spent+=r.cost;return r.id;}
+async function kuld(o){o.mappa=mappa;const r=await api('submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)});
+  jobs=new Map([[r.id,{id:r.id,t:Date.now(),op:o.op,model:o.model,parent:o.parent,prompt:o.prompt,sec:o.sec,cost:r.cost,status:'run',mappa:o.mappa,dropped:r.dropped}],...jobs]);S.spent+=r.cost;return r.id;}
 $('kgo').onclick=async()=>{if(foglalt)return;if(!$('kp').value.trim())return uzi('Írd le, mit lássunk.');
   foglalt=true;$('kgo').disabled=true;const p=kepPrompt(),R=aRefs();
   const e=await Promise.allSettled(Object.keys(S.img).filter(k=>kval[k]).map(k=>kuld({op:'image',model:k,prompt:p,refs:R,ar})));
@@ -161,18 +168,21 @@ $('fajl2').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
   const s=Math.min(1,1920/Math.max(w,h)),c=el('canvas',{width:Math.round(w*s),height:Math.round(h*s)}),g=c.getContext('2d');g.fillStyle=egy?`rgb(${[0,1,2].map(i=>Math.round((P[0][i]+P[1][i])/2)).join()})`:'#fff';g.fillRect(0,0,c.width,c.height);
   const X=(w-b.width)/2*s,Y=(h-b.height)*s;g.drawImage(b,X,Y,b.width*s,b.height*s);
   let q=.95,o;do{o=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));q-=.08;}while(o.size>1.75e6&&q>.5);
-  const j=(await api('own',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:await feltolt(o)})})).job;jobs=new Map([[j.id,j],...jobs]);kep=j.id;rajz();$('s2').scrollIntoView({behavior:'smooth'});}catch(x){uzi(x.message||'Ezt a képet nem tudom megnyitni.');}};
+  const j=(await api('own',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:await feltolt(o),mappa})})).job;jobs=new Map([[j.id,j],...jobs]);kep=j.id;rajz();$('s2').scrollIntoView({behavior:'smooth'});}catch(x){uzi(x.message||'Ezt a képet nem tudom megnyitni.');}};
 $('fajl').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=await createImageBitmap(f),s=Math.min(1,1536/Math.max(b.width,b.height)),c=el('canvas',{width:Math.round(b.width*s),height:Math.round(b.height*s)}),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);
   refs.push({u:await feltolt(await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92))),on:true});mentRefs();rajz();}catch(x){uzi(x.message||'Ezt a képet nem tudom megnyitni.');}};
 for(const i of ['vp','vs','hossz','mp'])$(i).oninput=()=>{$('hosszo').textContent=$('hossz').value+' mp';$('nyers').textContent=vidPrompt();if(i==='hossz')arak();};
 
 let fut=false;async function figyel(){if(fut)return;fut=true;
   while([...jobs.values()].some(j=>j.status==='run'||j.status==='send')){await new Promise(r=>setTimeout(r,4000));let v=false;
-    for(const j of [...jobs.values()].filter(j=>j.status==='run'||j.status==='send')){try{const n=(await api('job/'+j.id)).job;if(n.status!==j.status){S.spent+=n.cost-j.cost;jobs.set(j.id,n);v=true;if(n.status==='ok'&&n.op!=='image'){if(!klip||klip===n.parent||n.op==='start')valaszt(n.id);uzi('Elkészült a klip.');}}}catch{}}
+    for(const j of [...jobs.values()].filter(j=>j.status==='run'||j.status==='send')){try{const n=(await api('job/'+j.id)).job;if(n.status!==j.status){S.spent+=n.cost-j.cost;n.mappa=(jobs.get(j.id)||j).mappa;jobs.set(j.id,n);v=true;if(n.status==='ok'&&n.op!=='image'&&(n.mappa||'')===mappa){if(!klip||klip===n.parent||n.op==='start')valaszt(n.id);uzi('Elkészült a klip.');}}}catch{}}
     if(v)rajz();}fut=false;}
 async function be(){S=await api('state');jobs=new Map(S.jobs.map(j=>[j.id,j]));try{localStorage.kod=kod;}catch{}
-  $('be').hidden=true;$('s1').hidden=false;const u=S.jobs.find(j=>j.op!=='image'&&j.status==='ok');if(u)valaszt(u.id);else rajz();
+  $('be').hidden=true;$('s0').hidden=false;$('s1').hidden=false;const u=itt().find(j=>j.op!=='image'&&j.status==='ok');if(u)valaszt(u.id);else rajz();
   if(!S.ready)uzi('A fal.ai kulcs még hiányzik a szerverről, addig nem tudok generálni.',12000);figyel();}
+$('arch').onclick=()=>{$('archf').hidden=false;$('archn').value=mappa;$('archn').focus();};$('archx').onclick=()=>$('archf').hidden=true;
+$('archf').onsubmit=async e=>{e.preventDefault();const hova=$('archn').value.trim();if(!hova)return uzi('Adj nevet a mappának.');
+  try{const honnan=mappa,r=await api('mappa',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({honnan,hova})});for(const j of jobs.values())if((j.mappa||'')===honnan)j.mappa=r.nev;$('archf').hidden=true;nyit(honnan?r.nev:'');uzi(honnan?'Átneveztem.':'Eltettem ide: '+r.nev+'. Tiszta lappal indulhat az új munka.');}catch(x){uzi(x.message);}};
 $('bef').onsubmit=e=>{e.preventDefault();kod=$('kod').value.trim();be().catch(x=>uzi(x.message));};
 if(kod)be().catch(x=>{if(x.st!==401)uzi(x.message);});
 </script></body></html>
