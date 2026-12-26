@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.2,
+ "tetelek": [
+  {
+   "nev": "video",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "2cc9b15ddf0e0313f413152b7433a84f",
+   "cost": 0.2,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab7fe48/l2tCngE6N70B5Huk2FtWQ_dbe985ca82674431a7debed363abd0fa.mp4",
+   "err": null,
+   "file": "okomov/klipek/f2-2-konyha-v1-video.mp4"
+  }
+ ]
+}
