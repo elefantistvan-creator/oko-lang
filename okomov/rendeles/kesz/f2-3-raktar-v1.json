@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.2,
+ "tetelek": [
+  {
+   "nev": "video",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "01c86bd14456275586ba2e8cfd1aafd6",
+   "cost": 0.2,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab7fe9c/pg0vQm66Az9RKx0bcrTW0_f3607cef92154d2f9b270375784642f0.mp4",
+   "err": null,
+   "file": "okomov/klipek/f2-3-raktar-v1-video.mp4"
+  }
+ ]
+}
