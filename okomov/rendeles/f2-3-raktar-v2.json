@@ -1,0 +1,15 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "video",
+   "op": "start",
+   "model": "muse",
+   "ar": "9:16",
+   "kep": "okomov/klipek/film2/kezdo-3-raktar.jpg",
+   "sec": 5,
+   "max": 0.2,
+   "prompt": "A lively, realistic everyday moment in a big warehouse, filmed like a TV commercial. The worker in front is in constant, clearly visible motion: he is lost and does not know where to put the box.\n\nSecond 0 to 2: the colleague in the yellow forklift in the background calls one Italian sentence to him and points up to the shelves. At the same time the worker already starts moving: he turns his whole head, his shoulders and the box clearly to the left side of the picture, takes a small step to that side and looks up along the shelves there.\nSecond 2 to 3: he turns his head, shoulders and the box clearly to the right side of the picture, takes a small step back to that side and looks up along the shelves there.\nSecond 3 to 4: he quickly turns his head once more to the left, shifting from foot to foot.\nSecond 4 to 5: he stops, faces the camera, looks straight into the lens with raised eyebrows and a questioning, helpless face, and shrugs his shoulders, lifting the box a little.\n\nHis mouth stays closed, he never speaks. He holds the box with both hands all the time. He turns only towards the shelves at the left and right, never to the forklift behind him.\n\nThe colleague stays seated in the standing forklift, lowers his arm after the sentence and keeps watching the worker with a serious, questioning look. He does not smile and does not look at the camera.\n\nBoth people keep their normal, realistic size and proportions, the worker stays at the same distance from the camera. Nobody else enters. Static camera, no zoom, no pan, sharp background.\n\nSpoken dialogue in Italian, exactly this line and nothing else (the name only shows who speaks, do not read it aloud):\nForklift driver: Metti la scatola lassù, per favore!\n\nOnly natural, quiet warehouse background sound and footsteps, no music. One continuous shot, no cuts."
+  }
+ ]
+}
