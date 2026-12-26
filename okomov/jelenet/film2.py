@@ -8,6 +8,8 @@ JJ=[dict(V=K+'f2-1-epitkezes-v2-video.mp4',k0=8,k1=108,pop=60,hely=(540,440,880,
     dict(V=K+'f2-3-raktar-v2-video.mp4',k0=1,k1=119,pop=88,veg=.3,hely=(545,365,860,320),fej=(470,600),fs=72,csend=(2.1,4.8),hang=[]),
     dict(V=K+'f2-4-taxi-v1-video.mp4',k0=5,k1=119,pop=82,veg=.38,hely=(545,365,840,320),fej=(690,590),fs=72,csend=(2.1,4.8),hang=[],zaj='../muse/utca_hang.mp4'),
     dict(V=K+'f2-5-szobalany-v1-video.mp4',k0=3,k1=119,pop=81,veg=.38,hely=(540,480,860,320),fej=(405,755),fs=72,csend=(2.9,4.8),hang=[])]
+SOR=[0,1,3,2,4]   # sorrend (István): építkezés, konyha, taxi, raktár, szobalány
+JJ=[JJ[i] for i in SOR];SZ={k:[v[i] for i in SOR] for k,v in SZ.items()}
 def aud(V):return np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',V,'-ac','1','-ar',str(S),'-f','s16le','-'],capture_output=True).stdout,np.int16).astype(np.float64)/32768
 def hurok(x,n,xf=S//4):   # háttérzaj folytatása átúsztatva
     o=x.copy()
