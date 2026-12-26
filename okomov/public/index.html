@@ -26,10 +26,11 @@ button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(-
 .db .kep{position:relative;aspect-ratio:16/9;background:var(--bg);display:grid;place-items:center;text-align:center;padding:0;font-size:14px;color:var(--mut)}
 .db .kep>*{max-width:100%}.db img,.db video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#000}.db .hiba{padding:10px;color:var(--red);overflow:auto;max-height:100%}
 .db .al{padding:10px;display:grid;gap:8px;font-size:14px}.db button{padding:6px 10px;font-size:14px}
-#film{display:grid;gap:12px}#nagy{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}
+#film{display:grid;gap:12px}#nagy{width:auto;max-width:100%;max-height:75vh;margin:0 auto;aspect-ratio:16/9;background:#000;border-radius:10px}
 .lanc{display:flex;gap:6px;flex-wrap:wrap}.lanc button{padding:6px 12px}.lanc button.most{border-color:var(--blue);background:var(--soft)}
 #uzi{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:12px 18px;border-radius:12px;max-width:min(92vw,640px);z-index:9}
 details{margin-top:12px}summary{cursor:pointer;color:var(--mut);font-size:14px}pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:10px;font-size:13px;margin:8px 0 0}
+#indulo{max-width:100%;max-height:300px;border-radius:10px;border:1px solid var(--line);display:block}
 input[type=range]{width:220px;accent-color:var(--blue)}
 </style></head><body>
 <header><img src="/oko/elol.png" alt=""><b>Okomov műhely</b><div id="keret"></div></header>
@@ -39,11 +40,12 @@ input[type=range]{width:220px;accent-color:var(--blue)}
 <section id="s1" hidden><h2>1. A kép</h2><p class="mut">Több AI is megrajzolja ugyanazt. Te mondod meg, melyik az.</p>
 <label>Mintaképek <span class="mut">(ha egyik sincs kijelölve, csak a leírásból rajzol)</span></label><div class="refs" id="refs"></div><input type="file" id="fajl" accept="image/*" hidden>
 <label for="kp">Mit lássunk?</label><textarea id="kp">Két ember derékig, egymással szemben állnak, közöttük széles üres hely. Balra egy hatvanas férfi, ősz bajusz, barna zakó, kezében kihajtott papírtérkép. Jobbra egy huszonéves nő, rövid fekete haj, piros kabát. Mindketten tanácstalanok. A háttér teljesen egyszínű élénkzöld, árnyék nélkül. Lágy nappali fény, élethű fotó.</textarea>
+<label>Méret</label><div class="sor" id="arany" style="margin-top:4px"><label style="margin:0;font-weight:500"><input type="radio" name="ar" value="9:16"> Álló (TikTok, Reels, Shorts)</label><label style="margin:0;font-weight:500"><input type="radio" name="ar" value="16:9"> Fekvő (YouTube)</label></div>
 <div class="sor" id="kmod"></div><div class="sor"><button class="fo" id="kgo"></button></div>
 <div class="sor"><button type="button" id="sajat">Van már kész képem, abból induljon a videó</button></div><input type="file" id="fajl2" accept="image/*" hidden>
 <div class="racs" id="kepek"></div></section>
 
-<section id="s2" hidden><h2>2. Megmozdul</h2><p class="mut" id="s2t"></p>
+<section id="s2" hidden><h2>2. Megmozdul</h2><p class="mut" id="s2t"></p><img id="indulo" alt="A videó kezdőképe" hidden>
 <label for="vp">Mi történjen?</label><textarea id="vp">Oko a helyén marad. Aggódó arccal balra néz, aztán jobbra. Megáll, ötlete támad, felcsillan a szeme és elmosolyodik. Felemeli az egyik kezét, és flegma, magabiztos vigyorral egyszer csettint. A csettintő keze a végéig felemelve marad, az ujjai a csettintés utáni helyzetben. A kamera és a zöld háttér teljesen mozdulatlan.</textarea>
 <label for="vs">Ki mit mond? <span class="mut">(ha üres, senki sem beszél)</span></label><textarea id="vs" placeholder="Oko: I'm Oko. I can help."></textarea>
 <div class="sor"><label for="hossz" style="margin:0">Hossz</label><input type="range" id="hossz" min="4" max="10" value="7"><output id="hosszo"></output></div>
@@ -64,6 +66,8 @@ let kod='',S=null,jobs=new Map(),kep=null,klip=null,dur={},foglalt=false,refs=[]
 try{kod=localStorage.kod||'';refs=JSON.parse(localStorage.refs||'[]');}catch{}
 const OKO=['elol','felprofil-bal','felprofil-jobb','oldal','boldog','integet'];
 if(!refs.length)refs=OKO.map(n=>({u:`/oko/${n}.png`,on:['elol','felprofil-jobb','boldog'].includes(n)}));
+let ar='9:16';try{ar=localStorage.ar==='16:9'?'16:9':'9:16';}catch{}
+for(const r of document.getElementsByName('ar')){r.checked=r.value===ar;r.onchange=()=>{ar=r.value;try{localStorage.ar=ar;}catch{}};}
 const mentRefs=()=>{try{localStorage.refs=JSON.stringify(refs);}catch{}};
 let ut=0;const uzi=(t,ms=6000)=>{$('uzi').textContent=t;$('uzi').hidden=false;clearTimeout(ut);ut=setTimeout(()=>$('uzi').hidden=true,ms);};
 async function api(p,o={}){const r=await fetch('/api/'+p,{...o,headers:{...(o.headers||{}),'x-kod':kod}});const j=await r.json().catch(()=>({ok:false,msg:'A szerver nem válaszol rendesen ('+r.status+').'}));if(!j.ok)throw Object.assign(new Error(j.msg),{st:r.status});return j;}
@@ -90,6 +94,7 @@ function rajz(){
   $('videok').replaceChildren(...vi.map(j=>kartya(j,j.id===klip,'Ezt választom',()=>{valaszt(j.id);$('s3').scrollIntoView({behavior:'smooth'});})));
   $('s2').hidden=!kep&&!klip;$('s3').hidden=!klip;$('s4').hidden=!vi.length;
   $('s2t').textContent=kep?'A kijelölt képből indul: '+(S.img[jobs.get(kep).model]?.name||'saját kép')+'.':'';
+  const ik=kep&&jobs.get(kep);$('indulo').hidden=!ik?.url;if(ik?.url&&$('indulo').getAttribute('src')!==ik.url)$('indulo').src=ik.url;
   if(klip){const L=lanc(klip);$('lanc').replaceChildren(...L.map((j,i)=>{const b=el('button',{type:'button',className:j.id===klip?'most':'',textContent:(i+1)+'. klip'+(j.op==='edit'?' (módosított)':'')});b.onclick=()=>valaszt(j.id);return b;}));}
   arak();
 }
@@ -124,7 +129,7 @@ async function kuld(o){const r=await api('submit',{method:'POST',headers:{'conte
   jobs=new Map([[r.id,{id:r.id,t:Date.now(),op:o.op,model:o.model,parent:o.parent,prompt:o.prompt,sec:o.sec,cost:r.cost,status:'run',dropped:r.dropped}],...jobs]);S.spent+=r.cost;return r.id;}
 $('kgo').onclick=async()=>{if(foglalt)return;if(!$('kp').value.trim())return uzi('Írd le, mit lássunk.');
   foglalt=true;$('kgo').disabled=true;const p=kepPrompt(),R=aRefs();
-  const e=await Promise.allSettled(Object.keys(S.img).filter(k=>kval[k]).map(k=>kuld({op:'image',model:k,prompt:p,refs:R})));
+  const e=await Promise.allSettled(Object.keys(S.img).filter(k=>kval[k]).map(k=>kuld({op:'image',model:k,prompt:p,refs:R,ar})));
   foglalt=false;const h=e.find(x=>x.status==='rejected');if(h)uzi(h.reason.message,9000);rajz();figyel();};
 async function utolsoKocka(id){
   const r=await fetch('/api/media?id='+id,{headers:{'x-kod':kod}});if(!r.ok)throw new Error('Nem érem el az előző klipet.');
@@ -137,23 +142,23 @@ const feltolt=async b=>(await api('upload',{method:'POST',headers:{'content-type
 async function indit(op,k){if(foglalt)return;const forr=op==='start'?jobs.get(kep):jobs.get(klip);
   if(op==='edit'?!$('mp').value.trim():!$('vp').value.trim())return uzi(op==='edit'?'Írd le, mi változzon.':'Írd le, mi történjen.');
   foglalt=true;arak();
-  try{const o={op,model:k,parent:forr.id,prompt:op==='edit'?modPrompt():vidPrompt(),refs:aRefs(),sec:+$('hossz').value,src:dur[forr.id]||forr.sec};
+  try{const o={op,ar,model:k,parent:forr.id,prompt:op==='edit'?modPrompt():vidPrompt(),refs:aRefs(),sec:+$('hossz').value,src:dur[forr.id]||forr.sec};
     if(op==='start')o.image=forr.url;else if(op==='next'&&S.vid[k].frame){uzi('Kiveszem az utolsó kockát…');o.image=await utolsoKocka(forr.id);}else o.video=forr.url;
     await kuld(o);uzi('Elindult. Ez pár percig is tarthat, közben be is zárhatod az oldalt.');$('s4').hidden=false;}
   catch(e){uzi(e.message,9000);}foglalt=false;rajz();figyel();}
 
-function valaszt(id){klip=id;const j=jobs.get(id),v=$('nagy');sor=null;v.src=j.url;v.onloadedmetadata=()=>{dur[id]=v.duration;v.currentTime=eleje(j);arak();};rajz();}
+function valaszt(id){klip=id;const j=jobs.get(id),v=$('nagy');sor=null;v.src=j.url;v.onloadedmetadata=()=>{dur[id]=v.duration;v.style.aspectRatio=v.videoWidth+'/'+v.videoHeight;v.currentTime=eleje(j);arak();};rajz();}
 let sor=null;$('egyben').onclick=()=>{sor=lanc(klip);lep();};
-function lep(){const j=sor&&sor.shift(),v=$('nagy');if(!j){sor=null;return;}v.src=j.url;v.onloadedmetadata=()=>{dur[j.id]=v.duration;v.currentTime=eleje(j);v.play().catch(()=>{});};}
+function lep(){const j=sor&&sor.shift(),v=$('nagy');if(!j){sor=null;return;}v.src=j.url;v.onloadedmetadata=()=>{dur[j.id]=v.duration;v.style.aspectRatio=v.videoWidth+'/'+v.videoHeight;v.currentTime=eleje(j);v.play().catch(()=>{});};}
 $('nagy').onended=()=>{if(sor)lep();};
 async function letolt(id,v){try{const r=await fetch('/api/media?id='+id,{headers:{'x-kod':kod}});if(!r.ok)throw 0;const a=el('a',{href:URL.createObjectURL(await r.blob()),download:'okomov-'+id.slice(0,6)+'.'+v});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);}catch{uzi('Most nem sikerült letölteni.');}}
 $('tolt').onclick=()=>letolt(klip,'mp4');
-// kész kép → a videó első kockája. Egyszínű hátterű képet 16:9-re egészítünk ki a saját hátterével.
+// kész kép → a videó első kockája. Egyszínű hátterű képet a választott méretre (álló/fekvő) egészítünk ki a saját hátterével.
 $('sajat').onclick=()=>$('fajl2').click();
 $('fajl2').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=await createImageBitmap(f),c0=el('canvas',{width:b.width,height:b.height}),g0=c0.getContext('2d');g0.drawImage(b,0,0);
   const P=[[4,4],[b.width-5,4],[4,Math.round(b.height*.3)],[b.width-5,Math.round(b.height*.3)]].map(([x,y])=>[...g0.getImageData(x,y,1,1).data]),egy=P.every(q=>q.every((v,i)=>Math.abs(v-P[0][i])<26));
-  const ar=b.width/b.height;let w=b.width,h=b.height;if(egy&&Math.abs(ar-16/9)>.02){if(ar<16/9)w=Math.round(h*16/9);else h=Math.round(w*9/16);}
-  const s=Math.min(1,1920/w),c=el('canvas',{width:Math.round(w*s),height:Math.round(h*s)}),g=c.getContext('2d');g.fillStyle=egy?`rgb(${[0,1,2].map(i=>Math.round((P[0][i]+P[1][i])/2)).join()})`:'#fff';g.fillRect(0,0,c.width,c.height);
+  const van=b.width/b.height,cel=ar==='9:16'?9/16:16/9;let w=b.width,h=b.height;if(egy&&Math.abs(van-cel)>.02){if(van<cel)w=Math.round(h*cel);else h=Math.round(w/cel);}
+  const s=Math.min(1,1920/Math.max(w,h)),c=el('canvas',{width:Math.round(w*s),height:Math.round(h*s)}),g=c.getContext('2d');g.fillStyle=egy?`rgb(${[0,1,2].map(i=>Math.round((P[0][i]+P[1][i])/2)).join()})`:'#fff';g.fillRect(0,0,c.width,c.height);
   const X=(w-b.width)/2*s,Y=(h-b.height)*s;g.drawImage(b,X,Y,b.width*s,b.height*s);
   let q=.95,o;do{o=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));q-=.08;}while(o.size>1.75e6&&q>.5);
   const j=(await api('own',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:await feltolt(o)})})).job;jobs=new Map([[j.id,j],...jobs]);kep=j.id;rajz();$('s2').scrollIntoView({behavior:'smooth'});}catch(x){uzi(x.message||'Ezt a képet nem tudom megnyitni.');}};

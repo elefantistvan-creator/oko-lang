@@ -50,11 +50,12 @@ async function submit(req, env, origin) {
   if (!prompt) return bad('Írd le, mit szeretnél.');
   const own = u => typeof u === 'string' && (u.startsWith('/oko/') || u.startsWith('/api/file/')) ? origin + u : okUrl(u) ? u : null;
   let refs = (Array.isArray(b.refs) ? b.refs : []).map(own).filter(Boolean).slice(0, 6);
+  const ar = b.ar === '9:16' ? '9:16' : '16:9';
   let ep, input, cost, sec = 0;
   if (b.op === 'image') {
     const m = Object.hasOwn(IMG, b.model) && IMG[b.model]; if (!m) return bad('Ismeretlen modell.');
     refs = refs.slice(0, m.maxRefs || 6);
-    ep = refs.length ? m.ep : m.szoveg; input = m.input(prompt, refs); if (!refs.length) delete input.image_urls;
+    ep = refs.length ? m.ep : m.szoveg; input = m.input(prompt, refs, ar); if (!refs.length) delete input.image_urls;
     cost = m.cost(refs.length);
   } else {
     const m = Object.hasOwn(VID, b.model) && VID[b.model], o = m && ['start', 'next', 'edit'].includes(b.op) && m[b.op]; if (!o) return bad('Ismeretlen modell vagy művelet.');
@@ -63,7 +64,7 @@ async function submit(req, env, origin) {
     if ((b.op === 'start' || o.frame) && !image) return bad('Hiányzik a kezdőkép.');
     if (b.op !== 'start' && !o.frame && !video) return bad('Hiányzik az előző videó.');
     if (b.op !== 'start' && !o.frame && !(src > 0 && src <= 30.5)) return bad('A forrásvideó legfeljebb 30 másodperces lehet.');
-    ep = o.ep; input = o.input({ prompt, image, video, refs, sec, src }); cost = o.cost(sec, src);
+    ep = o.ep; input = o.input({ prompt, image, video, refs, sec, src, ar }); cost = o.cost(sec, src);
     if (b.op === 'edit') sec = src;
   }
   cost = Math.round(cost * 1000) / 1000;

@@ -131,6 +131,13 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 - **Szabály: kitalált szereplő ne mondjon ügyfélvéleményt („mi is ezzel tanultunk"), a mondat a történetből jöjjön.**
 - A teljes film: 33 mp, Full HD. Videók összesen: 2,28 $ (áfa nélkül), benne a hibás utca is.
 
+## 2. film: általános, többnyelvű reklám (Ildi ötlete, 2026-12-26)
+- Öt rövid (kb. 4 mp) helyzet, ahol valaki nem érti, amit mondanak neki: építkezés (angol), konyha, szakács és mosogató (német), hivatal (olasz), Párizs, turista (francia), buszsofőr (spanyol). A gondolatbuborék a mi rétegünk: **egy film, nyelvenként csak a buborék és a felirat cserélődik** (magyar, román, lengyel…).
+- Javasolt folytatás: Oko csettint (megvan), ugyanazok az emberek most azon a nyelven válaszolnak, amit eddig nem értettek, csoportkép, logó.
+- **Méret: álló, 9:16** (István döntése). Buborék és felirat a kép közepe felé, mert alul és jobb szélen a platformok gombjai takarnak.
+- Sorrend: először a csoportkép, abból jönnek a szereplők a jelenetekhez, hogy az arcok ugyanazok maradjanak.
+- Műhely: Álló/Fekvő választó a képnél, a videó a kezdőkép arányát veszi át; a 2. pontban látszik a kiválasztott kezdőkép (`test/allo.py`).
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
