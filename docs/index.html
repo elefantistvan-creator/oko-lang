@@ -1352,12 +1352,27 @@ function syncApply(data, t, code){
   let o; try{ o = JSON.parse(data); }catch(e){ return false; }
   if(!o || typeof o !== 'object') return false;
   try{
-    const old = []; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(SYNC_KEEP(k)) old.push(k); }
+    const old = [], oldV = {}; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(SYNC_KEEP(k)){ old.push(k); oldV[k] = localStorage.getItem(k); } }
     old.forEach(k => localStorage.removeItem(k));
-    Object.keys(o).forEach(k => { if(SYNC_KEEP(k)) localStorage.setItem(k, o[k]); });
+    Object.keys(o).forEach(k => { if(SYNC_KEEP(k)) localStorage.setItem(k, /^satzbau\.v1/.test(k) ? syncPremMerge(oldV[k], o[k]) : o[k]); });
   }catch(e){ return false; }
   syncMetaPut({ c:code, t, p:t });
   return true;
+}
+// a prémium jogosultság nem „az utolsó nyer”: ha bármelyik eszközön elindult az ajándék / beváltott nap / promókód, az megmarad
+// (különben a másik eszköz frissebb tanulása felülírná, és az egyiken prémium lenne, a másikon nem)
+function syncPremMerge(a, b){
+  try{
+    const A = JSON.parse(a || 'null'), B = JSON.parse(b);
+    if(!A || !B || typeof B !== 'object') return b;
+    B.premUntil = Math.max(A.premUntil || 0, B.premUntil || 0) || B.premUntil;
+    B.ptDayUntil = Math.max(A.ptDayUntil || 0, B.ptDayUntil || 0) || B.ptDayUntil;
+    if(A.premOpen && !B.premOpen) B.premOpen = A.premOpen;
+    if(A.gift && A.gift.used && !(B.gift && B.gift.used)) B.gift = A.gift;
+    const pu = x => x && x.promo ? (x.promo.u === -1 ? Infinity : x.promo.u || 0) : 0;
+    if(pu(A) > pu(B)) B.promo = A.promo;
+    return JSON.stringify(B);
+  }catch(e){ return b; }
 }
 let syncTimer = 0;
 window.okoSyncTouch = () => {
