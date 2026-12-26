@@ -1,0 +1,53 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "konyha",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/film2/kezdo-2-konyha.jpg",
+    "okomov/klipek/film2/2-konyha.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Photorealistic vertical 9:16 photo, like a still from a high-quality, realistic TV commercial, interview style. The same professional restaurant kitchen as in the first reference image, the same tiles, steel sink, pans, warm light. Only one person: the kitchen helper from the reference images, with exactly the same face, curly dark brown hair tied back, white kitchen top and dark blue apron. The chef is not there. Her hands are empty, arms relaxed, lips closed. She faces the camera, stands in the middle of the picture, visible from the waist up, closer to the camera than before, head a little above the middle of the picture, and looks straight into the camera, calm, honest, friendly, natural, about to tell the viewer something personal. Clean, calm picture above the head. Natural skin, real fabric, natural colours, sharp background. No text, no logos, no speech bubbles. Exactly one person."
+  },
+  {
+   "nev": "raktar",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/film2/kezdo-3-raktar.jpg",
+    "okomov/klipek/film2/3-raktar.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Photorealistic vertical 9:16 photo, like a still from a high-quality, realistic TV commercial, interview style. The same big warehouse as in the first reference image, the same racks, skylights and light, the yellow forklift stands empty in the background. Only one person: the warehouse worker from the reference images, with exactly the same face, bald head, thick black moustache, red work vest, dark grey T-shirt. The forklift driver is not there. He holds no box, arms relaxed, lips closed. He faces the camera, stands in the middle of the picture, visible from the waist up, closer to the camera than before, head a little above the middle of the picture, and looks straight into the camera, calm, honest, friendly, natural, about to tell the viewer something personal. Clean, calm picture above the head. Natural skin, real fabric, natural colours, sharp background. No text, no logos, no speech bubbles. Exactly one person."
+  },
+  {
+   "nev": "szobalany",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/film2/kezdo-5-szobalany.jpg",
+    "okomov/klipek/film2/5-szobalany.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Photorealistic vertical 9:16 photo, like a still from a high-quality, realistic TV commercial, interview style. The same elegant bright hotel room as in the first reference image, the bed behind her is now neatly made. Only one person: the dark-haired chambermaid from the reference images, with exactly the same face, dark hair in a tight bun, light grey uniform with white collar and white apron. The manager and the blonde colleague are not there. Her hands are empty and relaxed in front of her apron, no vacuum cleaner, lips closed. She faces the camera, stands in the middle of the picture, visible from the waist up, closer to the camera than before, head a little above the middle of the picture, and looks straight into the camera, calm, honest, friendly, natural, about to tell the viewer something personal. Clean, calm picture above the head. Natural skin, real fabric, natural colours, sharp background. No text, no logos, no speech bubbles. Exactly one person."
+  },
+  {
+   "nev": "srac",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/film2/kezdo-4-taxi.jpg",
+    "okomov/klipek/film2/4-taxi.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Photorealistic vertical 9:16 photo, like a still from a high-quality, realistic TV commercial, interview style. The same Paris street as in the first reference image, with the Eiffel Tower, the café with the red awning and light stone houses, the yellow taxi stands a little farther behind him at the kerb. The main person: the young man from the reference images, with exactly the same face, tousled blond hair, denim jacket, white T-shirt, brown bag over his shoulder. He holds a modern black smartphone upright in his right hand next to his chest, the front side with the display turned exactly towards the camera, completely visible. The whole display is one plain, evenly bright pure green area (chroma key green, RGB 0 255 0), without icons, reflections or text; his fingers hold the phone at the edges and do not cover the display. He smiles confidently and happily, lips closed. He faces the camera, stands in the middle of the picture, visible from the waist up, closer to the camera than before, head a little above the middle of the picture, and looks straight into the camera, calm, honest, friendly, natural, about to tell the viewer something personal. Clean, calm picture above the head. Natural skin, real fabric, natural colours, sharp background. No text, no logos, no speech bubbles. Only a few blurred pedestrians far away."
+  }
+ ]
+}
