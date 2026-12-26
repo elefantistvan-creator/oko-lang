@@ -1,0 +1,15 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "video",
+   "op": "start",
+   "model": "muse",
+   "ar": "9:16",
+   "kep": "okomov/klipek/film2/kezdo-3-raktar.jpg",
+   "sec": 5,
+   "max": 0.2,
+   "prompt": "A realistic, natural, everyday moment in a big warehouse, filmed like a serious documentary-style commercial. Subtle, believable acting, no exaggeration, no caricature.\n\nRight at the beginning the colleague sitting in the yellow forklift in the background on the right calls one Italian sentence to the worker and points up to the high shelves. Then he lowers his arm. From the first moment until the end he looks only at the worker, with a serious, questioning look, waiting. He never smiles and never looks at the camera. The forklift stands still, he stays in his seat.\n\nThe worker in front with the box has no idea what was said or where the box should go. He keeps holding the box with both hands in front of his stomach and shifts his weight uneasily from one foot to the other on the spot. He looks to the shelves on the left, then to the shelves on the right, searching, puzzled. Then he looks straight into the camera for a moment with an uncomprehending, helpless face, lips closed, as if he was silently asking the viewer for help. After that he looks up to the left and up to the right again, still lost.\n\nThe worker always faces the camera with his body and never turns around: he never looks back at the forklift or at the colleague behind him.\n\nImportant: the size and proportions of both people stay exactly the same as in the first frame during the whole video, normal, realistic heads, the same distance from the camera. The worker does not walk away and does not come closer. The box stays the same. Nobody else enters.\n\nThe worker never speaks. The ceiling in the upper third stays as it is. Completely static camera, no zoom, no pan, sharp background.\n\nSpoken dialogue in Italian, exactly this line and nothing else (the name only shows who speaks, do not read it aloud):\nForklift driver: Metti la scatola lassù, per favore!\n\nOnly natural, quiet warehouse background sound, no music. One continuous shot, no cuts."
+  }
+ ]
+}
