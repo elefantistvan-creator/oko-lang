@@ -143,6 +143,8 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 - Szereplőlap kész (ChatGPT, ingyen): `klipek/film2/szereplolap.png`, egyenként kivágva `1-epito … 5-szobalany.jpg`. Minden jelenet csak a saját szereplőjét kapja mintának.
 - Mondatok (terv): Bring me the ladder, please! / Die großen Töpfe zuerst, bitte! / Queste scatole vanno in alto! / Il y a des bouchons, monsieur. / Toallas limpias, por favor. Válaszok: Got it, boss! / Alles klar, Chef! / Subito! / Pas de problème! / ¡Ahora mismo!
 
+- 1. jelenet videó: az 1. felvételen felforduláskor megnőtt a munkás feje („funny", „completely lost" a leírásban); a 2. jó (`klipek/f2-1-epitkezes-v2-video.mp4`, 8–114. kocka, buborék a 60.-nál). **Minta a többihez: visszafogott, hétköznapi játék; külön kérni, hogy a méretek végig változatlanok; a főnök (István kérése) nem mosolyog, nem néz a kamerába, a végén kérdőn a dolgozó arcát nézi; csak a dolgozó néz ránk.** Összerakás: `jelenet/jelenet.py`.
+
 ## A műhelyt Claude is kezeli (István kérése, 2026-12-26)
 - Menete: magyarul megbeszéljük, Claude leírja, mi lesz a képen, melyik AI és mennyi; **fizetős tétel csak István „mehet"-ére indul**, a jóváhagyott ár a megrendelésben `max`.
 - Technika: `okomov/rendeles/<név>.json` a main ágon → `okomov-rendeles.yml` → műhely → eredmény: `okomov/rendeles/kesz/<név>.json` és `okomov/klipek/<név>-<tétel>.png/.mp4`. A mezők leírása: `rendeles/futtat.mjs` eleje.
