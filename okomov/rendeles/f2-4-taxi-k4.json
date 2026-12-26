@@ -1,0 +1,16 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/film2/taxi-javitando.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Edit this photo. Change only the front of the black taxi's cabin, because its construction is wrong: the front roof pillar between the open driver's window and the windscreen is missing.\n\nCorrect it: add a solid black A-pillar running from the door mirror diagonally up to the front edge of the roof, clearly separating the open side window from the windscreen. The windscreen is real glass with soft reflections of sky and trees. The driver sits behind the steering wheel inside the car and leans a little out of the open side window, in front of the pillar: his head, his face and the raised questioning hand are in the opening of the side window, on the left side of the pillar, and stay fully visible, not covered by the pillar. He keeps looking up at the young man.\n\nKeep everything else exactly the same: the young man, his face, hair, clothes, bag and pose, the driver's face, hair and jacket, the \"TAXI\" roof sign, the rest of the car, the Eiffel Tower, the houses, trees, café, pedestrians, light, colours, framing and 9:16 format."
+  }
+ ]
+}
