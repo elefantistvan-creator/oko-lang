@@ -1,0 +1,17 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/film2/kezdo-1-epitkezes.jpg",
+    "okomov/klipek/film2/1-epito.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Photorealistic vertical 9:16 photo, like a still from a high-quality, realistic TV commercial, interview style. The same building site as in the first reference image, the same brick house with scaffolding, the same soft daylight, sharp background.\n\nOnly one person: the construction worker from the reference images, with exactly the same face, short greying beard, white hard hat, orange high-visibility vest and grey long-sleeved shirt. The boss is not there. The worker stands in the middle of the picture, facing the camera, visible from the waist up, closer to the camera than before, his head a little above the middle of the picture. His arms hang down relaxed. He is about to tell the viewer something personal and looks straight into the camera, calm, honest, friendly, natural, lips closed.\n\nClean picture around him, some sky above his head. Natural skin, real fabric, natural colours. No text, no logos, no speech bubbles. Exactly one person."
+  }
+ ]
+}
