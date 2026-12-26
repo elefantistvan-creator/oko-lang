@@ -139,6 +139,10 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 - Műhely: mappák („Munkák"): a most folyó munka egy gombbal eltehető egy elnevezett mappába, semmi nem törlődik (`test/mappa.py`).
 - Műhely: Álló/Fekvő választó a képnél, a videó a kezdőkép arányát veszi át; a 2. pontban látszik a kiválasztott kezdőkép (`test/allo.py`).
 
+- **Végleges helyzetek (István, a tanulható nyelvek szerint):** 1. építőmunkás + főnök, angol; 2. konyhai dolgozó (nő) + főnök, német; 3. raktári dolgozó + főnök, olasz; 4. taxi utasa (fiatal férfi) + sofőr, francia; 5. szobalány + főnök, spanyol.
+- Szereplőlap kész (ChatGPT, ingyen): `klipek/film2/szereplolap.png`, egyenként kivágva `1-epito … 5-szobalany.jpg`. Minden jelenet csak a saját szereplőjét kapja mintának.
+- Mondatok (terv): Bring me the ladder, please! / Die großen Töpfe zuerst, bitte! / Queste scatole vanno in alto! / Il y a des bouchons, monsieur. / Toallas limpias, por favor. Válaszok: Got it, boss! / Alles klar, Chef! / Subito! / Pas de problème! / ¡Ahora mismo!
+
 ## A műhelyt Claude is kezeli (István kérése, 2026-12-26)
 - Menete: magyarul megbeszéljük, Claude leírja, mi lesz a képen, melyik AI és mennyi; **fizetős tétel csak István „mehet"-ére indul**, a jóváhagyott ár a megrendelésben `max`.
 - Technika: `okomov/rendeles/<név>.json` a main ágon → `okomov-rendeles.yml` → műhely → eredmény: `okomov/rendeles/kesz/<név>.json` és `okomov/klipek/<név>-<tétel>.png/.mp4`. A mezők leírása: `rendeles/futtat.mjs` eleje.
