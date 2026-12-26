@@ -167,6 +167,16 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 - Védelem: `max` fölött a szerver nem indítja el; ugyanaz a tétel kétszer nem fizet; a napi keret érvényes; a kulcs és a kód GitHub-titok, Claude nem látja. Próba: `test/rendeles.py`.
 - A repó nyilvános: megrendelésbe és klipek közé magánjellegű kép ne kerüljön.
 
+## Miben más az Okomov (István jóváhagyta, 2026-12-26)
+**„Máshol klipet veszel, és reméled, hogy jó lesz. Az Okomovval filmet rendezel."** Nem a géphez kell érteni, hanem ahhoz, amit látni szeretnél: visszakérdez és szól, mielőtt pénzbe kerülne; előbb a kép, aztán a videó; darabokból áll, egy mondat is cserélhető; a szereplő ugyanaz marad.
+
+## Hol csúsznak el az AI-k (a tolmács és az ellenőr tudása)
+- **Ami a kezdőképen rajta van, az megmarad; ami menet közben úszna be (autó, busz, ember), abból szellem lehet, vagy eltűnik.** (István)
+- Túlzó szavak („funny", „completely lost") eltorzítják a szereplőt; a sok tiltás megbénítja. Mozgást másodpercre bontva kérünk.
+- Autónál mintakép kell, leírásból rossz helyre ül a sofőr, rossz a szerkezet.
+- A hiba gyakran a klip elején vagy a mondat után van: ott vágni lehet, nem újrafizetni.
+- Betűt, logót, buborékot, telefonképernyőt nem az AI rajzol, hanem mi tesszük rá.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
