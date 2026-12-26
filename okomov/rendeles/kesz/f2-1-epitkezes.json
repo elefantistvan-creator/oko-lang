@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.01,
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "9efc9be73337cc7457b983ad35a657c7",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab7fd92/E2t6TZMGkPQmTGYYhYkHU_12b9024535ab43fd905b0b32f8a3d242.webp",
+   "err": null,
+   "file": "okomov/klipek/f2-1-epitkezes-kep.png"
+  }
+ ]
+}
