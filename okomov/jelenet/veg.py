@@ -6,15 +6,16 @@ K='/home/claude/r_oko-lang/okomov/klipek/'
 VEG={'hu':[dict(V=K+'f2-v1-epito-hu1-video.mp4',k0=1,k1=77,f=['Nem értettem,','mit kér tőlem a főnököm.'],csend=(3.25,3.9)),
  dict(V=K+'f2-veg-hu-konyha.mp4',k0=1,k1=72,f=['Én csak bólogattam,','aztán lesz, ami lesz.'],csend=(3.0,3.9)),
  dict(V=K+'f2-veg-hu-raktar.mp4',k0=1,k1=62,f=['Rajtam egy egyszerű','mondat is kifogott.'],nema=2.27),
- dict(V=K+'f2-veg-hu2-szobalany.mp4',k0=3,k1=110,f=['Minden nap attól féltem, hogy','hozzám szólnak, és nem értem. De…']),
+ dict(V=K+'f2-veg-hu2-szobalany.mp4',k0=3,k1=110,f=['Minden nap attól féltem,','hogy hozzám szólnak,','és nem értem. De…']),
  dict(V=K+'f2-veg-hu-srac.mp4',k0=3,f=['…aztán jött','az Okoling!'],zaj='../muse/utca_hang.mp4')]}
 KEZD,ZK,ZV=30,39,62   # a logó éled; a ráközelítés eleje és vége (forráskocka)
 def felirat(sorok,y=1455,fs=62):
+    y-=(len(sorok)-2)*37
     t=''.join(f'<text x="{W/2}" y="{y+i*fs*1.2:.0f}" font-size="{fs}" text-anchor="middle" font-family="Inter" font-weight="800" fill="#fff" stroke="#14243A" stroke-width="13" stroke-linejoin="round" paint-order="stroke">{escape(s)}</text>' for i,s in enumerate(sorok))
     t+=''.join(f'<text x="{W/2}" y="{y+i*fs*1.2:.0f}" font-size="{fs}" text-anchor="middle" font-family="Inter" font-weight="800" fill="#fff">{escape(s)}</text>' for i,s in enumerate(sorok))
     b=cv2.imdecode(np.frombuffer(cairosvg.svg2png(bytestring=f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}">{t}</svg>'.encode()),np.uint8),-1);return b
 def ir(im,b,a=1.):
-    y0,y1=1370,1580;q=b[y0:y1].astype(np.float32);m=q[...,3:]/255*a;im=im.copy();im[y0:y1]=np.clip(im[y0:y1]*(1-m)+q[...,:3]*m,0,255);return im
+    y0,y1=1340,1620;q=b[y0:y1].astype(np.float32);m=q[...,3:]/255*a;im=im.copy();im[y0:y1]=np.clip(im[y0:y1]*(1-m)+q[...,:3]*m,0,255);return im
 def beszelo(J):
     F=olvas(J['V']);b=felirat(J['f'])
     return [ir(cv2.resize(F[i],(W,H),interpolation=cv2.INTER_LANCZOS4),b) for i in range(J['k0'],J['k1'])]
