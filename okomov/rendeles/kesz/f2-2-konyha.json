@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.01,
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "ee2f2a4b5175783933e40c61798c1a4e",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab7fe1d/dVmtR78lKGAL20yemHElK_bd853bea296b4392a161dfebaeecf020.webp",
+   "err": null,
+   "file": "okomov/klipek/f2-2-konyha-kep.webp"
+  }
+ ]
+}
