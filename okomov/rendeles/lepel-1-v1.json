@@ -1,0 +1,15 @@
+{
+ "mappa": "Oko – A lepel",
+ "tetelek": [
+  {
+   "nev": "video",
+   "op": "start",
+   "model": "muse",
+   "ar": "9:16",
+   "kep": "okomov/klipek/oko/kezdo-lepel-1.jpg",
+   "sec": 7,
+   "max": 0.28,
+   "prompt": "A funny, cosy, mysterious moment from a high-end 3D animated family film, expressive cartoon acting with clear poses. The character is one blue ball with a face and two separate floating hands, no arms, no legs.\n\nSecond 0 to 2: he holds the edge of the red velvet cloth with one hand and looks around suspiciously like a little thief, eyes and whole body turning first to the left side, then to the right side, to make sure that nobody is watching.\nSecond 2 to 4: he carefully lifts the edge of the cloth a little on his side and peeks underneath. Bright blue light shines on his face, his eyes become big and sparkling, his mouth opens in amazement. What is under the cloth stays completely hidden, we see only blue light. A very quiet, magical whisper comes from under the cloth.\nSecond 4 to 5: suddenly he notices the camera. He freezes and stares straight into the lens with wide eyes, caught in the act.\nSecond 5 to 7: he quickly drops the cloth, it falls back and covers everything again, he slides in front of the covered object facing the camera, puts on a big, innocent, slightly embarrassed smile, lifts one hand with the index finger to his lips and makes \"Pssst!\", then holds this pose and winks.\n\nThe cloth never falls off, the object always stays covered. The character keeps exactly the same shape, face, colour and size, always exactly two hands. Nobody else appears. The room, the moonlight and the lantern stay the same, only fine dust floats in the light. Static camera, no zoom, no pan, one continuous shot, no cuts. No text.\n\nSound: quiet night attic, soft rustle of velvet, a gentle magical shimmer while the cloth is lifted. Whispering from under the cloth, very soft, several different voices one after another, only between second 2 and 4: \"Hello... Hola... Ciao...\" At the end the character makes only a whispered \"Pssst!\". No other speech, no music."
+  }
+ ]
+}
