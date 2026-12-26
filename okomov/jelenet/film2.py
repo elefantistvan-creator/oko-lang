@@ -2,9 +2,10 @@
 import subprocess,wave,sys,cv2,numpy as np
 from jelenet import *
 K='/home/claude/r_oko-lang/okomov/klipek/';S=48000;NY=sys.argv[1] if len(sys.argv)>1 else 'hu'
-SZ={'hu':[['Most kirúgott,','vagy megdicsért?'],['Topf…','Az a mai menü?']]}
+SZ={'hu':[['Most kirúgott,','vagy megdicsért?'],['Topf…','Az a mai menü?'],['Fel? Le?','Vagy vigyem haza?']]}
 JJ=[dict(V=K+'f2-1-epitkezes-v2-video.mp4',k0=8,k1=108,pop=60,hely=(540,440,880,320),fej=(325,725),fs=72,csend=(2.0,4.8),hang=[]),
-    dict(V=K+'f2-2-konyha-v1-video.mp4',k0=5,k1=108,pop=70,hely=(560,395,800,320),fej=(440,665),fs=72,csend=(1.9,3.1),hang=[(3.1,3.75)])]
+    dict(V=K+'f2-2-konyha-v1-video.mp4',k0=5,k1=108,pop=70,hely=(560,395,800,320),fej=(440,665),fs=72,csend=(1.9,3.1),hang=[(3.1,3.75)]),
+    dict(V=K+'f2-3-raktar-v1-video.mp4',k0=4,k1=116,pop=68,hely=(560,365,860,320),fej=(415,610),fs=72,csend=(2.6,4.8),hang=[])]
 def aud(V):return np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',V,'-ac','1','-ar',str(S),'-f','s16le','-'],capture_output=True).stdout,np.int16).astype(np.float64)/32768
 def hurok(x,n,xf=S//4):   # háttérzaj folytatása átúsztatva
     o=x.copy()
