@@ -1,0 +1,15 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "video",
+   "op": "start",
+   "model": "muse",
+   "ar": "9:16",
+   "kep": "okomov/klipek/film2/kezdo-4-taxi.jpg",
+   "sec": 5,
+   "max": 0.2,
+   "prompt": "A lively, realistic everyday moment on a Paris street, filmed like a TV commercial. The young man is clearly visibly acting: he was only taking a walk and does not understand why the taxi driver talks to him.\n\nSecond 0 to 2: the taxi driver, leaning on the edge of his open window, asks the young man one French sentence with a small questioning gesture of his hand. The young man turns his head to him and looks at him, surprised.\nSecond 2 to 3: the young man quickly looks back over his shoulder to check whether the driver means somebody else, then turns back and points at his own chest with his free hand, as if asking: me?\nSecond 3 to 5: he turns his face to the camera and looks straight into the lens with raised eyebrows and a puzzled, uncomprehending face, and keeps this look until the end, his hand slowly sinking.\n\nThe young man's mouth stays closed, he never speaks. He stays standing on the same spot.\n\nThe driver looks only at the young man from the first to the last moment, serious and questioning, waiting for an answer. He does not smile, does not look at the camera and stays seated in the car. The taxi stands completely still.\n\nBackground: the woman in the beige coat keeps walking away slowly along the pavement, the café guests talk quietly, the leaves move gently, the two cars far away drive slowly away from us and become smaller. No new cars or people appear.\n\nBoth men keep their normal, realistic size and proportions and the same distance from the camera. Static camera, no zoom, no pan, sharp background. The sky stays empty.\n\nSpoken dialogue in French, exactly this line and nothing else (the name only shows who speaks, do not read it aloud):\nTaxi driver: Je vous emmène quelque part, monsieur ?\n\nOnly natural, quiet city background sound, no music. One continuous shot, no cuts."
+  }
+ ]
+}
