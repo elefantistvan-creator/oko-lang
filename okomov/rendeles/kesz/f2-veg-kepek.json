@@ -1,0 +1,53 @@
+{
+ "osszesen": 0.04,
+ "tetelek": [
+  {
+   "nev": "konyha",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "8557cccee19c40f9fb21f583e3d40be3",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab80189/_Tuq9nRkZB8i3Eedkinxs_d31bf49f9d1f474bbe2f759caa30e086.webp",
+   "err": null,
+   "file": "okomov/klipek/f2-veg-kepek-konyha.webp"
+  },
+  {
+   "nev": "raktar",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "e2e8271fa81d520e0bb2feaa0acbce09",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab80189/UFyjz01M-Nl_slTZAhDq6_1dc46591a0b14496a2716b2e89568ce7.webp",
+   "err": null,
+   "file": "okomov/klipek/f2-veg-kepek-raktar.webp"
+  },
+  {
+   "nev": "szobalany",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "497e5a73915b0d6881a0c42e21ae9d69",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab80189/ohi-LBgffHMu9waJUYUIZ_047962e74a8a4781be0406292efd16ae.webp",
+   "err": null,
+   "file": "okomov/klipek/f2-veg-kepek-szobalany.webp"
+  },
+  {
+   "nev": "srac",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "3e88ad417404e2f84cae8bbf97b5f669",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab80189/5Dyxe-U73Bh8lv-YTz1TP_a51975e727b24dd9ab05d7d0f073b772.webp",
+   "err": null,
+   "file": "okomov/klipek/f2-veg-kepek-srac.webp"
+  }
+ ]
+}
