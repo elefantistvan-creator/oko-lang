@@ -1,0 +1,15 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "video",
+   "op": "start",
+   "model": "muse",
+   "ar": "9:16",
+   "kep": "okomov/klipek/film2/kezdo-1-epitkezes.jpg",
+   "sec": 5,
+   "max": 0.2,
+   "prompt": "A realistic, natural, everyday moment on a building site, filmed like a serious documentary-style commercial. Subtle, believable acting, no exaggeration, no caricature.\n\nThe boss on the right points up to the scaffolding and calmly tells the worker one sentence. While he speaks, the worker on the left scratches his head under the hard hat and looks up to where the boss is pointing.\n\nWhen the boss has finished speaking, he lowers his arm, turns his head to the worker and looks at the worker's face with a serious, questioning look, slightly frowning, waiting and wondering whether the worker has understood him or not. From then on the boss keeps looking only at the worker's face until the end. The boss never smiles and never looks at the camera.\n\nAt the same time the worker lowers his hand, looks at the boss, then turns his face to the camera with a quiet, puzzled, slightly embarrassed look, lips closed. He holds this look for a moment, then looks back at the boss and nods once, unsurely.\n\nImportant: the size and proportions of both men stay exactly the same as in the first frame during the whole video. The worker's head and helmet keep exactly the same normal, realistic size and the same distance from the camera. Nobody leans or walks towards the camera. Both men stay in place, nobody else enters.\n\nThe worker never speaks. The empty sky in the upper third stays empty. Completely static camera, no zoom, no pan, natural daylight, sharp background.\n\nSpoken dialogue, exactly this line and nothing else (the name only shows who speaks, do not read it aloud):\nBoss: Bring me the ladder, please!\n\nOnly natural building site background sound, no music. One continuous shot, no cuts."
+  }
+ ]
+}
