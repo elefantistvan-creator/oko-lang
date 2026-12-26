@@ -9,7 +9,18 @@
 
 // ---------- prémium állapot ----------
 // S.premTest: a beállítások teszt-kapcsolója · S.premUntil: az ajándék (vagy később az előfizetés) lejárata
+// a prémium az egész fiókra szól, nem egy tanult nyelvre: a többi nyelv mentéséből is átvesszük a legkésőbbi lejáratot / promókódot
+function premAcross(){
+  try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(!/^satzbau\.v1/.test(k)) continue;
+    const o = JSON.parse(localStorage.getItem(k) || 'null'); if(!o) continue;
+    if((o.premUntil || 0) > (S.premUntil || 0)) S.premUntil = o.premUntil;
+    const pu = x => x && x.promo ? (x.promo.u === -1 ? Infinity : x.promo.u || 0) : 0;
+    if(pu(o) > pu(S)) S.promo = o.promo;
+    if(o.gift && o.gift.used && !(S.gift && S.gift.used)) S.gift = o.gift;
+  } }catch(e){}
+}
 function premSync(){
+  premAcross();
   if(S.premTest == null){ S.premTest = !!S.premium; }            // régi mentés: a teszt-kapcsoló állása megmarad
   const was = !!S.premium;
   S.premium = !!S.premTest || (S.premUntil || 0) > Date.now() || !!(S.promo && (S.promo.u === -1 || S.promo.u > Date.now()));   // promókód: a szerver tartja nyilván
