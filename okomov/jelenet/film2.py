@@ -1,0 +1,33 @@
+# A 2. film összerakása: python3 film2.py [nyelv]  -> ../kuld/Okoling_2_film.mp4
+import subprocess,wave,sys,cv2,numpy as np
+from jelenet import *
+K='/home/claude/r_oko-lang/okomov/klipek/';S=48000;NY=sys.argv[1] if len(sys.argv)>1 else 'hu'
+SZ={'hu':[['Most kirúgott,','vagy megdicsért?'],['Topf…','Az a mai menü?']]}
+JJ=[dict(V=K+'f2-1-epitkezes-v2-video.mp4',k0=8,k1=108,pop=60,hely=(540,440,880,320),fej=(325,725),fs=72,csend=(2.0,4.8),hang=[]),
+    dict(V=K+'f2-2-konyha-v1-video.mp4',k0=5,k1=108,pop=70,hely=(560,395,800,320),fej=(440,665),fs=72,csend=(1.9,3.1),hang=[(3.1,3.75)])]
+def aud(V):return np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',V,'-ac','1','-ar',str(S),'-f','s16le','-'],capture_output=True).stdout,np.int16).astype(np.float64)/32768
+def hurok(x,n,xf=S//4):   # háttérzaj folytatása átúsztatva
+    o=x.copy()
+    while len(o)<n+xf:r=np.linspace(0,1,xf);o=np.concatenate([o[:-xf],o[-xf:]*np.sqrt(1-r)+x[:xf]*np.sqrt(r),x[xf:]])
+    return o[:n]
+t=np.arange(int(.16*S))/S;PLOP=np.sin(2*np.pi*(300*t+2600*t**2))*np.exp(-t*26)*np.minimum(t*400,1)*.22
+rng=np.random.default_rng(3);z=rng.normal(size=int(.55*S));u=np.linspace(0,1,len(z));z=np.diff(np.cumsum(z)*.0+np.convolve(z,np.ones(24)/24,'same'),prepend=0);SUHI=z/abs(z).max()*np.sin(np.pi*u)**2*.16
+def epit(N=None):
+    A=[];n=0;elozo=None;ki=[]
+    for i,J in enumerate(JJ[:N]):
+        J['T']=SZ[NY][i];F=list(jelenet(J));L=ido(J['k0'],J['k1'],J['pop'])
+        if elozo is not None:
+            T=list(atvezeto(elozo,F[0],*JJ[i-1]['hely'][:2]));ki+=T;A.append((SUHI,n/FPS-.05));n+=len(T)
+        x=aud(J['V']);sz=x[int(J['k0']/24*S):int(J['pop']/24*S)];g=.105/np.sqrt(np.mean(np.sort(abs(sz))[len(sz)//2:]**2));c0,c1=(int(v*S) for v in J['csend']);hz=len(F)+13;b=hurok(x[c0:c1],int(hz/FPS*S))*min(g,2.5)
+        d=len(sz);xf=S//10;b[:d-xf]=0;b[d-xf:d]*=np.linspace(0,1,xf);sz=sz*g;sz[-xf:]*=np.linspace(1,0,xf);b[-S//4:]*=np.linspace(1,0,S//4);A+=[(sz,n/FPS),(b,n/FPS)]
+        for a0,a1 in J['hang']:
+            m=next(k for k,q in enumerate(L) if q>=a0*24);h=x[int(a0*S):int(a1*S)].copy();w=S//20;h[:w]*=np.linspace(0,1,w);h[-w:]*=np.linspace(1,0,w);A.append((h*g*2,(n+m)/FPS))
+        A.append((PLOP,(n+next(k for k,q in enumerate(L) if q>=J['pop']))/FPS));ki+=F;n+=len(F);elozo=F[-1];print(i+1,'jelenet',len(F)/FPS,'mp')
+    m=np.zeros(int(n/FPS*S)+S)
+    for x,t0 in A:k=int(max(t0,0)*S);x=x[:len(m)-k];m[k:k+len(x)]+=x
+    m=np.tanh(m[:int(n/FPS*S)]*1.15)*.9;w=wave.open('h.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(S);w.writeframes((m*32767).astype('<i2').tobytes());w.close()
+    p=subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r 24 -i - -i h.wav -c:v libx264 -crf 20 -preset faster -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart ../kuld/Okoling_2_film.mp4'.split(),stdin=subprocess.PIPE)
+    for f in ki:p.stdin.write(cv2.cvtColor(f,4).tobytes())
+    p.stdin.close();p.wait();print('film',n/FPS,'mp, csúcs',abs(m).max());return ki
+if __name__=='__main__':
+    ki=epit();q=np.linspace(0,len(ki)-1,16).astype(int);R=[cv2.resize(ki[i],(270,480),interpolation=cv2.INTER_AREA) for i in q];cv2.imwrite('v4.png',np.vstack([np.hstack(R[:8]),np.hstack(R[8:])]))

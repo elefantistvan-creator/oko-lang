@@ -145,6 +145,9 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 
 - 1. jelenet videó: az 1. felvételen felforduláskor megnőtt a munkás feje („funny", „completely lost" a leírásban); a 2. jó (`klipek/f2-1-epitkezes-v2-video.mp4`, 8–114. kocka, buborék a 60.-nál). **Minta a többihez: visszafogott, hétköznapi játék; külön kérni, hogy a méretek végig változatlanok; a főnök (István kérése) nem mosolyog, nem néz a kamerába, a végén kérdőn a dolgozó arcát nézi; csak a dolgozó néz ránk.** Összerakás: `jelenet/jelenet.py`.
 
+- 2. jelenet kész, elsőre: `klipek/f2-2-konyha-v1-video.mp4`, „Bring mir bitte den großen Topf!", buborék „Topf… Az a mai menü?". István rendezése: a séf végig csak a nőt nézi kérdőn; a nő értetlen, néha a kamerába néz, mintha tőlünk kérne segítséget, és kifújja a levegőt. **Ez a minta a 3–5. jelenethez.**
+- Összerakó: `jelenet/film2.py` (a buborékszövegek nyelvenként az `SZ` táblában). Átvezető: a buborék kitölti a képet, felhő alakú nyíláson jön a következő; a jelenet vége lelassul.
+
 ## A műhelyt Claude is kezeli (István kérése, 2026-12-26)
 - Menete: magyarul megbeszéljük, Claude leírja, mi lesz a képen, melyik AI és mennyi; **fizetős tétel csak István „mehet"-ére indul**, a jóváhagyott ár a megrendelésben `max`.
 - Technika: `okomov/rendeles/<név>.json` a main ágon → `okomov-rendeles.yml` → műhely → eredmény: `okomov/rendeles/kesz/<név>.json` és `okomov/klipek/<név>-<tétel>.png/.mp4`. A mezők leírása: `rendeles/futtat.mjs` eleje.
