@@ -1,0 +1,45 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "konyha",
+   "op": "start",
+   "model": "muse",
+   "ar": "9:16",
+   "kep": "okomov/klipek/film2/kezdo-veg-konyha.jpg",
+   "sec": 4,
+   "max": 0.16,
+   "prompt": "A natural, honest interview moment, filmed like a high-quality TV commercial. The person speaks directly to the viewer, looking straight into the camera the whole time.\n\nShe speaks warmly and a little self-ironic in a natural female voice, nods lightly while saying the first words and makes a small dismissive wave with one hand at the end, with a tired, charming half smile. She talks about a past problem.\n\nThe person starts speaking right at the beginning and says the sentence once, at a natural, fluent pace, with clear lip movements matching the words. Afterwards the lips are closed and the person keeps looking into the camera.\n\nThe language is Hungarian. The voice is that of a native Hungarian speaker with standard Hungarian pronunciation from Budapest, no foreign accent, word stress always on the first syllable.\n\nThe person stays on the same spot, normal, realistic size and proportions, the same distance from the camera. Nobody else enters. Static camera, no zoom, no pan, sharp background with only very slight natural movement.\n\nSpoken dialogue in Hungarian, exactly this line and nothing else (the name only shows who speaks, do not read it aloud):\nWoman: Én csak bólogattam, aztán lesz, ami lesz.\n\nOnly quiet, natural background sound, no music. One continuous shot, no cuts."
+  },
+  {
+   "nev": "raktar",
+   "op": "start",
+   "model": "muse",
+   "ar": "9:16",
+   "kep": "okomov/klipek/film2/kezdo-veg-raktar.jpg",
+   "sec": 4,
+   "max": 0.16,
+   "prompt": "A natural, honest interview moment, filmed like a high-quality TV commercial. The person speaks directly to the viewer, looking straight into the camera the whole time.\n\nHe speaks dryly and good-humouredly in a deep, slightly husky male voice, raises his eyebrows, a tiny smile under his moustache, a small shrug at the end. He talks about a past problem.\n\nThe person starts speaking right at the beginning and says the sentence once, at a natural, fluent pace, with clear lip movements matching the words. Afterwards the lips are closed and the person keeps looking into the camera.\n\nThe language is Hungarian. The voice is that of a native Hungarian speaker with standard Hungarian pronunciation from Budapest, no foreign accent, word stress always on the first syllable.\n\nThe person stays on the same spot, normal, realistic size and proportions, the same distance from the camera. Nobody else enters. Static camera, no zoom, no pan, sharp background with only very slight natural movement.\n\nSpoken dialogue in Hungarian, exactly this line and nothing else (the name only shows who speaks, do not read it aloud):\nMan: Rajtam egy egyszerű mondat is kifogott.\n\nOnly quiet, natural background sound, no music. One continuous shot, no cuts."
+  },
+  {
+   "nev": "szobalany",
+   "op": "start",
+   "model": "muse",
+   "ar": "9:16",
+   "kep": "okomov/klipek/film2/kezdo-veg-szobalany.jpg",
+   "sec": 4,
+   "max": 0.16,
+   "prompt": "A natural, honest interview moment, filmed like a high-quality TV commercial. The person speaks directly to the viewer, looking straight into the camera the whole time.\n\nShe speaks softly and honestly in a young female voice. She says the first sentence a little shyly. Then a very short pause, her eyes light up, she says the last word \"De...\" with a hopeful, rising tone and a beginning smile, as if somebody else will finish the sentence.\n\nThe person starts speaking right at the beginning and says the sentence once, at a natural, fluent pace, with clear lip movements matching the words. Afterwards the lips are closed and the person keeps looking into the camera.\n\nThe language is Hungarian. The voice is that of a native Hungarian speaker with standard Hungarian pronunciation from Budapest, no foreign accent, word stress always on the first syllable.\n\nThe person stays on the same spot, normal, realistic size and proportions, the same distance from the camera. Nobody else enters. Static camera, no zoom, no pan, sharp background with only very slight natural movement.\n\nSpoken dialogue in Hungarian, exactly this line and nothing else (the name only shows who speaks, do not read it aloud):\nYoung woman: Minden nap féltem, hogy hozzám szólnak. De...\n\nOnly quiet, natural background sound, no music. One continuous shot, no cuts."
+  },
+  {
+   "nev": "srac",
+   "op": "start",
+   "model": "muse",
+   "ar": "9:16",
+   "kep": "okomov/klipek/film2/kezdo-veg-srac.jpg",
+   "sec": 4,
+   "max": 0.16,
+   "prompt": "A natural, honest interview moment, filmed like a high-quality TV commercial. The person speaks directly to the viewer, looking straight into the camera the whole time.\n\nHe speaks cheerfully and proudly in a young male voice. While he speaks, he stretches the hand with the phone forward towards the camera and holds it still there, so that the phone becomes larger in the picture; the phone stays upright, the display always faces the camera exactly and is completely visible. The display stays one plain, evenly bright green area the whole time, no icons, no text, no reflections. His fingers do not cover the display. The word \"Okoling\" is a brand name, spoken O-ko-ling. His smiling face stays visible next to the phone.\n\nThe person starts speaking right at the beginning and says the sentence once, at a natural, fluent pace, with clear lip movements matching the words. Afterwards the lips are closed and the person keeps looking into the camera.\n\nThe language is Hungarian. The voice is that of a native Hungarian speaker with standard Hungarian pronunciation from Budapest, no foreign accent, word stress always on the first syllable.\n\nThe person stays on the same spot, normal, realistic size and proportions, the same distance from the camera. Nobody else enters. Static camera, no zoom, no pan, sharp background with only very slight natural movement.\n\nSpoken dialogue in Hungarian, exactly this line and nothing else (the name only shows who speaks, do not read it aloud):\nYoung man: Aztán jött az Okoling!\n\nOnly quiet, natural background sound, no music. One continuous shot, no cuts."
+  }
+ ]
+}
