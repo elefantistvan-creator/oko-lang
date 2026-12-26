@@ -155,6 +155,9 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 - A Muse magyarul jól beszél (István szerint teljesen jó az akcentusa). A mondat utáni részt levágjuk.
 - A telefon képernyője zöld volt, az app igazi nyitóképe került rá: `jelenet/appfelvetel.py` (a docs/ mappából veszi fel), követés és ráközelítés: `jelenet/veg.py`.
 - István javításai: a taxis jelenet vége nem lassul; a szobalány mondata kiegészítve (`f2-veg-hu2-szobalany.mp4`). A buborékokon még változtatni akar. Kérdése: végignézik-e, és értik-e a lényeget (49 mp).
+- **Végleges magyar buborékok (István jóváhagyta):** komolyabb, egyértelmű szöveg poén helyett: „Mit mondott? Nem értem…" / „Kért valamit, de mit?" / „Egy szót sem értek franciául." / „Hová tegyem? Nem értem, mit mond." / „Megint nem értem. Most mit csináljak?". A befejezésben nincs felirat (`FELIRAT` kapcsoló a `veg.py`-ban).
+- Szöveget előbb a beszélgetésben mutatunk meg, csak jóváhagyás után kerül a filmbe.
+- Kitétel után a megtartási görbét nézzük: hol görgetnek tovább, és aszerint cserélünk jelenetet.
 - 1 centes képjavítás külön kérdés nélkül mehet, videó csak István „mehet"-ére.
 - Összerakó: `jelenet/film2.py` (a buborékszövegek nyelvenként az `SZ` táblában). Átvezető: a buborék kitölti a képet, felhő alakú nyíláson jön a következő; a jelenet vége lelassul.
 

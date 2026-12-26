@@ -2,7 +2,7 @@
 import subprocess,wave,sys,cv2,numpy as np
 from jelenet import *
 K='/home/claude/r_oko-lang/okomov/klipek/';S=48000;NY=sys.argv[1] if len(sys.argv)>1 else 'hu'
-SZ={'hu':[['Most kirúgott,','vagy megdicsért?'],['Topf…','Az a mai menü?'],['Fel? Le?','Vagy vigyem haza?'],['Ismerem én','ezt az embert?'],['Ropa Sucia?','Ő melyik vendég?']]}
+SZ={'hu':[['Mit mondott?','Nem értem…'],['Kért valamit,','de mit?'],['Hová tegyem?','Nem értem, mit mond.'],['Egy szót sem','értek franciául.'],['Megint nem értem.','Most mit csináljak?']]}   # jelenetszám szerint: 1 építkezés, 2 konyha, 3 raktár, 4 taxi, 5 szobalány
 JJ=[dict(V=K+'f2-1-epitkezes-v2-video.mp4',k0=8,k1=108,pop=60,hely=(540,440,880,320),fej=(325,725),fs=72,csend=(2.0,4.8),hang=[]),
     dict(V=K+'f2-2-konyha-v1-video.mp4',k0=5,k1=108,pop=70,hely=(560,395,800,320),fej=(440,665),fs=72,csend=(1.9,3.1),hang=[(3.1,3.75)]),
     dict(V=K+'f2-3-raktar-v2-video.mp4',k0=1,k1=119,pop=88,veg=.3,hely=(545,365,860,320),fej=(470,600),fs=72,csend=(2.1,4.8),hang=[]),

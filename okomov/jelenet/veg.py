@@ -14,7 +14,9 @@ def felirat(sorok,y=1455,fs=62):
     t=''.join(f'<text x="{W/2}" y="{y+i*fs*1.2:.0f}" font-size="{fs}" text-anchor="middle" font-family="Inter" font-weight="800" fill="#fff" stroke="#14243A" stroke-width="13" stroke-linejoin="round" paint-order="stroke">{escape(s)}</text>' for i,s in enumerate(sorok))
     t+=''.join(f'<text x="{W/2}" y="{y+i*fs*1.2:.0f}" font-size="{fs}" text-anchor="middle" font-family="Inter" font-weight="800" fill="#fff">{escape(s)}</text>' for i,s in enumerate(sorok))
     b=cv2.imdecode(np.frombuffer(cairosvg.svg2png(bytestring=f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}">{t}</svg>'.encode()),np.uint8),-1);return b
+FELIRAT=False   # István: a hang mellé nem kell felirat
 def ir(im,b,a=1.):
+    if not FELIRAT:return im
     y0,y1=1340,1620;q=b[y0:y1].astype(np.float32);m=q[...,3:]/255*a;im=im.copy();im[y0:y1]=np.clip(im[y0:y1]*(1-m)+q[...,:3]*m,0,255);return im
 def beszelo(J):
     F=olvas(J['V']);b=felirat(J['f'])
