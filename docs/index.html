@@ -1375,9 +1375,13 @@ function syncPremMerge(a, b){
     return JSON.stringify(B);
   }catch(e){ return b; }
 }
-let syncTimer = 0;
+let syncTimer = 0, syncReady = false, syncPending = false;
+// FONTOS: induláskor az app sokszor ment (napszámláló, prémium-állapot…). Ha ezek frissítenék az időbélyeget,
+// minden eszköz „frissebbnek” hinné magát, sosem töltené le a másikét, és a saját állapotát küldené fel – a két eszköz külön élne.
+// Ezért az első letöltés-ellenőrzésig a mentés nem számít változásnak; utána igen.
 window.okoSyncTouch = () => {
   const m = syncMeta(); if(!m.c) return;
+  if(!syncReady){ syncPending = true; return; }
   m.t = realNow(); syncMetaPut(m);
   clearTimeout(syncTimer); syncTimer = setTimeout(syncPush, 8000);
 };
@@ -1390,7 +1394,9 @@ async function syncPush(keep){
     else if(j.code === 'older') syncPull(true);   // közben egy másik eszközön frissebb lett: az nyer
   }catch(e){}
 }
-async function syncPull(force){
+const syncGo = () => { if(syncReady) return; syncReady = true; if(syncPending){ syncPending = false; okoSyncTouch(); } };
+async function syncPull(force){ const r = await syncPull0(force); if(r !== 'reload') syncGo(); }
+async function syncPull0(force){
   const m = syncMeta(); if(!m.c) return;
   try{
     const a = await (await fetch(OKO_API + '/sync/get?only=t&c=' + m.c)).json();
@@ -1400,15 +1406,22 @@ async function syncPull(force){
     const b = await (await fetch(OKO_API + '/sync/get?c=' + m.c)).json();
     if(b.ok && b.data && syncApply(b.data, b.t, m.c)){
       try{ if(sessionStorage.getItem('oko.syncrl') === String(b.t)) return; sessionStorage.setItem('oko.syncrl', String(b.t)); }catch(e){}
-      location.reload();
+      location.reload(); return 'reload';
     }
   }catch(e){}
+  // nincs frissebb a szerveren (vagy hiba): a hívó ezután engedi, hogy a helyi mentések változásnak számítsanak
 }
-document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') syncPush(true); });
+let syncSeen = Date.now();
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'hidden') syncPush(true);
+  // előhozva (a telefonon az app nem töltődik újra): megnézzük, nem tanultál-e közben a másik eszközön (legfeljebb 30 mp-enként)
+  else if(syncReady && Date.now() - syncSeen > 30000){ syncSeen = Date.now(); syncPull(false); }
+});
 setTimeout(() => syncPull(false), 1200);
 // induláskor: ha itt van függő változás (pl. összefésült prémium), vagy itt indult/változott a prémium jogosultság, felküldjük,
 // hogy a párosított eszköz is megkapja – akkor is, ha ezen az eszközön azóta nem tanultál
-setTimeout(() => {
+setTimeout(function premPush(){
+  if(!syncReady) return setTimeout(premPush, 2000);   // előbb a letöltés-ellenőrzés fusson le
   const m = syncMeta(); if(!m.c) return;
   const pk = String(S.premUntil || 0) + '|' + JSON.stringify(S.promo || null) + '|' + !!(S.gift && S.gift.used);
   if(((S.premUntil || 0) > Date.now() || S.promo) && m.pk !== pk){ m.pk = pk; m.t = realNow(); syncMetaPut(m); }
