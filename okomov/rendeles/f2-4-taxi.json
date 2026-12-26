@@ -1,0 +1,16 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/film2/4-taxi.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Photorealistic vertical 9:16 photo, like a still from a high-quality, realistic TV commercial. Inside a standing Paris taxi in soft daylight. The camera is at the front, at the dashboard, looking backwards into the car between the two front seats. Through the side windows and the rear window a typical Paris street with light stone Haussmann houses and trees is visible, sharp and detailed.\n\nIn the middle of the picture, on the back seat, seen from the front between the two front seats, face fully visible, visible from the head down to the knees: the young passenger from the reference image, with exactly the same face, tousled blond hair, denim jacket, white T-shirt and brown bag, which he holds on his lap. Seat belt on. He looks towards the camera with a quiet, puzzled, uncomprehending look, eyebrows a little raised, lips closed. Natural, everyday acting.\n\nOn the right side of the picture, closer to the camera, in the driver's seat: the taxi driver, an elegant Parisian gentleman of about fifty-eight, clean-shaven, neatly combed silver-grey hair, thin round glasses, navy blue sweater over a light shirt collar, a light grey scarf. He has turned his upper body and head back towards the passenger; we see his face in three-quarter profile. He is asking the passenger something, mouth slightly open, one hand slightly raised in a questioning gesture. He looks at the passenger, serious, he does not smile. He does not cover the passenger.\n\nThe passenger's head is at about the middle height of the picture. The upper third of the picture is calm: only the light grey roof lining of the car and a little of the rear window, with room for a graphic to be added later. Correct, realistic car interior, natural skin, real fabric, natural colours. No text, no signs, no logos, no speech bubbles. Exactly two people in the car."
+  }
+ ]
+}
