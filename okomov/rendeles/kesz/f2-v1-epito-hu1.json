@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.16,
+ "tetelek": [
+  {
+   "nev": "video",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "5f7493fde611589d78b261a99babea91",
+   "cost": 0.16,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab80179/1BuAuEy5wxawRvTdZeyxo_897aa5421b764a9f899c24c990e9eaa0.mp4",
+   "err": null,
+   "file": "okomov/klipek/f2-v1-epito-hu1-video.mp4"
+  }
+ ]
+}
