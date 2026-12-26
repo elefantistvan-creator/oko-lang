@@ -2,7 +2,7 @@ name: Okomov szerver (Cloudflare Worker)
 on:
   push:
     branches: [main]
-    paths: ['okomov/**', '.github/workflows/okomov.yml']
+    paths: ['okomov/**', '!okomov/rendeles/**', '!okomov/klipek/**', '!okomov/jelenet/**', '!okomov/*.md', '.github/workflows/okomov.yml']
   workflow_dispatch:
 permissions:
   contents: read

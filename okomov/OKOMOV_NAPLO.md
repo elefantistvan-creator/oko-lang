@@ -139,6 +139,12 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 - Műhely: mappák („Munkák"): a most folyó munka egy gombbal eltehető egy elnevezett mappába, semmi nem törlődik (`test/mappa.py`).
 - Műhely: Álló/Fekvő választó a képnél, a videó a kezdőkép arányát veszi át; a 2. pontban látszik a kiválasztott kezdőkép (`test/allo.py`).
 
+## A műhelyt Claude is kezeli (István kérése, 2026-12-26)
+- Menete: magyarul megbeszéljük, Claude leírja, mi lesz a képen, melyik AI és mennyi; **fizetős tétel csak István „mehet"-ére indul**, a jóváhagyott ár a megrendelésben `max`.
+- Technika: `okomov/rendeles/<név>.json` a main ágon → `okomov-rendeles.yml` → műhely → eredmény: `okomov/rendeles/kesz/<név>.json` és `okomov/klipek/<név>-<tétel>.png/.mp4`. A mezők leírása: `rendeles/futtat.mjs` eleje.
+- Védelem: `max` fölött a szerver nem indítja el; ugyanaz a tétel kétszer nem fizet; a napi keret érvényes; a kulcs és a kód GitHub-titok, Claude nem látja. Próba: `test/rendeles.py`.
+- A repó nyilvános: megrendelésbe és klipek közé magánjellegű kép ne kerüljön.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.

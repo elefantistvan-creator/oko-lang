@@ -70,7 +70,14 @@ async function submit(req, env, origin) {
     if (b.op === 'edit') sec = src;
   }
   cost = Math.round(cost * 1000) / 1000;
-  const f = await fit(ep, input), id = uid();
+  // megrendelésnél (kulcs) az azonosító a kulcsból jön: ugyanaz a megrendelés másodszor nem indul el és nem kerül pénzbe
+  let id = uid();
+  if (b.kulcs) {
+    id = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('rendeles:' + b.kulcs)))].slice(0, 16).map(x => x.toString(16).padStart(2, '0')).join('');
+    if (await env.DB.prepare('SELECT 1 FROM jobs WHERE id=?').bind(id).first()) return json({ ok: true, id, cost: 0, dropped: [], volt: true });
+  }
+  if (b.max !== undefined && !(cost <= +b.max + 1e-9)) return bad(`Az ár ${cost} $ lenne, a jóváhagyott ${b.max} $. Nem indítottam el.`, 402);
+  const f = await fit(ep, input);
   // előbb lefoglaljuk a pénzt, utána küldünk: párhuzamos kattintás sem lépheti túl a keretet
   const ins = await env.DB.prepare("INSERT INTO jobs(id,t,day,op,model,parent,prompt,sec,cost,status,meta) SELECT ?,?,?,?,?,?,?,?,?,'send',? WHERE (SELECT COALESCE(SUM(cost),0) FROM jobs WHERE day=?)+?<=?")
     .bind(id, Date.now(), day(), b.op, b.model, b.parent || null, prompt, sec, cost, JSON.stringify({ ep, input: f.input, dropped: f.dropped }), day(), cost, cap(env)).run();
