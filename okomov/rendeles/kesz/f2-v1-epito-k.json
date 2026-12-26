@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.01,
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "26a50467bbeace22157091ce617848ef",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab80170/wyJdN8_zzU9DUtcn9Gj1L_047423591c2b41ba9c1ff12c5aad3a0f.webp",
+   "err": null,
+   "file": "okomov/klipek/f2-v1-epito-k-kep.webp"
+  }
+ ]
+}
