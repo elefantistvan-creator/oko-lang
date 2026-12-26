@@ -1,0 +1,29 @@
+{
+ "mappa": "Oko – A lepel",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/oko/film-mosoly.jpg",
+    "okomov/klipek/oko/film-gondol.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Vertical 9:16 frame from a high-end 3D animated family film, cinematic, cosy, mysterious and funny mood. A dim, cluttered little attic room at night: wooden beams, a round window with soft moonlight, an old wooden chest and a few books in the shadows, fine dust in the light.\n\nIn the middle of the room stands a waist-high object that is completely covered by a dark red velvet cloth reaching down to the wooden floor, so nobody can tell what it is; simple, rounded, upright shape. From under the lower edge of the cloth and through a small gap at the side a magical bright blue light shines out onto the floorboards.\n\nRight beside the covered object, on the left, floats the character from the reference images: exactly the same character, one single glossy blue ball that is head and body in one, big white eyes with blue irises, dark eyebrows, small mouth, and two separate floating blue cartoon hands with short fingers, no arms, no legs, no neck. The same blue colour, the same face. He is sneaking like a little thief: he has just reached the cloth, one hand holds the edge of the cloth, he looks suspiciously to the side to check if anybody is watching, one eyebrow raised, lips pressed together, mischievous. The blue light from under the cloth softly lights his face from below, warm rim light from a small lamp behind.\n\nThe character and the covered object are in the middle third of the picture, the character about as big as a third of the picture width. Dark, calm space above and below. Beautiful soft shadows, rich detail, warm and blue contrast. No text, no letters, no logos. Exactly one character."
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/oko/film-mosoly.jpg",
+    "okomov/klipek/oko/film-gondol.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Vertical 9:16 frame from a high-end 3D animated family film, cinematic, cosy, mysterious and funny mood. A dim, cluttered little attic room at night: wooden beams, a round window with soft moonlight, an old wooden chest and a few books in the shadows, fine dust in the light.\n\nIn the middle of the room stands a waist-high object that is completely covered by a dark red velvet cloth reaching down to the wooden floor, so nobody can tell what it is; simple, rounded, upright shape. From under the lower edge of the cloth and through a small gap at the side a magical bright blue light shines out onto the floorboards.\n\nRight beside the covered object, on the left, floats the character from the reference images: exactly the same character, one single glossy blue ball that is head and body in one, big white eyes with blue irises, dark eyebrows, small mouth, and two separate floating blue cartoon hands with short fingers, no arms, no legs, no neck. The same blue colour, the same face. He is sneaking like a little thief: he has just reached the cloth, one hand holds the edge of the cloth, he looks suspiciously to the side to check if anybody is watching, one eyebrow raised, lips pressed together, mischievous. The blue light from under the cloth softly lights his face from below, warm rim light from a small lamp behind.\n\nThe character and the covered object are in the middle third of the picture, the character about as big as a third of the picture width. Dark, calm space above and below. Beautiful soft shadows, rich detail, warm and blue contrast. No text, no letters, no logos. Exactly one character."
+  }
+ ]
+}
