@@ -937,7 +937,7 @@ function review(){
     else ask({ l:x.l, idx:0, ty:'sent', head:'🔁 ' + T('Ismétlés'), progTxt:opt.progTxt, prog:opt.prog, onQuit:home, clean:true, maxExtra:gDistr(), onDone: res => opt.done(!!res.ok, false, false) });   // kirakós
   };
   const end = ()=>{
-    g.revT = Date.now(); save();   // ismétlés: a könyvespolc nem porosodik
+    g.revT = Date.now(); if(typeof premMarkDay === "function") premMarkDay(); save();   // ismétlés: a könyvespolc nem porosodik
     const more = srsDue().length, rl = revLeft(), canNew = (!more || S.unl) && g.queue.length && DAILY() - g.newToday > 0, canMix = !more && !canNew && mixReady() && !mixDone();
     app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${okFirst===N?'happy':'wave'}"></span></div>
       <h2 class="center">${okFirst} / ${N} ${T('elsőre jó')}</h2>
@@ -990,7 +990,7 @@ function freePractice(){
         if(!res.ok){ again.add(x.it.id); queue.push(x); } next(); } });
   };
   const end = ()=>{
-    g.revT = Date.now(); save();
+    g.revT = Date.now(); if(typeof premMarkDay === "function") premMarkDay(); save();
     app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${okFirst===N?'happy':'wave'}"></span></div>
       <h2 class="center">${okFirst} / ${N} ${T('elsőre jó')}</h2>
       ${S.unl ? '' : `<p class="center mut">${T('Mára még {n} mondat', {n:fpLeft()})}</p>`}

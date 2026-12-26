@@ -21,11 +21,20 @@ function premSync(){
 }
 const premLearned = () => Object.values((S.g && S.g.words) || {}).filter(v => v.done && !v.known).length + Object.keys((S.k && S.k.w) || {}).length;
 function premStartLv(){ if(S.profile && S.profile.startLv == null && S.profile.level != null){ S.profile.startLv = S.profile.level; } return S.profile && S.profile.startLv != null ? S.profile.startLv : 0; }
-// mennyi van még hátra a feloldásig: { words } vagy { days }; null = már elérhető
+// mennyi van még hátra a feloldásig: { days } = ennyi tanulási nap kell még; null = már elérhető
+// 2026-12-17-i döntés (a régi 10 szó / 7 nap szabály helyett): szinttől függetlenül 3 nap használat után (nem kell egymás után)
+// jön a 3 napos ingyen prémium ajándék. Napnak számít, amelyiken tanult (szót tanult, vagy gyakorolt) – a régi szavak napjai is beszámítanak.
+const PREM_DAYS = 3;
+function premUseDays(){
+  const d = new Set((S.uDays || []));
+  const off = new Date().getTimezoneOffset() * 60000;
+  Object.values((S.g && S.g.words) || {}).forEach(v => { if(v && v.done) d.add(Math.floor((v.done - off) / 86400000)); });
+  return d.size;
+}
+function premMarkDay(){ const n = dayN(); S.uDays = (S.uDays || []).filter(x => x !== n).concat([n]).slice(-10); }
 function premLeft(){
-  if(!S.profile) return { words:10 };
-  if(premStartLv() < 3){ const n = 10 - premLearned(); return n > 0 ? { words:n } : null; }
-  const d = Math.ceil(7 - (Date.now() - (S.profile.at || Date.now())) / 86400000); return d > 0 ? { days:d } : null;
+  if(!S.profile) return { days:PREM_DAYS };
+  const n = PREM_DAYS - premUseDays(); return n > 0 ? { days:n } : null;
 }
 function premCheckUnlock(){
   if(S.premOpen) return true;
@@ -38,7 +47,7 @@ function giftStart(){
   if(!S.gift || !S.gift.avail) return;
   S.gift = { avail:false, used:Date.now() }; S.premUntil = Date.now() + 3 * 86400000; delete S.premEndSeen; premSync(); save();
 }
-const premLeftTxt = () => { const l = premLeft(); return !l ? '' : l.words ? T('A prémium {n} tanult szó után lesz elérhető.', {n:l.words}) : T('A prémium {n} nap múlva lesz elérhető.', {n:l.days}); };
+const premLeftTxt = () => { const l = premLeft(); return !l ? '' : l.days === 1 ? T('Még 1 nap tanulás, és jön a 3 nap ingyen prémium.') : T('Még {n} nap tanulás, és jön a 3 nap ingyen prémium.', {n:l.days}); };
 const giftLeftTxt = () => { const ms = (S.premUntil || 0) - Date.now(); if(ms <= 0 || S.premTest) return ''; const h = Math.ceil(ms / 3600000); return h > 24 ? T('Prémium még {n} napig', {n:Math.ceil(h / 24)}) : T('Prémium még {n} óráig', {n:h}); };
 
 // a prémium zárolt képernyője: feloldás előtt a célt mutatja, utána az ajándékot
@@ -133,7 +142,7 @@ async function dailyMix(){
   };
   const end = () => {
     if(!m.done && typeof ptAdd === 'function') ptAdd(PT_MIX, 'mix');   // a napi gyakorló befejezése: +2 pont
-    m.done = true; G().revT = Date.now(); save();
+    m.done = true; G().revT = Date.now(); if(typeof premMarkDay === "function") premMarkDay(); save();
     app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${m.ok === N ? 'happy' : 'wave'}"></span></div>
       <h2 class="center">${m.ok} / ${N} ${T('elsőre jó')}</h2>
       <p class="center mut">${T('Mára megvan a teljes adag.')}</p>
