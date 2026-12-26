@@ -6,7 +6,7 @@ SZ={'hu':[['Most kirúgott,','vagy megdicsért?'],['Topf…','Az a mai menü?'],
 JJ=[dict(V=K+'f2-1-epitkezes-v2-video.mp4',k0=8,k1=108,pop=60,hely=(540,440,880,320),fej=(325,725),fs=72,csend=(2.0,4.8),hang=[]),
     dict(V=K+'f2-2-konyha-v1-video.mp4',k0=5,k1=108,pop=70,hely=(560,395,800,320),fej=(440,665),fs=72,csend=(1.9,3.1),hang=[(3.1,3.75)]),
     dict(V=K+'f2-3-raktar-v2-video.mp4',k0=1,k1=119,pop=88,veg=.3,hely=(545,365,860,320),fej=(470,600),fs=72,csend=(2.1,4.8),hang=[]),
-    dict(V=K+'f2-4-taxi-v1-video.mp4',k0=5,k1=119,pop=82,veg=.38,hely=(545,365,840,320),fej=(690,590),fs=72,csend=(2.1,4.8),hang=[],zaj='../muse/utca_hang.mp4'),
+    dict(V=K+'f2-4-taxi-v1-video.mp4',k0=5,k1=119,pop=78,veg=1,hely=(545,365,840,320),fej=(690,590),fs=72,csend=(2.1,4.8),hang=[],zaj='../muse/utca_hang.mp4'),
     dict(V=K+'f2-5-szobalany-v1-video.mp4',k0=3,k1=119,pop=81,veg=.38,hely=(540,480,860,320),fej=(405,755),fs=72,csend=(2.9,4.8),hang=[])]
 SOR=[0,1,3,2,4]   # sorrend (István): építkezés, konyha, taxi, raktár, szobalány
 JJ=[JJ[i] for i in SOR];SZ={k:[v[i] for i in SOR] for k,v in SZ.items()}

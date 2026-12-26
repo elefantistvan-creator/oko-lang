@@ -6,7 +6,7 @@ K='/home/claude/r_oko-lang/okomov/klipek/'
 VEG={'hu':[dict(V=K+'f2-v1-epito-hu1-video.mp4',k0=1,k1=77,f=['Nem értettem,','mit kér tőlem a főnököm.'],csend=(3.25,3.9)),
  dict(V=K+'f2-veg-hu-konyha.mp4',k0=1,k1=72,f=['Én csak bólogattam,','aztán lesz, ami lesz.'],csend=(3.0,3.9)),
  dict(V=K+'f2-veg-hu-raktar.mp4',k0=1,k1=62,f=['Rajtam egy egyszerű','mondat is kifogott.'],nema=2.27),
- dict(V=K+'f2-veg-hu-szobalany.mp4',k0=0,k1=76,f=['Minden nap féltem,','hogy hozzám szólnak. De…'],csend=(3.2,3.9)),
+ dict(V=K+'f2-veg-hu2-szobalany.mp4',k0=3,k1=110,f=['Minden nap attól féltem, hogy','hozzám szólnak, és nem értem. De…']),
  dict(V=K+'f2-veg-hu-srac.mp4',k0=3,f=['…aztán jött','az Okoling!'],zaj='../muse/utca_hang.mp4')]}
 KEZD,ZK,ZV=30,39,62   # a logó éled; a ráközelítés eleje és vége (forráskocka)
 def felirat(sorok,y=1455,fs=62):
