@@ -1,0 +1,16 @@
+{
+ "mappa": "2. film – sok nyelv",
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/film2/5-szobalany.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Photorealistic vertical 9:16 photo, like a still from a high-quality, realistic TV commercial. A bright, elegant hotel room in Spain in soft daylight, just after the guests have left: the double bed is unmade with a crumpled white duvet, two pillows lie at an angle, a used white towel lies on the edge of the bed and one on the carpet, an empty glass and a crumpled napkin on the bedside table. Untidy, but not a disaster. A window with light curtains, warm plain walls. Everything sharp and detailed.\n\nIn front, slightly left of centre, visible from the knees up and facing the camera: the chambermaid from the reference image, with exactly the same face, dark hair in a tight bun, light grey hotel uniform dress with white collar and white apron. She holds a small bundle of crumpled white bed linen in front of her with both arms, her face fully visible. Quiet, puzzled, uncomprehending look towards the camera, eyebrows a little raised, lips closed. Natural, everyday acting.\n\nOn the right, beside her and half turned towards her: the hotel manager, a different woman of about fifty, elegant, shoulder-length chestnut hair, well-fitting navy blue skirt suit with a white blouse, no name badge. She looks at the chambermaid, speaks to her, mouth slightly open, serious, not smiling, and points with her outstretched arm behind them to the laundry basket on the cart.\n\nBehind the two women, between them and clearly visible, inside the room: a hotel housekeeping cart with folded clean towels and small bottles on the shelves, and at its end one large open laundry basket made of beige canvas, empty.\n\nThe heads of both women are at about the middle height of the picture. The upper third is calm and almost empty: only the plain light wall and the ceiling, with room for a graphic to be added later. Natural skin, real fabric, natural colours. No text, no signs, no logos, no pictures with writing, no speech bubbles. Exactly two people in the picture."
+  }
+ ]
+}
