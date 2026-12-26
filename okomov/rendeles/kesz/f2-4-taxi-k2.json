@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.01,
+ "tetelek": [
+  {
+   "nev": "kep",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "97695a9055dbd64842dd2cb085989e9c",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab7fefd/olAt1mx2B4qiRKovqUgIU_9fe5cfbcce914ccdac7a427f2da0bc9c.webp",
+   "err": null,
+   "file": "okomov/klipek/f2-4-taxi-k2-kep.webp"
+  }
+ ]
+}
