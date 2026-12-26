@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.2,
+ "tetelek": [
+  {
+   "nev": "video",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "4bab48212b9a63b4d20df224dbf9f7f9",
+   "cost": 0.2,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab7fdbc/ObDoUbkuR_jkfYgZcM0mq_ee9f7dc02c224be4be99fc587284147b.mp4",
+   "err": null,
+   "file": "okomov/klipek/f2-1-epitkezes-v1-video.mp4"
+  }
+ ]
+}
