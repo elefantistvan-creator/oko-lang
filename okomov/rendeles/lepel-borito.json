@@ -1,0 +1,29 @@
+{
+ "mappa": "Oko – A lepel",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "refs": [
+    "okomov/klipek/oko/kezdo-lepel-1.jpg",
+    "okomov/klipek/oko/film-mosoly.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Turn the reference image into a very wide horizontal 16:9 cinematic picture, a frame from the same high-end 3D animated family film. Extend the same attic room to the right.\n\nKeep exactly from the reference image: the same character, one glossy blue ball with a face, big white eyes with blue irises, dark eyebrows, mischievous little smile, two separate floating blue hands, one hand holding the edge of the cloth; the same dark red velvet cloth covering the mysterious object, the bright blue light shining out from under it onto the wooden floor; the same round window with the full moon behind them, the same lantern, wooden beams, books and old chest, the same warm and blue light.\n\nNew composition: the character and the covered object stand together in the left third of the picture, not at the very edge, with a little of the room to the left of them. Their height is about half of the picture height and they are at the vertical middle of the picture, with free space above and below. To the right the attic continues far into the depth: long wooden floor boards, slanted roof beams, old suitcases, a rocking horse, stacks of books, covered furniture, all only faintly visible, a soft moonbeam with fine dust, becoming darker and darker towards the right. The right edge, the left edge and the corners disappear completely into deep darkness. Large calm dark area on the right side.\n\nThe character looks to the side into the dark attic on the right, checking if anybody is watching. Exactly one character, exactly two hands. No text, no letters, no logos."
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "refs": [
+    "okomov/klipek/oko/kezdo-lepel-1.jpg",
+    "okomov/klipek/oko/film-mosoly.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Turn the reference image into a very wide horizontal 16:9 cinematic picture, a frame from the same high-end 3D animated family film. Extend the same attic room to the right.\n\nKeep exactly from the reference image: the same character, one glossy blue ball with a face, big white eyes with blue irises, dark eyebrows, mischievous little smile, two separate floating blue hands, one hand holding the edge of the cloth; the same dark red velvet cloth covering the mysterious object, the bright blue light shining out from under it onto the wooden floor; the same round window with the full moon behind them, the same lantern, wooden beams, books and old chest, the same warm and blue light.\n\nNew composition: the character and the covered object stand together in the left third of the picture, not at the very edge, with a little of the room to the left of them. Their height is about half of the picture height and they are at the vertical middle of the picture, with free space above and below. To the right the attic continues far into the depth: long wooden floor boards, slanted roof beams, old suitcases, a rocking horse, stacks of books, covered furniture, all only faintly visible, a soft moonbeam with fine dust, becoming darker and darker towards the right. The right edge, the left edge and the corners disappear completely into deep darkness. Large calm dark area on the right side.\n\nThe character looks to the side into the dark attic on the right, checking if anybody is watching. Exactly one character, exactly two hands. No text, no letters, no logos."
+  }
+ ]
+}
