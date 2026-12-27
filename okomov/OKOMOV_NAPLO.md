@@ -261,7 +261,9 @@ Kb. 6–10 éves gyerek, de nagyon okos abban, amiben kell lennie. Gyerekes hunc
 
 - István szabálya: Oko soha nem beszél más appról, se jót, se rosszat. Nem hasonlítgatunk („ez ezért jó, az ezért rossz"). Megmutatunk egy helyzetet, a néző eldönti, kell-e neki.
 
-## Oko nyelve: sumér (2026-12-27)
+## Oko nyelve: sumér – JEGELVE (2026-12-27)
+
+- István még aznap este jegelte: érdekes volt, de most nem megy tovább. Csak akkor vesszük elő, ha ő kéri.
 
 - István döntése: Oko saját nyelve a sumér, felirattal érthető. Szótár: `okomov/OKO_SZOTAR.md`. Két hangvázlat: `okomov/hang/oko_hang.py` (1 puhább, 2 kisfiúsabb), a választás nyitott.
 - Hogy hová illesztjük, még nyitott, István gondolkodik rajta. Claude javaslata (nem döntés): a nézőhöz a néző nyelvén beszél, magában, a padláson sumérul. Az Okoling tananyagába nem kerül.

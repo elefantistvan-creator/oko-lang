@@ -1,5 +1,7 @@
 # Oko nyelve: sumér (István döntése, 2026-12-27)
 
+**Jegelve (2026-12-27): csak akkor vesszük elő, ha István kéri.**
+
 Források: Foxvog: Elementary Sumerian Glossary (CDLI); Wiktionary Sumerian Swadesh list; Halloran: Sumerian Lexicon. A kiejtés hozzávetőleges, egyszerűsített, magyarosan írva. Oko 1–3 szavas mondatokban beszél. Minden szó mindig ugyanazt jelenti.
 
 | Oko mondja | sumér | jelentés |
