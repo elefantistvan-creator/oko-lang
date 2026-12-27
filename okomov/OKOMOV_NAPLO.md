@@ -249,6 +249,14 @@ Képben és hangban is teljesen elégedett vele, más videómodellt nem tesztel�
 
 Kb. 6–10 éves gyerek, de nagyon okos abban, amiben kell lennie. Gyerekes huncutság, semmi rosszaság; nem sunyi. Nagy, kerek, nyitott szem. Minden kérésben ez legyen az alap.
 
+### Oko jelleme és nyelve (István, 2026-12-27) – ötlet, még nem készül
+
+- Oko soha nem dönt, ezért nem is ronthat el semmit; megfigyelő, a döntés a másiké.
+- Elsősorban nyelveket tud, és az Okolinget reklámozza. Emellett saját, teljesen ismeretlen „Oko nyelve" van, ami felirattal (fordítóval) érthető.
+- Kapcsolható saját felirat: YouTube Shorts (több nyelv), Facebook Reels (fájlnév végén nyelvkód). Instagram és TikTok: nincs saját feliratfájl; ott égetett felirat vagy fordítás a hozzászólásban. A gépi feliratot kikapcsolni. (2026-12-27-én keresve)
+- Javaslat (Claude): 30–50 szavas állandó szótár, minden szó mindig ugyanazt jelenti. Kipróbálandó: azonos hang minden klipben.
+- Oko élete a közösségi oldalakon: külön szál az Okoling mellett, népszerűsítés, tanulás; nem életcél.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
