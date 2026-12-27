@@ -232,6 +232,15 @@ Megoldás: a kezdőkép szélesebb, mint a kész film. A később belépő dolog
 Próba (kb. 0,17 $, csak István „mehet" szavára): utca, a busz a képen kívül vár, a 2. másodpercben elindul és áthajt.
 Az Okomovban: ha a leírásban „bejön / megérkezik / előkerül" van, és a képen nincs ott, szóljon, és ajánlja fel a széles kezdőképet.
 
+### Munkaterület és forgatási terület (István döntése, 2026-12-27)
+
+Két keret: belső = munkaterület (amit a néző lát), külső = forgatási terület (itt várnak a később belépő szereplők, kellékek). A forgatási terület nagyságát és a szükséges eszközöket NEM a felhasználó adja meg, hanem az Okomov segítője (az AI) számolja ki a leírásból:
+1. ki/mi van jelen végig, mi lép be, mi lép ki, melyik oldalon, mikor;
+2. mekkora hely kell a kereten kívül ezeknek (csak annyi, mert a felbontás fogy vele);
+3. egy klip vagy több, mi kerüljön rá utólag (felirat, logó, por, fény, fizika);
+4. a teljes helyszín képe a belső kerettel, ezen ellenőrzés és javítás (1 cent), csak utána videó.
+Elv: „A hiba kerül a legtöbbe." A tervezés és a kép olcsó, az elrontott klip drága. Egy kész helyszínen több jelenet is forgatható.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
