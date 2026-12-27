@@ -202,6 +202,8 @@ Megvalósítási terv (Claude): rögzített kamera, két klip; a 2. klip kezdők
 Pontosítás (2026-12-27 este): a 2. jelenet visszafogott. A lepel letakarja az erőt, csak a jobb alsó széle libben fel egy tenyérnyit; kis rés, túl erős fény, mély morajlás. Vékony szálak a padlón tapogatóznak, halkan. AMIKOR MEGTALÁLJÁK a gömböket, akkor erősödik meg az energia és a morajlás (a szálak megvastagodnak, a fény nő), feltöltés, majd vissza csendbe. A gömbök a földön maradnak.
 Munkamegosztás: modell = 1. klip Oko lopása (elejtés nélkül), 2. klip a lepel széle, fény, por; mi = a két elejtett gömb 3D-ben, villámok, hangok. Kb. 0,55 $ + kezdőkép 1–2 cent.
 
+1. klip kész (`csent-1-v1`, 0,28 $). Hiba, amit István vett észre: a hátulról induló Oko arca nem befordult, hanem előbukkant a kék felületen. Ingyen javítva (`jelenet/fordul.py`): a kimenő, valódi fordulás kockái visszafelé, csak a gömb felületén. TANULSÁG: ellenőrzéskor a fordulásokat MINDEN kockán nézni, nem minden tizediken. Hátulról induló alaknál a promptban a fordulás legyen külön mozdulat: „az arc oldalról gördül be, előbb a szemöldök, aztán az egyik szem".
+
 Facebook borító kész: `klipek/lepel-borito2-a.webp` (820×360 arányra vágva, 1640×720).
 
 ## Következik
