@@ -208,6 +208,43 @@ public class MainActivity extends Activity {
     void finishSeq(boolean ok) { String id = seqId; seqId = null; if (id != null) callback(id, ok, ""); }
 
     class Bridge {
+        // ---- Gyors fordító beállítása a Fordító menüből (2026-12-27) ----
+        // állapot: Android-verzió, be van-e téve a csempe, kérhető-e rendszerablakkal (13+), tehető-e ikon a kezdőképernyőre (8+)
+        @JavascriptInterface public String qtState() {
+            boolean pin = false;
+            if (android.os.Build.VERSION.SDK_INT >= 26) { android.content.pm.ShortcutManager sm = getSystemService(android.content.pm.ShortcutManager.class); pin = sm != null && sm.isRequestPinShortcutSupported(); }
+            return "{\"sdk\":" + android.os.Build.VERSION.SDK_INT + ",\"tile\":" + getSharedPreferences("sg", MODE_PRIVATE).getBoolean("tile", false)
+                + ",\"ask\":" + (android.os.Build.VERSION.SDK_INT >= 33) + ",\"pin\":" + pin + "}";
+        }
+        // Android 13+: a rendszer saját ablaka („Okoling csempe hozzáadása?”), egy koppintás
+        @JavascriptInterface public void qtAddTile() {
+            if (android.os.Build.VERSION.SDK_INT < 33) return;
+            runOnUiThread(() -> {
+                try {
+                    android.app.StatusBarManager sbm = getSystemService(android.app.StatusBarManager.class);
+                    sbm.requestAddTileService(new android.content.ComponentName(MainActivity.this, TranslateTile.class), getString(R.string.tile),
+                        android.graphics.drawable.Icon.createWithResource(MainActivity.this, R.drawable.ic_tile), getMainExecutor(), r -> {
+                            boolean ok = r == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED || r == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED;
+                            if (ok) getSharedPreferences("sg", MODE_PRIVATE).edit().putBoolean("tile", true).apply();
+                            web.evaluateJavascript("window.okoQtRes&&okoQtRes('tile'," + (ok ? 1 : 0) + ")", null);
+                        });
+                } catch (Exception e) { web.evaluateJavascript("window.okoQtRes&&okoQtRes('tile',-1)", null); }
+            });
+        }
+        // kezdőképernyő-ikon: csak a Gyors fordítót nyitja (a rendszer kérdezi meg)
+        @JavascriptInterface public void qtPin() {
+            if (android.os.Build.VERSION.SDK_INT < 26) return;
+            runOnUiThread(() -> {
+                try {
+                    android.content.pm.ShortcutManager sm = getSystemService(android.content.pm.ShortcutManager.class);
+                    Intent i = new Intent(Intent.ACTION_MAIN).setClass(MainActivity.this, QuickActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    android.content.pm.ShortcutInfo si = new android.content.pm.ShortcutInfo.Builder(MainActivity.this, "quick")
+                        .setShortLabel(getString(R.string.quick_name)).setIcon(android.graphics.drawable.Icon.createWithResource(MainActivity.this, R.drawable.ic_quick))
+                        .setIntent(i).build();
+                    sm.requestPinShortcut(si, null);
+                } catch (Exception e) { web.evaluateJavascript("window.okoQtRes&&okoQtRes('pin',-1)", null); }
+            });
+        }
         @JavascriptInterface public void speak(String text, double rate, double pitch) { speakV(text, rate, pitch, ""); }
         /** Felolvasás egy kiválasztott hanggal (üres név = a nyelv alaphangja). */
         @JavascriptInterface public void speakV(String text, double rate, double pitch, String voice) {
