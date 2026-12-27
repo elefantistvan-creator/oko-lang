@@ -257,6 +257,15 @@ Kb. 6–10 éves gyerek, de nagyon okos abban, amiben kell lennie. Gyerekes hunc
 - Javaslat (Claude): 30–50 szavas állandó szótár, minden szó mindig ugyanazt jelenti. Kipróbálandó: azonos hang minden klipben.
 - Oko élete a közösségi oldalakon: külön szál az Okoling mellett, népszerűsítés, tanulás; nem életcél.
 
+## Oko szabálya: nem beszél más appról (2026-12-27)
+
+- István szabálya: Oko soha nem beszél más appról, se jót, se rosszat. Nem hasonlítgatunk („ez ezért jó, az ezért rossz"). Megmutatunk egy helyzetet, a néző eldönti, kell-e neki.
+
+## Oko nyelve: sumér (2026-12-27)
+
+- István döntése: Oko saját nyelve a sumér, felirattal érthető. Szótár: `okomov/OKO_SZOTAR.md`. Két hangvázlat: `okomov/hang/oko_hang.py` (1 puhább, 2 kisfiúsabb), a választás nyitott.
+- Hogy hová illesztjük, még nyitott, István gondolkodik rajta. Claude javaslata (nem döntés): a nézőhöz a néző nyelvén beszél, magában, a padláson sumérul. Az Okoling tananyagába nem kerül.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
