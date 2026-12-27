@@ -199,6 +199,9 @@ A gömbök: a borítóképnél vékonyabb üvegfal; a földön a zászló nem v�
 
 Megvalósítási terv (Claude): rögzített kamera, két klip; a 2. klip kezdőképe az 1. utolsó kockája. A gömbök már a kezdőképen látszódjanak (ami később jön be, szellem lesz). A villámokat és a hangot mi is rátehetjük kódból.
 
+Pontosítás (2026-12-27 este): a 2. jelenet visszafogott. A lepel letakarja az erőt, csak a jobb alsó széle libben fel egy tenyérnyit; kis rés, túl erős fény, mély morajlás. Vékony szálak a padlón tapogatóznak, halkan. AMIKOR MEGTALÁLJÁK a gömböket, akkor erősödik meg az energia és a morajlás (a szálak megvastagodnak, a fény nő), feltöltés, majd vissza csendbe. A gömbök a földön maradnak.
+Munkamegosztás: modell = 1. klip Oko lopása (elejtés nélkül), 2. klip a lepel széle, fény, por; mi = a két elejtett gömb 3D-ben, villámok, hangok. Kb. 0,55 $ + kezdőkép 1–2 cent.
+
 Facebook borító kész: `klipek/lepel-borito2-a.webp` (820×360 arányra vágva, 1640×720).
 
 ## Következik
