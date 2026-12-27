@@ -184,6 +184,23 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 - A hiba gyakran a klip elején vagy a mondat után van: ott vágni lehet, nem újrafizetni.
 - Betűt, logót, buborékot, telefonképernyőt nem az AI rajzol, hanem mi tesszük rá.
 
+## Jegyzet: „A csent gömbök" (István ötlete, 2026-12-27) – MÉG NEM KÉSZÜL, csak a „mehet" után
+
+Álló 9:16, Reels/Shorts, 10 mp-nél hosszabb is lehet.
+
+1. Oko háttal a kamerának matat a lepel alatt. Magához öleli a nyelvgömböket, és sunyin távozik jobbra.
+2. Közben elejt kettőt: egy angolt és egy németet. Keményen, üvegesen pattannak a padlón, picit továbbgurulnak, kicsit eltávolodnak egymástól.
+3. A nála lévő gömbök ugyanazzal az energiával világítanak, mint ami a lepel alatt van. Oko velük kilép jobbra.
+4. A két földön heverő gömb fénye kihuny.
+5. 1 mp múlva a lepel alatti energia teszlagömb-szerű, villámló, csapkodó, tapogató szálakkal megkeresi és feltölti a két gömböt. Megfelelő hang kell hozzá.
+6. A gömbök feltöltődnek, és nem azonos sebességgel Oko után gurulnak, jobbra ki.
+
+A gömbök: a borítóképnél vékonyabb üvegfal; a földön a zászló nem vízszintes, ahogy esik, úgy áll.
+
+Megvalósítási terv (Claude): rögzített kamera, két klip; a 2. klip kezdőképe az 1. utolsó kockája. A gömbök már a kezdőképen látszódjanak (ami később jön be, szellem lesz). A villámokat és a hangot mi is rátehetjük kódból.
+
+Facebook borító kész: `klipek/lepel-borito2-a.webp` (820×360 arányra vágva, 1640×720).
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
