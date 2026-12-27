@@ -392,8 +392,8 @@ function premSheet(){
       ${on ? '' : `${premLeft() ? `<p class="center mut" style="font-size:13px">🎁 ${premLeftTxt()}</p>` : S.gift && S.gift.avail ? `<div class="row"><button class="pri" id="pGift">🎁 ${T('3 nap prémium ajándék – indítás')}</button></div>` : ''}`}
       <div class="ppk">${PREM_PRICES.map(([n, p, m], i) => { const off = Math.round((1 - p / (base * m)) * 100);
         return `<button class="ppkc${i === pick ? ' on' : ''}" data-pk="${i}">${i === PREM_PRICES.length - 1 ? `<i>${T('Legjobb ár')}</i>` : ''}<span>${T(n)}</span><b>${p.toLocaleString('hu-HU')} Ft</b>${off > 0 ? `<em>−${off}%</em>` : '<em>&nbsp;</em>'}</button>`; }).join('')}</div>
-      <h3 class="ph">${T('Mit kapsz?')}</h3>
-      <div class="pperks">${PREM_PERKS.map(([ic, h, d]) => `<details class="pperk"><summary><span class="pic">${ic}</span><b>${T(h)}</b></summary>${Array.isArray(d) ? `<ul class="mut">${d.map(x => `<li>${T(x)}</li>`).join('')}</ul>` : `<p class="mut">${T(d)}</p>`}</details>`).join('')}</div>
+      <h3 class="ph">${T('Mit kapsz?')} <span class="mut" style="font-size:13px;font-weight:400">· ${T('koppints a részletekért')}</span></h3>
+      <div class="pperks">${PREM_PERKS.map(([ic, h, d]) => `<details class="pperk"><summary><span class="pic">${ic}</span><b>${T(h)}</b><span class="pchev">▾</span></summary>${Array.isArray(d) ? `<ul class="mut">${d.map(x => `<li>${T(x)}</li>`).join('')}</ul>` : `<p class="mut">${T(d)}</p>`}</details>`).join('')}</div>
       <div style="height:90px"></div></div>
       <div class="pfoot">${on ? `<button class="pri" id="oshOk">${T('Rendben')}</button>` : `<button class="pri" id="pBuy">⭐ ${T('Prémium indítása')} – ${T(PREM_PRICES[pick][0])}</button><span class="mut">${T('Az előfizetés hamarosan indul az appban.')}</span>`}</div>`;
     const q = id => sh.querySelector('#' + id);
