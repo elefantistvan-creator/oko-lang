@@ -61,7 +61,9 @@ async function pairScan(){
   const claim = async key => {
     if(busy) return; busy = true;
     try{
-      const c = await ensureCode(); await syncPush();
+      // összekötéskor mindig a telefon mostani állapota megy fel (akkor is, ha a szerveren egy korábbi, gépi állapot van) –
+      // különben a gép a saját régi állapotát töltené vissza, és az összekötés semmit nem változtatna
+      const c = await ensureCode(); { const m = syncMeta(); m.t = realNow(); syncMetaPut(m); } await syncPush();
       const j = await (await fetch(OKO_API + '/pair/claim', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ p:key, c, d:okoDev() }) })).json();
       if(!j.ok){ busy = false; st(T(j.code === 'nocode' ? 'Ez a kód nem jó vagy lejárt. Kérj újat a gépen.' : 'Nem sikerült, próbáld újra.')); return; }
       stop(); { const m = syncMeta(); m.paired = Date.now(); syncMetaPut(m); }
