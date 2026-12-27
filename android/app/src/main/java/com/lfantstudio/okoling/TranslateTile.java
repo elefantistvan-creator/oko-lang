@@ -8,7 +8,11 @@ import android.service.quicksettings.TileService;
 
 /** "🎤 Fordít" gomb a lehúzható menüben. Zárt telefonon NEM old fel: a fordító a zár fölött nyílik meg. */
 public class TranslateTile extends TileService {
+    // megjegyezzük, be van-e téve (a Fordító menü ennek alapján írja ki, hogy kész)
+    @Override public void onTileAdded() { getSharedPreferences("sg", MODE_PRIVATE).edit().putBoolean("tile", true).apply(); }
+    @Override public void onTileRemoved() { getSharedPreferences("sg", MODE_PRIVATE).edit().putBoolean("tile", false).apply(); }
     @Override public void onStartListening() {
+        getSharedPreferences("sg", MODE_PRIVATE).edit().putBoolean("tile", true).apply();
         Tile t = getQsTile();
         if (t != null) { t.setState(Tile.STATE_INACTIVE); t.updateTile(); }
     }
