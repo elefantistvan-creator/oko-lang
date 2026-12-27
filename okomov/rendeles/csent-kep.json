@@ -1,0 +1,29 @@
+{
+ "mappa": "Oko – A lepel",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/oko/kezdo-lepel-1.jpg",
+    "okomov/klipek/oko/gombok-minta.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "A vertical 9:16 frame from a high-end 3D animated family film. Same attic, same character and same red velvet cloth as in the first reference image, night, moonlight and one warm lantern.\n\nCamera: fixed, low, standing a few steps further back than in the reference, so that much of the wooden floor is visible. The lower third of the picture is empty wooden floor.\n\nLeft half of the picture: the mysterious object under the dark red velvet cloth, bright blue light shining out from under its hem onto the floor.\n\nThe character, the glossy blue ball without a body, with two separate floating blue hands, is in the middle, right next to the cloth, seen FROM BEHIND: we see only the smooth round back of the blue ball, no eyes, no mouth, no eyebrows, no face. He is bent down to the cloth. His left hand is rummaging under the lifted hem of the cloth, lit by the blue light. His right hand hugs a heap of about seven small glass balls tightly against his right side, the heap is clearly visible beside him.\n\nThe glass balls: like in the second reference image, but with a much thinner glass wall, like thin soap-bubble glass. Inside each one the pattern of a national flag fills the ball: United Kingdom, Germany, Italy, France, Spain. The flags are tilted at random angles, some nearly upside down. They glow brightly from inside with the same electric blue energy as the light under the cloth and light up his side and hand.\n\nNo glass balls on the floor: the floor is clean and empty. The right side of the picture is free, a dark attic with open floor, where he can walk out.\n\nRound window with the full moon high behind, wooden beams, books, old chest, fine dust in the moonbeam. Sharp background. Exactly one character, exactly two hands. No text, no letters, no logos."
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/oko/kezdo-lepel-1.jpg",
+    "okomov/klipek/oko/gombok-minta.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "A vertical 9:16 frame from a high-end 3D animated family film. Same attic, same character and same red velvet cloth as in the first reference image, night, moonlight and one warm lantern.\n\nCamera: fixed, low, standing a few steps further back than in the reference, so that much of the wooden floor is visible. The lower third of the picture is empty wooden floor.\n\nLeft half of the picture: the mysterious object under the dark red velvet cloth, bright blue light shining out from under its hem onto the floor.\n\nThe character, the glossy blue ball without a body, with two separate floating blue hands, is in the middle, right next to the cloth, seen FROM BEHIND: we see only the smooth round back of the blue ball, no eyes, no mouth, no eyebrows, no face. He is bent down to the cloth. His left hand is rummaging under the lifted hem of the cloth, lit by the blue light. His right hand hugs a heap of about seven small glass balls tightly against his right side, the heap is clearly visible beside him.\n\nThe glass balls: like in the second reference image, but with a much thinner glass wall, like thin soap-bubble glass. Inside each one the pattern of a national flag fills the ball: United Kingdom, Germany, Italy, France, Spain. The flags are tilted at random angles, some nearly upside down. They glow brightly from inside with the same electric blue energy as the light under the cloth and light up his side and hand.\n\nNo glass balls on the floor: the floor is clean and empty. The right side of the picture is free, a dark attic with open floor, where he can walk out.\n\nRound window with the full moon high behind, wooden beams, books, old chest, fine dust in the moonbeam. Sharp background. Exactly one character, exactly two hands. No text, no letters, no logos."
+  }
+ ]
+}
