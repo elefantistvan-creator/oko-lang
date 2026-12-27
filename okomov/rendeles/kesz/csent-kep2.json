@@ -1,0 +1,29 @@
+{
+ "osszesen": 0.02,
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "39dbd0fc3d25fc9332814d19f0a35ff8",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab820ea/8dD1l8-Kf7hD9U_Q4wtz5_b4b99b985f974020909533f6a975d5aa.webp",
+   "err": null,
+   "file": "okomov/klipek/csent-kep2-a.webp"
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "69487fe8891cf9711ef03680b78f44ee",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab820ea/DcNCfQ4flX5QaU_AnLglb_74f3b326407d42528a1ac37388dff90c.webp",
+   "err": null,
+   "file": "okomov/klipek/csent-kep2-b.webp"
+  }
+ ]
+}
