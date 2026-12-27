@@ -39,11 +39,11 @@ public class MainActivity extends Activity {
     final java.util.Map<String, Translator> trs = new java.util.HashMap<>();   // "hu>de", "de>ro" … igény szerint
     String seqId;   // a futó felolvasás-sorozat visszahívása
 
-    int navB = 0;
+    int navB = 0, topB = 0;
     void pushInsets() {
         if (web == null) return;
         float d = getResources().getDisplayMetrics().density;
-        web.evaluateJavascript("document.documentElement.style.setProperty('--nb','" + Math.round(navB / d) + "px')", null);
+        web.evaluateJavascript("document.documentElement.style.setProperty('--nb','" + Math.round(navB / d) + "px');document.documentElement.style.setProperty('--sb','" + Math.round(topB / d) + "px')", null);
     }
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -59,7 +59,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView v, String url) { pushInsets(); }
         });
-        web.setOnApplyWindowInsetsListener((v, ins) -> { navB = ins.getSystemWindowInsetBottom(); pushInsets(); return ins; });
+        web.setOnApplyWindowInsetsListener((v, ins) -> { navB = ins.getSystemWindowInsetBottom(); topB = ins.getSystemWindowInsetTop(); pushInsets(); return ins; });
         // kamera a weboldalnak (QR-beolvasás az asztali gép összekötéséhez): csak a saját oldalunk kaphatja meg, és csak a videót
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(PermissionRequest r) {
