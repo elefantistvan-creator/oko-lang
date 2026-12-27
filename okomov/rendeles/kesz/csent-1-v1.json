@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.28,
+ "tetelek": [
+  {
+   "nev": "video",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "fdd35536ebc88cabbe759dc7b3ed6efc",
+   "cost": 0.28,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab82051/9-Kpkc96X2KJDS6nsukUV_c64377f0b7cc41e5bf953256fe8aa583.mp4",
+   "err": null,
+   "file": "okomov/klipek/csent-1-v1-video.mp4"
+  }
+ ]
+}
