@@ -1,0 +1,27 @@
+{
+ "mappa": "Oko – A lepel",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "refs": [
+    "okomov/klipek/oko/borito-alap.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Edit this wide 16:9 picture. Keep everything exactly as it is: the blue ball character with his face, eyes and two floating hands, the red velvet cloth with the blue light under it, the round window with the moon, the lantern, the attic, the light, the darkness at the right, the framing.\n\nAdd only this: about twelve small glass balls, like big shiny marbles of different sizes, between an apple and an orange, lie scattered loosely on the wooden floor, as if they had rolled out from under the cloth. Most of them lie in the middle and in the right half of the floor, some closer, some farther away in the depth, a few partly in the shadow. None lies in the lower left corner, none covers the character or the cloth.\n\nEach ball is transparent, polished glass with the pattern of a national flag inside, clearly recognisable and correct. Use only these five flags, several balls of each:\n- United Kingdom: Union Jack, blue with white and red crosses\n- Germany: three horizontal stripes, black on top, red in the middle, gold at the bottom\n- Italy: three vertical stripes, green, white, red\n- France: three vertical stripes, blue, white, red\n- Spain: three horizontal stripes, red, wide yellow, red\n\nEvery ball glows softly from inside, like the magical light under the cloth, with a gentle bluish shimmer, small sparkles and a soft coloured pool of light and reflection on the wooden floor around it. The glow is subtle and mysterious, the room stays dark. The glass has fine highlights from the moonlight.\n\nExactly one character. No text, no letters, no logos."
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "refs": [
+    "okomov/klipek/oko/borito-alap.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Edit this wide 16:9 picture. Keep everything exactly as it is: the blue ball character with his face, eyes and two floating hands, the red velvet cloth with the blue light under it, the round window with the moon, the lantern, the attic, the light, the darkness at the right, the framing.\n\nAdd only this: about twelve small glass balls, like big shiny marbles of different sizes, between an apple and an orange, lie scattered loosely on the wooden floor, as if they had rolled out from under the cloth. Most of them lie in the middle and in the right half of the floor, some closer, some farther away in the depth, a few partly in the shadow. None lies in the lower left corner, none covers the character or the cloth.\n\nEach ball is transparent, polished glass with the pattern of a national flag inside, clearly recognisable and correct. Use only these five flags, several balls of each:\n- United Kingdom: Union Jack, blue with white and red crosses\n- Germany: three horizontal stripes, black on top, red in the middle, gold at the bottom\n- Italy: three vertical stripes, green, white, red\n- France: three vertical stripes, blue, white, red\n- Spain: three horizontal stripes, red, wide yellow, red\n\nEvery ball glows softly from inside, like the magical light under the cloth, with a gentle bluish shimmer, small sparkles and a soft coloured pool of light and reflection on the wooden floor around it. The glow is subtle and mysterious, the room stays dark. The glass has fine highlights from the moonlight.\n\nExactly one character. No text, no letters, no logos."
+  }
+ ]
+}
