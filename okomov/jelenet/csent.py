@@ -88,7 +88,7 @@ if __name__=='__main__':
         o[i:e]+=(.020*z*(1-u)**1.2*(1+.4*np.sin(u*(1-u*.5)*70)))[:,None].astype(np.float32)
         t1=KI+(0 if b['n']=='de' else .22); n=int(.8*SR); i=int(t1*SR); t=np.arange(n)/SR; fr=520*np.exp(-t*2.6)*(1 if b['n']=='de' else 1.19)   # kialvás
         w=np.sin(2*np.pi*np.cumsum(fr)/SR)*np.exp(-t*4)*(1-np.exp(-t*60))*.030*(1-.6*(np.sin(t/.75*31)>.35)); e=min(L,i+n); o[i:e]+=w[:e-i,None].astype(np.float32)
-    o=np.tanh(o*1.0); o[-1200:]*=np.linspace(1,0,1200)[:,None]; o.astype(np.float32).tofile('/tmp/h.f32')
-    pp=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r',str(FPS),'-i','-','-f','f32le','-ar',str(SR),'-ac','2','-i','/tmp/h.f32','-c:v','libx264','-crf','17','-preset','medium','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','../kuld/Csent_gombok_1_klip.mp4'],stdin=subprocess.PIPE)
+    o=np.tanh(o*1.0); o[-1200:]*=np.linspace(1,0,1200)[:,None]; o.astype(np.float32).tofile('hang1.f32')
+    pp=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r',str(FPS),'-i','-','-f','f32le','-ar',str(SR),'-ac','2','-i','hang1.f32','-c:v','libx264','-crf','17','-preset','medium','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','../kuld/Csent_gombok_1_klip.mp4'],stdin=subprocess.PIPE)
     for n in range(N): pp.stdin.write((np.clip(kocka(n),0,1)*255+.5).astype(np.uint8).tobytes())
     pp.stdin.close(); pp.wait()
