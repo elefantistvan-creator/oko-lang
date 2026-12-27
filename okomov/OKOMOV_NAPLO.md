@@ -209,6 +209,8 @@ Tanulságok: (1) az első klip Okója „rossz" lett (lehúzott szemhéj, kis pu
 
 Por (István vette észre): a kezdőképen lévő porszemeket a modell háttérnek veszi, végig állnak. `por.py` leszedi az álló szemcséket és lebegőket tesz be. TANULSÁG: a kezdőképre NE kérjünk port, szikrát, füstöt; azt utólag, mozgóként mi tesszük rá.
 
+Légnyomás (István ötlete): `legnyomas.py`, a csattanáskor két lökéshullám a két gömbből, előtte beszippantás, felvert por, halvány levegő-torzulás, tompa ütés a hangban.
+
 Facebook borító kész: `klipek/lepel-borito2-a.webp` (820×360 arányra vágva, 1640×720).
 
 ## Következik

@@ -1,5 +1,5 @@
 """A csent gömbök – 2. rész: a lepel energiája megkeresi és feltölti a két gömböt, azok Oko után gurulnak."""
-import cv2,numpy as np,subprocess,sys,gomb as g,csent as c,por
+import cv2,numpy as np,subprocess,sys,gomb as g,csent as c,por,legnyomas as legny
 PA3=por.allando('k3',range(0,168,8))
 FPS=30; N2=262
 # kimeneti kocka -> forráskocka (a lepel lebegése oda-vissza, így tovább tart a keresés)
@@ -25,8 +25,8 @@ def kep(s):
 nagy=lambda f:cv2.resize(f,(1080,1920),interpolation=cv2.INTER_CUBIC).astype(np.float32)/255
 lin=lambda f:np.clip(f,0,1)[...,::-1]**2.2
 PLATE=lin(nagy(K3(2).astype(np.float32))); _t=np.roll(PLATE,(38,-150),(0,1)); _m=np.zeros((1920,1080),np.float32); _m[1322:1412,470:640]=1; _m=cv2.GaussianBlur(_m,(0,0),7)[...,None]; PLATE=PLATE*(1-_m)+_t*_m; Y,X=np.mgrid[0:1920,0:1080].astype(np.float32); ss=g.ss
-MASZK=(np.maximum(ss(505,640,X)*ss(1335,1385,Y),ss(430,500,X)*ss(1425,1475,Y)))[...,None]
-RES=(468.,1392.)                                   # a rés közepe
+MASZK=(np.maximum(ss(505,640,X)*ss(1335,1385,Y),ss(330,650,X)*ss(1415,1500,Y)))[...,None]
+PADLO=(np.maximum(ss(505,640,X)*ss(1335,1385,Y),ss(1425,1475,Y))).astype(np.float32); RES=(468.,1392.)                                   # a rés közepe
 TAV=np.sqrt(((X-RES[0])/330)**2+((Y-RES[1]-20)/150)**2); FENY=np.exp(-TAV*1.05)[...,None]*ss(1290,1360,Y)[...,None]
 SZOBA=np.exp(-np.sqrt(((X-RES[0])/900)**2+((Y-RES[1])/900)**2)*1.6)[...,None]
 KEK=np.float32([.09,.33,1.]); VIL=np.float32([.55,.80,1.])
@@ -97,14 +97,15 @@ def szalak(o):
         vg.append(((x-R*.7,y-R*.5),(.8+.5*u)*ki))
     return A,vg
 def kocka2(o):
-    return por.por(nyers2(o).astype(np.float32),c.N+o,None,ero(o),o-CSATT)
+    f=legny.legnyomas(nyers2(o).astype(np.float32),o,CSATT,PADLO); f=legny.szemcsek(f,(o-CSATT)/30.)
+    return por.por(f,c.N+o,None,ero(o),o-CSATT)
 def nyers2(o):
     f=lin(nagy(kep(forras(o)))); E_=ero(o); t=o/FPS; vib=1+.16*simazaj(t,5,19)+.10*simazaj(t,6,31)
     Lg=float(np.clip((f[1375:1420,430:520,2].mean()-.10)/.5,0,1.2))
     pad=PLATE*(1+FENY*np.float32([.12,.75,3.0])*(Lg*.8+E_*.9)*vib)+FENY*KEK*.030*(Lg+E_)*vib
     s_=forras(o); mk=MASZK*ss(64,74,s_)*(1-ss(154,163,s_)); f=f*(1-mk)+pad*mk; f*=1-.34*E_*np.clip(TAV*.5,0,1)[...,None]
     f*=1+SZOBA*np.float32([.03,.18,.75])*E_*vib; f+=SZOBA*KEK*.012*E_*vib
-    csat=max(0,1-abs(o-CSATT)/3.)**1.2 if abs(o-CSATT)<3 else 0; f*=1+csat*np.float32([.3,.7,1.5])*(.15+SZOBA*.8)
+    csat=max(0,1-abs(o-CSATT)/3.)**1.2 if abs(o-CSATT)<3 else 0; f*=1+csat*np.float32([.15,.35,.8])*(.10+SZOBA*.7)
     # gömbök
     L=[];rem=1 if min(MEG.values())<=o<CSATT else 0
     for n in('gb','de'):
@@ -118,14 +119,15 @@ def nyers2(o):
     fp=np.pad(f,((0,0),(0,320),(0,0)),'edge') if max(q[0]+q[2]*1.5 for q in L)>1075 else f
     g.tesz(fp,[q[:7] for q in L]); f=fp[:,:1080].copy() if fp is not f else f
     for x,y,R,M,n,e,_,ex in L:
-        if ex>0: g.add_glow(f,x,y-R,R*2.4,R*2.4,(.25,.55,1.),.5*ex); g.add_glow(f,x,y,R*3.4,R*1.2,g.KEK,.6*ex,True)
+        if ex>0: g.add_glow(f,x,y-R,R*1.7,R*1.7,(.22,.52,1.),.34*ex); g.add_glow(f,x,y,R*3.4,R*1.2,g.KEK,.6*ex,True)
     if A.any():
-        f+=b1[...,None]*np.float32([.05,.34,1.6])*1.5; f+=(a**1.3)[...,None]*VIL*1.25
+        kf=1 if o<CSATT else max(0,1-(o-CSATT)/5)
+        A=(A*kf).astype(np.uint8); a=a*kf; b1=b1*kf; f+=b1[...,None]*np.float32([.05,.34,1.6])*1.5; f+=(a**1.3)[...,None]*VIL*1.25
         for (x,y),w in vg: g.add_glow(f,x,y,20,16,(.3,.6,1.),.6*w); g.add_glow(f,x,y+10,80,30,g.KEK,.5*w,True)
     f=np.where(f>.62,.62+.38*(1-np.exp(-(f-.62)/.38)),f)
     return np.clip(f,0,1)[...,::-1]**(1/2.2)
 if __name__=='__main__' and len(sys.argv)>1:
-    z=[cv2.resize((kocka2(n)[1000:1720,60:1080]*255).astype(np.uint8),None,fx=.48,fy=.48) for n in map(int,sys.argv[1].split(','))]
+    z=[cv2.resize((np.clip(kocka2(n),0,1)[1000:1720,60:1080]*255).astype(np.uint8),None,fx=.48,fy=.48) for n in map(int,sys.argv[1].split(','))]
     k=4; z+=[z[0]*0]*(-len(z)%k); cv2.imwrite('/tmp/q.png',np.vstack([np.hstack(z[i:i+k]) for i in range(0,len(z),k)]))
 
 SR=48000
@@ -159,6 +161,10 @@ def hang():
         i0=IND[nn]/FPS; q=np.arange(int(1.55*SR))/SR; z=sav(r.standard_normal(len(q)),250,2600); z/=z.std(); u=q/1.55; rak(i0,.028*z*u**.7*(1-ss(.80,1.,u))*(1+.5*np.sin(2*np.pi*np.cumsum(3+16*u)/SR)),.6,1.25)
         rak(i0,.020*np.sin(2*np.pi*al*.5*q)*np.exp(-q*3)*(1-np.exp(-q*200)),.7,1.2)
     q=np.arange(int(1.6*SR))/SR; w=csat(.55,1.6); w+=.40*np.exp(-q*5)*np.sin(2*np.pi*(52*q+70*(1-np.exp(-q*9))/9)); rak(CSATT/FPS,w)
+    # légnyomás: beszippantás, majd rövid, tompa ütés
+    q=np.arange(int(.5*SR))/SR; z=sav(r.standard_normal(len(q)),400,3500); z/=z.std(); rak(CSATT/FPS-.5,.045*z*(q/.5)**3)
+    q=np.arange(int(.9*SR))/SR; z=sav(r.standard_normal(len(q)),70,520); z/=np.abs(z).max(); rak(CSATT/FPS,.62*z*np.exp(-q*13)+.42*np.exp(-q*8)*np.sin(2*np.pi*(44*q+75*(1-np.exp(-q*16))/16)))
+    z=sav(r.standard_normal(len(q)),1200,6000); z/=z.std(); rak(CSATT/FPS+.05,.030*z*np.exp(-q*4.5)*(1-np.exp(-q*40)))   # szétszóródó por
     # padlás csendje: az 1. rész végéről
     a=np.fromfile('hang1.f32',np.float32).reshape(-1,2); q=a[int(4.05*SR):int(4.40*SR)]; q=np.vstack([q,q[::-1]]); h+=np.tile(q,(30,1))[:n]*.9
     return h

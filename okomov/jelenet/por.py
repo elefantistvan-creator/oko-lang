@@ -29,18 +29,37 @@ def fenyterkep(V):     # ahol a kép szerint holdfény van, ott csillan a por
     global FENY
     g=cv2.resize(np.clip(V,0,255).astype(np.float32),(1080,1920))/255; k=cv2.GaussianBlur(np.clip(g[...,0]-.62*g[...,2],0,1),(0,0),26); yy,xx=np.mgrid[0:1920,0:1080]
     k*=1-np.exp(-((((xx-915)/150)**2+((yy-500)/190)**2)**3)); k*=np.clip((1330-yy)/260,0,1)*np.clip((yy-520)/90,0,1)*np.clip((xx-330)/120,0,1); FENY=np.clip(k/np.percentile(k[650:1100,450:],92),0,1.25).astype(np.float32); return FENY
+EPI=((640.,1538.),(868.,1451.)); SEB=1750.
+def robban(x,y,t):   # t: mp a csattanástól; előtte beszippant, aztán a hullám odaérésekor kilök
+    dx=np.zeros_like(x); dy=np.zeros_like(y)
+    for ex,ey in EPI:
+        rx,ry=x-ex,(y-ey); d=np.hypot(rx,ry)+1; be=np.clip((t+.55)/.55,0,1)**2*75*np.exp(-d/380); tau=np.clip(t-d/SEB,0,None)
+        ki=(400*np.exp(-d/460)+30)*(1-np.exp(-tau/.20))*np.exp(-tau/4.); m=np.where(tau>0,-be*np.exp(-tau/.05)+ki,-np.minimum(be,d*.6)); dx+=m*rx/d; dy+=m*ry/d*.9
+    return x+dx,y+dy+np.clip(t-.3,0,None)*9
+def gombfeny(x,y,t):
+    e=np.clip((t+.6)/.6,0,1)**2 if t<0 else np.exp(-t/.55); return e*sum(np.exp(-np.hypot(x-a,y-b)/210) for a,b in EPI)
+def csik(img,x,y,sx,sy,s,a,szin=(1.,.90,.78)):
+    n=int(min(14,np.hypot(sx,sy)/1.6))+1
+    for u in np.linspace(0,1,n): pont(img,x-sx*u,y-sy*u,s,a*1.9/n**.75*(1-.6*u),szin)
+def pont(img,x,y,s,a,szin):
+    r=int(s*3)+2; xi,yi=int(x),int(y)
+    if xi-r<0 or yi-r<0 or xi+r>=img.shape[1] or yi+r>=img.shape[0]: return
+    q=np.arange(-r,r+1); img[yi-r:yi+r+1,xi-r:xi+r+1]+=(a*np.outer(np.exp(-((q-(y-yi))**2)/(1.1*s*s)),np.exp(-((q-(x-xi))**2)/(1.1*s*s))))[...,None]*np.float32(szin)
 def por(img,n,takar=None,E=0.,lok=None):
     """img: 1080x1920 BGR 0..1; n: a film kockája; takar: 0..1 ahol Oko elöl van; lok: hány kocka telt el a csattanás óta"""
     t=n/30; x=P['x']+P['vx']*t+P['a']*np.sin(6.283*P['f']*t+P['p'][:,0])+7*np.sin(6.283*P['f']*2.3*t+P['p'][:,1]); y=P['y']+P['vy']*t+P['a']*.7*np.cos(6.283*P['f']*.8*t+P['p'][:,2])
-    if lok is not None and lok>0:   # a csattanás meglöki
-        k=1-np.exp(-lok/14.); d=np.exp(-((y-1400)/420)**2); x=x+70*k*d; y=y-38*k*d
-    x=330+(x-330)%790; y=560+(y-560)%860; cs=.55+.45*np.sin(6.283*P['f']*3.1*t+P['p'][:,1])
+    x=330+(x-330)%790; y=560+(y-560)%860; sx=sy=None; kek=np.zeros(NP)
+    alap_y,alap_x=y.copy(),x.copy()
+    if lok is not None and lok>-18:
+        x,y=robban(x,y,lok/30.); x0,y0=robban(alap_x,alap_y,(lok-.7)/30.); sx,sy=x-x0,y-y0; kek=gombfeny(x,y,lok/30.)
+    cs=.55+.45*np.sin(6.283*P['f']*3.1*t+P['p'][:,1])
     for i in range(NP):
         s=P['s'][i]; r=int(s*3)+2; xi,yi=int(x[i]),int(y[i])
         if xi-r<0 or yi-r<0 or xi+r>=1080 or yi+r>=1920: continue
-        a=FENY[yi,xi]*P['b'][i]*cs[i]*min((y[i]-560)/50,(1420-y[i])/60,(x[i]-330)/50,1)*(1+.5*E)
+        a=FENY[yi,xi]*P['b'][i]*cs[i]*min((alap_y[i]-560)/50,(1420-alap_y[i])/60,(alap_x[i]-330)/50,1)*(1+.5*E); a=max(a,0)+kek[i]*P['b'][i]*.8*max(0,min((alap_y[i]-560)/50,(1420-alap_y[i])/60,1))
         if takar is not None and not P['elol'][i]: a*=1-takar[yi,xi]
         if a<.02: continue
         q=np.arange(-r,r+1); g=np.exp(-((q-(x[i]-xi))**2)/(2*s*s*.55)); h=np.exp(-((q-(y[i]-yi))**2)/(2*s*s*.55)); a*=.62 if s<2.5 else .20
+        if sx is not None and abs(sx[i])+abs(sy[i])>3: csik(img,x[i],y[i],sx[i],sy[i],s*.7,a*.8); continue
         img[yi-r:yi+r+1,xi-r:xi+r+1]+=(a*np.outer(h,g))[...,None]*np.float32([1.,.90,.78])
     return img
