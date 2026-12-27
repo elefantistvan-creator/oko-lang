@@ -241,6 +241,10 @@ Két keret: belső = munkaterület (amit a néző lát), külső = forgatási te
 4. a teljes helyszín képe a belső kerettel, ezen ellenőrzés és javítás (1 cent), csak utána videó.
 Elv: „A hiba kerül a legtöbbe." A tervezés és a kép olcsó, az elrontott klip drága. Egy kész helyszínen több jelenet is forgatható.
 
+### Modell: marad a Muse (István döntése, 2026-12-27)
+
+Képben és hangban is teljesen elégedett vele, más videómodellt nem tesztelünk. „A sztori a lényeg."
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
