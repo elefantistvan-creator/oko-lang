@@ -1,0 +1,29 @@
+{
+ "mappa": "Oko – A lepel",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/oko/csent-arc-alap.jpg",
+    "okomov/klipek/oko/film-mosoly.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Edit the first image. Keep the whole picture exactly as it is: the attic, the round window with the moon, the lantern, the red velvet cloth with the narrow blue light under it, the camera, the framing, the light, the position and size of the blue ball character, his loose left hand and the glowing glass balls with flags in his right hand.\n\nChange only the face of the blue ball character. Give him the true face of the character in the second image: two very big, wide open, perfectly round white eyes, close together, each with a huge black pupil, a dark blue iris ring around it and a round white highlight, no visible heavy eyelids, the whole round eye is open. Short, thick, soft dark navy eyebrows raised high above the eyes. A small sweet mouth. The eyes are as large in proportion to the ball as in the second image. He is adorable, warm, innocent and childlike, like a curious little kid, never evil, never sly, never sleepy.\n\nExpression: like a child caught with his hand in the cookie jar: eyes big and round, eyebrows raised high, a small, embarrassed, sweet closed smile, \"oops\". He looks straight into the camera.\n\nThe night light of the attic stays on him: deep blue body, cool moonlight from the upper right, blue glow of the glass balls on his right side. Exactly one character, exactly two hands. No text."
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/oko/csent-arc-alap.jpg",
+    "okomov/klipek/oko/film-mosoly.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "Edit the first image. Keep the whole picture exactly as it is: the attic, the round window with the moon, the lantern, the red velvet cloth with the narrow blue light under it, the camera, the framing, the light, the position and size of the blue ball character, his loose left hand and the glowing glass balls with flags in his right hand.\n\nChange only the face of the blue ball character. Give him the true face of the character in the second image: two very big, wide open, perfectly round white eyes, close together, each with a huge black pupil, a dark blue iris ring around it and a round white highlight, no visible heavy eyelids, the whole round eye is open. Short, thick, soft dark navy eyebrows raised high above the eyes. A small sweet mouth. The eyes are as large in proportion to the ball as in the second image. He is adorable, warm, innocent and childlike, like a curious little kid, never evil, never sly, never sleepy.\n\nExpression: a happy, excited, lovable smile like in the second image, delighted with his little treasure. He looks straight into the camera.\n\nThe night light of the attic stays on him: deep blue body, cool moonlight from the upper right, blue glow of the glass balls on his right side. Exactly one character, exactly two hands. No text."
+  }
+ ]
+}
