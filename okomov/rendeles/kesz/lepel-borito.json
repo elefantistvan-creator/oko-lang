@@ -1,0 +1,29 @@
+{
+ "osszesen": 0.02,
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "7ed6294b1337c383118db4bc313fdbb5",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab81ca7/OTPJl96_nnJvQoIDuAaer_becdc8951e80411996ed15c33648bb11.webp",
+   "err": null,
+   "file": "okomov/klipek/lepel-borito-a.webp"
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "c31361799473429425cb3325d0f2dd6a",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab81ca7/2PvM1dhNBd4ANktS2FNOh_5579964ea30648778c0524f913de8124.webp",
+   "err": null,
+   "file": "okomov/klipek/lepel-borito-b.webp"
+  }
+ ]
+}
