@@ -356,7 +356,7 @@ function homeO(pre){
 
 // ---------- fejléc: „Prémium” jel (inaktív = narancs, aktív = zöld); koppintásra a prémium előnyei, legalul az árak ----------
 const PREM_PERKS = [
-  ['💬', 'Oko, a saját tanárod', ["Napi 10 kérdés a saját szavaiddal bármiről, ami a nyelvben nem világos – és továbbkérdezhetsz, mint egy beszélgetésben.", "Gyakorlás közben is: koppints Okóra a mondatnál, és elmagyarázza azt a mondatot.", "Mini tanfolyam a kérdésedre: Oko gyakorló mondatokat épít rá, és beleszövi a napi gyakorlásba.", "Gyakorolnék egy témát: írj egy helyzetet (pl. konyha, orvosnál), néhány igét vagy egy igeidőt – Oko tanfolyamot csinál belőle.", "Oko-küldetés: mondd meg, mire készülsz, és 5 vagy 8 napos küldetést épít rá – naponta kb. 10 perc új szavakkal, mondatokkal, párbeszéddel, a végén záróvizsga és kitűző.", "Ötletek a saját hibáidból: Oko megmutatja, mit érdemes megkérdezned.", "A kérdéseid és a tanfolyamaid megmaradnak, bármikor visszanézheted őket."]],
+  ['OKO', 'Oko, a saját tanárod', ["Napi 10 kérdés a saját szavaiddal bármiről, ami a nyelvben nem világos – és továbbkérdezhetsz, mint egy beszélgetésben.", "Gyakorlás közben is: koppints Okóra a mondatnál, és elmagyarázza azt a mondatot.", "Mini tanfolyam a kérdésedre: Oko gyakorló mondatokat épít rá, és beleszövi a napi gyakorlásba.", "Gyakorolnék egy témát: írj egy helyzetet (pl. konyha, orvosnál), néhány igét vagy egy igeidőt – Oko tanfolyamot csinál belőle.", "Oko-küldetés: mondd meg, mire készülsz, és 5 vagy 8 napos küldetést épít rá – naponta kb. 10 perc új szavakkal, mondatokkal, párbeszéddel, a végén záróvizsga és kitűző.", "Ötletek a saját hibáidból: Oko megmutatja, mit érdemes megkérdezned.", "A kérdéseid és a tanfolyamaid megmaradnak, bármikor visszanézheted őket."]],
   ['📝', 'Több új szó, több gyakorlás', 'Napi 3 új szó a 2 helyett, és napi 30 gyakorló mondat – pontért még 10.'],
   ['🎮', 'Korlátlan játék', 'Szójáték, keresztrejtvény, szókirakó – nincs napi 5 körös határ.'],
   ['📖', 'Saját témák az Olvasóban', 'Napi 5 szöveg az 1 helyett, folytatásos történet, és Oko elmagyarázza, amit nem értesz.'],
@@ -392,8 +392,8 @@ function premSheet(){
       ${on ? '' : `${premLeft() ? `<p class="center mut" style="font-size:13px">🎁 ${premLeftTxt()}</p>` : S.gift && S.gift.avail ? `<div class="row"><button class="pri" id="pGift">🎁 ${T('3 nap prémium ajándék – indítás')}</button></div>` : ''}`}
       <div class="ppk">${PREM_PRICES.map(([n, p, m], i) => { const off = Math.round((1 - p / (base * m)) * 100);
         return `<button class="ppkc${i === pick ? ' on' : ''}" data-pk="${i}">${i === PREM_PRICES.length - 1 ? `<i>${T('Legjobb ár')}</i>` : ''}<span>${T(n)}</span><b>${p.toLocaleString('hu-HU')} Ft</b>${off > 0 ? `<em>−${off}%</em>` : '<em>&nbsp;</em>'}</button>`; }).join('')}</div>
-      <h3 class="ph">${T('Mit kapsz?')}</h3>
-      <div class="pperks">${PREM_PERKS.map(([ic, h, d]) => `<details class="pperk"><summary><span class="pic">${ic}</span><b>${T(h)}</b></summary>${Array.isArray(d) ? `<ul class="mut">${d.map(x => `<li>${T(x)}</li>`).join('')}</ul>` : `<p class="mut">${T(d)}</p>`}</details>`).join('')}</div>
+      <h3 class="ph">${T('Mit kapsz?')} <span class="mut" style="font-size:13px;font-weight:400">· ${T('koppints a részletekért')}</span></h3>
+      <div class="pperks">${PREM_PERKS.map(([ic, h, d]) => `<details class="pperk"><summary><span class="pic">${ic === 'OKO' ? '<span class="pmsl"></span>' : ic}</span><b>${T(h)}</b><span class="pchev">▾</span></summary>${Array.isArray(d) ? `<ul class="mut">${d.map(x => `<li>${T(x)}</li>`).join('')}</ul>` : `<p class="mut">${T(d)}</p>`}</details>`).join('')}</div>
       <div style="height:90px"></div></div>
       <div class="pfoot">${on ? `<button class="pri" id="oshOk">${T('Rendben')}</button>` : `<button class="pri" id="pBuy">⭐ ${T('Prémium indítása')} – ${T(PREM_PRICES[pick][0])}</button><span class="mut">${T('Az előfizetés hamarosan indul az appban.')}</span>`}</div>`;
     const q = id => sh.querySelector('#' + id);
@@ -401,6 +401,8 @@ function premSheet(){
     q('oshX').onclick = close; q('oshB').onclick = close; if(q('oshOk')) q('oshOk').onclick = close;
     sh.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { pick = +b.dataset.pk; draw(); });
     if(q('pBuy')) q('pBuy').onclick = () => { if(typeof okoShow === 'function') okoShow(T('Az előfizetés hamarosan indul az appban.'), 'calm'); };
+    // a „saját tanárod” ikonja maga Oko (kicsiben)
+    sh.querySelectorAll('.pmsl').forEach(h => { try{ Mascot(h, { size:24, style:'line' }).react('happy', 1500); }catch(e){ h.textContent = '💬'; } });
     if(q('pGift')) q('pGift').onclick = () => { giftStart(); premHdr(); close(); if(typeof home === 'function') home(); };
   };
   draw(); document.body.appendChild(sh);
