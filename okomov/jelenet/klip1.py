@@ -1,5 +1,5 @@
-import cv2,numpy as np,subprocess,fordul as f
-L=[f.K(n) for n in range(62)]+f.kockak()+[f.K(n) for n in range(74,168)]
+import cv2,numpy as np,subprocess,fordul as f,kez
+L=[f.K(n) for n in range(62)]+kez.kezek(f.kockak()+[f.K(n) for n in range(74,110)])+[f.K(n) for n in range(110,168)]
 if __name__=='__main__':
     d=(len(L)-168)/24; print(len(L),d)
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','720x1280','-r','24','-i','-','-i','../../r_oko-lang/okomov/klipek/csent-1-v1-video.mp4','-filter_complex',
