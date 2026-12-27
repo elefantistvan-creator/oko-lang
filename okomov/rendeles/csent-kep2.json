@@ -1,0 +1,31 @@
+{
+ "mappa": "Oko – A lepel",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/oko/csent-arc-1.jpg",
+    "okomov/klipek/oko/kezdo-csent-1.jpg",
+    "okomov/klipek/oko/film-mosoly.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "A vertical 9:16 frame from a high-end 3D animated family film. Same attic, same camera, same framing, same light, same character and same red velvet cloth as in the first image.\n\nNew moment: the character is busy secretly collecting glass balls from under the cloth, like a little child gathering sweets.\n\nLeft: the mysterious object under the dark red velvet cloth, at the same place and size as in the first image. The right hem of the cloth is lifted a little, about knee high, and bright electric blue light pours out from the gap onto the floor. What is under the cloth is not visible, only light.\n\nRight next to it, in the middle of the picture: the glossy blue ball character, bent slightly down towards the gap. He is seen in three-quarter view, turned to the left towards the cloth, so that his face is clearly visible: both eyes can be seen, the far eye partly at the edge of the ball. His face is exactly the face of the third image: very big, wide open, round white eyes close together, huge black pupils, dark blue iris rings, round white highlights, no heavy eyelids, short thick navy eyebrows raised high, small sweet mouth. He looks down into the gap with curious, sparkling eyes, the tip of his tongue at the corner of his mouth from concentration. The blue light shines on his face.\n\nHis hands: exactly two floating blue hands, no arms. The hand on the left side of the picture reaches down into the glowing gap under the cloth. The other hand is in front of the middle of his body, palm up like a little bowl, and holds a heap of six glowing glass balls close to him, under his chin, not covering his eyes or mouth.\n\nThe glass balls are the same as in the first image: very thin clear glass, inside each a national flag, United Kingdom, Germany, Italy, France, Spain, tilted at random angles, glowing electric blue from inside.\n\nThe wooden floor is clean and empty, no balls on the floor. The right side of the picture is free. Sharp background. He is adorable, childlike, playful, never evil, never sly, never sleepy. Exactly one character. No text."
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/oko/csent-arc-1.jpg",
+    "okomov/klipek/oko/kezdo-csent-1.jpg",
+    "okomov/klipek/oko/film-mosoly.jpg"
+   ],
+   "max": 0.01,
+   "prompt": "A vertical 9:16 frame from a high-end 3D animated family film. Same attic, same camera, same framing, same light, same character and same red velvet cloth as in the first image.\n\nNew moment: the character is busy secretly collecting glass balls from under the cloth, like a little child gathering sweets.\n\nLeft: the mysterious object under the dark red velvet cloth, at the same place and size as in the first image. The right hem of the cloth is lifted a little, about knee high, and bright electric blue light pours out from the gap onto the floor. What is under the cloth is not visible, only light.\n\nRight next to it, in the middle of the picture: the glossy blue ball character, bent slightly down towards the gap. He is seen in three-quarter view, turned to the left towards the cloth, so that his face is clearly visible: both eyes can be seen, the far eye partly at the edge of the ball. His face is exactly the face of the third image: very big, wide open, round white eyes close together, huge black pupils, dark blue iris rings, round white highlights, no heavy eyelids, short thick navy eyebrows raised high, small sweet mouth. He looks down into the gap, delighted, with a small happy open smile. The blue light shines on his face.\n\nHis hands: exactly two floating blue hands, no arms. The hand on the left side of the picture reaches down into the glowing gap under the cloth. The other hand is in front of the middle of his body, palm up like a little bowl, and holds a heap of six glowing glass balls close to him, under his chin, not covering his eyes or mouth.\n\nThe glass balls are the same as in the first image: very thin clear glass, inside each a national flag, United Kingdom, Germany, Italy, France, Spain, tilted at random angles, glowing electric blue from inside.\n\nThe wooden floor is clean and empty, no balls on the floor. The right side of the picture is free. Sharp background. He is adorable, childlike, playful, never evil, never sly, never sleepy. Exactly one character. No text."
+  }
+ ]
+}
