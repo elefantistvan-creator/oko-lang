@@ -1,0 +1,29 @@
+{
+ "mappa": "Oko – A lepel",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/oko/csent-uj-1.jpg",
+    "okomov/klipek/oko/gombok-anyanyelv.png"
+   ],
+   "max": 0.01,
+   "prompt": "Edit the first image. Keep everything exactly as it is: the attic, the camera, the framing, the light, the red velvet cloth with the blue light under it, the blue ball character with his big round eyes, eyebrows and the tip of his tongue, both hands, the position and size of the heap of glass balls in his hand.\n\nChange only the flags inside the glass balls in his hand. The heap consists of exactly six glass balls of the same size, all clearly visible, each with a different flag, exactly the six flags of the second image, one ball each:\n1. Hungary: three horizontal stripes, red on top, white in the middle, green at the bottom\n2. Romania: three vertical stripes, blue, yellow, red\n3. Ukraine: two horizontal halves, blue on top, yellow at the bottom\n4. Poland: two horizontal halves, white on top, red at the bottom\n5. United Kingdom: Union Jack\n6. Germany: three horizontal stripes, black, red, gold\n\nNo other flags: no Italy, no France, no Spain. No coat of arms. No small extra balls. The flags are slightly tilted. The glass is very thin and clear, glowing electric blue from inside, with a small window reflection, exactly like the balls in the first image, sparkling blue energy between them.\n\nThe floor stays clean and empty. Exactly one character, exactly two hands. No text."
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/oko/csent-uj-1.jpg",
+    "okomov/klipek/oko/gombok-anyanyelv.png"
+   ],
+   "max": 0.01,
+   "prompt": "Edit the first image. Keep everything exactly as it is: the attic, the camera, the framing, the light, the red velvet cloth with the blue light under it, the blue ball character with his big round eyes, eyebrows and the tip of his tongue, both hands, the position and size of the heap of glass balls in his hand.\n\nChange only the flags inside the glass balls in his hand. The heap consists of exactly six glass balls of the same size, all clearly visible, each with a different flag, exactly the six flags of the second image, one ball each:\n1. Hungary: three horizontal stripes, red on top, white in the middle, green at the bottom\n2. Romania: three vertical stripes, blue, yellow, red\n3. Ukraine: two horizontal halves, blue on top, yellow at the bottom\n4. Poland: two horizontal halves, white on top, red at the bottom\n5. United Kingdom: Union Jack\n6. Germany: three horizontal stripes, black, red, gold\n\nNo other flags: no Italy, no France, no Spain. No coat of arms. No small extra balls. The flags are slightly tilted. The glass is very thin and clear, glowing electric blue from inside, with a small window reflection, exactly like the balls in the first image, sparkling blue energy between them.\n\nThe floor stays clean and empty. Exactly one character, exactly two hands. No text."
+  }
+ ]
+}
