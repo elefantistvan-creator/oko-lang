@@ -225,6 +225,13 @@ Megfigyelés: az embert a modell szinte hibátlanul fordítja, mert a test rész
 
 TEENDŐ az Okomovba: ha a felhasználó nem emberi szereplőt hoz, az Okomov magától ellenőrizze a kezdőképet ezekre (látszik-e az arc, van-e dolga a kezeknek), figyelmeztessen, és tegye bele a kérésbe a 3–4. pontot. Figyelmeztet, de nem ő dönt.
 
+## Ötlet: szélesebb kezdőkép, „a függöny mögött vár" (István, 2026-12-27) – MÉG NINCS KIPRÓBÁLVA
+
+Baj: ami nincs a kezdőképen, de később bejön (busz, ember), abból könnyen szellem lesz. Kivétel, ha látható dolog hozza be (Oko keze a gömböt).
+Megoldás: a kezdőkép szélesebb, mint a kész film. A később belépő dolog már ott áll rajta, a kivágáson kívül; a modell csak elindítja, mi pedig kivágjuk a jelenetet. Haszna még: tiszta kilépés a képből, utólagos kameramozgás. Ára: kisebb felbontás (fekvőből vágott álló kép kb. 405 képpont széles), ezért csak annyival szélesítsünk, amennyi kell, vagy élesítsünk.
+Próba (kb. 0,17 $, csak István „mehet" szavára): utca, a busz a képen kívül vár, a 2. másodpercben elindul és áthajt.
+Az Okomovban: ha a leírásban „bejön / megérkezik / előkerül" van, és a képen nincs ott, szóljon, és ajánlja fel a széles kezdőképet.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
