@@ -268,6 +268,18 @@ Kb. 6–10 éves gyerek, de nagyon okos abban, amiben kell lennie. Gyerekes hunc
 - István döntése: Oko saját nyelve a sumér, felirattal érthető. Szótár: `okomov/OKO_SZOTAR.md`. Két hangvázlat: `okomov/hang/oko_hang.py` (1 puhább, 2 kisfiúsabb), a választás nyitott.
 - Hogy hová illesztjük, még nyitott, István gondolkodik rajta. Claude javaslata (nem döntés): a nézőhöz a néző nyelvén beszél, magában, a padláson sumérul. Az Okoling tananyagába nem kerül.
 
+## Alapelv: az előrelátás az Okomovban van (2026-12-27)
+
+István célja: az is tudjon realisztikus videót készíteni, aki nem előrelátó. Ettől lesz más az Okomov. Máshol a felhasználó tanul meg jól kérni, itt az Okomov tanul meg jól kérdezni.
+
+- **Előre szól:** ami később jön be, de nincs a kezdőképen, arra figyelmeztet, és megoldást ajánl.
+- **Visszakérdez, de csak arra, ami számít:** üveg vagy gumi, törik vagy pattan.
+- **Kiszámolja, amit a modell csak elképzel:** esés, gurulás, koppanás, fény, hang.
+- **Átnézi a kész klipet,** és megmutatja a gyanús helyeket.
+- Nem dönt a felhasználó helyett. Azt, hogy „ez nem az én figurám", csak a felhasználó látja.
+- **Mozgáskészlet** (terv): újra használható, számolt darabok: esik, gurul, pattan, törik, fröccsen, világít. Minden film hagyjon egyet. Ma még nincs gombnyomásos készlet: az üveggömb (`okomov/jelenet/gomb.py`, `csent.py`) egyedi munka, abból lehet az első darab.
+- Mire figyel a néző szeme (István megfigyelése az üveggömbnél): méret a távlat szerint, gurulási távolság, koppanás hangja, a gömb széle és a benne lévő zászló mérete.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
