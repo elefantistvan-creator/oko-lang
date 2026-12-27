@@ -207,6 +207,8 @@ Munkamegosztás: modell = 1. klip Oko lopása (elejtés nélkül), 2. klip a lep
 KÉSZ az első teljes változat (2026-12-27 este, 17,4 mp, 30 kocka/mp): `python3 csent.py` (1. rész + hang1.f32), aztán `python3 csent2.py` (teljes film). Klipek: `csent-2-v1` (Oko, 0,36 $), `csent-3-v1` (lepel, 0,28 $); az első, elvetett Oko-klip `csent-1-v1` (0,28 $).
 Tanulságok: (1) az első klip Okója „rossz" lett (lehúzott szemhéj, kis pupilla), mert a kezdőképen nem látszott az arca, és „sunyi" szerepelt a kérésben. István megoldása: az arc legyen rajta a kezdőképen. Oko SOHA nem sunyi: nagy, kerek szem, gyerekes huncutság. (2) A zászlók Okó kezében az anyanyelvek (magyar, román, ukrán, lengyel) + angol, német; arab nincs, mert nincs egy közös zászló. (3) Tárgyak fizikája, villám, fény, hang: saját számítás a klipre, a modell csak a szereplőt és a leplet adja. (4) 24 kockás klip 30-cal lejátszva = 1,25x gyorsítás kockavesztés nélkül.
 
+Por (István vette észre): a kezdőképen lévő porszemeket a modell háttérnek veszi, végig állnak. `por.py` leszedi az álló szemcséket és lebegőket tesz be. TANULSÁG: a kezdőképre NE kérjünk port, szikrát, füstöt; azt utólag, mozgóként mi tesszük rá.
+
 Facebook borító kész: `klipek/lepel-borito2-a.webp` (820×360 arányra vágva, 1640×720).
 
 ## Következik

@@ -1,5 +1,5 @@
 """A csent gömbök – 1. rész: a két elejtett gömb fizikával, 1,25x gyorsítás (24 kockás felvétel 30-cal lejátszva)."""
-import cv2,numpy as np,subprocess,sys,gomb as g
+import cv2,numpy as np,subprocess,sys,gomb as g,por
 from scipy.optimize import least_squares
 FPS=30; YH=900.; H=570/47.; F=2060.
 def vet(X,D,h):            # világ (sugárnyi egység) -> kép: x, talppont y, R, magasság px
@@ -41,13 +41,17 @@ def energia(t,b):  # pislákolva alszik ki
     return float(np.clip((1-u)**1.3*(1-.55*(np.sin(u*31)>.35)),0,1))
 VEG=cv2.imread('k2/215.png'); _m=np.zeros((1280,720),np.uint8); _m[440:700,708:]=255
 VEG=cv2.inpaint(VEG,_m,5,cv2.INPAINT_TELEA)
+PA=por.allando('k2',range(0,216,9),VEG.astype(np.float32)); VT=por.tiszta(VEG,PA); por.fenyterkep(VT)
 def hatter(n):
-    f=cv2.imread(f'k2/{n:03d}.png') if n<215 else VEG; return cv2.resize(f,(1080,1920),interpolation=cv2.INTER_CUBIC).astype(np.float32)/255
+    f=por.tiszta(cv2.imread(f'k2/{n:03d}.png'),PA,VEG.astype(np.float32)) if n<215 else VT; return cv2.resize(f,(1080,1920),interpolation=cv2.INTER_CUBIC).astype(np.float32).clip(0,255)/255
 P_=cv2.resize(cv2.imread('k2/214.png'),(1080,1920)).astype(np.float32)/255
 def okomaszk(f):   # Oko előtte van a gömbnek, amíg az ki nem esik mögüle
     d=(f[...,0]-1.1*f[...,2])-(P_[...,0]-1.1*P_[...,2]); d=cv2.GaussianBlur(d,(0,0),1.5); m=(d>.13).astype(np.uint8); m=cv2.morphologyEx(cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((9,9))),cv2.MORPH_CLOSE,np.ones((41,41))); m=cv2.GaussianBlur(m.astype(np.float32),(0,0),1.6)
     m[:,:560]=0; m[1330:]=0; return m[...,None]
 def kocka(n):
+    f=nyers(n); tk=cv2.resize(cv2.GaussianBlur(por.oko(cv2.imread(f'k2/{n:03d}.png').astype(np.float32),VEG.astype(np.float32)),(0,0),2),(1080,1920)) if n<215 else None
+    return por.por(f.copy(),n,tk)
+def nyers(n):
     f=hatter(n); t=n/FPS; L=[b for b in GOLYO if n>=b['be']]
     if not L: return f
     li=(f**2.2)[...,::-1].copy(); ossz=np.zeros_like(li)

@@ -1,5 +1,6 @@
 """A csent gömbök – 2. rész: a lepel energiája megkeresi és feltölti a két gömböt, azok Oko után gurulnak."""
-import cv2,numpy as np,subprocess,sys,gomb as g,csent as c
+import cv2,numpy as np,subprocess,sys,gomb as g,csent as c,por
+PA3=por.allando('k3',range(0,168,8))
 FPS=30; N2=262
 # kimeneti kocka -> forráskocka (a lepel lebegése oda-vissza, így tovább tart a keresés)
 IK=[0,45,75,95,115,130,148,166,204,262]; SK=[8,64,93,80,97,113,106,122,165,167]
@@ -12,7 +13,7 @@ def K3(n):
     n=int(np.clip(n,0,167))
     if n not in _k:
         if len(_k)>4: _k.pop(next(iter(_k)))
-        _k[n]=cv2.imread(f'k3/{n:03d}.png')
+        _k[n]=np.clip(por.tiszta(cv2.imread(f'k3/{n:03d}.png'),PA3),0,255).astype(np.uint8)
     return _k[n]
 DIS=cv2.DISOpticalFlow_create(1); yy,xx=np.mgrid[0:1280,0:720].astype(np.float32)
 def kep(s):
@@ -96,6 +97,8 @@ def szalak(o):
         vg.append(((x-R*.7,y-R*.5),(.8+.5*u)*ki))
     return A,vg
 def kocka2(o):
+    return por.por(nyers2(o).astype(np.float32),c.N+o,None,ero(o),o-CSATT)
+def nyers2(o):
     f=lin(nagy(kep(forras(o)))); E_=ero(o); t=o/FPS; vib=1+.16*simazaj(t,5,19)+.10*simazaj(t,6,31)
     Lg=float(np.clip((f[1375:1420,430:520,2].mean()-.10)/.5,0,1.2))
     pad=PLATE*(1+FENY*np.float32([.12,.75,3.0])*(Lg*.8+E_*.9)*vib)+FENY*KEK*.030*(Lg+E_)*vib
@@ -165,10 +168,10 @@ def film(ki='../kuld/Csent_gombok_film.mp4'):
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-f','f32le','-ar',str(SR),'-ac','2','-i','hang.f32','-c:v','libx264','-crf','17','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',ki],stdin=subprocess.PIPE)
     be=lambda f:p.stdin.write((np.clip(f,0,1)*255+.5).astype(np.uint8).tobytes())
     for i in range(c.N): be(c.kocka(i))
-    v=c.kocka(c.N-1)
+    v=c.nyers(c.N-1)
     for o in range(N2):
         f=kocka2(o)
-        if o<10: f=v*(1-(o+1)/11)+f*(o+1)/11
+        if o<10: f=por.por((v*(1-(o+1)/11)+nyers2(o)*(o+1)/11).astype(np.float32),c.N+o)
         if o>N2-11: f=f*(1-(o-(N2-11))/10.)
         be(f)
     p.stdin.close(); p.wait(); return H
