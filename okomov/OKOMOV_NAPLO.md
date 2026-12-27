@@ -213,6 +213,18 @@ Légnyomás (István ötlete): `legnyomas.py`, a csattanáskor két lökéshull�
 
 Facebook borító kész: `klipek/lepel-borito2-a.webp` (820×360 arányra vágva, 1640×720).
 
+## Nem emberi szereplő (kabala, mesefigura) – szabályok (István felismerése, 2026-12-27)
+
+Megfigyelés: az embert a modell szinte hibátlanul fordítja, mert a test részei összetartoznak (nyak, váll, kar, kéz). Egy test nélküli figuránál (Oko: gömb + két különálló kéz) ez hiányzik: a kéz ottmarad a levegőben, a hátulról sima gömbre pedig rárajzolja az arcot, ahelyett hogy befordítaná. Ahol az arc már látszott, ott ugyanez a figura szépen fordult. (Következtetés a saját klipjeinkből, nem mérés.)
+
+1. Az arc a kezdőképen mindig látszódjon, legalább félig. Hátulról ne induljon.
+2. Minden különálló testrésznek (kéz, farok, fül) legyen dolga, ne lógjon üresen.
+3. Fordulásnál a kérésben külön szerepeljen, hogy a különálló részek a testtel együtt mennek.
+4. A figura jellemző vonásait (Okónál: nagy, kerek, nyitott szem, nagy pupilla) minden kérés írja le, és tiltsa, ami elrontja.
+5. Ellenőrzéskor a fordulást minden kockán meg kell nézni.
+
+TEENDŐ az Okomovba: ha a felhasználó nem emberi szereplőt hoz, az Okomov magától ellenőrizze a kezdőképet ezekre (látszik-e az arc, van-e dolga a kezeknek), figyelmeztessen, és tegye bele a kérésbe a 3–4. pontot. Figyelmeztet, de nem ő dönt.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
