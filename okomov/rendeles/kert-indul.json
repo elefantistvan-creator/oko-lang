@@ -1,0 +1,31 @@
+{
+ "mappa": "Kert",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "max": 0.01,
+   "prompt": "Turn image 1 into a photorealistic exterior photograph. Image 1 is an exact, measured 3D block model of a real property, seen from the final camera position. Keep its geometry EXACTLY: same camera, same perspective, same framing; the garage, the raised beds, the tree, the path, the house, the terrace, the door, the windows and the roof stay at exactly the same place and size in the frame. Only replace the plain blocks with real materials and real plants. Image 2 is a photo of the same place and shows the real look; image 3 shows the terrace close up.\n\nWhat the blocks are:\n- dark grey block at the far left: garage with dark grey horizontal cladding and a dark grey sectional garage door; the red-brown block beside it: a red brick wall.\n- ground: smooth dark grey asphalt driveway; the bright green: short, dense, well kept lawn.\n- the long light grey edging in front and all bed edgings: low walls of light grey natural STONE blocks. No red brick edging anywhere.\n- green, olive, violet and red-brown balls in the beds: ornamental grasses, purple irises, lavender, small shrubs and reddish sedges, planted in dark soil, about the same height as the balls.\n- the small green and red balls in two rows: small round box shrubs alternating with small rust red shrubs, standing in white gravel strips on both sides of the dark paved path that leads to the white door.\n- the tree in the square stone bed: a slender young deciduous tree with light, airy foliage.\n- house: long single storey house with off-white plaster, orange clay tile roof, a white front door with a small window between two white pillars under a small tiled porch roof, a window beside the door; to the left of it a covered terrace with dark posts, black dining set and a wicker sofa.\n- background: tall natural green trees and a trimmed hedge.\n\nLight: clear sunny late afternoon, soft natural shadows as in image 2, blue sky with a few small white clouds.\nNo garden swing, no stepping stones, no people, no cars, no text, no logos.",
+   "refs": [
+    "okomov/klipek/kert/vaz-0.jpg",
+    "okomov/klipek/kert/indul.jpg",
+    "okomov/klipek/kert/terasz.jpg"
+   ]
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "max": 0.01,
+   "prompt": "Turn image 1 into a photorealistic exterior photograph. Image 1 is an exact, measured 3D block model of a real property, seen from the final camera position. Keep its geometry EXACTLY: same camera, same perspective, same framing; the garage, the raised beds, the tree, the path, the house, the terrace, the door, the windows and the roof stay at exactly the same place and size in the frame. Only replace the plain blocks with real materials and real plants. Image 2 is a photo of the same place and shows the real look; image 3 shows the terrace close up.\n\nWhat the blocks are:\n- dark grey block at the far left: garage with dark grey horizontal cladding and a dark grey sectional garage door; the red-brown block beside it: a red brick wall.\n- ground: smooth dark grey asphalt driveway; the bright green: short, dense, well kept lawn.\n- the long light grey edging in front and all bed edgings: low walls of light grey natural STONE blocks. No red brick edging anywhere.\n- green, olive, violet and red-brown balls in the beds: ornamental grasses, purple irises, lavender, small shrubs and reddish sedges, planted in dark soil, about the same height as the balls.\n- the small green and red balls in two rows: small round box shrubs alternating with small rust red shrubs, standing in white gravel strips on both sides of the dark paved path that leads to the white door.\n- the tree in the square stone bed: a slender young deciduous tree with light, airy foliage.\n- house: long single storey house with off-white plaster, orange clay tile roof, a white front door with a small window between two white pillars under a small tiled porch roof, a window beside the door; to the left of it a covered terrace with dark posts, black dining set and a wicker sofa.\n- background: tall natural green trees and a trimmed hedge.\n\nLight: clear sunny late afternoon, soft natural shadows as in image 2, blue sky with a few small white clouds.\nNo garden swing, no stepping stones, no people, no cars, no text, no logos.",
+   "refs": [
+    "okomov/klipek/kert/vaz-0.jpg",
+    "okomov/klipek/kert/indul.jpg",
+    "okomov/klipek/kert/terasz.jpg"
+   ]
+  }
+ ]
+}
