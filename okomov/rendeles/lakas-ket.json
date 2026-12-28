@@ -1,0 +1,57 @@
+{
+ "mappa": "Lakás",
+ "tetelek": [
+  {
+   "nev": "bala",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "max": 0.01,
+   "prompt": "Turn image 1 into a photorealistic interior photograph. Image 1 is an exact, measured 3D block model of a real apartment, seen from the final camera position. Keep its geometry EXACTLY: same camera, same perspective, every wall, opening, cabinet and piece of furniture stays at the same place in the frame, with the same size and orientation. Only replace the plain blocks with real materials and real objects. The room is low, the ceiling height is only 2.1 metres.\n\nThis is the living room. Image 2 shows its real furniture and materials, copy these:\n- far left, dark brown diagonal wall: the dark walnut panel with vertical slats, black TV on a light travertine panel, below it the long floating grey-brown wood cabinet with small decoration (books, vases, small plant).\n- tan block beside it: the closed light oak interior door with white frame and black handle in the back wall.\n- small green blocks and lamp: big potted ficus and palm plants in the corner, tripod floor lamp with cream shade on a small wooden cabinet.\n- long grey block: the big light grey fabric corner sofa along the right wall, the chaise part comes towards the camera, green, beige and brown leather cushions, dark green knitted blanket over the chaise.\n- olive rectangle: the wide abstract landscape painting in a thin black frame. Above it a plain white box beam runs along the ceiling.\n- table: solid wood coffee table with black metal frame on a woven beige rug.\n- far left edge green block: snake plant in a ribbed beige pot.\n- light grey vertical block at the right edge: end of a plain smooth white painted partition wall; green block on it: a small oak shelf with a lush trailing plant. Wooden bars at the top: oak ceiling slats.\n\nFloor everywhere: large polished light cream beige stone tiles, glossy with soft reflections, as in image 2 and 3. Ceiling: plain matte white with a few small recessed spots.\nLight and colour mood exactly like image 3: bright natural warm afternoon daylight coming from windows behind the camera, soft sun patches on the floor where image 1 shows bright patches. All lamps are switched off.\nNo people, no animals, no text, no logos.",
+   "refs": [
+    "okomov/klipek/lakas/vaz-bal.jpg",
+    "okomov/klipek/lakas/nappali.jpg",
+    "okomov/klipek/lakas/feny.jpg"
+   ]
+  },
+  {
+   "nev": "balb",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "max": 0.01,
+   "prompt": "Turn image 1 into a photorealistic interior photograph. Image 1 is an exact, measured 3D block model of a real apartment, seen from the final camera position. Keep its geometry EXACTLY: same camera, same perspective, every wall, opening, cabinet and piece of furniture stays at the same place in the frame, with the same size and orientation. Only replace the plain blocks with real materials and real objects. The room is low, the ceiling height is only 2.1 metres.\n\nThis is the living room. Image 2 shows its real furniture and materials, copy these:\n- far left, dark brown diagonal wall: the dark walnut panel with vertical slats, black TV on a light travertine panel, below it the long floating grey-brown wood cabinet with small decoration (books, vases, small plant).\n- tan block beside it: the closed light oak interior door with white frame and black handle in the back wall.\n- small green blocks and lamp: big potted ficus and palm plants in the corner, tripod floor lamp with cream shade on a small wooden cabinet.\n- long grey block: the big light grey fabric corner sofa along the right wall, the chaise part comes towards the camera, green, beige and brown leather cushions, dark green knitted blanket over the chaise.\n- olive rectangle: the wide abstract landscape painting in a thin black frame. Above it a plain white box beam runs along the ceiling.\n- table: solid wood coffee table with black metal frame on a woven beige rug.\n- far left edge green block: snake plant in a ribbed beige pot.\n- light grey vertical block at the right edge: end of a plain smooth white painted partition wall; green block on it: a small oak shelf with a lush trailing plant. Wooden bars at the top: oak ceiling slats.\n\nFloor everywhere: large polished light cream beige stone tiles, glossy with soft reflections, as in image 2 and 3. Ceiling: plain matte white with a few small recessed spots.\nLight and colour mood exactly like image 3: bright natural warm afternoon daylight coming from windows behind the camera, soft sun patches on the floor where image 1 shows bright patches. All lamps are switched off.\nNo people, no animals, no text, no logos.",
+   "refs": [
+    "okomov/klipek/lakas/vaz-bal.jpg",
+    "okomov/klipek/lakas/nappali.jpg",
+    "okomov/klipek/lakas/feny.jpg"
+   ]
+  },
+  {
+   "nev": "jobba",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "max": 0.01,
+   "prompt": "Turn image 1 into a photorealistic interior photograph. Image 1 is an exact, measured 3D block model of a real apartment, seen from the final camera position. Keep its geometry EXACTLY: same camera, same perspective, every wall, opening, cabinet and piece of furniture stays at the same place in the frame, with the same size and orientation. Only replace the plain blocks with real materials and real objects. The room is low, the ceiling height is only 2.1 metres.\n\nThis is the kitchen. Image 2 shows its real furniture and materials, copy these:\n- light grey vertical block at the left edge: end of a plain smooth white painted partition wall; green block on it: a small oak shelf with a lush trailing plant. Wooden bars at the top: oak ceiling slats.\n- grey steel block: tall stainless steel fridge, set in matte sage green cabinets; beside it the column with two stainless steel built-in ovens. The fridge, the ovens and the hob cabinets are all in ONE straight line along the same wall.\n- green run: matte sage green handleless cabinets, black stone worktop, black hob, black sink with black tap in the corner, oak upper cabinets with a green panel above, white brick tiles, faint warm light strip, small plants, cutting board, oil bottles.\n- right: the two level oak breakfast bar with sage green base, three grey upholstered chairs with dark wooden legs standing in a row, above it the oak ceiling panel with three black dome pendant lamps, black coffee machine and an oak wall panel with two small shelves and plants behind it.\n- light grey door at the far right: a plain white interior door with a black handle.\n\nFloor everywhere: large polished light cream beige stone tiles, glossy with soft reflections, as in image 2 and 3. Ceiling: plain matte white with a few small recessed spots.\nLight and colour mood exactly like image 3: bright natural warm afternoon daylight coming from windows behind the camera, soft sun patches on the floor where image 1 shows bright patches. All lamps are switched off.\nNo people, no animals, no text, no logos.",
+   "refs": [
+    "okomov/klipek/lakas/vaz-jobb.jpg",
+    "okomov/klipek/lakas/konyha.jpg",
+    "okomov/klipek/lakas/feny.jpg"
+   ]
+  },
+  {
+   "nev": "jobbb",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "max": 0.01,
+   "prompt": "Turn image 1 into a photorealistic interior photograph. Image 1 is an exact, measured 3D block model of a real apartment, seen from the final camera position. Keep its geometry EXACTLY: same camera, same perspective, every wall, opening, cabinet and piece of furniture stays at the same place in the frame, with the same size and orientation. Only replace the plain blocks with real materials and real objects. The room is low, the ceiling height is only 2.1 metres.\n\nThis is the kitchen. Image 2 shows its real furniture and materials, copy these:\n- light grey vertical block at the left edge: end of a plain smooth white painted partition wall; green block on it: a small oak shelf with a lush trailing plant. Wooden bars at the top: oak ceiling slats.\n- grey steel block: tall stainless steel fridge, set in matte sage green cabinets; beside it the column with two stainless steel built-in ovens. The fridge, the ovens and the hob cabinets are all in ONE straight line along the same wall.\n- green run: matte sage green handleless cabinets, black stone worktop, black hob, black sink with black tap in the corner, oak upper cabinets with a green panel above, white brick tiles, faint warm light strip, small plants, cutting board, oil bottles.\n- right: the two level oak breakfast bar with sage green base, three grey upholstered chairs with dark wooden legs standing in a row, above it the oak ceiling panel with three black dome pendant lamps, black coffee machine and an oak wall panel with two small shelves and plants behind it.\n- light grey door at the far right: a plain white interior door with a black handle.\n\nFloor everywhere: large polished light cream beige stone tiles, glossy with soft reflections, as in image 2 and 3. Ceiling: plain matte white with a few small recessed spots.\nLight and colour mood exactly like image 3: bright natural warm afternoon daylight coming from windows behind the camera, soft sun patches on the floor where image 1 shows bright patches. All lamps are switched off.\nNo people, no animals, no text, no logos.",
+   "refs": [
+    "okomov/klipek/lakas/vaz-jobb.jpg",
+    "okomov/klipek/lakas/konyha.jpg",
+    "okomov/klipek/lakas/feny.jpg"
+   ]
+  }
+ ]
+}
