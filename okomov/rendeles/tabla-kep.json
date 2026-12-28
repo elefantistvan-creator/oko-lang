@@ -1,0 +1,44 @@
+{
+ "mappa": "Oko – A tábla",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "A frame from a high-end 3D animated family film, vertical picture. Use image 1 as the place: exactly the same old attic at night, same wooden beams, round moonlit window, lantern, warm brown wooden floor, same light mood, same camera height. Use images 2 and 3 for the character Oko: a smooth glossy blue ball with a face, very big round wide open eyes with blue iris and huge black pupils, thick dark eyebrows, small mouth, and two separate floating blue hands without arms. No body, no legs, no ears, no hair.\n\nThe camera is a little further away than in image 1, so that everything fits:\n- LEFT third: the mysterious object under the dark red velvet cloth from image 1, a little smaller and a little further back, with the narrow electric blue light under its lower right hem.\n- RIGHT third: an old school blackboard with a worn wooden frame on a simple wooden easel. It stands turned: its right edge is closer to the camera, its left edge is further away, so the writing surface faces towards the left and towards us and is completely visible in light perspective. The blackboard is tall, about as high as the cloth object, dark green-black, slightly dusty, COMPLETELY EMPTY, no writing, no drawing, no marks. A small ledge with one piece of white chalk.\n- MIDDLE: Oko floats at the left side of the blackboard, about as big as the upper half of the blackboard, at the height of the upper half of the board. He is turned towards the blackboard, in three-quarter view, so that we clearly see BOTH of his big round eyes and his whole mouth. He looks at the empty board, concentrated and proud like a little teacher, eyebrows slightly raised. His right hand, the one closer to the camera, holds a short piece of white chalk close to the upper left part of the board, ready to write, the chalk does not touch the board yet. His left hand is relaxed near his side, a little behind him, holding a small wooden pointer stick.\n\nOko and his hands do not cover the writing surface, only the hand with the chalk is in front of its left upper corner. The wooden floor in the whole foreground, the lower third of the picture, is empty and clean from the left edge to the right edge.\nSoft warm lantern light from the left, cool blue moonlight from the window, soft contact shadows. Clear air, no dust particles, no sparks, no smoke.\nExactly one character, exactly two hands. No glass balls. No text, no letters, no numbers, no logos anywhere.",
+   "refs": [
+    "okomov/klipek/oko/kezdo-csent-3.jpg",
+    "okomov/klipek/oko/film-gondol.jpg",
+    "okomov/klipek/oko/film-mosoly.jpg"
+   ]
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "A frame from a high-end 3D animated family film, vertical picture. Use image 1 as the place: exactly the same old attic at night, same wooden beams, round moonlit window, lantern, warm brown wooden floor, same light mood, same camera height. Use images 2 and 3 for the character Oko: a smooth glossy blue ball with a face, very big round wide open eyes with blue iris and huge black pupils, thick dark eyebrows, small mouth, and two separate floating blue hands without arms. No body, no legs, no ears, no hair.\n\nThe camera is a little further away than in image 1, so that everything fits:\n- LEFT third: the mysterious object under the dark red velvet cloth from image 1, a little smaller and a little further back, with the narrow electric blue light under its lower right hem.\n- RIGHT third: an old school blackboard with a worn wooden frame on a simple wooden easel. It stands turned: its right edge is closer to the camera, its left edge is further away, so the writing surface faces towards the left and towards us and is completely visible in light perspective. The blackboard is tall, about as high as the cloth object, dark green-black, slightly dusty, COMPLETELY EMPTY, no writing, no drawing, no marks. A small ledge with one piece of white chalk.\n- MIDDLE: Oko floats at the left side of the blackboard, about as big as the upper half of the blackboard, at the height of the upper half of the board. He is turned towards the blackboard, in three-quarter view, so that we clearly see BOTH of his big round eyes and his whole mouth. He looks at the empty board, concentrated and proud like a little teacher, eyebrows slightly raised. His right hand, the one closer to the camera, holds a short piece of white chalk close to the upper left part of the board, ready to write, the chalk does not touch the board yet. His left hand is relaxed near his side, a little behind him, holding a small wooden pointer stick.\n\nOko and his hands do not cover the writing surface, only the hand with the chalk is in front of its left upper corner. The wooden floor in the whole foreground, the lower third of the picture, is empty and clean from the left edge to the right edge.\nSoft warm lantern light from the left, cool blue moonlight from the window, soft contact shadows. Clear air, no dust particles, no sparks, no smoke.\nExactly one character, exactly two hands. No glass balls. No text, no letters, no numbers, no logos anywhere.",
+   "refs": [
+    "okomov/klipek/oko/kezdo-csent-3.jpg",
+    "okomov/klipek/oko/film-gondol.jpg",
+    "okomov/klipek/oko/film-mosoly.jpg"
+   ]
+  },
+  {
+   "nev": "c",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "A frame from a high-end 3D animated family film, vertical picture. Use image 1 as the place: exactly the same old attic at night, same wooden beams, round moonlit window, lantern, warm brown wooden floor, same light mood, same camera height. Use images 2 and 3 for the character Oko: a smooth glossy blue ball with a face, very big round wide open eyes with blue iris and huge black pupils, thick dark eyebrows, small mouth, and two separate floating blue hands without arms. No body, no legs, no ears, no hair.\n\nThe camera is a little further away than in image 1, so that everything fits:\n- LEFT third: the mysterious object under the dark red velvet cloth from image 1, a little smaller and a little further back, with the narrow electric blue light under its lower right hem.\n- RIGHT third: an old school blackboard with a worn wooden frame on a simple wooden easel. It stands turned: its right edge is closer to the camera, its left edge is further away, so the writing surface faces towards the left and towards us and is completely visible in light perspective. The blackboard is tall, about as high as the cloth object, dark green-black, slightly dusty, COMPLETELY EMPTY, no writing, no drawing, no marks. A small ledge with one piece of white chalk.\n- MIDDLE: Oko floats at the left side of the blackboard, about as big as the upper half of the blackboard, at the height of the upper half of the board. He is turned towards the blackboard, in three-quarter view, so that we clearly see BOTH of his big round eyes and his whole mouth. He looks at the empty board, concentrated and proud like a little teacher, eyebrows slightly raised. His right hand, the one closer to the camera, holds a short piece of white chalk close to the upper left part of the board, ready to write, the chalk does not touch the board yet. His left hand is relaxed near his side, a little behind him, holding a small wooden pointer stick.\n\nOko and his hands do not cover the writing surface, only the hand with the chalk is in front of its left upper corner. The wooden floor in the whole foreground, the lower third of the picture, is empty and clean from the left edge to the right edge.\nSoft warm lantern light from the left, cool blue moonlight from the window, soft contact shadows. Clear air, no dust particles, no sparks, no smoke.\nExactly one character, exactly two hands. No glass balls. No text, no letters, no numbers, no logos anywhere.",
+   "refs": [
+    "okomov/klipek/oko/kezdo-csent-3.jpg",
+    "okomov/klipek/oko/film-gondol.jpg",
+    "okomov/klipek/oko/film-mosoly.jpg"
+   ]
+  }
+ ]
+}
