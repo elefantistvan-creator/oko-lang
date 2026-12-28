@@ -1,0 +1,31 @@
+{
+ "mappa": "Lakás",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "max": 0.01,
+   "prompt": "Turn image 1 into a photorealistic interior photograph. Image 1 is an exact, measured 3D block model of an apartment, seen from the final camera position. Keep its geometry EXACTLY: the same camera, the same perspective, every wall, cabinet and piece of furniture stays at the same place, with the same size and the same orientation. Only replace the plain blocks with real materials and real objects.\n\nVery important architecture: the wall with the painting (left), the stainless steel fridge, the two ovens and the green cabinet run with the hob are all on ONE straight wall plane that faces the camera frontally. The fridge front and the oven fronts look straight at the camera. Do not rotate the kitchen. The room is low, the ceiling height is only 2.1 metres.\n\nWhat the blocks are:\n- left, grey blocks: the light grey fabric corner sofa from image 2 with green, beige and brown leather cushions and the dark green knitted blanket. Olive rectangle above it: the wide landscape painting from image 2 in its thin black frame.\n- light grey vertical block: a plain smooth white painted protruding wall. The green block on it: a small oak shelf with a lush green trailing plant hanging down.\n- grey steel block: the tall stainless steel fridge from image 3, set in sage green cabinets. Next to it the column with the two stainless steel built-in ovens from image 3.\n- the long green run: matte sage green handleless cabinets with a black stone worktop, black hob, oak upper cabinets, white brick tiles and a black tap and sink in the corner, exactly as in image 3, with small plants, the wooden cutting board and oil bottles.\n- front right: the two level oak breakfast bar with sage green base from image 3, grey upholstered chair, and above it the oak ceiling panel with three black dome pendant lamps.\n- floor: large polished light cream beige stone tiles from image 2, the same everywhere, glossy, soft reflections.\n\nLight: bright natural afternoon daylight coming from two windows directly behind the camera. Soft sun patches lie on the floor exactly where the bright patches are in image 1. All lamps are off, only the light strip under the upper cabinets glows faintly. White ceiling, plain, with a few small recessed spots.\n\nNo people, no animals, no text, no logos.",
+   "refs": [
+    "okomov/klipek/lakas/vaz-elore.jpg",
+    "okomov/klipek/lakas/nappali.jpg",
+    "okomov/klipek/lakas/konyha.jpg"
+   ]
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "max": 0.01,
+   "prompt": "Turn image 1 into a photorealistic interior photograph. Image 1 is an exact, measured 3D block model of an apartment, seen from the final camera position. Keep its geometry EXACTLY: the same camera, the same perspective, every wall, cabinet and piece of furniture stays at the same place, with the same size and the same orientation. Only replace the plain blocks with real materials and real objects.\n\nVery important architecture: the wall with the painting (left), the stainless steel fridge, the two ovens and the green cabinet run with the hob are all on ONE straight wall plane that faces the camera frontally. The fridge front and the oven fronts look straight at the camera. Do not rotate the kitchen. The room is low, the ceiling height is only 2.1 metres.\n\nWhat the blocks are:\n- left, grey blocks: the light grey fabric corner sofa from image 2 with green, beige and brown leather cushions and the dark green knitted blanket. Olive rectangle above it: the wide landscape painting from image 2 in its thin black frame.\n- light grey vertical block: a plain smooth white painted protruding wall. The green block on it: a small oak shelf with a lush green trailing plant hanging down.\n- grey steel block: the tall stainless steel fridge from image 3, set in sage green cabinets. Next to it the column with the two stainless steel built-in ovens from image 3.\n- the long green run: matte sage green handleless cabinets with a black stone worktop, black hob, oak upper cabinets, white brick tiles and a black tap and sink in the corner, exactly as in image 3, with small plants, the wooden cutting board and oil bottles.\n- front right: the two level oak breakfast bar with sage green base from image 3, grey upholstered chair, and above it the oak ceiling panel with three black dome pendant lamps.\n- floor: large polished light cream beige stone tiles from image 2, the same everywhere, glossy, soft reflections.\n\nLight: bright natural afternoon daylight coming from two windows directly behind the camera. Soft sun patches lie on the floor exactly where the bright patches are in image 1. All lamps are off, only the light strip under the upper cabinets glows faintly. White ceiling, plain, with a few small recessed spots.\n\nNo people, no animals, no text, no logos.",
+   "refs": [
+    "okomov/klipek/lakas/vaz-elore.jpg",
+    "okomov/klipek/lakas/nappali.jpg",
+    "okomov/klipek/lakas/konyha.jpg"
+   ]
+  }
+ ]
+}
