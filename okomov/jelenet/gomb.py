@@ -9,7 +9,9 @@ def forg(rx,ry,rz):
     return Z@Y@X
 def zaszlo(nev,u,v):               # u,v: -1..1, v lefelé
     o=np.zeros(u.shape+(3,),np.float32)
-    if nev=='de':
+    if nev=='it':
+        o[:]=(.85,.85,.88); o[u<-.33]=(.0,.30,.06); o[u>.33]=(.70,.02,.03)
+    elif nev=='de':
         o[:]=(.86,.03,.03); o[v<-.33]=(.018,.016,.018); o[v>.33]=(1,.62,.02)
     else:
         o[:]=(.012,.045,.32); W=(.88,.88,.92); P=(.78,.02,.05)

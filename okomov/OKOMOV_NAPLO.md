@@ -306,7 +306,8 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Menet (István): magyar szó, ránk néz tanárosan, kérdőn: felhúzott szemöldök, fejbiccentés kicsit felfelé (nem mosoly). Angol gömb gurul, közben felírja, kérdő nézés. Német gömb ugyanígy. Az olasz szó már leírva, amikor a gömb gurulás közben **megáll, megcsípi Okót egy nyalábbal, és gyorsan elgurul**; Oko ijedten megfordul és felkiált: „Ahi!".
 - Kéz: karja nincs, csak négyujjas kéz. **Oko balkezes** (István): a BAL kéz ír (hátulról látszik, a hüvelykujj a kréta alatt, jobbra lent), a jobb kézben pálca (hüvelykujj felül). Kéz-ellenőrzés: egy képen egy bal és egy jobb legyen.
 - A gömbök a lepel alól a **jobb alsó sarokba** gurulnak, közeledve egyre nagyobbak (nem a tábla alatt).
-- Kezdőkép: `klipek/oko/kezdo-tabla-1.jpg`. Modell: Oko mozgása. Mi számoljuk: gömbök, fénycsík, nyaláb, krétabetűk, hang. Terv: 12 mp, 0,48 $, jóváhagyásra vár.
+- Kezdőkép: `klipek/oko/kezdo-tabla-1.jpg`. Modell: Oko mozgása. Mi számoljuk: gömbök, fénycsík, nyaláb, krétabetűk, hang. KÉSZ (12 mp, 0,48 $ + képek 8 cent): klip `tabla-film-1`, összerakás `jelenet/tabla.py` és `tabla_hang.py`, kész fájl `Oko_a_tabla.mp4`.
+- Tanulság: ha a leírás azt kéri, hogy a kréta ne hagyjon nyomot, a tábla üres marad, és a kéz mégis valódi írómozdulatot végez, soronként lejjebb. A betűket a krétahegy kockánként kimért útjára illesztettük. Időpontos leírást a modell tizedekre betartotta.
 
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
