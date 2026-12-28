@@ -1,0 +1,41 @@
+{
+ "osszesen": 0.03,
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "fefcc68b8e814830e75064961949e72c",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab846bb/Xh37eS5jDZ_ngy2cqiZ0j_93b3846bbcb34b8f9bf464da84110560.webp",
+   "err": null,
+   "file": "okomov/klipek/tabla-kep2-a.webp"
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "b72a335b14a9e669186537b7763b6858",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab846bb/tHiwn_5coGYRmn5zUlaOQ_363e61b389084da8b5757414ea38d8f1.webp",
+   "err": null,
+   "file": "okomov/klipek/tabla-kep2-b.webp"
+  },
+  {
+   "nev": "c",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "589a899b62fedeeba39f73473b91976e",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab846bc/KBNj-534EL6QzcSqmX4nh_22c059f52c0c43d1916b9bcb03961216.webp",
+   "err": null,
+   "file": "okomov/klipek/tabla-kep2-c.webp"
+  }
+ ]
+}
