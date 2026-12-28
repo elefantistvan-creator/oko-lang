@@ -293,7 +293,9 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - István HomeByMe-felülnézete és 4 látványterve. Útvonal: kocsibeálló (a 3. kép nézőpontja, 1 mp állás) → út → fehér ajtó előtt balra → terasz mellett → garázs, grill → vissza a 2. pont felé, az autós kép látványánál megáll. Kőszegély, hinta és lépőkő nélkül. `jelenet/kert/kert.py` + `kert.c`, 29 mp.
 - **Videóból videó (Muse `edit`) MŰKÖDIK:** a dobozos séta + egy fotószerű minta kezdőkép → a modell követi a kameramozgást, felöltözteti a kertet. Próba: `kert-proba-1` (4 mp), minta: `kert-indul-a`. A film kicsit gyorsabban halad a váznál, a gyorsan mozgó előtér lágy.
 - Tudnivalók: a mintaképek neve `reference_image_urls` (javítva, a szerver átnevezi), egy klip 4–30 mp, a bemenő és a kijövő másodperc is fizet (listaár 8+8 cent, az akcióval várhatóan 4+4, az egyenlegen még nem igazolt).
-- Következő: a teljes 29 mp előtt részképek a kulcspontokról (terasz, garázs, vége), hogy ott se találjon ki semmit.
+- Az ár igazolva István egyenlegén: 4 mp = 32 cent, tehát az akció itt is él (4+4 cent/mp december 31-ig).
+- **KÉSZ a teljes film elsőre:** `kert-film-1` (26 mp, 2,08 $), előtte 4 részkép (`kert-resz`, 4 cent) a 10., 15., 21. és 26. másodpercről. A minták időponttal szerepelnek a leírásban („Second 13 to 18: @Image3"). A hang nagyon halk (−37 LUFS), +12 dB kell.
+- **Bevált út: felülnézet → dobozos séta → jóváhagyás → részképek → egyetlen videó.** Amit a modell mégis átírt: a garázs oszlopa téglaoszlop lett, a garázs vége árnyékosabb, a háttérfák mások.
 
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.

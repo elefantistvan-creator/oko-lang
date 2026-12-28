@@ -90,7 +90,7 @@ def ki(f):
             o.write(' '.join(map(str,p)) if t=='E' else str(len(p))+' '+' '.join(str(v) for q in p for v in q));o.write('\n')
 ki('kert.txt')
 # --- séta
-FPS=24;T=29.;N=int(FPS*T)
+FPS=24;T=26.;N=int(FPS*T)
 def bez(p,n=60):
     r=[]
     for k in range(1,n+1):
