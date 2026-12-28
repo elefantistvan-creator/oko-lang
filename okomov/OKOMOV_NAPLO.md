@@ -296,6 +296,7 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Az ár igazolva István egyenlegén: 4 mp = 32 cent, tehát az akció itt is él (4+4 cent/mp december 31-ig).
 - **KÉSZ a teljes film elsőre:** `kert-film-1` (26 mp, 2,08 $), előtte 4 részkép (`kert-resz`, 4 cent) a 10., 15., 21. és 26. másodpercről. A minták időponttal szerepelnek a leírásban („Second 13 to 18: @Image3"). A hang nagyon halk (−37 LUFS), +12 dB kell.
 - István véleménye: tetszik, minimális hibák. 1-2 dolog eltűnik menet közben; **gyors irányváltásnál elmosódik a kép** (a sétában 47 fok/mp volt a leggyorsabb fordulás, 24 kép/mp mellett). Szabály a következő dobozos sétához: fordulás legfeljebb kb. 25 fok/mp, forduláskor lassabb lépés, az időt az egyenes szakaszokon hozzuk be.
+- Az eltűnő kaspó oka (István vette észre): az induló mintaképen a jobb oldali oszlop BAL oldalán áll, a dobozmodellben és az ajtós részképen a JOBB oldalán. A modell a kettő között átugrasztotta. Szabály: fizetés előtt minden mintaképet össze kell vetni a dobozmodellel, tárgyról tárgyra (kaspó, lámpa, szék, növény), és egymással is. Az induló mintakép is a vázhoz igazodjon, ne az eredeti fotóhoz.
 - István megfigyelése: kétféle film van. Vagy a tartalom mozog (Oko, gömbök), vagy a kamera a tartalom körül (lakás, kert). A másodiknál a térkép a kezdőkép.
 - **Bevált út: felülnézet → dobozos séta → jóváhagyás → részképek → egyetlen videó.** Amit a modell mégis átírt: a garázs oszlopa téglaoszlop lett, a garázs vége árnyékosabb, a háttérfák mások.
 
