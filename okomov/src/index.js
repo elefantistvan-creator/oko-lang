@@ -33,7 +33,8 @@ async function fit(ep, input) {
     const props = ref && (sch[ref.split('/').pop()] || {}).properties;
     if (!props) return { input, dropped: [] };
     const out = {}, dropped = [];
-    for (const [k, v] of Object.entries(input)) {
+    for (let [k, v] of Object.entries(input)) {
+      if (k === 'image_urls' && !props[k] && props.reference_image_urls) k = 'reference_image_urls';   // a Muse-videó így hívja a mintaképeket
       if (!props[k]) { dropped.push(k); continue; }
       // van, ahol a hossz szövegként megy ("5"), van, ahol számként
       const p = props[k], types = [p.type, ...(p.anyOf || []).map(a => a.type)];
@@ -43,6 +44,8 @@ async function fit(ep, input) {
   } catch { return { input, dropped: [] }; }
 }
 const errText = j => { const d = j && (j.detail || j.error || j.message); return (Array.isArray(d) ? d.map(x => x.msg || JSON.stringify(x)).join('; ') : typeof d === 'string' ? d : JSON.stringify(j || '')).slice(0, 400); };
+// a repó egy klipje videóból videóhoz: a tárhelyünk nyilvános, a fal.ai ezen a címen éri el, helyes fájltípussal
+const KLIP = /^\/api\/klip\/[a-z0-9-]{1,80}\.mp4$/;
 const okUrl = u => { try { const x = new URL(u); return x.protocol === 'https:' && (x.hostname === 'fal.media' || x.hostname.endsWith('.fal.media')); } catch { return false; } };
 
 async function submit(req, env, origin) {
@@ -50,7 +53,7 @@ async function submit(req, env, origin) {
   const b = await req.json().catch(() => ({}));
   const prompt = String(b.prompt || '').trim().slice(0, 4000);
   if (!prompt) return bad('Írd le, mit szeretnél.');
-  const own = u => typeof u === 'string' && (u.startsWith('/oko/') || u.startsWith('/api/file/')) ? origin + u : okUrl(u) ? u : null;
+  const own = u => typeof u === 'string' && (u.startsWith('/oko/') || u.startsWith('/api/file/') || KLIP.test(u)) ? origin + u : okUrl(u) ? u : null;
   let refs = (Array.isArray(b.refs) ? b.refs : []).map(own).filter(Boolean).slice(0, 6);
   const ar = b.ar === '9:16' ? '9:16' : '16:9';
   let ep, input, cost, sec = 0;
@@ -126,6 +129,10 @@ export default {
       if (req.method === 'GET' && p.startsWith('/api/file/')) {
         const f = await env.DB.prepare('SELECT type, data FROM files WHERE id=?').bind(p.slice(10)).first();
         return f ? new Response(new Uint8Array(f.data), { headers: { 'content-type': f.type, 'cache-control': 'private, max-age=86400', 'x-content-type-options': 'nosniff' } }) : new Response('', { status: 404 });
+      }
+      if (req.method === 'GET' && KLIP.test(p)) {
+        const r = await fetch('https://raw.githubusercontent.com/elefantistvan-creator/oko-lang/main/okomov/klipek/' + p.slice(10));
+        return r.ok ? new Response(r.body, { headers: { 'content-type': 'video/mp4', ...(r.headers.get('content-length') && !r.headers.get('content-encoding') ? { 'content-length': r.headers.get('content-length') } : {}), 'cache-control': 'public, max-age=300' } }) : new Response('', { status: 404 });
       }
       if (!p.startsWith('/api/')) return env.ASSETS.fetch(req);
       const no = await auth(req, env); if (no) return no;

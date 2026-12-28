@@ -1,5 +1,6 @@
 // Megrendelés végrehajtása a műhelyen keresztül. Futtatja: .github/workflows/okomov-rendeles.yml
-// Megrendelés: okomov/rendeles/<név>.json = { mappa, tetelek: [{ nev, op: 'image'|'start'|'sajat', model, prompt, refs, kep, sec, ar, max }] }
+// Megrendelés: okomov/rendeles/<név>.json = { mappa, tetelek: [{ nev, op: 'image'|'start'|'edit'|'sajat', model, prompt, refs, kep, video, src, sec, ar, max }] }
+// edit: video = "okomov/klipek/x.mp4" (már fent a main ágon), src = a hossza másodpercben. A bemenet és a kimenet másodpercei is fizetnek.
 // refs / kep: a repó egy képe ("okomov/klipek/x.jpg") vagy "@nev" = egy korábbi tétel eredménye ugyanebből a megrendelésből.
 // max: István által jóváhagyott ár dollárban. E fölött a szerver nem indítja el. Kétszer ugyanaz a tétel nem fut le.
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
@@ -33,6 +34,7 @@ for (const f of readdirSync(D).filter(f => f.endsWith('.json') && !existsSync(K 
       const o = { op: t.op, model: t.model, prompt: t.prompt, ar: t.ar || '9:16', sec: t.sec, mappa: R.mappa, max: t.max, kulcs: nev + '/' + t.nev, refs: [] };
       for (const x of t.refs || []) o.refs.push((await forras(x)).url);
       if (t.op === 'start') { let k = await forras(t.kep); if (!k.id) k = (await post('own', { url: k.url, mappa: R.mappa })).job; o.image = k.url; o.parent = k.id; }
+      if (t.op === 'edit') { const v = /^okomov\/klipek\/([a-z0-9-]+\.mp4)$/.exec(t.video || ''); if (!v || !existsSync(t.video) || !(t.src > 0)) throw new Error('Hiányzik a forrásvideó vagy a hossza.'); o.video = '/api/klip/' + v[1]; o.src = t.src; }
       const s = await post('submit', o, 3); Object.assign(e, { id: s.id, cost: s.cost, dropped: s.dropped, volt: s.volt });
       const veg = Date.now() + 25 * 6e4; let j;
       do { await var_(process.env.GYORS ? 200 : 6000); j = (await api('job/' + s.id, {}, 5)).job; } while (['run', 'send'].includes(j.status) && Date.now() < veg);

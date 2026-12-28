@@ -14,7 +14,7 @@ export const IMG = {
            input: (p, refs, ar) => ({ prompt: p, image_urls: refs, aspect_ratio: ar }) }
 };
 export const VID = {
-  muse: { name: 'Muse Video 2', min: 4, max: 15,
+  muse: { name: 'Muse Video 2', min: 4, max: 30,
     start:  { ep: 'meta/muse-video-2/image-to-video', cost: s => mv() * s,
               input: x => ({ prompt: x.prompt, image_url: x.image, duration: x.sec }) },
     // a folytatás az előző klipet és Oko eredeti képeit is megkapja
