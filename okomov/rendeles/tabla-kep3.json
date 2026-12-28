@@ -1,0 +1,27 @@
+{
+ "mappa": "Oko – A tábla",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Retouch image 1 very carefully. It is a frame of a 3D animated film. Everything stays exactly the same: camera, framing, attic, light, cloth, moon window, blackboard, the blue ball character with his eyes, eyebrows and mouth, the lower hand with the wooden pointer stick, all positions, sizes and colours.\n\nOnly the upper blue hand with the white chalk in front of the blackboard was pasted in roughly. Make it clean and natural: it is a LEFT hand seen from behind (we see the back of the hand), a chubby smooth cartoon hand with four fingers in total: three fingers next to each other on the upper left side of the chalk, the THUMB on the right, lower side of the chalk. Keep exactly this arrangement, position, size and tilt, do not mirror it, do not turn it. The piece of white chalk sits between the fingers and the thumb and points to the upper right, its tip touches the board. Smooth round clean edges, same blue material and same light as the lower hand, a soft natural shadow of the hand on the board. Repair the wooden frame of the blackboard and the board surface around the hand, so that no cut edges, smears or old shadows remain. No arm, no wrist.\n\nAlso remove all small white dust specks in the air and on the dark background.\nThe board stays completely empty. No text.",
+   "refs": [
+    "okomov/klipek/oko/tabla-tukros.jpg"
+   ]
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Retouch image 1 very carefully. It is a frame of a 3D animated film. Everything stays exactly the same: camera, framing, attic, light, cloth, moon window, blackboard, the blue ball character with his eyes, eyebrows and mouth, the lower hand with the wooden pointer stick, all positions, sizes and colours.\n\nOnly the upper blue hand with the white chalk in front of the blackboard was pasted in roughly. Make it clean and natural: it is a LEFT hand seen from behind (we see the back of the hand), a chubby smooth cartoon hand with four fingers in total: three fingers next to each other on the upper left side of the chalk, the THUMB on the right, lower side of the chalk. Keep exactly this arrangement, position, size and tilt, do not mirror it, do not turn it. The piece of white chalk sits between the fingers and the thumb and points to the upper right, its tip touches the board. Smooth round clean edges, same blue material and same light as the lower hand, a soft natural shadow of the hand on the board. Repair the wooden frame of the blackboard and the board surface around the hand, so that no cut edges, smears or old shadows remain. No arm, no wrist.\n\nAlso remove all small white dust specks in the air and on the dark background.\nThe board stays completely empty. No text.",
+   "refs": [
+    "okomov/klipek/oko/tabla-tukros.jpg"
+   ]
+  }
+ ]
+}
