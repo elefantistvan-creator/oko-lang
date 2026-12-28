@@ -1,0 +1,57 @@
+{
+ "mappa": "Kert",
+ "tetelek": [
+  {
+   "nev": "ajto",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "max": 0.01,
+   "prompt": "Turn image 1 into a photorealistic exterior photograph. Image 1 is an exact, measured 3D block model of a real property, seen from the final camera position. Keep its geometry EXACTLY: same camera, same perspective, same framing; every wall, post, roof edge, bed, door, window, piece of furniture and tree stays at exactly the same place and with the same size in the frame. Only replace the plain blocks with real materials and real plants.\nImage 2 is a photo of the same property: use exactly its materials, colours, plants and its sunny late afternoon light. Image 3 is a detail photo of the same place.\n\nWhat we see: we walk on the dark paved path towards the house. In the middle the small porch: two off-white pillars, a small orange tiled porch roof, a white front door with a glass upper part and beside it a dark framed window. On the left the covered terrace: flat white roof with dark grey beams and dark posts, black dining chairs with a wooden table, a wicker corner sofa with dark grey cushions and light pillows, a low wooden table, black wall lamps, a green hanging plant. On the right a planted bed and a white window.\nGeneral: off-white plaster walls, orange clay roof tiles, short dense lawn, low walls of light grey natural STONE blocks around the beds (no brick edging), dark grey stone tiles on the terrace, ornamental grasses, purple irises, lavender, reddish sedges and shrubs in dark soil where image 1 has coloured balls, small round shrubs alternating green and rust red in white gravel along the path, one slender deciduous tree with airy leaves in the square stone bed, tall natural trees and a trimmed green hedge in the background.\nNo garden swing, no stepping stones, no people, no text, no logos, no number plates.",
+   "refs": [
+    "okomov/klipek/kert/vaz-ajto.jpg",
+    "okomov/klipek/kert/minta-indul.jpg",
+    "okomov/klipek/kert/terasz.jpg"
+   ]
+  },
+  {
+   "nev": "terasz2",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "max": 0.01,
+   "prompt": "Turn image 1 into a photorealistic exterior photograph. Image 1 is an exact, measured 3D block model of a real property, seen from the final camera position. Keep its geometry EXACTLY: same camera, same perspective, same framing; every wall, post, roof edge, bed, door, window, piece of furniture and tree stays at exactly the same place and with the same size in the frame. Only replace the plain blocks with real materials and real plants.\nImage 2 is a photo of the same property: use exactly its materials, colours, plants and its sunny late afternoon light. Image 3 is a detail photo of the same place.\n\nWhat we see: the covered terrace very close. Flat white terrace roof with dark grey beam above, dark grey post, wooden dining table with black chairs, dark framed window in the off-white wall, black wall lamp, a black planter with a round shrub in front of the post, behind it the long planted bed with irises and grasses with light grey stone edging in front of the house wall with a dark framed window, orange tiled roof edge, hedge and trees behind.\nGeneral: off-white plaster walls, orange clay roof tiles, short dense lawn, low walls of light grey natural STONE blocks around the beds (no brick edging), dark grey stone tiles on the terrace, ornamental grasses, purple irises, lavender, reddish sedges and shrubs in dark soil where image 1 has coloured balls, small round shrubs alternating green and rust red in white gravel along the path, one slender deciduous tree with airy leaves in the square stone bed, tall natural trees and a trimmed green hedge in the background.\nNo garden swing, no stepping stones, no people, no text, no logos, no number plates.",
+   "refs": [
+    "okomov/klipek/kert/vaz-terasz2.jpg",
+    "okomov/klipek/kert/minta-indul.jpg",
+    "okomov/klipek/kert/terasz.jpg"
+   ]
+  },
+  {
+   "nev": "garazs",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "max": 0.01,
+   "prompt": "Turn image 1 into a photorealistic exterior photograph. Image 1 is an exact, measured 3D block model of a real property, seen from the final camera position. Keep its geometry EXACTLY: same camera, same perspective, same framing; every wall, post, roof edge, bed, door, window, piece of furniture and tree stays at exactly the same place and with the same size in the frame. Only replace the plain blocks with real materials and real plants.\nImage 2 is a photo of the same property: use exactly its materials, colours, plants and its sunny late afternoon light. Image 3 is a detail photo of the same place.\n\nWhat we see: the garden side of the garage. A covered barbecue place: flat white canopy with dark grey beam and a dark post on the left, off-white wall, two narrow black wall lamps, a wooden side table with grill tools, a black gas barbecue, a plain white door on the right, dark stone tile floor, a black planter with a green plant, a narrow strip of red brick wall at the far left. This side lies in soft open shade, the lawn in front is partly sunny. On the right the high trimmed hedge.\nGeneral: off-white plaster walls, orange clay roof tiles, short dense lawn, low walls of light grey natural STONE blocks around the beds (no brick edging), dark grey stone tiles on the terrace, ornamental grasses, purple irises, lavender, reddish sedges and shrubs in dark soil where image 1 has coloured balls, small round shrubs alternating green and rust red in white gravel along the path, one slender deciduous tree with airy leaves in the square stone bed, tall natural trees and a trimmed green hedge in the background.\nNo garden swing, no stepping stones, no people, no text, no logos, no number plates.",
+   "refs": [
+    "okomov/klipek/kert/vaz-garazs.jpg",
+    "okomov/klipek/kert/minta-indul.jpg",
+    "okomov/klipek/kert/veg.jpg"
+   ]
+  },
+  {
+   "nev": "veg2",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "max": 0.01,
+   "prompt": "Turn image 1 into a photorealistic exterior photograph. Image 1 is an exact, measured 3D block model of a real property, seen from the final camera position. Keep its geometry EXACTLY: same camera, same perspective, same framing; every wall, post, roof edge, bed, door, window, piece of furniture and tree stays at exactly the same place and with the same size in the frame. Only replace the plain blocks with real materials and real plants.\nImage 2 is a photo of the same property: use exactly its materials, colours, plants and its sunny late afternoon light. Image 3 is a detail photo of the same place.\n\nWhat we see: the view back over the garden from the end of the house. Bottom left the planted bed with irises and ornamental grasses with light grey stone edging, behind it the end of the covered terrace with dark posts, dining table and chairs. In the middle the open sunny lawn, the dark path with white gravel strips and little round shrubs, the square stone bed with the tree, far behind a parked silver SUV. On the right the covered barbecue place of the garage with its dark post, narrow red brick strip, planter and wooden table.\nGeneral: off-white plaster walls, orange clay roof tiles, short dense lawn, low walls of light grey natural STONE blocks around the beds (no brick edging), dark grey stone tiles on the terrace, ornamental grasses, purple irises, lavender, reddish sedges and shrubs in dark soil where image 1 has coloured balls, small round shrubs alternating green and rust red in white gravel along the path, one slender deciduous tree with airy leaves in the square stone bed, tall natural trees and a trimmed green hedge in the background.\nNo garden swing, no stepping stones, no people, no text, no logos, no number plates.",
+   "refs": [
+    "okomov/klipek/kert/vaz-veg2.jpg",
+    "okomov/klipek/kert/minta-indul.jpg",
+    "okomov/klipek/kert/veg.jpg"
+   ]
+  }
+ ]
+}
