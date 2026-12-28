@@ -280,6 +280,13 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - **Mozgáskészlet** (terv): újra használható, számolt darabok: esik, gurul, pattan, törik, fröccsen, világít. Minden film hagyjon egyet. Ma még nincs gombnyomásos készlet: az üveggömb (`okomov/jelenet/gomb.py`, `csent.py`) egyedi munka, abból lehet az első darab.
 - Mire figyel a néző szeme (István megfigyelése az üveggömbnél): méret a távlat szerint, gurulási távolság, koppanás hangja, a gömb széle és a benne lévő zászló mérete.
 
+## Lakásfilm: körbefordulás (2026-12-28)
+
+- Nem okolinges, nem okós film. Egy pontból kb. 180 fokos körülnézés István látványtervei és HomeByMe-alaprajza alapján.
+- Tanulság: a képkészítő szép, de a téralaprajzot nem tartja (elforgatta a konyhát 90 fokkal). Megoldás: **alaprajz → dobozmodell → a modell képe a vázkép → a képkészítő ráöltözteti a bútorokat.** Így elsőre pontos lett. Helyiségnél MINDIG az alaprajzot kérjük először.
+- Menete (`jelenet/lakas/`): `ter2.py` (doboz, az alaprajz képpontjaiból, 1,37 képpont/cm), `sugar2.c` (vázkép), megrendelés `lakas-ket` (bal −49°, jobb +49°, 94° látószög), `lakas-varrat` (a fal vége középen), `korbe.py` (hengerre vetítés, összeillesztés, 12 mp-es fordulás). A varrat sima falra essen. Az átfedés hibája 0,04 képpont.
+- A fordulás számolt, modellvideó nélkül. A képek összesen 0,10 $.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
