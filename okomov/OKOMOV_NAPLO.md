@@ -300,6 +300,14 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - István megfigyelése: kétféle film van. Vagy a tartalom mozog (Oko, gömbök), vagy a kamera a tartalom körül (lakás, kert). A másodiknál a térkép a kezdőkép.
 - **Bevált út: felülnézet → dobozos séta → jóváhagyás → részképek → egyetlen videó.** Amit a modell mégis átírt: a garázs oszlopa téglaoszlop lett, a garázs vége árnyékosabb, a háttérfák mások.
 
+## Oko-film: „A tábla" (2026-12-28, István ötlete)
+
+- Ugyanaz a padlás. Balra a lepel, alatta az energia; jobbra iskolai tábla, a jobb oldala felénk. Oko krétával ír: **Jaj! – Ouch! – Aua! – Ahi!** (a szó Claude ötlete, István elfogadta).
+- Menet (István): magyar szó, ránk néz tanárosan, kérdőn: felhúzott szemöldök, fejbiccentés kicsit felfelé (nem mosoly). Angol gömb gurul, közben felírja, kérdő nézés. Német gömb ugyanígy. Az olasz szó már leírva, amikor a gömb gurulás közben **megáll, megcsípi Okót egy nyalábbal, és gyorsan elgurul**; Oko ijedten megfordul és felkiált: „Ahi!".
+- Kéz: karja nincs, csak négyujjas kéz; a JOBB kéz ír (hátulról látszik, hüvelykujj Oko felé), a bal kézben pálca.
+- A gömbök a lepel alól a **jobb alsó sarokba** gurulnak, közeledve egyre nagyobbak (nem a tábla alatt).
+- Kezdőkép: `klipek/oko/kezdo-tabla-1.jpg`. Modell: Oko mozgása. Mi számoljuk: gömbök, fénycsík, nyaláb, krétabetűk, hang. Terv: 12 mp, 0,48 $, jóváhagyásra vár.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
