@@ -1,0 +1,29 @@
+{
+ "osszesen": 0.02,
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "a708bd4d24c1ba8b067549a28505c2fd",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8433d/7iL3fY_H0nFPH-3RbBlIS_a20f321c12c741cca46720d03d6a2261.webp",
+   "err": null,
+   "file": "okomov/klipek/lakas-elore-a.webp"
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "de5a3d8d4fb5d0c56364ef22cd686957",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8433d/K-t-0ZoaNfrvMBbuWA8f9_4b3280832cdf42b0a90268325337df28.webp",
+   "err": null,
+   "file": "okomov/klipek/lakas-elore-b.webp"
+  }
+ ]
+}
