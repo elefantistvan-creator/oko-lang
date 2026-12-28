@@ -23,6 +23,12 @@ for nev,f,_,t0 in G:
     # kibújás: puffanás és lágy csengő
     q=t-(t0+.05);m=q>0;tesz(np.where(m,np.sin(2*np.pi*(70*q+18*np.exp(-q*18)))*np.exp(-np.maximum(q,0)*13),0),.38,.16)
     for fr,a,d in((1480,.5,7),(2320,.3,9),(3710,.18,12)):tesz(np.where(m,a*np.sin(2*np.pi*fr*q)*np.exp(-np.maximum(q,0)*d)*np.minimum(1,np.maximum(q,0)*60),0),.38,.035)
+    # lepel: suhogás emelkedéskor, puha puffanás visszaeséskor
+    a=np.exp(-((t-(t0-.18))/.13)**2)+.8*np.exp(-((t-(t0+.46))/.10)**2);sel=sosfilt(sz(350,2600),zaj());sel/=sel.std();tesz(sel*a*(1+.5*np.sin(2*np.pi*17*t)),.38,.038)
+    q=t-(t0+.56);m=q>0;tesz(np.where(m,np.sin(2*np.pi*62*q)*np.exp(-np.maximum(q,0)*22),0),.38,.10)
+    # felszálló szikrák: halk, magas csilingelés
+    for k in range(26):
+        ts=t0+.2+r.uniform(0,3.2);fr=r.uniform(3200,6800);q=t-ts;m=(q>0)&(q<.4);tesz(np.where(m,np.sin(2*np.pi*fr*q)*np.exp(-np.maximum(q,0)*24),0),r.uniform(.35,.9),.006)
 # töltődés és csípés
 q=np.clip((t-9.42)/.28,0,1)*(t<9.7);ph=np.cumsum(2*np.pi*(300+1500*q**2)/sr);tesz(np.sin(ph)*q**2,.6,.09)
 kat=(r.random(n)<.006*((t>9.70)&(t<10.0))+.0012*((t>=10.0)&(t<10.45))).astype(float)*r.choice([-1,1],n);ropo=fftconvolve(kat,np.exp(-np.arange(500)/70)*r.standard_normal(500))[:n]

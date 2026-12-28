@@ -307,6 +307,8 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Kéz: karja nincs, csak négyujjas kéz. **Oko balkezes** (István): a BAL kéz ír (hátulról látszik, a hüvelykujj a kréta alatt, jobbra lent), a jobb kézben pálca (hüvelykujj felül). Kéz-ellenőrzés: egy képen egy bal és egy jobb legyen.
 - A gömbök a lepel alól a **jobb alsó sarokba** gurulnak, közeledve egyre nagyobbak (nem a tábla alatt).
 - Kezdőkép: `klipek/oko/kezdo-tabla-1.jpg`. Modell: Oko mozgása. Mi számoljuk: gömbök, fénycsík, nyaláb, krétabetűk, hang. KÉSZ (12 mp, 0,48 $ + képek 8 cent): klip `tabla-film-1`, összerakás `jelenet/tabla.py` és `tabla_hang.py`, kész fájl `Oko_a_tabla.mp4`.
+- 2. változat István kérésére (ingyen): a lepel széle felemelkedik, alóla kék fény, a gömb mögüle bújik ki, a szél visszaesik; kékebb, több szálú csík felszálló kék szikrákkal; a jobb alsó sarokban a csípésnél benőtt „póklábat” az első kockák padlójával takartuk. Szabály: ami valahonnan kijön, az mozdítsa meg, ami eltakarta.
+- Ismert hiba a klipben: az ijedtségnél a kréta átkerül a jobb kezébe, a pálca rövid időre eltűnik.
 - Tanulság: ha a leírás azt kéri, hogy a kréta ne hagyjon nyomot, a tábla üres marad, és a kéz mégis valódi írómozdulatot végez, soronként lejjebb. A betűket a krétahegy kockánként kimért útjára illesztettük. Időpontos leírást a modell tizedekre betartotta.
 
 ## Következik

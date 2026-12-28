@@ -95,43 +95,105 @@ def cikk(a,b,sz,seed,n=6):
         m=(p[:-1]+p[1:])/2;d=p[1:]-p[:-1];L=np.hypot(*d.T);nn=np.c_[-d[:,1],d[:,0]]/np.maximum(L,1e-6)[:,None]
         m+=nn*(r.normal(size=len(m))*sz*L)[:,None];q=np.empty((len(p)+len(m),2));q[::2]=p;q[1::2]=m;p=q
     return p
-def vonal(shape,lista):   # lista: (pontok, vastagság, erő) -> fényréteg
+def vonal(shape,lista,kek=False):   # lista: (pontok, vastagság, erő) -> fényréteg
     h,w=shape;a=np.zeros((h,w),np.uint8)
     for p,v,e in lista:
         m=np.zeros_like(a);cv2.polylines(m,[np.round(p*16).astype(np.int32)],False,int(255*min(1,e)),max(1,int(v)),cv2.LINE_AA,4);a=cv2.max(a,m)
     m=a.astype('f4')/255
     k1=cv2.GaussianBlur(m,(0,0),3.2);s=cv2.resize(m,(w//4,h//4),interpolation=cv2.INTER_AREA);k2=cv2.resize(cv2.GaussianBlur(s,(0,0),3.5),(w,h));k3=cv2.resize(cv2.GaussianBlur(s,(0,0),13),(w,h))
+    if kek:return m[...,None]*np.float32([.10,.42,1.])*(.5+m[...,None])+k1[...,None]*np.float32([.05,.30,1.])*1.5+k2[...,None]*np.float32([.02,.17,1.])*1.7+k3[...,None]*np.float32([.015,.11,1.])*2.0
     return m[...,None]*np.float32([.85,.95,1.])*1.5+k1[...,None]*np.float32([.25,.55,1.])*1.3+k2[...,None]*np.float32([.08,.30,1.])*1.5+k3[...,None]*np.float32([.05,.20,1.])*1.8
+RS=[]
+def _resz():
+    r=np.random.default_rng(12)
+    for nev,fu,_,t0 in G:
+        for te in np.arange(t0+.12,t0+4,1/84):
+            u=fu(te)
+            if not 0<=u<1.05:continue
+            x,y,R=poz(u)
+            if y<1415 or (nev=='it' and 9.45<te<10.02 and r.random()<.6):continue
+            RS.append((te,x+r.normal()*R*.35,y-R*.1+r.normal()*R*.10,R,r.uniform(.9,2.1),r.uniform(.7,2.2),r.uniform(0,6.28),r.uniform(1.3,3.2),r.uniform(.5,1.35)))
+def reszecskek(t):
+    a=np.zeros((H,W),np.uint8);van=False
+    for te,x,y,R,el,v,ph,om,me in RS:
+        s=t-te
+        if s<0 or s>el:continue
+        q=s/el;van=True;px=x+R*.45*np.sin(ph+om*s)*q**.6;py=y-R*v*(1.25*s-.22*s*s)*.8;e=min(1,s/.08)*(1-q)**1.1*(.7+.3*np.sin(ph+s*23))
+        rr=max(1.3,R*.050*me*(1-.4*q));b=np.zeros((1,1));cv2.circle(a,(int(px*16),int(py*16)),int(rr*16),int(255*np.clip(e,0,1)),-1,cv2.LINE_AA,4)
+    if not van:return 0
+    m=a.astype('f4')/255;g=cv2.GaussianBlur(m,(0,0),2.6);sm=cv2.resize(m,(W//4,H//4),interpolation=cv2.INTER_AREA);g2=cv2.resize(cv2.GaussianBlur(sm,(0,0),2.6),(W,H))
+    return m[...,None]*np.float32([.35,.72,1.])*1.5+g[...,None]*np.float32([.06,.34,1.])*2.6+g2[...,None]*np.float32([.02,.15,1.])*2.6
 def oko(f):          # Oko helye (1080-as koordináta)
     a=f.astype(int);m=((a[...,0]-a[...,2]>70)&(a[...,0]>110)).astype('u1');m[:430]=0;m[800:]=0;m[:,:240]=0;m[:,540:]=0
     m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((31,31)));ys,xs=np.where(m)
     return None if len(xs)<500 else ((xs.min()+xs.max())/2*K15,(ys.min()+ys.max())/2*K15,(xs.max()-xs.min())/2*K15)
 Z0,Z1=9.70,10.00
+def _sarok():
+    f=cv2.resize(np.mean([cv2.imread(f'kockak1/{i:03d}.png').astype('f4') for i in range(2,10)],0).astype('u1'),(W,H),interpolation=cv2.INTER_LANCZOS4)
+    m=np.zeros((H,W),'u1');m[1596:1672,1052:]=255;f=cv2.inpaint(f,m,9,cv2.INPAINT_TELEA);f=cv2.addWeighted(f,1.35,cv2.GaussianBlur(f,(0,0),1.6),-.35,0)
+    a=np.zeros((H,W),'f4');a[1575:1790,890:]=1;a=cv2.GaussianBlur(cv2.copyMakeBorder(a,0,0,0,80,cv2.BORDER_REPLICATE),(0,0),16)[:,:W]
+    return f[...,::-1].astype('f4'),a[...,None]
+SAR,SARM=_sarok()
+# ---------- a lepel széle megemelkedik, a gömb kibújik, a szélét visszaejti
+HX=np.array([0,150,250,300,338,350,363,420,440,460,520,560,600,614,1080.]);HYY=np.array([1428,1428,1428,1425,1422,1415,1403,1405,1397,1400,1400,1393,1375,1368,1368.])
+XX=np.arange(W,dtype='f4');HEM=np.interp(XX,HX,HYY).astype('f4');KOZ=np.exp(-((XX-418)/np.where(XX<418,62,74))**2).astype('f4')*np.clip((612-XX)/40,0,1);YT=1125.
+def emel(t):
+    A=0;fl=0
+    for nev,fu,_,t0 in G:
+        a=t-(t0-.34);b=t-(t0+.36)
+        if a<0 or b>1.3:continue
+        if b<0:
+            q=min(1,a/.30);v=q*q*(3-2*q)*(1+.05*np.sin(a*19)*np.exp(-a*2.5));fl=max(fl,1.)
+        elif b<.20:v=1-(b/.20)**2;fl=max(fl,1.)
+        else:c=b-.20;v=.13*abs(np.sin(c*15))*np.exp(-c*7);fl=max(fl,np.exp(-c*3))
+        A=max(A,v)
+    return 100*A,fl
+def lepel(im,t):
+    A,fl=emel(t)
+    if A<.5:return im,None,None
+    y0,y1=int(YT),1450;Y=np.arange(y0,y1,dtype='f4')[:,None]
+    hull=(3.5*np.sin(XX/17+t*21)+2.5*np.sin(XX/9-t*16))*KOZ*fl*min(1,A/40);nh=HEM-A*KOZ+hull*.8
+    sy=YT+(Y-YT)*(HEM-YT)/(nh-YT);sx=np.broadcast_to(XX,(y1-y0,W))+hull*((Y-YT)/300)*1.2
+    s=cv2.remap(im,sx.astype('f4'),np.minimum(sy,HEM-1.5).astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+    m=np.clip((nh-Y)/1.6+.5,0,1)*np.clip((XX-140)/20,0,1)*np.clip((616-XX)/6,0,1)
+    gap=np.clip((HEM-Y)/2+.5,0,1)*(1-m)*np.clip((HEM-nh)/7,0,1);z=np.clip((Y-nh)/np.maximum(HEM-nh,1),0,1);fe=min(1,A/45)
+    fenyes=(.35+.9*z**1.5)*(.85+.15*np.sin(t*38))*np.clip(KOZ*1.25,.25,1)
+    be=np.float32([.05,.22,.95])*fenyes[...,None]*1.5+np.float32([.55,.75,.6])*(z**5*np.clip(KOZ*1.2,0,1))[...,None]*1.2
+    o=im.copy();r=o[y0:y1];r[:]=r*(1-gap[...,None])+be*gap[...,None]
+    el_=np.exp(-np.clip(nh-Y,0,99)/11)*KOZ*fe*(HEM>nh+4);s=s+np.float32([.04,.16,.75])*el_[...,None]*.9
+    r[:]=r*(1-m[...,None])+s*m[...,None]
+    add_glow(o,405,1430,140,26,(.04,.22,.95),.62*fe);add_glow(o,430,1458,300,85,KEK,.38*fe,True)
+    M=np.zeros((H,W,1),'f4');M[y0:y1]=m[...,None]
+    return o,o.copy(),M
 def kocka(i):
     t=i/FPS;f=cv2.imread(f'kockak1/{i+1:03d}.png');big=cv2.resize(f,(W,H),interpolation=cv2.INTER_LANCZOS4);big=cv2.addWeighted(big,1.35,cv2.GaussianBlur(big,(0,0),1.6),-.35,0)
-    im=(big[...,::-1].astype('f4')/255)**2.2
+    big=(big[...,::-1]*(1-SARM)+SAR*SARM);im=(np.clip(big,0,255).astype('f4')/255)**2.2
     k=krétakép(t)
     if k is not None:
         m=cv2.resize(takaro(f,bg),(W,H));arny=np.clip(cv2.resize(cv2.GaussianBlur(f,(0,0),3).astype('f4').mean(2)/(cv2.GaussianBlur(bg,(0,0),3).astype('f4').mean(2)+1),(W,H)),.45,1)
         a=(k*(1-m))[...,None];im=im*(1-a)+np.float32([.62,.62,.58])*arny[...,None]*a
+    im,LEP,LM=lepel(im,t)
     alap=im.copy();fv=[];csipf=0.
     if Z0<=t<Z1+.12:csipf=(1. if t<Z1 else .35)*(.75+.25*np.sin(t*210))
     for (nev,fu,_,t0),Ml in zip(G,MM):
         u=fu(t)
         if u<0:
             continue
-        # fénycsík: az elmúlt 1,3 mp útja
-        P=[];E=[]
-        for tt in np.arange(max(t0,t-1.3),min(t,t0+4)+1e-6,1/48):
+        P=[]
+        for tt in np.arange(max(t0,t-1.7),min(t,t0+4)+1e-6,1/60):
             uu=fu(tt)
-            if 0<=uu<1.12:x,y,R=poz(uu);P.append((x,y-R*.10,R));E.append(max(0,1-(t-tt)/1.3))
-        for q in range(len(P)-1):
-            j=np.sin(q*2.1+i*1.7)*P[q][2]*.05;j2=np.sin((q+1)*2.1+i*1.7)*P[q+1][2]*.05
-            if P[q][1]>YSZ-6:fv.append((np.array([[P[q][0],P[q][1]+j],[P[q+1][0],P[q+1][1]+j2]]),max(1,P[q][2]*.085*E[q]),.85*E[q]**1.6))
-        # felvillanás a lepel alatt, amikor kibújik
-        v=np.exp(-((t-t0-.12)/.16)**2);
-        if v>.02:add_glow(im,400,1424,95,22,(.12,.40,1.),1.7*v);add_glow(im,400,1424,240,60,KEK,.7*v,True)
-    if fv:im+=vonal((H,W),fv)*.62
+            if 0<=uu<1.12:
+                x,y,R=poz(uu)
+                if y>1412:P.append((x,y-R*.06,R,max(0,1-(t-tt)/1.7),tt))
+        if len(P)>3:
+            P=np.array(P);d=np.gradient(P[:,:2],axis=0);l=np.hypot(*d.T);n_=np.c_[-d[:,1],d[:,0]]/np.maximum(l,1e-3)[:,None];n_=np.where(l[:,None]<.3,0,n_)
+            for sz,(am,fr,ph,vv,ee) in enumerate(((.10,31,0,.075,.95),(.34,19,1.3,.045,.62),(.30,24,4.1,.040,.55),(.55,13,2.2,.028,.34))):
+                hat=np.clip((1-P[:,3])*3.5,0,1)*(.35+.65*P[:,3])
+                h=np.sin(P[:,4]*fr+ph+t*3)*.6+np.sin(P[:,4]*fr*2.7+ph*2-t*9)*.4+np.random.default_rng(i//2*5+sz).normal(size=len(P))*.16
+                q=P[:,:2]+n_*(am*P[:,2]*h*hat)[:,None]*np.array([1,.75])
+                for a in range(len(q)-1):fv.append((q[a:a+2],max(1,P[a,2]*vv*(.08+.92*P[a,3])*2),ee*P[a,3]**1.05))
+    if fv:im+=vonal((H,W),fv,True)*.85
+    im+=reszecskek(t)
     for (nev,fu,_,t0),Ml in zip(G,MM):
         u=fu(t)
         if u<0 or u>1.1:continue
@@ -142,9 +204,7 @@ def kocka(i):
         if v>.018:
             im2=im.copy();x2,y2,R2=poz(min(1.12,u+v*.9));gomb(im,x,y-R,R,Ml[i],nev,e);gomb(im2,x2,y2-R2,R2,Ml[min(N-1,i+1)],nev,e);im=(im+im2)/2
         else:gomb(im,x,y-R,R,Ml[i],nev,e)
-        if t<t0+.45:
-            Y=np.arange(H,dtype='f4');m=np.clip((Y-szel(t0,t))/7+.5,0,1)[:,None,None];
-            X=np.clip((x+R*1.6-np.arange(W))/1e9+1,0,1);im=elott*(1-m)+im*m
+        if LM is not None and y<1428:im=im*(1-LM)+LEP*LM
         add_glow(im,x,y-R,R*1.5,R*1.5,KEK,.10*e)
         if nev=='it' and 9.45<t<Z1:      # töltődik: apró szálak a gömbön
             q=(t-9.45)/.25;L=[]
@@ -165,6 +225,7 @@ def kocka(i):
             if t<Z1:im+=alap*np.float32([.10,.30,1.])*.55*csipf
     im=np.where(im>.8,.8+(1-np.exp(-(im-.8)/.35))*.2,im)
     return (np.clip(im,0,1)**(1/2.2)*255+.5).astype('u1')
+_resz()
 if __name__=='__main__':
     if sys.argv[1]=='nez':
         L=[int(float(x)*24) for x in sys.argv[2:]]
