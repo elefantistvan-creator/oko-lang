@@ -90,7 +90,7 @@ def ki(f):
             o.write(' '.join(map(str,p)) if t=='E' else str(len(p))+' '+' '.join(str(v) for q in p for v in q));o.write('\n')
 ki('kert.txt')
 # --- séta
-FPS=24;T=24.;N=int(FPS*T)
+FPS=24;T=29.;N=int(FPS*T)
 def bez(p,n=60):
     r=[]
     for k in range(1,n+1):
@@ -98,13 +98,21 @@ def bez(p,n=60):
         while len(q)>1:q=[((1-t)*u[0]+t*v[0],(1-t)*u[1]+t*v[1]) for u,v in zip(q,q[1:])]
         r.append(q[0])
     return r
-ut=[(956,936),(956,600)]+bez([(956,600),(956,538),(890,538)])+[(625,538)]+bez([(625,538),(572,538),(572,492)])+[(572,452)]
+KEZD=(1142,900);KN=-132;FK=92;HK=1.9;BK=-9
+ut=[KEZD,(1050,893)]+bez([(1050,893),(956,886),(956,810)])+[(956,600)]+bez([(956,600),(956,538),(890,538)])+[(625,538)]+bez([(625,538),(572,538),(572,492)])+[(572,452)]
 ut=np.array(ut,float);s=np.r_[0,np.cumsum(np.hypot(*np.diff(ut,axis=0).T))]
+def tav(x,y):return s[np.argmin(np.hypot(ut[:,0]-x,ut[:,1]-y))] if min(np.hypot(ut[:,0]-x,ut[:,1]-y))<2 else None
+def dd(t):
+    u=np.clip((t-1.0)/(T-1.0-1.3),0,1);r=.07;v=1/(1-r);a=v*u*u/(2*r) if u<r else (1-v*(1-u)**2/(2*r) if u>1-r else v*(u-r/2));return a*s[-1]
 def hol(t):
-    u=np.clip((t-.6)/(T-1.8),0,1);r=.09;v=1/(1-r);a=v*u*u/(2*r) if u<r else (1-v*(1-u)**2/(2*r) if u>1-r else v*(u-r/2));d=a*s[-1];return np.interp(d,s,ut[:,0]),np.interp(d,s,ut[:,1])
-nez=PchipInterpolator([0,8,10.6,12.4,13.8,18.2,19.4,23.2,24],[-90,-90,-146,-136,-140,-230,-240,-332,-332])
-bic=PchipInterpolator([0,3,8,12,16,20,24],[-5,-3,-2,-4,-3,-4,-6])
+    d=dd(t);return np.interp(d,s,ut[:,0]),np.interp(d,s,ut[:,1])
+V=s[-1]
+# irány a megtett út szerint (képpontban): kezdőkép -> út -> terasz -> garázs -> vissza a 2. pont felé
+A=tav(956,810);B=tav(956,600);C=tav(890,538);D=C+(890-720);E=C+(890-625)
+nez=PchipInterpolator([-1,25,A-20,A+60,B-15,C+5,C+70,C+92,D+62,D+82,V-22,V+1],[KN,KN,-94,-90,-91,-142,-136,-141,-234,-243,-334,-323])
+bic=PchipInterpolator([-1,25,A,B,C,D,E,V+1],[BK,BK,-4,-2,-3,-3,-4,-6])
+fov=PchipInterpolator([-1,25,A+40,V+1],[FK,FK,74,74]);mag=PchipInterpolator([-1,25,A,V+1],[HK,HK,1.62,1.62])
 with open('ut.txt','w') as o:
     for i in range(N):
-        t=i/FPS;x,y=hol(t);lep=.012*math.sin(2*math.pi*1.75*t)*min(1,t/1.5,max(0,(T-1.2-t)));o.write(f'{X(x)} {Y(y)} {1.62+lep} {float(nez(t))} {float(bic(t))}\n')
-print(len(G),'elem',N,'kocka, út',round(s[-1]/K,1),'m')
+        t=i/FPS;x,y=hol(t);d=dd(t);lep=.012*math.sin(2*math.pi*1.75*t)*min(1,max(0,(t-1)/1.5),max(0,(T-1.5-t)));o.write(f'{X(x)} {Y(y)} {float(mag(d))+lep} {float(nez(d))} {float(bic(d))} {float(fov(d))}\n')
+a=np.array([float(nez(dd(i/FPS))) for i in range(N)]);print(len(G),'elem',N,'kocka, út',round(s[-1]/K,1),'m, legnagyobb fordulás',round(np.abs(np.diff(a)).max()*FPS),'fok/s','sebesség',round(max(np.diff([dd(i/FPS) for i in range(N)]))*FPS/K,2))

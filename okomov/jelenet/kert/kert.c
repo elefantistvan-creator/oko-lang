@@ -23,7 +23,7 @@ static void fold(float X,float Y,float*c){float x=X*29.6f+500,y=Y*29.6f+245;
  else{C(118,154,66);for(int i=0;i<3;i++)c[i]*=.84f+.32f*z;}}
 int main(int a,char**v){FILE*f=fopen(v[1],"r");if(fscanf(f,"%d",&n)!=1)return 1;for(int i=0;i<n;i++){G*x=g+i;if(fscanf(f," %c%f%f%f%f%f%f%f",&x->t,x->c,x->c+1,x->c+2,x->m,x->m+1,x->m+2,&x->r)!=8)return 2;if(x->t=='E'){if(fscanf(f,"%f%f%f",x->e,x->e+1,x->e+2)!=3)return 3;}else{if(fscanf(f,"%d",&x->n)!=1)return 3;for(int k=0;k<x->n;k++)if(fscanf(f,"%f%f%f%f",x->p[k],x->p[k]+1,x->p[k]+2,x->p[k]+3)!=4)return 4;}}fclose(f);
  int W=atoi(v[3]),H=atoi(v[4]),lep=atoi(v[5]);float fov=atof(v[6])*M_PI/180,F=W/2./tan(fov/2);unsigned char*I=malloc(W*H*3);f=fopen(v[2],"r");float o[3],ya,bi;int fr=0;
- while(fscanf(f,"%f%f%f%f%f",o,o+1,o+2,&ya,&bi)==5){if(fr++%lep)continue;ya*=M_PI/180;bi*=M_PI/180;float fw[3]={cosf(ya)*cosf(bi),sinf(ya)*cosf(bi),sinf(bi)},rt[3]={-sinf(ya),cosf(ya),0},up[3]={-cosf(ya)*sinf(bi),-sinf(ya)*sinf(bi),cosf(bi)};
+ float fo;while(fscanf(f,"%f%f%f%f%f%f",o,o+1,o+2,&ya,&bi,&fo)==6){F=W/2./tan(fo*M_PI/360);if(fr++%lep)continue;ya*=M_PI/180;bi*=M_PI/180;float fw[3]={cosf(ya)*cosf(bi),sinf(ya)*cosf(bi),sinf(bi)},rt[3]={-sinf(ya),cosf(ya),0},up[3]={-cosf(ya)*sinf(bi),-sinf(ya)*sinf(bi),cosf(bi)};
   enum{TB=32};
   #pragma omp parallel for schedule(dynamic)
   for(int by=0;by<H;by+=TB){int L[700],A[700];for(int i=0;i<n;i++)A[i]=i;for(int bx=0;bx<W;bx+=TB){
