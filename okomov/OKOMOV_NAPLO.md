@@ -288,6 +288,13 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Élő változat: `elet.py` (`Lakas_elo.mp4`): lombárnyék a napfoltokon, lengő növények, számolt hang (madarak hátulról, hűtőzúgás, ahogy elé fordulunk), folytonos forgási elmosás. Az árnyék színe a megvilágítatlan felület színe felé menjen, ne szürke legyen; sima falra ne tegyünk árnyékfoltot, piszoknak látszik.
 - A fordulás számolt, modellvideó nélkül. A képek összesen 0,10 $.
 
+## Kertfilm: dobozos sétából igazi videó (2026-12-28)
+
+- István HomeByMe-felülnézete és 4 látványterve. Útvonal: kocsibeálló (a 3. kép nézőpontja, 1 mp állás) → út → fehér ajtó előtt balra → terasz mellett → garázs, grill → vissza a 2. pont felé, az autós kép látványánál megáll. Kőszegély, hinta és lépőkő nélkül. `jelenet/kert/kert.py` + `kert.c`, 29 mp.
+- **Videóból videó (Muse `edit`) MŰKÖDIK:** a dobozos séta + egy fotószerű minta kezdőkép → a modell követi a kameramozgást, felöltözteti a kertet. Próba: `kert-proba-1` (4 mp), minta: `kert-indul-a`. A film kicsit gyorsabban halad a váznál, a gyorsan mozgó előtér lágy.
+- Tudnivalók: a mintaképek neve `reference_image_urls` (javítva, a szerver átnevezi), egy klip 4–30 mp, a bemenő és a kijövő másodperc is fizet (listaár 8+8 cent, az akcióval várhatóan 4+4, az egyenlegen még nem igazolt).
+- Következő: a teljes 29 mp előtt részképek a kulcspontokról (terasz, garázs, vége), hogy ott se találjon ki semmit.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
