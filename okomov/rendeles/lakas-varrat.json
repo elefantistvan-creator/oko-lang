@@ -1,0 +1,29 @@
+{
+ "mappa": "Lakás",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "max": 0.01,
+   "prompt": "Image 1 is a photo of an apartment where a black area in the middle is missing. Fill ONLY the black area so that the photo becomes complete and seamless. Everything that is already visible outside the middle must stay exactly the same: same camera, same framing, same position and size of the sofa, painting, blanket, fridge, ovens, cabinets, table, same colours and same light. Do not move, zoom, crop or rearrange anything.\n\nWhat belongs in the middle: one single plain smooth white painted wall end, a flat surface that goes from the left visible wall edge to the right visible wall edge and from the ceiling down to the floor, with a simple white skirting board at the bottom. On this wall hangs exactly ONE small straight horizontal oak shelf, centred on the wall at the height of the shelf that is visible, with one single lush green trailing plant on it, the vines hang down naturally in the middle of the wall. The left and the right half of the plant join into one plant. On the ceiling above the wall the oak slats run on evenly from left to right towards the camera. Below, the same polished light cream stone floor continues in front of the wall, with the sofa end on the left.\n\nImage 2 shows only the geometry of the same view as a simple block model. No lamps, no people, no text, no black area left anywhere.",
+   "refs": [
+    "okomov/klipek/lakas/kozep-be.jpg",
+    "okomov/klipek/lakas/vaz-kozep.jpg"
+   ]
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "max": 0.01,
+   "prompt": "Image 1 is a photo of an apartment where a black area in the middle is missing. Fill ONLY the black area so that the photo becomes complete and seamless. Everything that is already visible outside the middle must stay exactly the same: same camera, same framing, same position and size of the sofa, painting, blanket, fridge, ovens, cabinets, table, same colours and same light. Do not move, zoom, crop or rearrange anything.\n\nWhat belongs in the middle: one single plain smooth white painted wall end, a flat surface that goes from the left visible wall edge to the right visible wall edge and from the ceiling down to the floor, with a simple white skirting board at the bottom. On this wall hangs exactly ONE small straight horizontal oak shelf, centred on the wall at the height of the shelf that is visible, with one single lush green trailing plant on it, the vines hang down naturally in the middle of the wall. The left and the right half of the plant join into one plant. On the ceiling above the wall the oak slats run on evenly from left to right towards the camera. Below, the same polished light cream stone floor continues in front of the wall, with the sofa end on the left.\n\nImage 2 shows only the geometry of the same view as a simple block model. No lamps, no people, no text, no black area left anywhere.",
+   "refs": [
+    "okomov/klipek/lakas/kozep-be.jpg",
+    "okomov/klipek/lakas/vaz-kozep.jpg"
+   ]
+  }
+ ]
+}
