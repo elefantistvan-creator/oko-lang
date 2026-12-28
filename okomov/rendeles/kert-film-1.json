@@ -1,0 +1,23 @@
+{
+ "mappa": "Kert",
+ "tetelek": [
+  {
+   "nev": "v",
+   "op": "edit",
+   "model": "muse",
+   "ar": "16:9",
+   "video": "okomov/klipek/kert-vaz-teljes.mp4",
+   "src": 26,
+   "sec": 26,
+   "max": 2.08,
+   "prompt": "Turn @Video1 into a photorealistic, real filmed walk through a garden. @Video1 is a plain 3D block model walkthrough of a real property. Keep its camera move EXACTLY, frame by frame: same path, same speed, same viewing direction, same turns, same timing. Keep every building, wall, post, roof, bed, tree, path, door, window and piece of furniture at exactly the same place and size as in @Video1. One single continuous shot, no cuts, no zoom, no jumps.\n\nThe five images are photos of exactly this place at given moments of the walk. Use their materials, plants, colours and light, and make the whole film look like one place:\nSecond 0 to 5: @Image1. The camera stands still for one second, then a person walks slowly over the dark asphalt driveway towards the path; garage with dark cladding and red brick wall on the left, long low light grey stone walls with irises and grasses, the young tree in its square stone bed, the house.\nSecond 5 to 13: @Image2. Along the dark paved path between white gravel strips with small round shrubs, alternating green and rust red, straight to the white front door between two white pillars.\nSecond 13 to 18: @Image3. Turn left, walk past the covered terrace: flat white roof, dark grey posts, wicker corner sofa with dark cushions, wooden dining table with black chairs, green hanging plants, then the flower bed with the light grey stone edging in front of the house wall. At second 18 to 19 the view passes over the lawn, the tall trimmed hedge and natural trees.\nSecond 19 to 23: @Image4. The garden side of the garage: covered barbecue place with a white wall, wooden side table, black gas barbecue, plain white door, dark stone floor.\nSecond 23 to 26: @Image5. The camera has turned back over the garden and comes to a calm stop: flower bed in front on the left, end of the terrace, open lawn, the tree in the square stone bed, the path with the round shrubs, far behind a parked silver SUV, on the right the barbecue place.\n\nEverything that was seen once looks the same when it is seen again. Always real plants, real leaves and real trees, never balls or eggs, never flat blocks.\nReal life movement: leaves, irises and ornamental grasses move gently in a light breeze, small clouds drift very slowly. Sunny late afternoon, natural soft shadows. Sharp and clear picture, also close to the camera, only very little motion blur.\n\nSound: quiet garden, birds, light wind in the leaves, soft calm footsteps, first on asphalt, then on stone, then on grass. No music, no speech.\nNo people, no garden swing, no stepping stones, no text, no logos, no number plates.",
+   "refs": [
+    "okomov/klipek/kert/minta-indul.jpg",
+    "okomov/klipek/kert/minta-ajto.jpg",
+    "okomov/klipek/kert/minta-terasz2.jpg",
+    "okomov/klipek/kert/minta-garazs.jpg",
+    "okomov/klipek/kert/minta-veg2.jpg"
+   ]
+  }
+ ]
+}
