@@ -284,7 +284,7 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - Nem okolinges, nem okós film. Egy pontból kb. 180 fokos körülnézés István látványtervei és HomeByMe-alaprajza alapján.
 - Tanulság: a képkészítő szép, de a téralaprajzot nem tartja (elforgatta a konyhát 90 fokkal). Megoldás: **alaprajz → dobozmodell → a modell képe a vázkép → a képkészítő ráöltözteti a bútorokat.** Így elsőre pontos lett. Helyiségnél MINDIG az alaprajzot kérjük először.
-- Menete (`jelenet/lakas/`): `ter2.py` (doboz, az alaprajz képpontjaiból, 1,37 képpont/cm), `sugar2.c` (vázkép), megrendelés `lakas-ket` (bal −49°, jobb +49°, 94° látószög), `lakas-varrat` (a fal vége középen), `korbe.py` (hengerre vetítés, összeillesztés, 12 mp-es fordulás). A varrat sima falra essen. Az átfedés hibája 0,04 képpont.
+- Menete (`jelenet/lakas/`): `ter2.py` (doboz, az alaprajz képpontjaiból, 1,37 képpont/cm), `sugar2.c` (vázkép), megrendelés `lakas-ket` (bal −49°, jobb +49°, 94° látószög), `lakas-varrat` (a fal vége középen), `korbe.py` (hengerre vetítés, összeillesztés, 14 mp-es fordulás, 60 kép/mp: 30-cal szaggatott, István vette észre). A varrat sima falra essen. Az átfedés hibája 0,04 képpont.
 - A fordulás számolt, modellvideó nélkül. A képek összesen 0,10 $.
 
 ## Következik

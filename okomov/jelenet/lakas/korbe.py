@@ -18,12 +18,12 @@ def kep(yaw,W=1920,H=1080,fov=80,hy=.41):
 if __name__=='__main__':
     cv2.imwrite('nez.jpg',np.vstack([np.hstack([cv2.resize(kep(y),(760,428)) for y in r]) for r in((-55,-28),(-6,6),(28,55))]))
     if len(sys.argv)>1:
-        fps=30;T=12.;N=int(T*fps);ff=subprocess.Popen(f'ffmpeg -loglevel error -y -f rawvideo -pix_fmt bgr24 -s 1920x1080 -r {fps} -i - -c:v libx264 -crf 17 -preset medium -pix_fmt yuv420p -movflags +faststart {sys.argv[1]}'.split(),stdin=subprocess.PIPE)
+        fps=60;T=14.;N=int(T*fps);ff=subprocess.Popen(f'ffmpeg -loglevel error -y -f rawvideo -pix_fmt bgr24 -s 1920x1080 -r {fps} -i - -c:v libx264 -crf 18 -g 60 -preset medium -pix_fmt yuv420p -movflags +faststart {sys.argv[1]}'.split(),stdin=subprocess.PIPE)
         def szog(t):
             u=np.clip((t-.7)/(T-1.5),0,1);r=.18   # egyenletes fordulás, lágy indulás és megállás
             v=1/(1-r);s=v*u*u/(2*r) if u<r else (1-v*(1-u)**2/(2*r) if u>1-r else v*(u-r/2));return -55+110*s
         for i in range(N):
-            a=[szog((i+o)/fps) for o in(0,.25,.5)]
+            a=[szog((i+o)/fps) for o in(0,.4,.8)]
             f=kep(a[1]) if a[2]-a[0]<.02 else cv2.addWeighted(cv2.addWeighted(kep(a[0]),.5,kep(a[2]),.5,0),2/3,kep(a[1]),1/3,0)
             f=cv2.addWeighted(f,1.35,cv2.GaussianBlur(f,(0,0),1.6),-.35,0)
             ff.stdin.write(f.tobytes())
