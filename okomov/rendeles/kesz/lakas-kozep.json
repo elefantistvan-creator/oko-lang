@@ -1,0 +1,29 @@
+{
+ "osszesen": 0.02,
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "c65e59c477c8da9cd61ba0d417f964b1",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8430e/q6prkTm3J4QgeeaRhqivI_4d480c33239440a6bc4fbfcb502624a1.webp",
+   "err": null,
+   "file": "okomov/klipek/lakas-kozep-a.webp"
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "67f5b9db2142f815c3084af9dbaa1d63",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8430e/bHgrqmW358tN_tTR7ooPy_2bd0298361a24959812ba7150cd33794.webp",
+   "err": null,
+   "file": "okomov/klipek/lakas-kozep-b.webp"
+  }
+ ]
+}
