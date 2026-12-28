@@ -12,7 +12,22 @@ const GUIDE = {
   n:{ day:2, ic:'📐', name:'Nyelvtan', what:'A szabályok röviden, példákkal.' },
   p:{ day:2, ic:'📊', name:'Saját',    what:'Itt látod, mennyit haladtál.' }
 };
-function guideS(){ return S.guide = S.guide || { open:{}, lockSeen:{}, hi:0, hand:0 }; }
+function guideS(){ const g = S.guide = S.guide || { open:{}, lockSeen:{}, hi:0, hand:0 }; if(!g.carried) guideCarry(g); return g; }
+// a többi tanult nyelv bemutató-állapota: ami ott már kinyílt / megvolt, az itt is (új nyelvnél ne kezdőként induljon a menü)
+function otherStates(){
+  const out = [];
+  try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i);
+    if(k && /^satzbau\.v1(\.|$)/.test(k) && k !== KEY){ try{ const o = JSON.parse(localStorage.getItem(k)); if(o) out.push(o); }catch(e){} } } }catch(e){}
+  return out;
+}
+function guideCarry(g){
+  g.carried = 1;
+  for(const o of otherStates()){ const og = o.guide; if(!og) continue;
+    for(const k in (og.open || {})) if(!g.open[k]) g.open[k] = og.open[k];
+    if(og.hi && !g.hi) g.hi = og.hi;
+    if(og.hand && !g.hand) g.hand = og.hand;
+  }
+}
 function guideLearned(){ try{ return dLearned().length; }catch(e){ return 0; } }
 function guideDays(){ try{ if(typeof okoDay === 'function') okoDay(); return (okoS().days || []).length; }catch(e){ return 1; } }
 function guideOpen(k){
