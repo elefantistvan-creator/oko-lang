@@ -1,0 +1,53 @@
+{
+ "osszesen": 0.04,
+ "tetelek": [
+  {
+   "nev": "ajto",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "bca3ad71ad65d2479663ba8073f4c19e",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab84549/zcTGxHnjiwMaQNS9dPGe1_b9c39659883c40458346e75c41849005.webp",
+   "err": null,
+   "file": "okomov/klipek/kert-resz-ajto.webp"
+  },
+  {
+   "nev": "terasz2",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "6c60017c4324b53dd9a591f6015961f9",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab84549/C49y7Fs1fIT8D8M5oDYzL_e57189b1191c42c68f425239083abdd7.webp",
+   "err": null,
+   "file": "okomov/klipek/kert-resz-terasz2.webp"
+  },
+  {
+   "nev": "garazs",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "4a48ef6a50996a753526d73ea9ebb544",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab84549/UnyI3N2_gAzMS94WmpDQ1_3de816393d8749a79da7be61aa407cb0.webp",
+   "err": null,
+   "file": "okomov/klipek/kert-resz-garazs.webp"
+  },
+  {
+   "nev": "veg2",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "fc65e51bab1a5a595a57674848aaaf06",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab84549/wMnwagvRxnsxhBaYhg5Yh_fc66dbc311c9401b8146bbd1d0f437e5.webp",
+   "err": null,
+   "file": "okomov/klipek/kert-resz-veg2.webp"
+  }
+ ]
+}
