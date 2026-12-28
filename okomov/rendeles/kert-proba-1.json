@@ -1,0 +1,20 @@
+{
+ "mappa": "Kert",
+ "tetelek": [
+  {
+   "nev": "v",
+   "op": "edit",
+   "model": "muse",
+   "ar": "16:9",
+   "video": "okomov/klipek/kert-vaz-1.mp4",
+   "src": 4,
+   "sec": 4,
+   "max": 0.32,
+   "prompt": "Turn @Video1 into a photorealistic, real filmed video of a garden and house. @Video1 is a plain 3D block model walkthrough. Keep its camera move EXACTLY: same path, same speed, same viewing direction, same timing in every frame. The first second the camera stands still, then a person walks slowly forward on the driveway at eye level. Keep every building, wall, bed, tree, path, door, window and roof at exactly the same place and size as in @Video1. One continuous shot, no cuts, no zoom.\n\n@Image1 shows the real look of exactly this place from the start position: use its materials, plants, colours and light. @Image2 shows the covered terrace close up.\n\nThe blocks mean: dark grey block on the left = garage with dark grey cladding and a sectional door; red-brown block = red brick wall; dark floor = smooth asphalt driveway; light grey edgings = low walls of light grey natural stone blocks; coloured balls in the beds = ornamental grasses, purple irises, reddish sedges and small shrubs in dark soil; small green and red balls beside the path = small round shrubs, alternating green and rust red, standing in white gravel; tree of balls = one young deciduous tree with airy light green leaves; long house = off-white plaster, orange clay tile roof, white front door between two white pillars, covered terrace with dark posts on the left; egg shaped trees = tall natural trees; dark green boxes = trimmed hedges.\n\nReal life movement: leaves and ornamental grasses move gently in a light breeze, small clouds drift very slowly. Sunny late afternoon, natural soft shadows.\n\nSound: quiet garden, birds, light wind in the leaves, soft footsteps on asphalt from second 1. No music, no speech.\nNo people, no swing, no stepping stones, no text, no logos.",
+   "refs": [
+    "okomov/klipek/kert/minta-indul.jpg",
+    "okomov/klipek/kert/terasz.jpg"
+   ]
+  }
+ ]
+}
