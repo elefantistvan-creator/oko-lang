@@ -1,0 +1,29 @@
+{
+ "osszesen": 0.02,
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "2943d3bc044d74aaefe2cf3f37b45a03",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab84373/VWax68uIeaZzkOIDgEplC_5c3283837ccf4cfb8bd6c8242e45a965.webp",
+   "err": null,
+   "file": "okomov/klipek/lakas-varrat-a.webp"
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "e6ab6809dcaf9fdbf25122afaab7520e",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab84372/fnOfus3XaHD1w78hxHT4d_baa01410f28d4650b480016ddbd12ade.webp",
+   "err": null,
+   "file": "okomov/klipek/lakas-varrat-b.webp"
+  }
+ ]
+}
