@@ -1,0 +1,29 @@
+{
+ "osszesen": 0.02,
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "6ffd541488909fc289600a27d7ceaac1",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab844f0/GDNJUhLCDt1XFW9cNLs8I_f767b9926478477ea43846a4baedbac4.webp",
+   "err": null,
+   "file": "okomov/klipek/kert-indul-a.webp"
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "26fa5bcfa46d80763e4c1fbf05f3e7d4",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab844f0/Uas4lb7IJmyrS-7h986qh_e93d1840a9e74c3f8dbf02ba14ae248c.webp",
+   "err": null,
+   "file": "okomov/klipek/kert-indul-b.webp"
+  }
+ ]
+}
