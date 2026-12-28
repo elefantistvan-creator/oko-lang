@@ -1,0 +1,44 @@
+{
+ "mappa": "Oko – A tábla",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Edit image 1. Keep everything exactly as it is: the attic, the camera, the framing, the light, the moon window, the red velvet cloth with the blue light, the lantern, the empty blackboard on its easel with the same turned position, the floor. Change ONLY the blue ball character Oko and his two hands. Image 2 and image 3 show how Oko looks.\n\nOko turns clearly more towards the blackboard: he now faces the board, seen from the side and slightly from the front, about three quarters profile to the right. His nearer eye is completely visible, big, round and wide open with a huge pupil, the farther eye is still partly visible, and the mouth is visible from the side. He looks exactly at the point of the chalk on the board, concentrated, eyebrows a little raised. He floats a little closer to the board, his face about one hand width away from its left edge, he does not cover the writing surface.\n\nHis RIGHT hand writes: a separate floating cartoon glove-like hand, blue, with exactly four fingers in total (one thumb and three fingers), NO arm, NO wrist, NO sleeve, nothing connects it to the ball. It is close in front of the writing surface, near the upper left part of the board. We see the BACK of this right hand: the thumb is on the LEFT side of the hand, towards Oko, the fingers are on the right side and point up to the board. It holds a short piece of white chalk between thumb and index finger like a teacher who writes on a blackboard, the tip of the chalk touches the board surface.\n\nHis LEFT hand, also separate, floating, four fingers in total, no arm, is lower and behind him on the left side of his body, near the lower left of the ball, and holds a thin wooden pointer stick loosely, the stick points down to the right and stays away from the board.\n\nThe board stays COMPLETELY EMPTY: no writing, no line, no mark. Exactly one character, exactly two hands. No dust specks in the air. No text.",
+   "refs": [
+    "okomov/klipek/oko/tabla-alap-a.jpg",
+    "okomov/klipek/oko/film-gondol.jpg",
+    "okomov/klipek/oko/film-mosoly.jpg"
+   ]
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Edit image 1. Keep everything exactly as it is: the attic, the camera, the framing, the light, the moon window, the red velvet cloth with the blue light, the lantern, the empty blackboard on its easel with the same turned position, the floor. Change ONLY the blue ball character Oko and his two hands. Image 2 and image 3 show how Oko looks.\n\nOko turns clearly more towards the blackboard: he now faces the board, seen from the side and slightly from the front, about three quarters profile to the right. His nearer eye is completely visible, big, round and wide open with a huge pupil, the farther eye is still partly visible, and the mouth is visible from the side. He looks exactly at the point of the chalk on the board, concentrated, eyebrows a little raised. He floats a little closer to the board, his face about one hand width away from its left edge, he does not cover the writing surface.\n\nHis RIGHT hand writes: a separate floating cartoon glove-like hand, blue, with exactly four fingers in total (one thumb and three fingers), NO arm, NO wrist, NO sleeve, nothing connects it to the ball. It is close in front of the writing surface, near the upper left part of the board. We see the BACK of this right hand: the thumb is on the LEFT side of the hand, towards Oko, the fingers are on the right side and point up to the board. It holds a short piece of white chalk between thumb and index finger like a teacher who writes on a blackboard, the tip of the chalk touches the board surface.\n\nHis LEFT hand, also separate, floating, four fingers in total, no arm, is lower and behind him on the left side of his body, near the lower left of the ball, and holds a thin wooden pointer stick loosely, the stick points down to the right and stays away from the board.\n\nThe board stays COMPLETELY EMPTY: no writing, no line, no mark. Exactly one character, exactly two hands. No dust specks in the air. No text.",
+   "refs": [
+    "okomov/klipek/oko/tabla-alap-a.jpg",
+    "okomov/klipek/oko/film-gondol.jpg",
+    "okomov/klipek/oko/film-mosoly.jpg"
+   ]
+  },
+  {
+   "nev": "c",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Edit image 1. Keep everything exactly as it is: the attic, the camera, the framing, the light, the moon window, the red velvet cloth with the blue light, the lantern, the empty blackboard on its easel with the same turned position, the floor. Change ONLY the blue ball character Oko and his two hands. Image 2 and image 3 show how Oko looks.\n\nOko turns clearly more towards the blackboard: he now faces the board, seen from the side and slightly from the front, about three quarters profile to the right. His nearer eye is completely visible, big, round and wide open with a huge pupil, the farther eye is still partly visible, and the mouth is visible from the side. He looks exactly at the point of the chalk on the board, concentrated, eyebrows a little raised. He floats a little closer to the board, his face about one hand width away from its left edge, he does not cover the writing surface.\n\nHis RIGHT hand writes: a separate floating cartoon glove-like hand, blue, with exactly four fingers in total (one thumb and three fingers), NO arm, NO wrist, NO sleeve, nothing connects it to the ball. It is close in front of the writing surface, near the upper left part of the board. We see the BACK of this right hand: the thumb is on the LEFT side of the hand, towards Oko, the fingers are on the right side and point up to the board. It holds a short piece of white chalk between thumb and index finger like a teacher who writes on a blackboard, the tip of the chalk touches the board surface.\n\nHis LEFT hand, also separate, floating, four fingers in total, no arm, is lower and behind him on the left side of his body, near the lower left of the ball, and holds a thin wooden pointer stick loosely, the stick points down to the right and stays away from the board.\n\nThe board stays COMPLETELY EMPTY: no writing, no line, no mark. Exactly one character, exactly two hands. No dust specks in the air. No text.",
+   "refs": [
+    "okomov/klipek/oko/tabla-alap-a.jpg",
+    "okomov/klipek/oko/film-gondol.jpg",
+    "okomov/klipek/oko/film-mosoly.jpg"
+   ]
+  }
+ ]
+}
