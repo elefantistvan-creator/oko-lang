@@ -3,7 +3,7 @@ import cv2,numpy as np,sys,subprocess
 from multiprocessing import Pool
 from scipy.interpolate import splprep,splev
 from gomb import *
-from tabla_hangulat import tabla_hangulat
+from tabla_hangulat import hangulat
 FPS=24;N=288;W,H=1080,1920;K15=1.5
 bg=cv2.imread('bg.png');tip=np.load('tip.npy')
 # ---------- krétabetűk
