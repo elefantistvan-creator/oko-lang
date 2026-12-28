@@ -1,0 +1,31 @@
+{
+ "mappa": "Lakás",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "max": 0.01,
+   "prompt": "Photorealistic interior photograph of ONE single apartment, an open living room and kitchen seen from one standing point at eye level, wide angle lens, straight verticals.\n\nUse the three reference images like this:\n- Image 1 gives ONLY the camera position, the composition and the architecture: living room opening on the left, a protruding white wall block in the middle, kitchen on the right. Do NOT copy the furniture, the terrace door, the rug, the floor or the living room of image 1.\n- Image 2 is the real living room. Everything visible behind and to the left of the protruding wall must be this living room: the dark walnut slatted TV wall standing at an angle on the left with the black TV on a light stone panel and the floating grey-wood cabinet under it, right next to it the closed light oak interior door in the far wall, the big green plants in the corner beside the door, the floor lamp with tripod, the grey fabric corner sofa along the right wall with green, brown and beige cushions, the wide landscape painting above the sofa, the solid wood coffee table with black metal frame, the beige woven rug, the round ring ceiling lamp.\n- Image 3 is the real kitchen. Everything to the right of the protruding wall must be this kitchen: directly beside the wall the tall stainless steel fridge set in sage green cabinets, then the column with two stainless steel ovens, then sage green lower cabinets with a black stone worktop, oak upper cabinets, white brick tiles, warm light strip, the oak breakfast bar with grey upholstered chairs and three black pendant lamps.\n\nThe protruding wall is plain white with a small wooden shelf high up and a hanging green trailing plant on its living room side.\n\nThe floor is the SAME everywhere, in the living room and in the kitchen: large polished light cream beige stone tiles from image 2, one continuous floor without any border, no wood floor anywhere.\n\nLight: bright natural afternoon daylight. The sunlight comes from windows behind the camera and on the left wall, all light falls from the left and from behind the camera into the room, soft sun patches with window bar shadows lie on the stone floor in both rooms, all pointing in the same direction. Every lamp is off or only very faint. No window and no glass door is visible in the far wall, there is only the closed oak door.\n\nNo people, no animals, no text, no logos.",
+   "refs": [
+    "okomov/klipek/lakas/kapcsolat.jpg",
+    "okomov/klipek/lakas/nappali.jpg",
+    "okomov/klipek/lakas/konyha.jpg"
+   ]
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "16:9",
+   "max": 0.01,
+   "prompt": "Photorealistic interior photograph of ONE single apartment, an open living room and kitchen seen from one standing point at eye level, wide angle lens, straight verticals.\n\nUse the three reference images like this:\n- Image 1 gives ONLY the camera position, the composition and the architecture: living room opening on the left, a protruding white wall block in the middle, kitchen on the right. Do NOT copy the furniture, the terrace door, the rug, the floor or the living room of image 1.\n- Image 2 is the real living room. Everything visible behind and to the left of the protruding wall must be this living room: the dark walnut slatted TV wall standing at an angle on the left with the black TV on a light stone panel and the floating grey-wood cabinet under it, right next to it the closed light oak interior door in the far wall, the big green plants in the corner beside the door, the floor lamp with tripod, the grey fabric corner sofa along the right wall with green, brown and beige cushions, the wide landscape painting above the sofa, the solid wood coffee table with black metal frame, the beige woven rug, the round ring ceiling lamp.\n- Image 3 is the real kitchen. Everything to the right of the protruding wall must be this kitchen: directly beside the wall the tall stainless steel fridge set in sage green cabinets, then the column with two stainless steel ovens, then sage green lower cabinets with a black stone worktop, oak upper cabinets, white brick tiles, warm light strip, the oak breakfast bar with grey upholstered chairs and three black pendant lamps.\n\nThe protruding wall is plain white with a small wooden shelf high up and a hanging green trailing plant on its living room side.\n\nThe floor is the SAME everywhere, in the living room and in the kitchen: large polished light cream beige stone tiles from image 2, one continuous floor without any border, no wood floor anywhere.\n\nLight: bright natural afternoon daylight. The sunlight comes from windows behind the camera and on the left wall, all light falls from the left and from behind the camera into the room, soft sun patches with window bar shadows lie on the stone floor in both rooms, all pointing in the same direction. Every lamp is off or only very faint. No window and no glass door is visible in the far wall, there is only the closed oak door.\n\nNo people, no animals, no text, no logos.",
+   "refs": [
+    "okomov/klipek/lakas/kapcsolat.jpg",
+    "okomov/klipek/lakas/nappali.jpg",
+    "okomov/klipek/lakas/konyha.jpg"
+   ]
+  }
+ ]
+}
