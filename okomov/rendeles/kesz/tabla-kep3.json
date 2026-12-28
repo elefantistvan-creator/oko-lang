@@ -1,0 +1,29 @@
+{
+ "osszesen": 0.02,
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "2d25a8752f7afb0184aae7d025adb40d",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab846d8/x3uswN_oZfEvFoIKDDU3H_5d4fa5f779cf48d89ace5397c4b021c5.webp",
+   "err": null,
+   "file": "okomov/klipek/tabla-kep3-a.webp"
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "7c6f24f2931897658f5977848f8b0347",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab846d8/-WtMqBgdx5c3q8BzFgTnd_743e00c2cce74b538aa43c13e1c1023b.webp",
+   "err": null,
+   "file": "okomov/klipek/tabla-kep3-b.webp"
+  }
+ ]
+}
