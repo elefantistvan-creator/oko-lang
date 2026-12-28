@@ -1,0 +1,53 @@
+{
+ "osszesen": 0.04,
+ "tetelek": [
+  {
+   "nev": "bala",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "bd256d7cd11983273f5fa3258875c753",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab84368/65-LT5vBTWDV_qhGigUbu_7eb62ff15b3b485d84c2b76fdb4eb04b.webp",
+   "err": null,
+   "file": "okomov/klipek/lakas-ket-bala.webp"
+  },
+  {
+   "nev": "balb",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "6d56cf437ec807ac34d6bdfae3d338c8",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab84368/-paz4AeGxqUK3FyZyRFCg_c90ed2884ea14afc87e9ad30ea15cb90.webp",
+   "err": null,
+   "file": "okomov/klipek/lakas-ket-balb.webp"
+  },
+  {
+   "nev": "jobba",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "30b331c0d5b9be7cc13f497fd5bdfa91",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab84368/H96CsXr1g5L6ks0mHBlMs_2a719e5f11b84981975dc412a9544ad7.webp",
+   "err": null,
+   "file": "okomov/klipek/lakas-ket-jobba.webp"
+  },
+  {
+   "nev": "jobbb",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "ba8a80acbda50d449acc4e3542b5d0a4",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab84368/VmpjEmCNORPy4vMG_fov2_98a3a6397cb040fa8d9073a7dc6b04da.webp",
+   "err": null,
+   "file": "okomov/klipek/lakas-ket-jobbb.webp"
+  }
+ ]
+}
