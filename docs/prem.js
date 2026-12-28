@@ -37,9 +37,11 @@ function premStartLv(){ if(S.profile && S.profile.startLv == null && S.profile.l
 // jön a 3 napos ingyen prémium ajándék. Napnak számít, amelyiken tanult (szót tanult, vagy gyakorolt) – a régi szavak napjai is beszámítanak.
 const PREM_DAYS = 3;
 function premUseDays(){
-  const d = new Set((S.uDays || []));
+  const d = new Set();
   const off = new Date().getTimezoneOffset() * 60000;
-  Object.values((S.g && S.g.words) || {}).forEach(v => { if(v && v.done) d.add(Math.floor((v.done - off) / 86400000)); });
+  const add = st => { (st.uDays || []).forEach(x => d.add(x)); Object.values((st.g && st.g.words) || {}).forEach(v => { if(v && v.done) d.add(Math.floor((v.done - off) / 86400000)); }); };
+  add(S);
+  if(typeof otherStates === 'function') otherStates().forEach(add);   // a többi tanult nyelv tanulási napjai is számítanak
   return d.size;
 }
 function premMarkDay(){ const n = dayN(); S.uDays = (S.uDays || []).filter(x => x !== n).concat([n]).slice(-10); }
