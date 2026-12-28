@@ -304,7 +304,7 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - Ugyanaz a padlás. Balra a lepel, alatta az energia; jobbra iskolai tábla, a jobb oldala felénk. Oko krétával ír: **Jaj! – Ouch! – Aua! – Ahi!** (a szó Claude ötlete, István elfogadta).
 - Menet (István): magyar szó, ránk néz tanárosan, kérdőn: felhúzott szemöldök, fejbiccentés kicsit felfelé (nem mosoly). Angol gömb gurul, közben felírja, kérdő nézés. Német gömb ugyanígy. Az olasz szó már leírva, amikor a gömb gurulás közben **megáll, megcsípi Okót egy nyalábbal, és gyorsan elgurul**; Oko ijedten megfordul és felkiált: „Ahi!".
-- Kéz: karja nincs, csak négyujjas kéz; a JOBB kéz ír (hátulról látszik, hüvelykujj Oko felé), a bal kézben pálca.
+- Kéz: karja nincs, csak négyujjas kéz. **Oko balkezes** (István): a BAL kéz ír (hátulról látszik, a hüvelykujj a kréta alatt, jobbra lent), a jobb kézben pálca (hüvelykujj felül). Kéz-ellenőrzés: egy képen egy bal és egy jobb legyen.
 - A gömbök a lepel alól a **jobb alsó sarokba** gurulnak, közeledve egyre nagyobbak (nem a tábla alatt).
 - Kezdőkép: `klipek/oko/kezdo-tabla-1.jpg`. Modell: Oko mozgása. Mi számoljuk: gömbök, fénycsík, nyaláb, krétabetűk, hang. Terv: 12 mp, 0,48 $, jóváhagyásra vár.
 
