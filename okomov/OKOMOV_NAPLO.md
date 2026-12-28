@@ -311,6 +311,11 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Ismert hiba a klipben: az ijedtségnél a kréta átkerül a jobb kezébe, a pálca rövid időre eltűnik.
 - Tanulság: ha a leírás azt kéri, hogy a kréta ne hagyjon nyomot, a tábla üres marad, és a kéz mégis valódi írómozdulatot végez, soronként lejjebb. A betűket a krétahegy kockánként kimért útjára illesztettük. Időpontos leírást a modell tizedekre betartotta.
 
+### „A tábla", 3. változat (dec. 28. este)
+- István kérése: padlás, tehát szálló por, holdsugár, amiben a szemcsék fényesebbek, és egy gerendáról leereszkedő pók, ami az ijedtségre gyorsan felmászik. „Realisztikus szerű legyen, amennyire lehet."
+- Megjegyzése munka közben: **„Ne vidd túlzásba, csak egy apró részlet."** A hangulati elemek kicsik maradnak, Oko a főszereplő.
+- Számolva készült, ingyen: `jelenet/tabla_hangulat.py`. A pók (keresztespók) szőrszálanként rajzolódik, kockánként 9 mp, a film 20 perc: ezt előre meg kell mondani, vagy gyorsabbra írni.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.

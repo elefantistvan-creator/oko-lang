@@ -3,6 +3,7 @@ import cv2,numpy as np,sys,subprocess
 from multiprocessing import Pool
 from scipy.interpolate import splprep,splev
 from gomb import *
+from tabla_hangulat import tabla_hangulat
 FPS=24;N=288;W,H=1080,1920;K15=1.5
 bg=cv2.imread('bg.png');tip=np.load('tip.npy')
 # ---------- krétabetűk
@@ -172,6 +173,7 @@ def kocka(i):
     if k is not None:
         m=cv2.resize(takaro(f,bg),(W,H));arny=np.clip(cv2.resize(cv2.GaussianBlur(f,(0,0),3).astype('f4').mean(2)/(cv2.GaussianBlur(bg,(0,0),3).astype('f4').mean(2)+1),(W,H)),.45,1)
         a=(k*(1-m))[...,None];im=im*(1-a)+np.float32([.62,.62,.58])*arny[...,None]*a
+    im=hangulat(im,t)
     im,LEP,LM=lepel(im,t)
     alap=im.copy();fv=[];csipf=0.
     if Z0<=t<Z1+.12:csipf=(1. if t<Z1 else .35)*(.75+.25*np.sin(t*210))

@@ -37,6 +37,9 @@ tesz(ropo,.6,.13);tesz(np.sign(np.sin(2*np.pi*100*t))*sosfilt(sz(900,7000),zaj()
 q=t-9.69;tesz(np.where(q>0,r.standard_normal(n)*np.exp(-np.maximum(q,0)*55),0),.6,.35)
 # elszalad: kis „fiúúú"
 q=np.clip((t-10.02)/.55,0,1);m=(t>10.02)&(t<10.57);ph=np.cumsum(2*np.pi*(650+1500*q)/sr);tesz(np.sin(ph)*m*np.sin(np.pi*q)**.8,.6+.3*q,.05)
+# pók: apró kaparászás, ahogy felszalad
+for k in range(34):
+    ts=9.9+k*.0245+r.uniform(-.005,.005);q=t-ts;m=(q>0)&(q<.02);tesz(np.where(m,r.standard_normal(n)*np.exp(-np.maximum(q,0)*420),0),.53,.030*(1-.55*k/34))
 ir=r.standard_normal((int(.7*sr),2))*np.exp(-np.arange(int(.7*sr))/sr*9)[:,None];ir=sosfilt(sz(250,4000),ir,axis=0);ir/=np.sqrt((ir**2).sum(0));wet=np.stack([fftconvolve(out[:,c],ir[:,c])[:n] for c in(0,1)],1);out=out+.13*wet
 out*=np.minimum(1,(12-t)/.35)[:,None].clip(0,1);p=np.abs(out).max();print('csúcs',p);out=np.tanh(out*1.25)/1.25
 out*=.70/np.abs(out).max();w.write('hang.wav',sr,(out*32767).astype('i2'))
