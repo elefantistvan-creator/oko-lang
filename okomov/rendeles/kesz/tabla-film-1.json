@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.48,
+ "tetelek": [
+  {
+   "nev": "v",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "2f9abe2f667aafa860d38279cf7e669e",
+   "cost": 0.48,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab846e8/vsucKoU4swpx_iAHdDEtj_5a76793ae9b34319aedfff6e84248d83.mp4",
+   "err": null,
+   "file": "okomov/klipek/tabla-film-1-v.mp4"
+  }
+ ]
+}
