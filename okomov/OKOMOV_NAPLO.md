@@ -316,6 +316,13 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Megjegyzése munka közben: **„Ne vidd túlzásba, csak egy apró részlet."** A hangulati elemek kicsik maradnak, Oko a főszereplő.
 - Számolva készült, ingyen: `jelenet/tabla_hangulat.py`. A pók (keresztespók) szőrszálanként rajzolódik, kockánként 9 mp, a film 20 perc: ezt előre meg kell mondani, vagy gyorsabbra írni.
 
+## Oko világa: nevek és a szilveszteri film (2026-12-29)
+- **Ene** = a takaró alatti kék energia. **Poko** = a pók (pók + Oko), állandó szereplő lesz. Később talán egér is.
+- Vicces filmbe mindig kerüljön egy kis tanítás; az „egyszeri ember" is értse, nyelvtudás nélkül.
+- Kipróbálandó (István ötlete): két szál egy filmben. Amíg Oko lassít, Poko csinál valamit. Szabály csak a teszt után.
+- TikTok, „Pssz" (10 mp): átlag 4,77 mp, végignézte 9%. A „Csent gömbök" 17 óra alatt 543 néző.
+- „A tábla" átcsúszik januárra. **Következik: szilveszteri film, kb. 15 mp** (István nyers sztorija): Oko Ene-n ül, ujjain gyorsan visszaszámol 3-tól; 0-nál kis visítós rakéta megy a jobb felső sarokba (elviszi a szemet); Oko megpördül, fején csúcsos sapka, szájában síp, belefúj; takaró emelkedik, sok golyó gurul ki, Ene kéken izzik, óriási tűzijáték a padláson; a golyók a padlón kirakják: 2027, kék izzás, felszálló szemcsék; végén konfettieső a tetőről; Oko tátott szájjal, ragyogó szemmel nézi. A golyókról még ír.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
