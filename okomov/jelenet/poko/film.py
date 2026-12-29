@@ -169,7 +169,7 @@ def arnyek(im,P,G):
     sy=np.sort(P['talp'][:,1])[-3];K=G[::3].copy();h=sy-K[:,1];K[:,0]+=h*.45;K[:,2]-=h*.18;K[:,1]=sy;K[:,3]*=1.5
     r=rajzol(K,np.zeros((1,6),'f4'),[0,0,0],1,30)
     if r is None:return im
-    c,a,(x0,y0)=r;mg=np.clip(h.mean()/P['U'],.3,3);a=cv2.GaussianBlur(a,(0,0),2.2*mg)*.62/(1+.35*(mg-1));hh,w=a.shape;im[y0:y0+hh,x0:x0+w]*=(1-a[...,None]*np.float32([.92,.95,.86]));return im
+    c,a,(x0,y0)=r;mg=np.clip(h.mean()/P['U'],.3,3);a=cv2.GaussianBlur(a,(0,0),2.2*mg)*.62/(1+.35*(mg-1));hh,w=a.shape;a=a*(1-LM[y0:y0+hh,x0:x0+w]) if P['t']<1.7 else a;im[y0:y0+hh,x0:x0+w]*=(1-a[...,None]*np.float32([.92,.95,.86]));return im          # a lepel mögül ne essen árnyék a lepelre
 def kocka(i):
     t=i/FPS;im=oko(szaj(BG,t),t);t=mot(t);im,lp=lepel(im,t);P=POZ[min(int(t/DT),len(POZ)-1)];tol=P['tol'];x,y=kep(P['p']);bent=9.02<t<TK-.01 or t>TZ
     G=testek(P)

@@ -397,6 +397,8 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - `energia.py`: a kész kockára rakott fény (ero(t) = pillanatnyi erő): kisülések, lökéshullám a padlón, fénycsóva lendüléskor, gyülemlés 17,55-től, robbanás TR, három gyengülő fellobbanás, füst. A lepel alatti rész 20 kockával hosszabb. Hang ugyanebből az ero(t)-ból, `tolt.wav` a feltöltődés.
 - A robbanás hangja ne legyen erősebb a zörejnél, mert Oko a zörejre ébred.
 
+- 4. változat = KÉSZ: az első másodpercben Poko árnyéka a lepel elejére esett, úgy hatott, mintha átlátszana; javítva. A kész film: `okomov/klipek/poko-film-kesz.mp4`. Muse-költség összesen kb. 2,5 $.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
