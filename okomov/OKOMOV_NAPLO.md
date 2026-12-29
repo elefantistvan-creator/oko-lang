@@ -447,6 +447,9 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - A film 26,8 mp, 644 kocka, összesen 1,11 $. Saját csattanás és puffanás: `csatt.py`; a kitörés hangját levettük, hogy a csattanás legyen a leghangosabb.
 - A héj bevezetve (eldobja) és kifizetve (visszakapja): ez adja a poént.
 
+## Megjelenés (István, 2026-12-30)
+- Szilveszteri: dec. 31. délelőtt. A tábla: jan. 3-4. A mai munka (Banán): január, pontos nap még nincs. A Pokós film napja is nyitott.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
