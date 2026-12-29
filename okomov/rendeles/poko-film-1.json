@@ -1,0 +1,33 @@
+{
+ "mappa": "poko",
+ "tetelek": [
+  {
+   "nev": "eleje",
+   "op": "edit",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "@Video1 is a rough animation draft of one continuous shot. Re-render it as a finished, photorealistic high-end 3D animated film shot. Keep the locked-off camera, the framing, the dark attic, the brightness, every object's position and the exact timing and path of every movement from @Video1. Only raise the quality of materials, light, shadows and motion.\n\nThe spider: one small realistic brown garden cross spider with eight thin jointed banded legs, fine hair, a round abdomen with a pale cross on it. Never more than one spider, always exactly the same size as in the draft; far away it is small.\n@Image1 shows the exact look of the scene and of the sleeping blue ball character.\n\nWhat happens, in the same timing as the draft:\n0.0-5.0 s: the blue ball sleeps on his cheek with closed eyes, his mouth slightly open and a drop of drool hanging from the lower corner of his mouth. His whole head slowly rises and sinks a little as he breathes and softly snores.\n0.4-2.3 s: the small spider peeks out from behind the left side of the dark red velvet cloth, creeps out, stops, looks around cautiously.\n2.3-4.6 s: it sneaks across the wooden floor toward the sleeping blue ball with careful tiny steps, pausing once, and climbs onto the edge of the mattress and onto his folded hands.\n4.6-5.0 s: it stands in front of his forehead and begins to lift one front leg.\nThe velvet cloth stays still.\n\nThe blue ball has no arms, only the two folded hands; he is never angry. The cloth never reveals an object underneath, only blue light. No text, no new objects, no camera movement, no cuts.\nSound: quiet attic at night, soft slow snoring, tiny careful spider steps on wood. No music, no speech.",
+   "refs": [
+    "okomov/klipek/oko/alvo-4.jpg"
+   ],
+   "video": "okomov/klipek/poko-vazlat-0.mp4",
+   "src": 5,
+   "max": 0.41
+  },
+  {
+   "nev": "vege",
+   "op": "edit",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "@Video1 is a rough animation draft of one continuous shot. Re-render it as a finished, photorealistic high-end 3D animated film shot. Keep the locked-off camera, the framing, the dark attic, the brightness, every object's position and the exact timing and path of every movement from @Video1. Only raise the quality of materials, light, shadows and motion.\n\nThe spider: one small realistic brown garden cross spider with eight thin jointed banded legs, fine hair, a round abdomen with a pale cross on it. Never more than one spider, always exactly the same size as in the draft; far away it is small.\n@Image1 shows the exact look of the scene. @Image2 and @Image3 show how the blue ball character's open eyes look when he wakes up.\n\nWhat happens, in the same timing as the draft:\n0.0-1.4 s: the spider scurries over the floor to the left hem of the dark red velvet cloth, the left hem lifts a little, blue light seeps out, the spider crawls UNDER the cloth and disappears beneath it.\n1.9-2.4 s: something under the cloth spits the spider out: only the lower LEFT HEM of the cloth flaps up for a moment, blue light flashes underneath, the spider flies out low and lands on its feet in front. The top and the whole rest of the cloth stay exactly in place, draped over the object the whole time. The cloth never flies up, never leaves the object. The hem falls back down softly.\n2.4-4.9 s: the spider is charged: its leg bands and the cross on its back glow electric blue with tiny sparks. It shakes itself like a wet dog, walks to the left, raises its front legs.\n4.7-5.5 s: it shoots a web thread up to the wooden beam and is pulled up on it.\n5.5-8.5 s: it swings from beam to beam like an acrobat: deep fast arc, lets go, somersaults, shoots the next thread, swings again, and lands on top of the rear beam.\n8.5-9.8 s: it walks along the beam. 9.8-11.0 s: it swings once more to the left, its blue glow flickers and goes out.\n11.0-11.9 s: tangled in its own thread it tumbles down and disappears BEHIND the cloth.\n11.9-13.0 s: it crashes there out of sight: a small puff of dust and small broken bits of clay and wood fly out from behind the cloth on both sides, bounce on the floor and stay lying there.\n12.1-13.0 s: the blue ball is startled awake: his head jerks up a little, eyes wide open and round, mouth a small 'o'. 13.0-13.8 s: still lying, he looks to the left toward the cloth, puzzled and sleepy, blinks. 13.8-14.6 s: he looks up to the right. 14.6-15.3 s: he sees nothing, his heavy eyelids slowly close, small contented smile. 15.3-16.0 s: he sleeps on.\nUntil 12.1 s the blue ball sleeps with closed eyes, no drool, his whole head slowly rising and sinking as he breathes.\n\nThe web threads are real spider silk: extremely thin, matte, pale grey, barely visible in the dark. They do NOT glow, no laser, no light beam, no blue. A small faint cobweb stays where each thread is stuck to the beam.\n\nThe blue ball has no arms, only the two folded hands; he is never angry. The cloth never reveals an object underneath, only blue light. No text, no new objects, no camera movement, no cuts.\nSound: quiet attic at night, soft slow snoring, tiny quick spider steps, soft fabric flap, a muffled electric pop, faint electric crackle, thin thread zips, soft whooshes of swinging, the electric hum dying down, a soft clatter with small shards tinkling on wood, a sleepy startled gasp, a puzzled sleepy hum, then snoring again. No music, no speech.",
+   "refs": [
+    "okomov/klipek/oko/alvo-5.jpg",
+    "okomov/klipek/oko/ebred-ijedt.jpg",
+    "okomov/klipek/oko/ebred-bal.jpg"
+   ],
+   "video": "okomov/klipek/poko-vazlat-2.mp4",
+   "src": 16,
+   "max": 1.29
+  }
+ ]
+}
