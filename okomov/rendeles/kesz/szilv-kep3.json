@@ -1,0 +1,29 @@
+{
+ "osszesen": 0.02,
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "1ad8b6a17a860478b3b99b8d4b6113c6",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86281/sG7jez9qxxmvtk4DNrx80_c9235846abb04adb9a6015ebd58afc72.webp",
+   "err": null,
+   "file": "okomov/klipek/szilv-kep3-a.webp"
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "adccf18f1ee4dc328dcbf70a0e468e58",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86281/oN5QRs4_UKh2VUMVvsmVR_54ab892c913d459a8a997de9daa93cd5.webp",
+   "err": null,
+   "file": "okomov/klipek/szilv-kep3-b.webp"
+  }
+ ]
+}
