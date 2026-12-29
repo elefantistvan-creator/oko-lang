@@ -417,6 +417,13 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Honnan jött: Poko útja. István színes rajzából pontosan ki lehetett számolni a háló tapadási pontjait; szavakból nem ment volna.
 - Mi van már: Kling és Runway „Motion Brush” (elem kijelölése + útvonal húzása). Ott csak „innen oda” van, történet és visszakérdezés nincs.
 
+## Oko-film: „Banán" (István ötlete, 2026-12-29 éjjel)
+
+- Tábla két oszlopban, 8 nyelv: IT banana, DE Banane, FR banane, PL banan / RO banană, UA банан, HU banán, GB **?**. Arab, török, spanyol szándékosan nincs (más a szó).
+- Oko jobb kézzel banánt majszol, bal kezében az angol zászlós gömb; néz, gondolkodik. Megeszi, a héjat lazán átdobja a feje fölött. A héj Ene közelébe esik, Ene beszippantja (a lepel széle emelkedik), energiarobbanás (a lepel emelkedik, de RAJTA MARAD), banánsárga kockák: szétszórva, de sorban olvashatóan BANANA. Oko odanéz, a homlokára csap.
+- Kép kész: `klipek/oko/banan-tabla.jpg` (alap: `banan-kep-1-b`, 3 cent; szöveg, zászlók, gömb, holdfény: `jelenet/banan/tabla.py`; betű: Caveat 700, @fontsource/caveat).
+- Munkamegosztás: Muse = majszolás, gondolkodás, dobás, homlokcsapás (közelről, külön); mi = tábla, zászló, kockák, energia, por. Muse-ár jan. 1-től duplája.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
