@@ -1,0 +1,31 @@
+{
+ "mappa": "Oko – Szilveszter",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Edit image 1. Keep everything exactly as it is: the attic, the camera, the framing, the light, the wooden beams, the round moon window, the red velvet cloth with the narrow blue light under its hem, the lantern, the wooden floor. Same positions, same sizes, same colours. Add ONLY the blue ball character Oko with his two hands. Image 2 and image 3 show exactly how Oko looks: a smooth blue ball with a face, big round white eyes with dark blue irises and huge pupils, short dark eyebrows, no nose, no ears, no legs.\n\nOko sits comfortably on TOP of the red velvet cloth, like on a big soft cushion. The top of the cloth is pressed in a little under him. He is a ball about as wide as in image 3, clearly smaller than half of the cloth height, centred above the cloth. The whole cloth below him stays visible. He faces us, the whole face visible, looking straight into the camera, excited, happy smile with closed lips, eyebrows raised, eyes big, round, wide open.\n\nHis hands are separate, floating, chubby smooth cartoon hands, blue like him, each with exactly FOUR fingers in total (one thumb and three fingers), NO arm, NO wrist, NO sleeve, nothing connects them to the ball.\nHis LEFT hand is on the RIGHT side of the picture, raised next to his face at eye level, open palm towards us: the THREE fingers point straight up, spread a little, clearly showing the number three; the thumb is folded flat over the palm.\nHis RIGHT hand is on the LEFT side of the picture, low, it rests relaxed on the cloth beside him.\nThe hands do not cover his face.\n\nExactly one character, exactly two hands. No hat. No spider, no balls, no confetti, no new objects. No text.",
+   "refs": [
+    "okomov/klipek/oko/kezdo-csent-3.jpg",
+    "okomov/klipek/oko/film-mosoly.jpg",
+    "okomov/klipek/oko/kezdo-tabla-1.jpg"
+   ]
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Edit image 1. Keep everything exactly as it is: the attic, the camera, the framing, the light, the wooden beams, the round moon window, the red velvet cloth with the narrow blue light under its hem, the lantern, the wooden floor. Same positions, same sizes, same colours. Add ONLY the blue ball character Oko with his two hands. Image 2 and image 3 show exactly how Oko looks: a smooth blue ball with a face, big round white eyes with dark blue irises and huge pupils, short dark eyebrows, no nose, no ears, no legs.\n\nOko sits comfortably on TOP of the red velvet cloth, like on a big soft cushion. The top of the cloth is pressed in a little under him. He is a ball about as wide as in image 3, clearly smaller than half of the cloth height, centred above the cloth. The whole cloth below him stays visible. He faces us, the whole face visible, looking straight into the camera, excited, happy smile with closed lips, eyebrows raised, eyes big, round, wide open.\n\nHis hands are separate, floating, chubby smooth cartoon hands, blue like him, each with exactly FOUR fingers in total (one thumb and three fingers), NO arm, NO wrist, NO sleeve, nothing connects them to the ball.\nHis LEFT hand is on the RIGHT side of the picture, raised next to his face at eye level, open palm towards us: the THREE fingers point straight up, spread a little, clearly showing the number three; the thumb is folded flat over the palm.\nHis RIGHT hand is on the LEFT side of the picture, low, it rests relaxed on the cloth beside him.\nThe hands do not cover his face.\n\nExactly one character, exactly two hands. No hat. No spider, no balls, no confetti, no new objects. No text.",
+   "refs": [
+    "okomov/klipek/oko/kezdo-csent-3.jpg",
+    "okomov/klipek/oko/film-mosoly.jpg",
+    "okomov/klipek/oko/kezdo-tabla-1.jpg"
+   ]
+  }
+ ]
+}
