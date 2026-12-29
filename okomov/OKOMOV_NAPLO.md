@@ -399,6 +399,10 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - 4. változat = KÉSZ: az első másodpercben Poko árnyéka a lepel elejére esett, úgy hatott, mintha átlátszana; javítva. A kész film: `okomov/klipek/poko-film-kesz.mp4`. Muse-költség összesen kb. 2,5 $.
 
+## Kiteszés (István, 2026-12-29 este)
+
+- Szilveszteri: december 31. délelőtt (nem 30-án éjjel). „A tábla”: január 3-4. Poko-film: elfogadva („szuper lett”), napja még nincs.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
