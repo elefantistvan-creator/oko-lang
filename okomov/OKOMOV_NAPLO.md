@@ -386,6 +386,11 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - **Ellenőrzési szabály:** a Muse-eredményt mindig a TELJES képen, különbségtérképpel vessük össze a vázlattal. (A felső gerendán egy második pókot talált ki, István vette észre, mert az ellenőrző képeken a tető le volt vágva.) Fent mostantól végig a saját kép van.
 - István: Oko ébredése nem folyik össze, külön reakciók egymás után. Javaslat: az ébredést a Muse csinálja meg az alvó képről, nyitott szemű állóképek nélkül.
 
+## Poko-film 2. változat: folyamatos ébredés, lebegő por (2026-12-29, 25,7 mp)
+
+- Oko ébredése: Muse `start` az alvó képről (`poko-ebred-3`, 5 mp, 0,20 $), nyitott szemű állóképek NÉLKÜL. Az arcjáték folyamatos lett, de Oko közben 2,4-szeresére nőtt. `kivag.py` kivágja (kör/ellipszis + kezek), visszakicsinyíti a helyére; üres matrac: `poko-matrac-1` (0,01 $). KÖVETKEZŐRE a leírásba: „the ball keeps exactly the same size, no close-up”.
+- Por: `ossze.py` poros(): az alapképbe fagyott szemcsék le, `por.py` lebegő pora rá. ELLENŐRZÉS MINDEN FILMNÉL: áll-e a por.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.

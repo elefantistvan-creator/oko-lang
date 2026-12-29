@@ -14,11 +14,24 @@ lagy=lambda k:cv2.resize(cv2.resize(k,(720,1280),interpolation=cv2.INTER_AREA),(
 ff=subprocess.Popen('ffmpeg -loglevel error -y -f rawvideo -pix_fmt bgr24 -s 1080x1920 -r 24 -i - -c:v libx264 -crf 16 -preset medium -pix_fmt yuv420p ki.mp4'.split(),stdin=subprocess.PIPE)
 n=0
 def w(k):
-    global n;ff.stdin.write(k.clip(0,255).astype('u1').tobytes());n+=1
+    global n;k=poros(k);ff.stdin.write(k.clip(0,255).astype('u1').tobytes());n+=1
 el=None
+import sys;sys.path.insert(0,'/home/claude/r_oko-lang/okomov/jelenet');import por
+from kivag import ratesz,reteg,P
+from film import LM
+Y,X=np.mgrid[0:1920,0:1080].astype('f4');bal=np.clip((420-X)/60,0,1)*np.clip((Y-1330)/40,0,1)
+# --- a képbe fagyott porszemcsék leszedése, helyettük lebegő por ---
+ABL=np.clip((np.hypot(X-868,(Y-962)*1.0)-104)/6,0,1);OKK=np.clip((np.hypot(X-722,Y-1494)-138)/5,0,1)
+def _all():
+    u=P.astype('u1');m=cv2.medianBlur(u,21).astype('f4');d=(P-m).max(2);b=(d>4.5).astype('u1');n_,l,st,_=cv2.connectedComponentsWithStats(b,connectivity=8);jo=(st[:,4]<=300)&(st[:,2]<=30)&(st[:,3]<=24);jo[0]=False;return cv2.GaussianBlur(cv2.dilate(jo[l].astype('u1'),np.ones((5,5),'u1')).astype('f4'),(0,0),.8)*ABL*OKK*(1-LM)*np.clip((Y-700)/60,0,1)*np.clip((1395-Y)/30,0,1)*np.clip((X-300)/60,0,1)
+ALLO=_all();Pk=cv2.GaussianBlur(P,(0,0),5)
+_g=P/255;_k=cv2.GaussianBlur(np.clip(_g[...,0]-.62*_g[...,2],0,1),(0,0),22)*ABL*OKK*(1-cv2.GaussianBlur(LM,(0,0),3))*np.clip((1400-Y)/120,0,1)*np.clip((Y-700)/120,0,1)*np.clip((X-330)/80,0,1)
+por.FENY=np.clip(_k/np.percentile(_k[1000:1300,420:760],85),0,1.25).astype('f4')
+TK_=None
+def poros(o):
+    o=np.clip(o,0,255).astype('f4');m=cv2.medianBlur(o.astype('u1'),15).astype('f4');elt=np.abs(cv2.GaussianBlur(o,(0,0),5)-Pk).max(2);a=(ALLO*np.clip((14-elt)/6,0,1))[...,None];o=o*(1-a)+np.minimum(o,m+1.5)*a;im=o/255;por.por(im,n*30/24);return im*255
 for k in be('i.mp4',0,117):w(lagy(k))
 for k in be(K+'poko-proba-1-muse.mp4',0,96):w(fel(k))
-Y,X=np.mgrid[0:1920,0:1080].astype('f4');bal=np.clip((420-X)/60,0,1)*np.clip((Y-1330)/40,0,1)
 for i,(m,v) in enumerate(zip(be(K+'poko-film-1-vege.mp4'),be('f.mp4'))):
     m=fel(m).astype('f4');v=lagy(v).astype('f4')
     if 232<=i<298:o=m*(1-(q:=min(1,(i-231)/3)))+v*q if i<235 else v
@@ -27,7 +40,10 @@ for i,(m,v) in enumerate(zip(be(K+'poko-film-1-vege.mp4'),be('f.mp4'))):
         if 298<=i<308:                       # a bal oldali törmelék a porral együtt jelenjen meg
             q=(1-float(sm(299,307,i)))*bal[...,None];o=o*(1-q)+v*q
         if 1:g=np.clip((1160-Y)/110,0,1)[...,None];o=o*(1-g)+v*g        # fent végig a saját kép: a Muse második pókot, hálót, porfüstöt talált ki
-        if i>=286:
-            le=np.hypot(X-722,Y-1494);g=np.clip((143-le)/5,0,1);g=np.maximum(g,(np.clip((Y-1495)/10,0,1)*np.clip((1640-Y)/10,0,1)*np.clip((X-520)/10,0,1)*np.clip((720-X)/10,0,1)));o=o*(1-g[...,None])+v*g[...,None]
+        if i>=286:                           # a régi, bizonytalan Oko helyére az alvó, arra a Muse ébredése
+            R_=168 if i<308 else 149;g=np.clip((R_-np.hypot(X-722,Y-1494))/6,0,1);g=np.maximum(g,((np.abs(X-615)<95)&(np.abs(Y-1590)<60)).astype('f4'))[...,None];o=o*(1-g)+v*g
+        el=o.copy()
+        if i>=288:o=ratesz(o,i-284)
     w(o)
+for i in range(384,404):w(ratesz(el,min(i-284,119)))
 ff.stdin.close();ff.wait();print(n)
