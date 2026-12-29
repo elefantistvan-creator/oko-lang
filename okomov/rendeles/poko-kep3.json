@@ -1,0 +1,27 @@
+{
+ "mappa": "Oko – Poko",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Edit image 1. Keep everything exactly as it is: the attic, the camera, the light, the red velvet cloth, the lantern, the window, the floor, the striped mattress, and the sleeping blue ball Oko with the same size, place, pose, closed eyes, eyebrows and open mouth. Change ONLY two small things:\n\n1. THE DROOL. Now it is wrong, it sits at the UPPER end of the mouth. Remove it there completely. Gravity pulls down in the picture: the mouth is an almost vertical opening, so the drool comes out of its LOWEST end, the corner of the mouth nearest to the mattress. From this lowest corner a thin shiny transparent trickle runs a short way down over the blue skin towards the mattress and ends in one small hanging drop. Nothing at the upper end of the mouth.\n\n2. THE HANDS. His two hands now form the classic sleeping gesture of a child: PRAYING HANDS laid flat on their side under the cheek. Both hands are mirror images of each other, exactly the same size, the two PALMS PRESSED TOGETHER facing each other, fingers straight and together, the fingertips of BOTH hands pointing in the SAME direction, to the left, thumb on thumb. One hand lies on the mattress, the other lies exactly on top of it, aligned edge to edge, we look at the side of the closed pair and see the back of the upper hand and below it the edge and fingers of the lower hand, parallel. The cheek of the ball rests on the pair, near the palms. The hands are not crossed, not folded, not interlocked, no fist. Each hand has four fingers (one thumb and three fingers), small, chubby, smooth, blue, ending in a short round palm. No arms, no wrists, no sleeves, not connected to the ball.\n\nNo other change, no new objects, no text. Keep the picture smooth and clean, no noise, no extra sharpening.",
+   "refs": [
+    "okomov/klipek/oko/alvo-2.jpg"
+   ]
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Edit image 1. Keep everything exactly as it is: the attic, the camera, the light, the red velvet cloth, the lantern, the window, the floor, the striped mattress, and the sleeping blue ball Oko with the same size, place, pose, closed eyes, eyebrows and open mouth. Change ONLY two small things:\n\n1. THE DROOL. Now it is wrong, it sits at the UPPER end of the mouth. Remove it there completely. Gravity pulls down in the picture: the mouth is an almost vertical opening, so the drool comes out of its LOWEST end, the corner of the mouth nearest to the mattress. From this lowest corner a thin shiny transparent trickle runs a short way down over the blue skin towards the mattress and ends in one small hanging drop. Nothing at the upper end of the mouth.\n\n2. THE HANDS. His two hands now form the classic sleeping gesture of a child: PRAYING HANDS laid flat on their side under the cheek. Both hands are mirror images of each other, exactly the same size, the two PALMS PRESSED TOGETHER facing each other, fingers straight and together, the fingertips of BOTH hands pointing in the SAME direction, to the left, thumb on thumb. One hand lies on the mattress, the other lies exactly on top of it, aligned edge to edge, we look at the side of the closed pair and see the back of the upper hand and below it the edge and fingers of the lower hand, parallel. The cheek of the ball rests on the pair, near the palms. The hands are not crossed, not folded, not interlocked, no fist. Each hand has four fingers (one thumb and three fingers), small, chubby, smooth, blue, ending in a short round palm. No arms, no wrists, no sleeves, not connected to the ball.\n\nNo other change, no new objects, no text. Keep the picture smooth and clean, no noise, no extra sharpening.",
+   "refs": [
+    "okomov/klipek/oko/alvo-2.jpg"
+   ]
+  }
+ ]
+}
