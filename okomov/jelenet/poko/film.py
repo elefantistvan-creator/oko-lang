@@ -3,7 +3,7 @@ import cv2,numpy as np,sys,subprocess,ctypes as C
 from multiprocessing import Pool
 from mozgas import *
 R_=C.CDLL('./raj.so');R_.vonal.argtypes=[fp,C.c_int,C.c_int,fp,C.c_int,fp]
-FPS=24;NK=int(VEGE*FPS);Y,X=np.mgrid[0:H,0:W].astype('f4')
+FPS=24;NK=int((VEGE+1.3)*FPS);Y,X=np.mgrid[0:H,0:W].astype('f4')
 BG=(cv2.imread('/home/claude/r_oko-lang/okomov/klipek/oko/alvo-4.jpg')[...,::-1].astype('f4')/255)**2.2
 LEP_=np.array([(268,1135),(290,1110),(330,1100),(365,1108),(390,1135),(412,1220),(435,1310),(448,1380),(455,1410),(490,1422),(487,1432),(440,1438),(405,1442),(340,1451),(290,1456),(255,1448),(190,1438),(186,1428),(205,1405),(218,1340),(230,1255),(245,1190)],'i4')
 LM=np.zeros((H,W),'u1');cv2.fillPoly(LM,[LEP_],255);LM=cv2.GaussianBlur(LM,(0,0),1.2).astype('f4')/255
@@ -26,11 +26,29 @@ def lepel(im,t):
     r=np.maximum(r,0)+np.float32([.05,.18,.9])*(np.exp(-np.clip(he-l-yy,0,999)/14)*m*np.clip(l/60,0,1)*fe)[...,None]
     o=im.copy();o[y0:y1,x0:x1]=r*(1-bent[...,None])+E*bent[...,None];a=float(lf.max()/175)*fe
     c0=float(np.average(np.arange(W),weights=lf+1e-6));g=np.exp(-(((X-c0)/(90+120*a))**2+((Y-1490)/(34+55*a))**2))*sm(1395,1450,Y)*(1-LM);o+=ALB*(g*a*2.6)[...,None]*np.float32([.12,.48,1.5]);return o,(m,(y0,y1,x0,x1),lf)
+KIV=1.3                         # ennyivel hosszabb a dermedés (Oko cuppogása)
+def mot(t):return t if t<6.3 else max(6.3,t-KIV)
+NYM=np.zeros((H,W),'u1');cv2.ellipse(NYM,(746,1572),(9,29),0,0,360,255,-1)
+def _tiszta():
+    a=((np.clip(BG,0,1)**(1/2.2))*255).astype('u1');return (cv2.inpaint(a,NYM,5,cv2.INPAINT_TELEA).astype('f4')/255)**2.2
+TISZ=_tiszta();NYL=(BG-TISZ)*cv2.GaussianBlur(NYM.astype('f4')/255,(0,0),1.5)[...,None]
+CSAM=((6.62,.40),(7.06,.40),(7.50,.34))
+def szaj(im,t):
+    """nyál visszaszívása és csámcsogás (vázlat a Muse-nak)"""
+    k=1-sm(6.12,6.46,t)
+    o=TISZ.copy() if im is BG else im
+    x0,x1,y0,y1=700,830,1450,1625;xx=X[y0:y1,x0:x1];yy=Y[y0:y1,x0:x1]
+    if k>.03:o[y0:y1,x0:x1]+=cv2.remap(NYL,xx,(1547+(yy-1547)/k).astype('f4'),cv2.INTER_LINEAR)*(yy>1540)[...,None]
+    z=.55*sm(6.05,6.2,t)*(1-sm(6.42,6.55,t))+sum(np.sin(np.pi*np.clip((t-a)/d,0,1))**2 for a,d in CSAM)*.92+.45*sm(6.5,6.6,t)*(1-sm(8.1,8.5,t));z=min(z,.93)
+    if z>.01:
+        n=np.array([.91,.415]);dx=xx-761;dy=yy-1517;d=dx*n[0]+dy*n[1];l=-dx*n[1]+dy*n[0];w=np.exp(-(d/26)**2-(l/36)**4);kk=d*z*3.2*np.exp(-(d/15)**2);all_=5*z*w
+        o[y0:y1,x0:x1]=np.maximum(cv2.remap(o,(xx+n[0]*(kk*w+all_)).astype('f4'),(yy+n[1]*(kk*w+all_)).astype('f4'),cv2.INTER_CUBIC),0)
+    return o
 def oko(im,t):
     """lélegzik; a bökésre megmoccan (helykitöltő, a filmben a Muse játssza)"""
     le=.5-.5*np.cos(2*np.pi*(t%2.6)/2.6);
-    if 5.65<t<7.3:le*=.0+sm(6.9,7.3,t)
-    mo=sm(5.60,5.74,t)*(1-sm(6.2,6.6,t));a=np.radians(-3.4*mo*np.sin(np.clip((t-5.60)/.55,0,1.4)*np.pi*1.2));k=1+.011*le;cx,cy=722.,1545.;x0,x1,y0,y1=545,900,1330,1660
+    if 5.65<t<8.5:le*=.0+sm(8.0,8.5,t)
+    mo=sm(5.60,5.74,t)*(1-sm(6.2,6.6,t))+.30*sum(np.sin(np.pi*np.clip((t-a_)/d_,0,1)) for a_,d_ in CSAM);a=np.radians(-3.4*mo*(np.sin(np.clip((t-5.60)/.55,0,1.4)*np.pi*1.2) if t<6.55 else 1.));k=1+.011*le;cx,cy=722.,1545.;x0,x1,y0,y1=545,900,1330,1660
     xx=X[y0:y1,x0:x1];yy=Y[y0:y1,x0:x1];w=np.clip((150-np.hypot(xx-722,yy-1497))/16,0,1)*np.clip((1625-yy)/30,0,1);dx=xx-cx;dy=yy-cy;sx=cx+(dx*np.cos(a)-dy*np.sin(a))/k;sy=cy+(dx*np.sin(a)+dy*np.cos(a))/k;mx=(xx+(sx-xx)*w).astype('f4');my=(yy+(sy-yy)*w).astype('f4');o=im.copy();o[y0:y1,x0:x1]=cv2.remap(im,mx,my,cv2.INTER_CUBIC);return np.maximum(o,0)
 NO=np.full((H,W),99,'f4')
 TAKL=np.where(LM>.5,3.57,99).astype('f4')
@@ -84,7 +102,7 @@ def arnyek(im,P,G):
     if r is None:return im
     c,a,(x0,y0)=r;mg=np.clip(h.mean()/P['U'],.3,3);a=cv2.GaussianBlur(a,(0,0),2.2*mg)*.62/(1+.35*(mg-1));hh,w=a.shape;im[y0:y0+hh,x0:x0+w]*=(1-a[...,None]*np.float32([.92,.95,.86]));return im
 def kocka(i):
-    t=i/FPS;im=oko(BG,t);im,lp=lepel(im,t);P=POZ[min(int(t/DT),len(POZ)-1)];tol=P['tol'];x,y=kep(P['p']);bent=9.02<t<TK-.01 or t>TZ
+    t=i/FPS;im=oko(szaj(BG,t),t);t=mot(t);im,lp=lepel(im,t);P=POZ[min(int(t/DT),len(POZ)-1)];tol=P['tol'];x,y=kep(P['p']);bent=9.02<t<TK-.01 or t>TZ
     G=testek(P)
     if not bent:
         im=arnyek(im,P,G)
@@ -121,7 +139,8 @@ if __name__=='__main__':
         with Pool(2) as p:K=p.map(kocka,[int(t*24) for t in T])
         cv2.imwrite('nez.jpg',np.vstack([np.hstack([cv2.resize(k,(540,960),interpolation=cv2.INTER_AREA) for k in K[j:j+4]]) for j in range(0,len(K),4)])[...,::-1]);[cv2.imwrite(f'n{j}.png',k[...,::-1]) for j,k in enumerate(K)]
     else:
+        a_,b_=(int(float(v)*FPS) for v in sys.argv[2:4]) if len(sys.argv)>3 else (0,NK)
         ff=subprocess.Popen(f'ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r 24 -i - -c:v libx264 -crf 14 -preset fast -pix_fmt yuv420p {sys.argv[1]}'.split(),stdin=subprocess.PIPE)
         with Pool(2) as p:
-            for k in p.imap(kocka,range(NK),chunksize=4):ff.stdin.write(k.tobytes())
+            for k in p.imap(kocka,range(a_,b_),chunksize=4):ff.stdin.write(k.tobytes())
         ff.stdin.close();ff.wait()
