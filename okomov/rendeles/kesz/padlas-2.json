@@ -1,0 +1,29 @@
+{
+ "osszesen": 0.02,
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "cba40b4ab5bdfe5093c75082ec7f342c",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8669d/4XVuA3rDE2y_OUFxf2oMn_fb7f29fc729444eea01df8d00f3cfe35.webp",
+   "err": null,
+   "file": "okomov/klipek/padlas-2-a.webp"
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "e846e32951af0561abb3909d550b4861",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8669e/OONefap-C3v7k5MewOKwA_1b206eb595cf45c3b212d70673763202.webp",
+   "err": null,
+   "file": "okomov/klipek/padlas-2-b.webp"
+  }
+ ]
+}
