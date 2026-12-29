@@ -1,0 +1,27 @@
+{
+ "mappa": "Oko – Poko",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Edit image 1. Keep everything exactly as it is: the camera, the framing, the attic, all wooden beams, the round window with the moon, the chest, the lantern, the floor, and the red velvet cloth with the same shape, folds, size and place, with the narrow blue light under its hem.\n\nChange ONLY the light: the cold blue moonlight that comes through the round window now really reaches the red velvet cloth. A soft, clearly visible pale blue moonbeam with fine floating dust runs diagonally from the round window down to the left to the cloth. The side of the cloth that faces the window, its right side and the right half of its round top, is lit by this cold blue moonlight: a clear blue-violet sheen on the velvet, bright bluish edges on the folds and a fine blue rim along the right outline. The light fades softly over the folds towards the middle. The left side of the cloth stays warm red-orange from the lantern. The cloth is still red velvet, not a blue cloth. On the floor to the left of the cloth lies its soft shadow, and the boards around it on the right side get a soft blue shine.\n\nNo characters, no new objects, no text.",
+   "refs": [
+    "okomov/klipek/oko/padlas-nagy-a.jpg"
+   ]
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Edit image 1. Keep everything exactly as it is: the camera, the framing, the attic, all wooden beams, the round window with the moon, the chest, the lantern, the floor, and the red velvet cloth with the same shape, folds, size and place, with the narrow blue light under its hem.\n\nChange ONLY the light: the cold blue moonlight that comes through the round window now really reaches the red velvet cloth. A soft, clearly visible pale blue moonbeam with fine floating dust runs diagonally from the round window down to the left to the cloth. The side of the cloth that faces the window, its right side and the right half of its round top, is lit by this cold blue moonlight: a clear blue-violet sheen on the velvet, bright bluish edges on the folds and a fine blue rim along the right outline. The light fades softly over the folds towards the middle. The left side of the cloth stays warm red-orange from the lantern. The cloth is still red velvet, not a blue cloth. On the floor to the left of the cloth lies its soft shadow, and the boards around it on the right side get a soft blue shine.\n\nNo characters, no new objects, no text.",
+   "refs": [
+    "okomov/klipek/oko/padlas-nagy-b.jpg"
+   ]
+  }
+ ]
+}
