@@ -352,6 +352,9 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - **Nagyobb padlás:** hátrébb lépett kamera, négy keresztgerenda (`klipek/oko/padlas-hold-a.jpg`, `-b.jpg`; 4 cent). István rajzolja be Poko útját.
 - **Szabály innentől (István): a hold kékes fénye rávetül a lepelre** (jobb oldala kékes, bal oldala a lámpástól meleg, árnyéka balra).
 
+- **Poko útja István rajzából (1080x1920 képpont, `padlas-hold-b.jpg`):** somfordál (205,1390)→(145,1470)→be a lepel alá (215,1450); fél mp; Ene kidobja (292,1455)→(247,1612); megrázza magát, sétál (100,1460)-ig, megáll; háló a 2. gerenda aljára (170,635), felhúzza magát (157,755)-ig; új háló, lendül (320,820)-on át (420,745)-ig; új háló, lendül (545,828)-on át a leghátsó gerenda tetejére (620,765); végigsétál (762,735)-ig; visszalendül balra (705,887)-en át, energia fogy; (635,838): kialszik, pörög, háló rátekeredik; Ene mögé esik (380,1118), halk zörej a kacatok közt. „Fülelős" film: zene nincs, csak halk hangok.
+- **Alvó Oko** (`alvo-2.jpg`, képek 4 cent): oldalára dőlve, arca két egymásra tett kezén, csíkos kis matracon, jobb elöl. Az első képen karokat kapott, külön tiltani kell.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
