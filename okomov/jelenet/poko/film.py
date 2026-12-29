@@ -8,6 +8,11 @@ BG=(cv2.imread('/home/claude/r_oko-lang/okomov/klipek/oko/alvo-4.jpg')[...,::-1]
 LEP_=np.array([(268,1135),(290,1110),(330,1100),(365,1108),(390,1135),(412,1220),(435,1310),(448,1380),(455,1410),(490,1422),(487,1432),(440,1438),(405,1442),(340,1451),(290,1456),(255,1448),(190,1438),(186,1428),(205,1405),(218,1340),(230,1255),(245,1190)],'i4')
 LM=np.zeros((H,W),'u1');cv2.fillPoly(LM,[LEP_],255);LM=cv2.GaussianBlur(LM,(0,0),1.2).astype('f4')/255
 HEM=np.interp(np.arange(W),[190,255,290,340,405,440,487],[1436,1447,1455,1450,1441,1437,1431]).astype('f4')
+import os
+FOLYT=os.environ.get('FOLYT')    # a film folytatása: a Muse képéről indul, a végén Oko felriad
+if FOLYT:
+    be=lambda f:(cv2.imread(f)[...,::-1].astype('f4')/255)**2.2
+    BG=be('plate.png');ARC={n:be(f'arc_{n}.png') for n in('ijedt','bal','jobb','almos')}
 ALB=np.clip(BG/(cv2.GaussianBlur(BG,(0,0),70)*1.2+.03),0,2.2)*np.float32([.20,.21,.26])+BG*.5
 FENY0=np.array([[-.75,-.25,-.35,1.5,.62,.22],[.62,-.62,.45,.55,.85,1.9],[.1,-.9,-.5,.35,.3,.32]])
 def fenyek(p):
@@ -16,25 +21,32 @@ def fenyek(p):
 # lepel: a szélén kis púp megy végig, majd kilövéskor nagyot emelkedik
 def lepel(im,t):
     amp=[]
-    if 8.72<t<9.62:amp.append((np.interp(t,[8.75,9.0,9.45],[215,250,298]),46,34*sm(8.72,8.86,t)*(1-.35*sm(8.95,9.15,t))*(1-sm(9.52,9.62,t)),.75))
-    if TK-.12<t<TK+1.3:d=t-TK;amp.append((312,88,175*sm(-.12,.06,d)*np.exp(-max(d-.10,0)*3.2)*(1+.18*np.sin(d*19)*np.exp(-max(d,0)*2)),1.4))
+    if 8.72<t<9.62:amp.append((np.interp(t,[8.75,9.0,9.45],[215,250,262]),44,62*sm(8.72,8.86,t)*(1-.35*sm(8.95,9.15,t))*(1-sm(9.52,9.62,t)),.75))
+    if TK-.12<t<TK+1.3:d=t-TK;amp.append((262,64,88*sm(-.12,.06,d)*np.exp(-max(d-.10,0)*3.2)*(1+.18*np.sin(d*19)*np.exp(-max(d,0)*2)),1.4))
     if not amp:return im,None
     lf=sum(a*np.exp(-np.abs((np.arange(W)-c)/w)**2.4) for c,w,a,_ in amp).astype('f4');fe=max(a[3] for a in amp);x0,x1,y0,y1=150,540,1080,1470;xx=X[y0:y1,x0:x1];yy=Y[y0:y1,x0:x1];he=HEM[None,x0:x1];l=lf[None,x0:x1];to=he-330
     src=np.where(yy<he-l,to+(yy-to)*330/(330-l),yy);src=np.where(yy<to,yy,src).astype('f4');px=xx+(xx-312)*0;r=cv2.remap(im,px,src,cv2.INTER_CUBIC);m=cv2.remap(LM,px,src,cv2.INTER_LINEAR)
     bent=np.clip((yy-(he-l))/2.5,0,1)*np.clip((he+2-yy)/3,0,1)*np.clip((l-4)/10,0,1);bent=cv2.GaussianBlur(bent.astype('f4'),(0,0),.9);u=np.clip((yy-(he-l))/np.maximum(l,1),0,1)
     z=.72+.28*np.sin(xx*.11+3*np.sin(yy*.06-t*10)+t*6)*np.sin(yy*.08-t*13+xx*.035);E=np.float32([.05,.30,.95])*((.35+1.5*u**1.6)*z)[...,None]+np.float32([.5,.8,1.])*(u**4*1.2)[...,None];E=E*fe
     r=np.maximum(r,0)+np.float32([.05,.18,.9])*(np.exp(-np.clip(he-l-yy,0,999)/14)*m*np.clip(l/60,0,1)*fe)[...,None]
-    o=im.copy();o[y0:y1,x0:x1]=r*(1-bent[...,None])+E*bent[...,None];a=float(lf.max()/175)*fe
+    o=im.copy();o[y0:y1,x0:x1]=r*(1-bent[...,None])+E*bent[...,None];a=float(lf.max()/95)*fe
     c0=float(np.average(np.arange(W),weights=lf+1e-6));g=np.exp(-(((X-c0)/(90+120*a))**2+((Y-1490)/(34+55*a))**2))*sm(1395,1450,Y)*(1-LM);o+=ALB*(g*a*2.6)[...,None]*np.float32([.12,.48,1.5]);return o,(m,(y0,y1,x0,x1),lf)
 KIV=1.3                         # ennyivel hosszabb a dermedés (Oko cuppogása)
-def mot(t):return t if t<6.3 else max(6.3,t-KIV)
+def mot(t):return t if FOLYT else t if t<6.3 else max(6.3,t-KIV)
 NYM=np.zeros((H,W),'u1');cv2.ellipse(NYM,(746,1572),(9,29),0,0,360,255,-1)
 def _tiszta():
     a=((np.clip(BG,0,1)**(1/2.2))*255).astype('u1');return (cv2.inpaint(a,NYM,5,cv2.INPAINT_TELEA).astype('f4')/255)**2.2
 TISZ=_tiszta();NYL=(BG-TISZ)*cv2.GaussianBlur(NYM.astype('f4')/255,(0,0),1.5)[...,None]
 CSAM=((6.62,.40),(7.06,.40),(7.50,.34))
+def ebred(t):
+    o=BG
+    for a,h,n in((.20,.07,'ijedt'),(1.05,.12,'bal'),(1.95,.14,'jobb'),(2.75,.22,'almos'),(3.25,.22,None)):
+        u=float(sm(TZ+a,TZ+a+h,t))
+        if u>0:o=o*(1-u)+(BG if n is None else ARC[n])*u
+    return o.copy()
 def szaj(im,t):
     """nyál visszaszívása és csámcsogás (vázlat a Muse-nak)"""
+    if FOLYT:return ebred(t)
     k=1-sm(6.12,6.46,t)
     o=TISZ.copy() if im is BG else im
     x0,x1,y0,y1=700,830,1450,1625;xx=X[y0:y1,x0:x1];yy=Y[y0:y1,x0:x1]
@@ -46,10 +58,10 @@ def szaj(im,t):
     return o
 def oko(im,t):
     """lélegzik; a bökésre megmoccan (helykitöltő, a filmben a Muse játssza)"""
-    le=.5-.5*np.cos(2*np.pi*(t%2.6)/2.6);
-    if 5.65<t<8.5:le*=.0+sm(8.0,8.5,t)
-    mo=sm(5.60,5.74,t)*(1-sm(6.2,6.6,t))+.30*sum(np.sin(np.pi*np.clip((t-a_)/d_,0,1)) for a_,d_ in CSAM);a=np.radians(-3.4*mo*(np.sin(np.clip((t-5.60)/.55,0,1.4)*np.pi*1.2) if t<6.55 else 1.));k=1+.011*le;cx,cy=722.,1545.;x0,x1,y0,y1=545,900,1330,1660
-    xx=X[y0:y1,x0:x1];yy=Y[y0:y1,x0:x1];w=np.clip((150-np.hypot(xx-722,yy-1497))/16,0,1)*np.clip((1625-yy)/30,0,1);dx=xx-cx;dy=yy-cy;sx=cx+(dx*np.cos(a)-dy*np.sin(a))/k;sy=cy+(dx*np.sin(a)+dy*np.cos(a))/k;mx=(xx+(sx-xx)*w).astype('f4');my=(yy+(sy-yy)*w).astype('f4');o=im.copy();o[y0:y1,x0:x1]=cv2.remap(im,mx,my,cv2.INTER_CUBIC);return np.maximum(o,0)
+    le=.5-.5*np.cos(2*np.pi*((t%2.6)/2.6 if not FOLYT else ((t-7.7)%3.2)/3.2));
+    if not FOLYT and 5.65<t<8.5:le*=.0+sm(8.0,8.5,t)
+    mo=0 if FOLYT else sm(5.60,5.74,t)*(1-sm(6.2,6.6,t))+.30*sum(np.sin(np.pi*np.clip((t-a_)/d_,0,1)) for a_,d_ in CSAM)*(not FOLYT);a=np.radians(-3.4*mo*(np.sin(np.clip((t-5.60)/.55,0,1.4)*np.pi*1.2) if t<6.55 else 1.));k=1+(.030 if FOLYT else .011)*le;cx,cy=722.,(1618. if FOLYT else 1545.);x0,x1,y0,y1=545,900,1330,1660
+    xx=X[y0:y1,x0:x1];yy=Y[y0:y1,x0:x1];w=np.clip((150-np.hypot(xx-722,yy-1497))/16,0,1)*np.clip((1625-yy)/30,0,1);dx=xx-cx;dy=yy-cy+(26*np.exp(-max(t-TZ-.2,0)*5)*sm(TZ+.2,TZ+.27,t) if FOLYT else 0);sx=cx+(dx*np.cos(a)-dy*np.sin(a))/k;sy=cy+(dx*np.sin(a)+dy*np.cos(a))/k;mx=(xx+(sx-xx)*w).astype('f4');my=(yy+(sy-yy)*w).astype('f4');o=im.copy();o[y0:y1,x0:x1]=cv2.remap(im,mx,my,cv2.INTER_CUBIC);return np.maximum(o,0)
 NO=np.full((H,W),99,'f4')
 TAKL=np.where(LM>.5,3.57,99).astype('f4')
 def halo(t):

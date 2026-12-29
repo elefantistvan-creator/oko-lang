@@ -19,7 +19,9 @@ for t in TB:x=T(.13);tesz(np.sin(2*np.pi*(150+90*np.exp(-x*40))*x)*np.exp(-x*34)
 # Oko: horkolás (helykitöltő)
 def horkol(t0,k=1.):
     x=T(1.15);e=np.sin(np.pi*np.clip(x/1.15,0,1))**1.3;z=bp(R.normal(size=len(x)),180,900);am=(.5+.5*np.sin(2*np.pi*(27+5*x)*x))**2.5;tesz((z*am*1.7+.25*np.sin(2*np.pi*88*x)*am)*e,t0,.10*k,.28);x=T(1.0);e=np.sin(np.pi*x/1.0)**1.5;tesz(bp(R.normal(size=len(x)),700,2600)*e,t0+1.3,.022*k,.28)
-for t in(.15,2.75,7.35,9.95,12.55,15.15,17.6):horkol(t,.9 if t<9 else .62)
+for t in(.15,2.75,7.7,10.9,14.1,17.0,TZ+3.45):horkol(t,.9 if t<9 or t>TZ else .62)
+x=T(.32);tesz((bp(R.normal(size=len(x)),500,3200)*1.6+.5*np.sin(2*np.pi*np.cumsum(230+420*x)/SR))*np.sin(np.pi*x/.32)**1.3,TZ+.18,.16,.28)      # felriad
+x=T(.55);tesz(np.sin(2*np.pi*np.cumsum(190+70*np.sin(np.pi*x/.55))/SR)*np.sin(np.pi*x/.55)**1.2*(1+.4*np.sin(2*np.pi*24*x)),TZ+2.05,.08,.28)      # „hm?”
 x=T(.42);tesz(np.sin(2*np.pi*np.cumsum(210+60*np.sin(np.pi*x/.42))/SR)*np.sin(np.pi*x/.42)**1.2*(1+.5*np.sin(2*np.pi*26*x)),5.66,.10,.28)          # „hm”
 x=T(.6);tesz(bp(R.normal(size=len(x)),250,1500)*np.sin(np.pi*x/.6)**2,5.6,.05,.25)
 # lepel: suhogás, lökés

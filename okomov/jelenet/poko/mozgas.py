@@ -43,13 +43,13 @@ def seb2(C_):
     y=C_[:,1];u=np.arange(len(C_))/60.;v=np.sqrt(np.clip(.95**2+2*11.5*(y-(-1.40)),.95**2,None));v=np.minimum(v,6.);kes=np.sqrt(np.clip(.8**2+2*8.2*(y-y[7*60]),.64,None));return np.where(u>6,np.interp(u,[6,7],[1,0])*v+np.interp(u,[6,7],[0,1])*kes,v)*.9
 C2=gorbe(K2);t2,k2=idozit(C2,seb2)
 R4=(TG+1.18,TG+1.30,T2+k2[6]);TE=T2+k2[6]      # itt alszik ki az energia
-TZ=T2+t2[-1];VEGE=TZ+1.9
+TZ=T2+t2[-1];VEGE=TZ+4.3
 HAL=[(*R1,A1),(*R2,A2),(*R3,A3),(*R4,A4)]
 def levego(C_,t_,t):return np.array([np.interp(t,t_,C_[:,c]) for c in range(3)])
 def hely(t):
     if t<TK:return g1(t),'fold'
     if t<TL:
-        u=(t-TK)/(TL-TK);a,b=pad(300,1440),pad(247,1612);p=a+(b-a)*u;p[1]-=.55*4*u*(1-u);return p,'szall'
+        u=(t-TK)/(TL-TK);a,b=pad(258,1447),pad(247,1612);p=a+(b-a)*u;p[1]-=.27*4*u*(1-u);return p,'szall'
     if t<T1:return g2(min(t,12.55)),'fold'
     if t<TG:return levego(C1,t1,t-T1),'leng'
     if t<T2:return g3(min(t,G3[-1][0])),'fold'
