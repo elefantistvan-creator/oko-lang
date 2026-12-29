@@ -1,0 +1,16 @@
+{
+ "mappa": "banan",
+ "tetelek": [
+  {
+   "nev": "eszik",
+   "op": "start",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "One continuous locked-off shot, the camera never moves, no zoom, no cuts. The picture is exactly the start image: a dark cozy attic at night, a large EMPTY clean blackboard, a blue ball character floating in front of it with two separate floating hands. A half-eaten peeled banana is in his right hand near his mouth, a plain white glass ball rests in his left hand.\n\nOnly the blue ball character moves. He eats the banana absent-mindedly while thinking hard about something on the blackboard, one flowing, natural, funny performance by a great character animator:\n0.0-1.6 s: he chews slowly with his mouth closed, both cheeks full, his jaw and cheeks moving round and round, eyes travelling slowly along the blackboard from left to right.\n1.6-3.0 s: he swallows, brings the banana to his mouth without looking at it, takes a clean bite with a soft bite sound, the banana becomes visibly shorter, the peel hangs further down.\n3.0-5.2 s: he chews with a full cheek, tilts his head a little, one eyebrow goes up, he squints at the lower right part of the blackboard, puzzled, slows down his chewing, thinks.\n5.2-6.4 s: he takes another bite, only a short stump of banana is left in the peel.\n6.4-8.0 s: he chews again, eyes wander up in thought, then back to the blackboard, he hums a questioning 'hm?' with closed mouth.\n\nHe stays exactly the same size and at the same place the whole time, only gently bobbing in the air. Both of his eyes always look in the same direction, big, round and cute, never angry. He has no arms, no wrists, no body: just the ball and two hands. The left hand keeps holding the plain white ball still, the ball stays plain white. The blackboard stays completely empty, no writing, no drawings. The dark red velvet cloth, the lantern and the attic stay completely still. No spider, no new objects, no text.\nSound: quiet attic at night, soft moist chewing, two banana bites, a swallow, a questioning closed-mouth hum. No music, no speech.",
+   "refs": [],
+   "kep": "okomov/klipek/oko/banan-ures.jpg",
+   "sec": 8,
+   "max": 0.33
+  }
+ ]
+}
