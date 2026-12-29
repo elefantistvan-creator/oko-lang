@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.56,
+ "tetelek": [
+  {
+   "nev": "muse",
+   "op": "edit",
+   "model": "muse",
+   "status": "ok",
+   "id": "492e4fef819d4c3e89f0091560342958",
+   "cost": 0.56,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86863/dskG-jlgjYwpfgIIJjXEG_f52bb27902f64b2b85e70493c1971296.mp4",
+   "err": null,
+   "file": "okomov/klipek/poko-proba-1-muse.mp4"
+  }
+ ]
+}
