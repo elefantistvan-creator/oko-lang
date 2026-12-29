@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.32,
+ "tetelek": [
+  {
+   "nev": "eszik",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "ae49393ffea563e0735dbd05c5ed1b6b",
+   "cost": 0.32,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86c11/w1nFWqGLYF2xdzCyLe_Id_f01346c879e6464c94213233f0fec74f.mp4",
+   "err": null,
+   "file": "okomov/klipek/banan-film-1-eszik.mp4"
+  }
+ ]
+}
