@@ -411,6 +411,12 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Ene titok marad: energia, erő, jó és bölcs. A lepel talán soha nem kerül le róla. (A lepel tehát egyik filmben se szálljon el.)
 - Később: Oko bemutatkozó videója, talán Ene is sorra kerül; a padlás új helyszínekkel bővülhet.
 
+## ALAPELV: a felhasználó rajzolhat is a képre (István, 2026-12-29)
+
+- Nem csak írhat, hanem rárajzolhat a kezdőképre: útvonal, színekkel jelölt szakaszok, körök a fontos pontokon, mellé elmeséli, mi történik ott. A tolmács a rajzot és a mesélést együtt érti, és visszakérdez, ahol nem egyértelmű („a gerenda aljára tapad, vagy a tetejére lép?”).
+- Honnan jött: Poko útja. István színes rajzából pontosan ki lehetett számolni a háló tapadási pontjait; szavakból nem ment volna.
+- Mi van már: Kling és Runway „Motion Brush” (elem kijelölése + útvonal húzása). Ott csak „innen oda” van, történet és visszakérdezés nincs.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
