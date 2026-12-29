@@ -368,6 +368,14 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - Sorrend minden filmnél: 1. Oko mozgása és reakciói megírva, 2. a Muse megcsinálja (Oko, lepel, látvány), 3. a számolt részek (Poko, háló, feliratok, hangok) ehhez igazodnak. Fordítva utómunka lesz belőle.
 
+## A vázlatunkat a Muse kidolgozza: bevált (2026-12-29)
+
+- István ötlete: a mi mozgó vázlatunk (3D Poko, lepel, Oko) megy be, a Muse `edit` egységes képpé dolgozza ki. Próba: `poko-proba-1` (7 mp, 0,56 $), vázlat: `klipek/poko-vazlat-1.mp4`. Útvonal, időzítés, kamera nagyjából maradt.
+- Tetszett: Oko cuppogása (`film.py` szaj()), Poko dermedése, kék szikrázása. Az elmosódás repülés közben nem zavaró.
+- JAVÍTANDÓ: a lepel nem szállhat el, Ene csak kiköpi Pokót: a teteje a helyén marad, csak a bal alsó széle lebben. Oko a cuppogás után nyál nélkül alszik, az arca maradhat a Muse-féle, de a feje lélegezzen láthatóan.
+- Méret: Poko hátrafelé kisebbedjen (nem nagyítjuk).
+- Terv: a próba jó eleje (kb. 5 mp) marad, onnan külön rendelés, a vázlat háttere a Muse utolsó jó kockája, hogy illeszkedjen. A háló és a lendülés még nincs kipróbálva.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
