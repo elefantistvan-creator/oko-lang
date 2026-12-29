@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.24,
+ "tetelek": [
+  {
+   "nev": "ene",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "bdfa7979d6201769e70709aea59ee779",
+   "cost": 0.24,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86c67/Ty-bgLk_EY-08XWfjv1bU_9bea77f84d1143b489e743beaa5e38a9.mp4",
+   "err": null,
+   "file": "okomov/klipek/banan-film-3-ene.mp4"
+  }
+ ]
+}
