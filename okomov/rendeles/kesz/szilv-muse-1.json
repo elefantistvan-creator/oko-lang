@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.2,
+ "tetelek": [
+  {
+   "nev": "1",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "f85c18b8fcb4d4059b791d1c93142d5f",
+   "cost": 0.2,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8651b/AASr5Cl1MZr9LEbiIdyVi_bba8e7c635c1422aa2b84aba122b3e74.mp4",
+   "err": null,
+   "file": "okomov/klipek/szilv-muse-1-1.mp4"
+  }
+ ]
+}
