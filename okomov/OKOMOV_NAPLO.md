@@ -442,6 +442,11 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Tanulság: finom mimika is megy a Muse-nak, ha egy klipben egy cselekvés van és testmozgással írjuk le (szem lecsúszik, végigfut, megfagy, kéz a homlokra).
 - Összerakás: `ossze.py` (kép, por), `hang.sh` (hangszint, padláscsend, kopogás).
 
+## Banán – 5. rész, csattanós vége (István ötlete)
+- Ene visszadobja a héjat Oko fejére, az lecsúszik a padlóra; Oko fintorog, aztán szégyenkezve nézi. Zárókép: héj a földön. Muse 5 mp, 0,20 $, elsőre jó.
+- A film 26,8 mp, 644 kocka, összesen 1,11 $. Saját csattanás és puffanás: `csatt.py`; a kitörés hangját levettük, hogy a csattanás legyen a leghangosabb.
+- A héj bevezetve (eldobja) és kifizetve (visszakapja): ez adja a poént.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
