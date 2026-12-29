@@ -323,6 +323,8 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - TikTok, „Pssz" (10 mp): átlag 4,77 mp, végignézte 9%. A „Csent gömbök" 17 óra alatt 543 néző.
 - „A tábla" átcsúszik januárra. **Következik: szilveszteri film, kb. 15 mp** (István nyers sztorija): Oko Ene-n ül, ujjain gyorsan visszaszámol 3-tól; 0-nál kis visítós rakéta megy a jobb felső sarokba (elviszi a szemet); Oko megpördül, fején csúcsos sapka, szájában síp, belefúj; takaró emelkedik, sok golyó gurul ki, Ene kéken izzik, óriási tűzijáték a padláson; a golyók a padlón kirakják: 2027, kék izzás, felszálló szemcsék; végén konfettieső a tetőről; Oko tátott szájjal, ragyogó szemmel nézi. A golyókról még ír.
 
+- **Próbák ingyen, számolva** (`jelenet/unnep/`): tűzijáték + konfetti, majd 41 zászlós golyó, 10 nagy robbanás a golyókból kilőve, a padlón lángoló 2027. Munkamegosztás (István): a takaró emelkedését és Ene fényét a Muse csinálja, a golyókat, tűzijátékot, számot, konfettit mi. A TikTok felirata miatt a szám nem kerülhet túl alacsonyra.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
