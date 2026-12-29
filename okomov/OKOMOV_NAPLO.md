@@ -383,6 +383,9 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Tanulság: ha a vázlat háttere már kész Muse-kép, a Muse szinte változatlanul visszaadja (Poko, háló, lendülés ugyanaz). A „same timing” miatt Oko állóképeinek áttűnését is lemásolta; pislogást mi tettünk rá (szemhéj-takarás, `ebred()`).
 - István kérései: a háló alig látszó, nem világító szál; zuhanáskor apró törött darabok hullnak szét.
 
+- **Ellenőrzési szabály:** a Muse-eredményt mindig a TELJES képen, különbségtérképpel vessük össze a vázlattal. (A felső gerendán egy második pókot talált ki, István vette észre, mert az ellenőrző képeken a tető le volt vágva.) Fent mostantól végig a saját kép van.
+- István: Oko ébredése nem folyik össze, külön reakciók egymás után. Javaslat: az ébredést a Muse csinálja meg az alvó képről, nyitott szemű állóképek nélkül.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.

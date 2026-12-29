@@ -26,7 +26,7 @@ for i,(m,v) in enumerate(zip(be(K+'poko-film-1-vege.mp4'),be('f.mp4'))):
         o=m
         if 298<=i<308:                       # a bal oldali törmelék a porral együtt jelenjen meg
             q=(1-float(sm(299,307,i)))*bal[...,None];o=o*(1-q)+v*q
-        if i>=298:g=np.clip((1160-Y)/110,0,1)[...,None];o=o*(1-g)+v*g        # a mennyezetig szálló porfüst nem kell
+        if 1:g=np.clip((1160-Y)/110,0,1)[...,None];o=o*(1-g)+v*g        # fent végig a saját kép: a Muse második pókot, hálót, porfüstöt talált ki
         if i>=286:
             le=np.hypot(X-722,Y-1494);g=np.clip((143-le)/5,0,1);g=np.maximum(g,(np.clip((Y-1495)/10,0,1)*np.clip((1640-Y)/10,0,1)*np.clip((X-520)/10,0,1)*np.clip((720-X)/10,0,1)));o=o*(1-g[...,None])+v*g[...,None]
     w(o)
