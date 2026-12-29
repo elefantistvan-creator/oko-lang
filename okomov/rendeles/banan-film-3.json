@@ -1,0 +1,16 @@
+{
+ "mappa": "banan",
+ "tetelek": [
+  {
+   "nev": "ene",
+   "op": "start",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "One continuous locked-off shot, the camera never moves, no zoom, no cuts. The picture is exactly the start image: a dark cozy attic at night. At the left a tall object stands completely hidden under a heavy dark red velvet cloth, a little blue light glows under its hem. A yellow banana peel lies on the wooden floor in front of it. A blue ball character with two separate floating hands floats before a large EMPTY blackboard, looking up at it, a plain white glass ball in his left hand.\n\nWhat happens:\n0.0-0.6 s: the blue light under the hem of the cloth grows brighter.\n0.6-1.5 s: the front lower hem of the velvet cloth lifts up a little by itself, and three thin wavy glowing electric-blue energy tendrils creep out along the floor from the dark blue-lit gap, like curious tentacles of light, and curl around the banana peel.\n1.5-2.0 s: in one quick snap they yank the banana peel backwards under the cloth. The peel is gone, the floor is empty, the hem drops back down and the cloth hangs still.\n2.0-3.6 s: silence. Nothing moves, the cloth is perfectly still, only the blue ball keeps chewing slowly, looking at the blackboard.\n3.6-4.3 s: a deep hum, the blue light under the cloth pulses faster and faster and shines through the folds of the velvet from inside, the cloth trembles.\n4.3-5.0 s: a burst of blue energy: a bright blue flash from beneath, the lower front half of the heavy cloth is blown up and billows forward like a skirt in a strong wind, blue light and sparks shoot out over the floor toward the viewer.\n5.0-6.0 s: the light fades, the cloth sinks back down softly in heavy natural folds to exactly how it was.\n\nVery important: the top of the cloth stays in place on the hidden object the whole time. The cloth never flies off, never uncovers the object; under the lifted hem there is only blinding blue light, no object, no machine, no creature, no face.\nThe blue ball does not notice anything, never turns around, stays exactly the same size and at the same place, only bobbing gently and chewing. His eyes look in the same direction, big, round, cute. He has plain smooth eyelids: no eyelashes, no blush, no makeup. No arms, no wrists, no body: just the ball and two hands. The plain white ball stays plain white. The blackboard stays completely empty. The lantern and the attic stay still. No spider, no text, nothing else flies out.\nSound: quiet attic at night, soft chewing, a rising electric shimmer, a quick slurping whoosh, silence with chewing, a deep electric hum building up, a muffled powerful electric boom with a flap of heavy cloth, crackle fading out. No music, no speech.",
+   "refs": [],
+   "kep": "okomov/klipek/oko/banan-3-indul.jpg",
+   "sec": 6,
+   "max": 0.25
+  }
+ ]
+}
