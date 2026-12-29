@@ -1,0 +1,27 @@
+{
+ "mappa": "Oko – Poko",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Image 1 is a close-up of a 3D animated film picture: a blue ball character sleeps on a striped mattress. In the upper left, at the edge of the ball, are his two small blue cartoon hands. They are wrong, they are crossed. REPLACE ONLY THE TWO HANDS, everything else (ball, face, drool, mattress, floor, light, camera, crop) stays exactly the same.\n\nThe new hands: the well-known \"sleeping\" gesture, like the sleeping emoji of a child: two flat hands PRESSED TOGETHER PALM TO PALM like in prayer, and this closed pair is laid down on its side, flat on the mattress, as a pillow under the cheek.\n- Both hands are parallel, mirror images, the same size, one exactly above the other like two slices of bread, edges aligned.\n- ALL fingers of BOTH hands are straight, closed side by side and point in the SAME direction: to the LEFT of the picture. The fingertips of the upper hand lie exactly above the fingertips of the lower hand.\n- The heels of both palms are on the RIGHT, under the ball, the cheek rests on them.\n- We look from the front at the narrow side of the pair: the upper hand with its back up, the lower hand directly under it, a thin dark line between the two palms; both thumbs lie side by side towards us, also pointing left.\n- Not crossed, no angle between the hands, no interlocked fingers, no fist, no curled fingers.\nSmooth, chubby, rounded blue cartoon hands in the same blue as the ball, each with one thumb and three thick fingers. They have the same total size and the same place as the old hands, a soft shadow on the mattress. No arms, no wrists, no sleeves. No text.",
+   "refs": [
+    "okomov/klipek/oko/alvo-3-kez.jpg"
+   ]
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Image 1 is a close-up of a 3D animated film picture: a blue ball character sleeps on a striped mattress. In the upper left, at the edge of the ball, are his two small blue cartoon hands. They are wrong, they are crossed. REPLACE ONLY THE TWO HANDS, everything else (ball, face, drool, mattress, floor, light, camera, crop) stays exactly the same.\n\nThe new hands: the well-known \"sleeping\" gesture, like the sleeping emoji of a child: two flat hands PRESSED TOGETHER PALM TO PALM like in prayer, and this closed pair is laid down on its side, flat on the mattress, as a pillow under the cheek.\n- Both hands are parallel, mirror images, the same size, one exactly above the other like two slices of bread, edges aligned.\n- ALL fingers of BOTH hands are straight, closed side by side and point in the SAME direction: to the LEFT of the picture. The fingertips of the upper hand lie exactly above the fingertips of the lower hand.\n- The heels of both palms are on the RIGHT, under the ball, the cheek rests on them.\n- We look from the front at the narrow side of the pair: the upper hand with its back up, the lower hand directly under it, a thin dark line between the two palms; both thumbs lie side by side towards us, also pointing left.\n- Not crossed, no angle between the hands, no interlocked fingers, no fist, no curled fingers.\nSmooth, chubby, rounded blue cartoon hands in the same blue as the ball, each with one thumb and three thick fingers. They have the same total size and the same place as the old hands, a soft shadow on the mattress. No arms, no wrists, no sleeves. No text.",
+   "refs": [
+    "okomov/klipek/oko/alvo-3-kez.jpg"
+   ]
+  }
+ ]
+}
