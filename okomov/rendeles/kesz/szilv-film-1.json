@@ -1,0 +1,29 @@
+{
+ "osszesen": 0.6,
+ "tetelek": [
+  {
+   "nev": "1",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "aea33635520b870f3d31aba9964c1510",
+   "cost": 0.16,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab861e2/V0EL6ke1piLvnA6BgsIIx_bf1fef207f8547e69ba6e148ab32782d.mp4",
+   "err": null,
+   "file": "okomov/klipek/szilv-film-1-1.mp4"
+  },
+  {
+   "nev": "2",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "760df6099ad66aa80d63e604da2d3a91",
+   "cost": 0.44,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab861e4/nTv5f0tnrLcsD4laj0uRd_6a02775629dd4e39aefd51f6efc9a47c.mp4",
+   "err": null,
+   "file": "okomov/klipek/szilv-film-1-2.mp4"
+  }
+ ]
+}
