@@ -1,0 +1,16 @@
+{
+ "mappa": "poko",
+ "tetelek": [
+  {
+   "nev": "ures",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "Edit @Image1: remove the blue ball character and his two blue hands completely. Show the empty striped mattress and the wooden floor and wall behind where he was, with the stripes and stitching of the mattress continuing naturally and a soft shallow dent where he lay. Keep everything else exactly as it is: same crop, same light, same patch, same background. No new objects.",
+   "refs": [
+    "okomov/klipek/oko/alvo-5-kozel.jpg"
+   ],
+   "max": 0.01
+  }
+ ]
+}
