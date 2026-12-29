@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.2,
+ "tetelek": [
+  {
+   "nev": "csatt",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "3d7d2c9cb0e0a33d5553395d05962832",
+   "cost": 0.2,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86d41/g9V81MWDAdoGynamCivQz_385e0a2bef9045af8db341ff223bed25.mp4",
+   "err": null,
+   "file": "okomov/klipek/banan-film-5-csatt.mp4"
+  }
+ ]
+}
