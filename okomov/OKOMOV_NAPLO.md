@@ -364,6 +364,10 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Idők: bökés 5,2 és 5,5; dermedés 5,7–7,0; bebújik 9,0; kilövés 9,5; első háló 12,3; gerenda 16,1; utolsó lendülés 17,5; kialvás 18,65; zörej 19,5.
 - Helykitöltő még: Oko moccanása, horkolása, a lepel emelkedése (ezt a Muse játssza majd). Videórendelés NEM ment, Oko része (álom, ébredés) nincs meg.
 
+## Szabály: előbb Oko, utána Poko (István, 2026-12-29)
+
+- Sorrend minden filmnél: 1. Oko mozgása és reakciói megírva, 2. a Muse megcsinálja (Oko, lepel, látvány), 3. a számolt részek (Poko, háló, feliratok, hangok) ehhez igazodnak. Fordítva utómunka lesz belőle.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
