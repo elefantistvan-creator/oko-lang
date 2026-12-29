@@ -376,6 +376,13 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Méret: Poko hátrafelé kisebbedjen (nem nagyítjuk).
 - Terv: a próba jó eleje (kb. 5 mp) marad, onnan külön rendelés, a vázlat háttere a Muse utolsó jó kockája, hogy illeszkedjen. A háló és a lendülés még nincs kipróbálva.
 
+## Poko-film 1. változat kész (2026-12-29, 24,9 mp)
+
+- Összerakás: `jelenet/poko/ossze.py`. 0-4,9 saját vázlat; 4,9-8,9 Muse (`poko-proba-1`); 8,9-24,9 Muse (`poko-film-1-vege`), benne 17,7-21,3 között a saját kép.
+- Muse-hibák: az elején Poko majdnem kétszer akkora, szőrös tarantula lett (nem használtuk, 0,40 $); a zuhanás előtt kitalált fonalak és korai törmelék; porfüst a mennyezetig. Mind ingyen cserélve a saját képre.
+- Tanulság: ha a vázlat háttere már kész Muse-kép, a Muse szinte változatlanul visszaadja (Poko, háló, lendülés ugyanaz). A „same timing” miatt Oko állóképeinek áttűnését is lemásolta; pislogást mi tettünk rá (szemhéj-takarás, `ebred()`).
+- István kérései: a háló alig látszó, nem világító szál; zuhanáskor apró törött darabok hullnak szét.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.

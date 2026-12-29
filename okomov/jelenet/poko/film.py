@@ -38,12 +38,41 @@ def _tiszta():
     a=((np.clip(BG,0,1)**(1/2.2))*255).astype('u1');return (cv2.inpaint(a,NYM,5,cv2.INPAINT_TELEA).astype('f4')/255)**2.2
 TISZ=_tiszta();NYL=(BG-TISZ)*cv2.GaussianBlur(NYM.astype('f4')/255,(0,0),1.5)[...,None]
 CSAM=((6.62,.40),(7.06,.40),(7.50,.34))
+SZEM=((728,1444,50),(668,1526,50));_n=np.array([.88,.47])
+def _hej(A,B,p):
+    """szemhéj: a B kép felülről (az arc teteje felől) lefelé takarja be az A-t a két szemnél; p 0..1"""
+    o=A.copy()
+    for cx,cy,r in SZEM:
+        y0,y1,x0,x1=cy-r,cy+r,cx-r,cx+r;xx=X[y0:y1,x0:x1]-cx;yy=Y[y0:y1,x0:x1]-cy;d=xx*_n[0]+yy*_n[1];l=-xx*_n[1]+yy*_n[0];hv=np.clip((r-3-np.hypot(xx,yy))/5,0,1)
+        el=-46+92*p-6*(l/40)**2*(1 if p<.99 else 0);m=(np.clip((el-d)/2.2+.5,0,1)*hv)[...,None];pe=np.exp(-((d-el-1.5)/2.4)**2)*hv*np.sin(np.pi*min(max(p,0),1))*.55
+        o[y0:y1,x0:x1]=(o[y0:y1,x0:x1]*(1-m)+B[y0:y1,x0:x1]*m)*(1-pe[...,None])
+    return o
+SZM=np.zeros((H,W),'f4')
+for _x,_y,_r in SZEM:SZM=np.maximum(SZM,np.clip((_r-3-np.hypot(X-_x,Y-_y))/5,0,1))
+def _keret(A,B,u):                                # a szemen kívüli arc (száj, szemöldök) áttűnése
+    return A*(1-u)+B*u
 def ebred(t):
-    o=BG
-    for a,h,n in((.20,.07,'ijedt'),(1.05,.12,'bal'),(1.95,.14,'jobb'),(2.75,.22,'almos'),(3.25,.22,None)):
-        u=float(sm(TZ+a,TZ+a+h,t))
-        if u>0:o=o*(1-u)+(BG if n is None else ARC[n])*u
-    return o.copy()
+    d=t-TZ;Z=BG
+    if d<.20:return Z.copy()
+    I,Ba,J,Al=(ARC[n] for n in('ijedt','bal','jobb','almos'))
+    def lep(A,B,C_,ta,cs,ny):                       # pislogással A-ból B-be, C_ a csukott szem
+        u=float(np.clip((d-ta)/(cs+ny+.04),0,1));k=_keret(A,B,float(sm(.25,.75,u)))
+        sz=SZM[...,None]
+        if d<ta+cs:e=_hej(A,C_,float(sm(ta,ta+cs,d)))
+        elif d<ta+cs+.04:e=C_
+        else:e=_hej(B,C_,1-float(sm(ta+cs+.04,ta+cs+.04+ny,d)))
+        return k*(1-sz)+e*sz
+    if d<.32:return lep(Z,I,Z,.20,.0,.10)
+    if d<1.0:return I.copy()
+    if d<1.30:return lep(I,Ba,Z,1.0,.11,.13)
+    if d<1.95:return Ba.copy()
+    if d<2.25:return lep(Ba,J,Z,1.95,.09,.12)
+    if d<2.60:return J.copy()
+    if d<3.10:return lep(J,Al,Z,2.60,.24,.20)
+    if d<3.24:return Al.copy()
+    if d<3.64:
+        u=float(sm(3.24,3.64,d));sz=SZM[...,None];return _keret(Al,Z,u)*(1-sz)+_hej(Al,Z,u)*sz
+    return Z.copy()
 def szaj(im,t):
     """nyál visszaszívása és csámcsogás (vázlat a Muse-nak)"""
     if FOLYT:return ebred(t)
@@ -60,8 +89,8 @@ def oko(im,t):
     """lélegzik; a bökésre megmoccan (helykitöltő, a filmben a Muse játssza)"""
     le=.5-.5*np.cos(2*np.pi*((t%2.6)/2.6 if not FOLYT else ((t-7.7)%3.2)/3.2));
     if not FOLYT and 5.65<t<8.5:le*=.0+sm(8.0,8.5,t)
-    mo=0 if FOLYT else sm(5.60,5.74,t)*(1-sm(6.2,6.6,t))+.30*sum(np.sin(np.pi*np.clip((t-a_)/d_,0,1)) for a_,d_ in CSAM)*(not FOLYT);a=np.radians(-3.4*mo*(np.sin(np.clip((t-5.60)/.55,0,1.4)*np.pi*1.2) if t<6.55 else 1.));k=1+(.030 if FOLYT else .024)*le;cx,cy=722.,(1618. if FOLYT or t<5.0 else 1545.);x0,x1,y0,y1=545,900,1330,1660
-    xx=X[y0:y1,x0:x1];yy=Y[y0:y1,x0:x1];w=np.clip((150-np.hypot(xx-722,yy-1497))/16,0,1)*np.clip((1625-yy)/30,0,1);dx=xx-cx;dy=yy-cy+(26*np.exp(-max(t-TZ-.2,0)*5)*sm(TZ+.2,TZ+.27,t) if FOLYT else 0);sx=cx+(dx*np.cos(a)-dy*np.sin(a))/k;sy=cy+(dx*np.sin(a)+dy*np.cos(a))/k;mx=(xx+(sx-xx)*w).astype('f4');my=(yy+(sy-yy)*w).astype('f4');o=im.copy();o[y0:y1,x0:x1]=cv2.remap(im,mx,my,cv2.INTER_CUBIC);return np.maximum(o,0)
+    mo=0 if FOLYT else sm(5.60,5.74,t)*(1-sm(6.2,6.6,t))+.30*sum(np.sin(np.pi*np.clip((t-a_)/d_,0,1)) for a_,d_ in CSAM)*(not FOLYT);a=np.radians(-3.4*mo*(np.sin(np.clip((t-5.60)/.55,0,1.4)*np.pi*1.2) if t<6.55 else 1.));k=1+(.030 if FOLYT else .024)*le;k+=.055*np.exp(-max(t-TZ-.27,0)*5)*float(sm(TZ+.2,TZ+.29,t))*bool(FOLYT);cx,cy=722.,(1618. if FOLYT or t<5.0 else 1545.);x0,x1,y0,y1=545,900,1330,1660
+    xx=X[y0:y1,x0:x1];yy=Y[y0:y1,x0:x1];w=np.clip((150-np.hypot(xx-722,yy-1497))/16,0,1)*np.clip((1625-yy)/30,0,1);dx=xx-cx;dy=yy-cy;sx=cx+(dx*np.cos(a)-dy*np.sin(a))/k;sy=cy+(dx*np.sin(a)+dy*np.cos(a))/k;mx=(xx+(sx-xx)*w).astype('f4');my=(yy+(sy-yy)*w).astype('f4');o=im.copy();o[y0:y1,x0:x1]=cv2.remap(im,mx,my,cv2.INTER_CUBIC);return np.maximum(o,0)
 NO=np.full((H,W),99,'f4')
 TAKL=np.where(LM>.5,3.57,99).astype('f4')
 def halo(t):
