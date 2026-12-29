@@ -334,6 +334,8 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - A robbanások színe és ideje a Muse fényeihez igazítva. Oko arca elé semmi nem kerülhet: a gömbjét kockánként követjük (`kovet.py`), a szikra és a konfetti mögötte megy, a rá eső fény korlátozott.
 - „Wow!" és „Húúú!" a Muse-tól; alattuk a robbanások halkulnak.
 
+- **Újrakezdve (István): „Olyan, mintha egy szoknyás néni lenne."** Oko Ene tetején, párnával, együtt pörögve: a takaró a testének látszott. **Szabály: Oko soha nem ér Enéhez, nem ül rajta, és nem lebeg pontosan fölötte; csak Oko pördül.** Új hely: Enétől jobbra, a láda előtt, réssel (`kezdo-szilv-3/4.jpg`, 4 cent).
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
