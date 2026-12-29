@@ -1,0 +1,29 @@
+{
+ "osszesen": 0.02,
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "a50663c4a82fc789e65f7bf18bbd88ea",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86771/mzU1-ieqs_fn0tPd2h7Ac_cbf246e83c0b48a8943bd6d1edeb5726.webp",
+   "err": null,
+   "file": "okomov/klipek/poko-kep4-a.webp"
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "16d272e53d62fddcc368efe703be71c9",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86771/cSMo7yGOIyyBrIuQ6zDgt_805112a2148a462ebfe02a45a3e5e594.webp",
+   "err": null,
+   "file": "okomov/klipek/poko-kep4-b.webp"
+  }
+ ]
+}
