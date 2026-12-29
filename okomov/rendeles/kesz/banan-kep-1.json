@@ -1,0 +1,41 @@
+{
+ "osszesen": 0.03,
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "18fe8d4674d747b090e59590ae3596e3",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86bd2/l676ONAanRJwMEclmgwUR_d529492a582f4ca88e7f145331d3d940.webp",
+   "err": null,
+   "file": "okomov/klipek/banan-kep-1-a.webp"
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "c308bb730711845eb506bcaf0fdc6ede",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86bd2/2e7Mid53nE-iDLIUx3NYM_64fe02d088014559afb6cd04d7aad487.webp",
+   "err": null,
+   "file": "okomov/klipek/banan-kep-1-b.webp"
+  },
+  {
+   "nev": "c",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "4e47f3dfc17c143c69968f2ed43f87fb",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86bd2/Lsjvj71goDjEPJ_g_0I_l_e56c7e8a2a9c4e308ca23d6841e9ab8f.webp",
+   "err": null,
+   "file": "okomov/klipek/banan-kep-1-c.webp"
+  }
+ ]
+}
