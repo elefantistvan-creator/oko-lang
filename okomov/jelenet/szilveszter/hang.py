@@ -9,7 +9,7 @@ def sz(x,a,b,k=2):return sosfilt(butter(k,[a,b],'band',fs=S,output='sos'),x)
 def be(t,x,g=1,p=0):
     i=int(t*S);m=min(len(x),len(o)-i);an=(p+1)*np.pi/4;o[i:i+m,0]+=x[:m]*g*np.cos(an);o[i:i+m,1]+=x[:m]*g*np.sin(an)
 # visítós: emelkedő, remegő fütty + sistergés
-t=np.arange(int(.66*S))/S;s=t/.66;f=1500+2300*s**.8+90*np.sin(2*np.pi*31*t);ph=2*np.pi*np.cumsum(f)/S;e=np.minimum(1,t/.05)*(1-s**6);x=(np.sin(ph)+.35*np.sin(2*ph)+.12*np.sin(3*ph))*e*(.8+.2*np.sin(2*np.pi*31*t))*.16+sz(r.normal(size=len(t)),2500,9000)*e*.12;be(KILO[0][0],x,1,.35)
+t=np.arange(int(.58*S))/S;s=t/.58;f=1500+2300*s**.8+90*np.sin(2*np.pi*31*t);ph=2*np.pi*np.cumsum(f)/S;e=np.minimum(1,t/.05)*(1-s**6);x=(np.sin(ph)+.35*np.sin(2*ph)+.12*np.sin(3*ph))*e*(.8+.2*np.sin(2*np.pi*31*t))*.16+sz(r.normal(size=len(t)),2500,9000)*e*.12;be(KILO[0][0],x,1,.35)
 for ts,te,b in KILO[1:]:
     t=np.arange(int(.42*S))/S;be(ts,sz(r.normal(size=len(t)),900,6500)*np.exp(-((t-.12)/.14)**2)*.34+np.sin(2*np.pi*np.cumsum(500+1500*t/.42)/S)*np.exp(-t/.16)*.035,1,r.uniform(-.4,.4))
 def durr(g):
@@ -32,7 +32,7 @@ a=np.abs(np.diff(v,axis=0));ko=np.argwhere(a>.30)
 for i,k in ko[::max(1,len(ko)//260)]:
     q=np.arange(int(.05*S))/S;f=r.uniform(2300,5200);x=np.clip(GX[i,k]/GZ[i,k]*3,-1,1);be(i*DTG,(np.sin(2*np.pi*f*q)+.5*np.sin(2*np.pi*f*2.32*q))*np.exp(-q/.008),.030*r.uniform(.4,1),x)
 # takaró suhanása, a szám fellobbanása
-for a_,g_ in((1.42,.35),(4.72,.5)):t=np.arange(int(.6*S))/S;be(a_,sz(r.normal(size=len(t)),150,1400)*np.exp(-((t-.2)/.13)**2)*g_*.5,1,-.3)
+for a_,g_ in((1.45,.35),(4.3,.5)):t=np.arange(int(.6*S))/S;be(a_,sz(r.normal(size=len(t)),150,1400)*np.exp(-((t-.2)/.13)**2)*g_*.5,1,-.3)
 t=np.arange(int(4.2*S))/S;f=np.cumsum(70+60*np.exp(-t/.2))/S*2*np.pi;be(TG,np.sin(f)*np.exp(-t/.5)*.45+sz(r.normal(size=len(t)),200,2600)*(np.exp(-((t-.12)/.12)**2)*.55+.035*np.minimum(1,t/.4))+sum(np.sin(2*np.pi*fr*t+k)*np.minimum(1,t/.05)*np.exp(-t/1.5)*.045 for k,fr in enumerate((523.3,659.3,784.,1046.5))),1)
 # kettős robbanások második csattanása
 for k,(t0,x,y,z,v0,c,sn,el,fa) in enumerate(ROB):
@@ -50,12 +50,14 @@ t=np.arange(int(.9*S))/S;ir=np.stack([sz(r.normal(size=len(t)),150,5200)*np.exp(
 w=np.stack([fftconvolve(o[:,c],ir[:,c])[:len(o)] for c in(0,1)],1);o=(o+.42*w)[:n];o=np.tanh(o*1.5)/1.5;o*=.80/np.abs(o).max()
 # Oko hangja és a Muse zajai; a szavaknál a robbanások halkabbra húzódnak
 v=np.zeros((n,2))
-for f,t0,g in(('v1.wav',0,1.6),('v2.wav',92/24,3.4)):
+for f,t0,g in(('v1.wav',0,1.6),('v2.wav',81/24,1.25)):
     _,x=wavfile.read(f);x=x/32768.;i=int(t0*S);m=min(len(x),n-i)
-    if f=='v1.wav':m=min(m,int(3.95*S));x[m-4800:m]*=np.linspace(1,0,4800)[:,None]
+    if f=='v1.wav':
+        a_=int(72/24*S);b_=int(82/24*S);F_=2400;w_=np.linspace(1,0,F_)[:,None];x=np.r_[x[:a_-F_],x[a_-F_:a_]*w_+x[b_-F_:b_]*(1-w_),x[b_:]];m=min(len(x),n-i,int(3.5*S));x[m-4800:m]*=np.linspace(1,0,4800)[:,None]
+    else:x[int(10.80*S):]=0;x[int(10.7*S):int(10.8*S)]*=np.linspace(1,0,int(10.8*S)-int(10.7*S))[:,None];m=min(len(x),n-i)
     v[i:i+m]+=x[:m]*g
 t=np.arange(n)/S;du=np.ones(n)
-for a,b,k in((6.62,7.45,.72),(11.38,12.35,.70),(12.95,14.6,.30)):du*=1-k*np.clip((t-a)/.10,0,1)*np.clip((b+.25-t)/.25,0,1)
+for a,b,k in((6.20,6.95,.72),(10.85,12.2,.68),(12.7,14.2,.30)):du*=1-k*np.clip((t-a)/.10,0,1)*np.clip((b+.25-t)/.25,0,1)
 o=o*du[:,None]+v;o=np.tanh(o*1.15)/1.15;o*=.80/np.abs(o).max();fo=int(.45*S);o[-fo:]*=np.linspace(1,0,fo)[:,None]
-for a,b in((6.62,7.45),(11.38,12.35)):q=slice(int(a*S),int(b*S));print('hang/zaj dB',20*np.log10(np.sqrt((v[q]**2).mean()/((o[q]-v[q]*0)**2).mean()+1e-9)).round(1),'ének a robbanásokhoz',20*np.log10(np.sqrt((v[q]**2).mean())/np.sqrt(((o[q]/.8-v[q])**2).mean()+1e-9)).round(1))
+for a,b in((6.20,6.95),(10.9,12.1)):q=slice(int(a*S),int(b*S));print('hang/zaj dB',20*np.log10(np.sqrt((v[q]**2).mean()/((o[q]-v[q]*0)**2).mean()+1e-9)).round(1),'ének a robbanásokhoz',20*np.log10(np.sqrt((v[q]**2).mean())/np.sqrt(((o[q]/.8-v[q])**2).mean()+1e-9)).round(1))
 wavfile.write('hang.wav',S,(o*32767).astype('i2'))

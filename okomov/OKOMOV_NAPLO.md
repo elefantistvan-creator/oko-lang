@@ -336,6 +336,11 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - **Újrakezdve (István): „Olyan, mintha egy szoknyás néni lenne."** Oko Ene tetején, párnával, együtt pörögve: a takaró a testének látszott. **Szabály: Oko soha nem ér Enéhez, nem ül rajta, és nem lebeg pontosan fölötte; csak Oko pördül.** Új hely: Enétől jobbra, a láda előtt, réssel (`kezdo-szilv-3/4.jpg`, 4 cent).
 
+### Oko szilvesztere, 2. változat (dec. 29. este)
+- Oko Enétől jobbra, a láda előtt lebeg; Ene nem mozdul, csak az alja emelkedik. Videó 0,60 $ + képek 0,04 $. 15,3 mp.
+- Ingyen javítva: 3-2-2 számolás (egy ujj elvéve), mérges pillantás a pördülés előtt (kivágva), a szájából jövő fénykúp (háttérrel pótolva; a kérésben a „kék fény alulról" okozta), a takaró árnyékolása követi az emelkedést.
+- Tanulság: a „bright blue light from the floor shines on his face" helyett: „no light beam in the air". A mérges arcot külön tiltani kell („never angry, eyebrows never frown").
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.

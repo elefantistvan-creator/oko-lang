@@ -1,14 +1,14 @@
 """Poko a zsinórral és a konfettis zsák a gerendán. Lineáris RGB, 1080x1920."""
 import cv2,numpy as np
 from scipy.interpolate import PchipInterpolator as PC
-W,H=1080,1920;TE=12.30                              # ekkor engedi el
+W,H=1080,1920;TE=11.86                              # ekkor engedi el
 def sm(a,b,x):q=np.clip((x-a)/(b-a),0,1);return q*q*(3-2*q)
 HX,HY=604.,181.                                    # szög a gerenda alján: ezen fut át a zsinór
 BA=np.array([392.,233.])                           # a zsák bal rögzítése
-_=np.array([(0,352),(.5,350),(.95,425),(1.35,338),(2.4,345),(2.7,440),(3.1,300),(3.9,306),(4.3,455),(4.75,287),(5.6,292),(6.1,360),(6.5,352),(6.9,430),(7.4,310),(8.2,318),(8.6,415),(9.1,330),(9.8,336),(10.2,448),(10.65,296),(11.3,330),(12.0,330),(12.30,300)])
+_=np.array([(0,352),(.5,350),(.95,425),(1.35,338),(2.4,345),(2.7,440),(3.1,300),(3.9,306),(4.3,455),(4.75,287),(5.6,292),(6.1,360),(6.5,352),(6.9,430),(7.4,310),(8.2,318),(8.6,415),(9.1,330),(9.8,336),(10.2,448),(10.65,296),(11.1,330),(11.6,330),(11.86,300)])
 YP=PC(_[:,0],_[:,1])
 def yp(t):
-    if t<TE:return float(YP(t))+2.2*np.sin(t*31)*sm(11.4,12.3,t)
+    if t<TE:return float(YP(t))+2.2*np.sin(t*31)*sm(11.0,11.8,t)
     d=t-TE;return 470-170*np.exp(-3.2*d)*np.cos(6.5*d)-0*d      # saját fonalán rugózik
 def lend(t):                                       # oldalirányú lengés (px) és dőlés (rad)
     a=0

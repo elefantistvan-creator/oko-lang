@@ -1,7 +1,7 @@
 """41 zászlós golyó: kigurulnak a takaró alól, szétszaladnak, a végén kirakják a padlón: 2027 (világkoordináta: x, z; padló y=1)"""
 import numpy as np
 from scipy.optimize import linear_sum_assignment
-F,HZ=1700.,960.;RW=.0412;SP=.100;DTG=1/120;TG=11.28;GYUJT=9.58
+F,HZ=1700.,960.;RW=.0412;SP=.100;DTG=1/120;TG=10.86;GYUJT=9.16
 BETU={'2':["110","001","010","100","111"],'0':["111","101","101","101","111"],'7':["111","001","010","010","010"]}
 KET=["111","..1","111","1..","111"];BETU['2']=KET;BETU['7']=["111","..1","..1","..1","..1"]
 CEL=[];x0=0;RAC=[]
@@ -21,7 +21,7 @@ RW=.0405;SAR=np.float32([float(q) for q in os.environ.get('SZAM','175,1452,985,1
 m_=CEL.max(0);HM=cv2.getPerspectiveTransform(np.float32([[-m_[0],m_[1]],[m_[0],m_[1]],[-m_[0],-m_[1]],[m_[0],-m_[1]]]),SAR);q_=cv2.perspectiveTransform(CEL[None].astype('f4'),HM)[0]
 CEL=np.c_[(q_[:,0]-540)/(q_[:,1]-HZ),F/(q_[:,1]-HZ)]          # képpont -> padlópont
 NG=len(CEL);EL=[(a,b) for a in range(NG) for b in range(a+1,NG) if RAC[a][0]==RAC[b][0] and abs(RAC[a][1]-RAC[b][1])+abs(RAC[a][2]-RAC[b][2])==1 or (RAC[a][0]==RAC[-1][0]==RAC[b][0] and (RAC[a][1:],RAC[b][1:])==((1,2),(2,1)))]
-r=np.random.default_rng(12);T0=np.r_[1.80,np.sort(4.98+3.5*r.random(NG-1)**1.25)];M=int(17.0/DTG)
+r=np.random.default_rng(12);T0=np.r_[1.58,np.sort(4.46+3.6*r.random(NG-1)**1.25)];M=int(17.0/DTG)
 NEV=[('hu','it','de','gb','fr','es','ro')[k%7] for k in range(NG)];NEV[0]='it'
 KIL=[0]          # melyik golyó lövi ki a k. rakétát
 def szim():
@@ -61,6 +61,6 @@ if __name__=='__main__':
     for t in(TG-1,TG-.6,TG-.3,TG,TG+.4):i=int(t/DTG);print(t,np.abs(np.c_[GX[i],GZ[i]]-cel).max().round(3))
     i=int(15/DTG);print(NG,(GX[i]/GZ[i]*F+540).min(),(GX[i]/GZ[i]*F+540).max(),(HZ+F/GZ[i]).min(),(HZ+F/GZ[i]).max())
 # minden rakétához olyan golyó, amelyik már kint gurul
-IDOK=[6.27, 6.65, 7.21, 7.57, 7.93, 8.27, 8.73, 9.03, 9.47, 9.87, 10.27]
+IDOK=[5.72, 5.98, 6.34, 6.62, 7.0, 7.27, 7.7, 8.1, 8.45, 8.8, 9.18, 9.52]
 for ts in[t-.40 for t in IDOK]:
     i=int(ts/DTG);j=[k for k in range(1,NG) if T0[k]<ts-.25 and k not in KIL and GZ[i,k]<3.6];KIL.append(j[int(r.integers(len(j)))] if j else KIL[-1])

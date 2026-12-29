@@ -1,7 +1,7 @@
 """Szilveszteri effektek a padlásra: visítós rakéta, tűzijáték (fénye a szobán, tükröződés a padlón, pattogó szikrák, füst), konfettieső. Lineáris RGB, 1080x1920."""
 import cv2,numpy as np,sys,ctypes as C,subprocess
 from multiprocessing import Pool
-W,H,FPS=1080,1920,24;F=1700.;HZ=960.;N=379
+W,H,FPS=1080,1920,24;F=1700.;HZ=960.;N=368
 L=C.CDLL('./raj.so');fp=np.ctypeslib.ndpointer('f4',flags='C');L.vonal.argtypes=[fp,C.c_int,C.c_int,fp,C.c_int,fp];L.lapok.argtypes=[fp,fp,C.c_int,C.c_int,fp,C.c_int,fp]
 Y,X=np.mgrid[0:H,0:W].astype('f4')
 def sm(a,b,x):q=np.clip((x-a)/(b-a),0,1);return q*q*(3-2*q)
@@ -25,14 +25,22 @@ ALB*=(1-ABL[...,None])*(1-.0*teto[...,None])
 q=4;PXq,PYq,Zq=[cv2.resize(a.astype('f4'),(W//q,H//q),interpolation=cv2.INTER_AREA) for a in(PX,PY,Z)]
 SZIN={'arany':((1,.72,.30),(1,.42,.10)),'kek':((.30,.62,1),(.12,.28,1)),'voros':((1,.22,.16),(1,.08,.05)),'zold':((.35,1,.45),(.10,.8,.22)),'feher':((1,.95,.88),(1,.75,.45)),'lila':((.78,.36,1),(.5,.15,1))}
 # (idő, x, y, z, sebesség, darab, szín, élet, fajta)
-ROB=[(2.98,.62,-1.15,3.6,1.5,70,'feher',.7,'pici'),
- (6.27,.35,-1.05,3.3,3.9,420,'arany',1.6,'fuz'),(6.65,-.45,-1.35,4.0,4.2,364,'arany',1.8,'palma'),(7.21,.62,-.60,3.9,3.9,420,'kek',1.35,'duplo'),
- (7.57,.02,-1.38,3.7,3.8,430,'kek',1.35,'szaturn'),(7.93,.72,-1.05,3.4,3.6,360,'lila',1.4,'valto'),(8.27,.38,-1.12,3.7,4.0,440,'voros',1.35,'szaturn'),
- (8.73,.30,-.90,3.3,3.3,324,'arany',1.5,'kereszt'),(9.03,-.22,-1.42,4.0,4.0,440,'zold',1.35,'duplo'),(9.47,.66,-.75,3.6,3.7,430,'kek',1.35,'szaturn'),
- (9.87,.05,-1.30,3.9,3.5,324,'lila',1.4,'kereszt'),(10.27,.30,-1.00,3.4,4.6,620,'arany',2.0,'fuz')]
-SZ2={3:'feher',4:'arany',5:'voros',6:'feher',7:'voros',8:'arany',9:'lila',10:'kek'}      # a második szín
+ROB=[(2.65,.80,-1.20,3.7,1.5,70,'feher',.7,'pici'),
+ (5.72,-0.445,-1.334,3.6,3.8,420,'arany',1.6,'fuz'),
+ (5.98,0.229,-0.918,3.9,3.6,420,'kek',1.35,'duplo'),
+ (6.34,-0.631,-1.175,3.7,4.2,364,'arany',1.8,'palma'),
+ (6.62,-0.127,-1.228,3.6,3.9,440,'voros',1.35,'szaturn'),
+ (7.00,-0.780,-0.918,3.9,3.6,360,'lila',1.4,'valto'),
+ (7.27,0.042,-1.398,3.6,3.9,430,'kek',1.35,'szaturn'),
+ (7.70,-0.522,-1.045,3.7,3.5,324,'voros',1.5,'kereszt'),
+ (8.10,0.134,-0.984,3.8,3.9,440,'zold',1.35,'duplo'),
+ (8.45,-0.678,-1.271,3.6,3.5,324,'arany',1.5,'kereszt'),
+ (8.80,-0.085,-1.122,3.6,3.7,360,'lila',1.4,'valto'),
+ (9.18,-0.626,-0.984,3.8,3.8,430,'kek',1.35,'szaturn'),
+ (9.52,-0.120,-1.120,3.4,4.6,620,'arany',2.0,'fuz')]
+SZ2={2:'feher',3:'arany',4:'feher',5:'voros',6:'feher',7:'arany',8:'arany',9:'voros',10:'kek',11:'lila'}
 from golyok import GX,GZ,GM,NG,NEV,KIL,RW,TG,GYUJT,DTG
-KILO=[(t0-(.66 if k==0 else .40),t0,KIL[k]) for k,(t0,*_) in enumerate(ROB)]
+KILO=[(t0-(.58 if k==0 else .40),t0,KIL[k]) for k,(t0,*_) in enumerate(ROB)]
 SUB=5;DT=1/(FPS*SUB)
 OSZ=.44
 def szimul():
@@ -58,13 +66,13 @@ def vet(p):return p[...,0]/p[...,2]*F+540,p[...,1]/p[...,2]*F+HZ
 def ero(k,t):        # robbanás fénye az időben
     t0,x,y,z,v0,n,sz,el,fa=ROB[k];d=t-t0
     if d<0:return 0,0
-    return 9*np.exp(-d/.045)*(n/360),(1-np.exp(-d/.03))*np.exp(-(d/(el*.62))**2)*(n/360)*(1+.10*np.sin(d*61)+.07*np.sin(d*97))
+    return 5.5*np.exp(-d/.045)*(n/360),(1-np.exp(-d/.03))*np.exp(-(d/(el*.62))**2)*(n/360)*(1+.10*np.sin(d*61)+.07*np.sin(d*97))
 def rakpoz(k,t):
     ts,te,b=KILO[k];_,x,y,z=ROB[k][:4];i=int(ts/DTG);a=np.array([GX[i,b],1-2*RW,GZ[i,b]]);v=np.array([x,y,z]);s=np.clip((t-ts)/(te-ts),0,1);e=1-(1-s)**1.6
     p=a+(v-a)*np.asarray(e)[...,None]
     if k==0:p=p+np.stack([.05*np.sin(s*24)*s*(1-s),0*s,0*s],-1)*2
     return p
-GOR=11.9;_g=np.random.default_rng(61);GN=5200;_s=_g.random(GN);GO=dict(z=np.full(GN,3.7),t=GOR+(_g.random(GN)**1.05)*4.6,l=_g.uniform(.75,1.7,GN),vx=_g.normal(0,.045,GN),vy=_g.uniform(.05,.30,GN),f=_g.uniform(0,6.28,GN),o=_g.uniform(20,45,GN),b=_g.uniform(.35,1.1,GN)**1.4)
+GOR=11.48;_g=np.random.default_rng(61);GN=5200;_s=_g.random(GN);GO=dict(z=np.full(GN,3.7),t=GOR+(_g.random(GN)**1.05)*4.6,l=_g.uniform(.75,1.7,GN),vx=_g.normal(0,.045,GN),vy=_g.uniform(.05,.30,GN),f=_g.uniform(0,6.28,GN),o=_g.uniform(20,45,GN),b=_g.uniform(.35,1.1,GN)**1.4)
 GO['x']=(694+_s*372-540)/F*3.7;GO['y']=(168-_s*96-HZ)/F*3.7;GO['t']=np.maximum(GO['t'],GOR+.55*_s+_g.uniform(0,.1,GN))      # végigfut a gerendán a gyújtás
 gore=lambda t:sm(GOR,GOR+.7,t)*(.92+.08*np.sin(t*41)+.05*np.sin(t*67))
 def szikrak(t):
@@ -126,16 +134,21 @@ def fenyek(t):
         if v+s>.004:o.append((x,y+.25*d*d*.5,z,np.float32([1,.93,.82])*v+np.float32(SZIN[sz][0])*s*4.2))
     for k,(ts,te,b) in enumerate(KILO):
         if ts<t<te:p=rakpoz(k,np.array(t));o.append((p[0],p[1],p[2],np.float32([1,.62,.25])*.45*(1+.25*np.sin(t*90))))
-    e=float(ego(t));o.append((.0,.62,2.75,np.float32([.10,.34,1.])*(.05*sm(5.3,6.5,t)+.30*e)*(1+.05*np.sin(t*23)+.04*np.sin(t*37))))
+    e=float(ego(t));o.append((.0,.62,2.75,np.float32([.10,.34,1.])*(.05*sm(4.7,6.,t)+.30*e)*(1+.05*np.sin(t*23)+.04*np.sin(t*37))))
     o.append((-.30,.90,3.55,np.float32([.10,.36,1.])*.30*nyit(t)))
     if t>GOR:
         for x_ in(760,960):o.append(((x_-540)/F*3.7,(300-HZ)/F*3.7,3.45,np.float32([1,.72,.36])*.42*gore(t)))
     return o
 KOR=np.load('kor2.npy')
+KKT=[1.]
+def takaro(t):
+    b=t-81/24;top=np.interp(b,[0,.5,1.,1.5,4.5,5.,5.5,6.,6.5],[183,179,168,159,161,167,169,178,183])/444*1920;k=(1412-top)/(1412-791.);KKT[0]=k
+    if k<1.004:return TK
+    return cv2.remap(TK,X,np.where(Y<1412,1412-(1412-Y)/k,Y).astype('f4'),cv2.INTER_LINEAR)
 XQ,YQ=X[::2,::2],Y[::2,::2];PXh,PYh,Zh,TKh,padh,ABh=[np.ascontiguousarray(a[::2,::2]) for a in(PX,PY,Z,TK,pad,ABL)];n0h=np.ascontiguousarray(n0[::2,::2])
-def szoba(t,Lk,im,i):
+def szoba(t,Lk,im,i,TK):
     h=cv2.resize(im,(W//2,H//2),interpolation=cv2.INTER_AREA);bl=cv2.resize(cv2.GaussianBlur(cv2.resize(h,(W//8,H//8),interpolation=cv2.INTER_AREA),(0,0),20),(W//2,H//2),interpolation=cv2.INTER_LINEAR)
-    cx,cy,R=KOR[i];u=(XQ-cx)/R;v=(YQ-cy)/R;q=u*u+v*v;ok=np.clip((1-np.sqrt(q))*R/7,0,1)[...,None];sn=np.stack([u,v,-np.sqrt(np.clip(1-q,0,1))],2);n=n0h*(1-ok)+sn*ok;z=Zh*(1-ok[...,0])+ZT*ok[...,0];px=(XQ-540)/F*z;py=(YQ-HZ)/F*z
+    cx,cy,R=KOR[i];u=(XQ-cx)/R;v=(YQ-cy)/R;q=u*u+v*v;ok=np.clip((1-np.sqrt(q))*R/7,0,1)[...,None];sn=np.stack([u,v,-np.sqrt(np.clip(1-q,0,1))],2);kk=KKT[0];tm=TK[::2,::2][...,None];nw=n0h if kk<1.004 else cv2.remap(n0h,XQ/2,(np.where(YQ<1412,1412-(1412-YQ)/kk,YQ)/2).astype('f4'),cv2.INTER_LINEAR);n=n0h*(1-tm)+nw*tm if kk>=1.004 else n0h;n=n*(1-ok)+sn*ok;tkh=TK[::2,::2];zb=np.where(tkh>.02,Zh*(1-tkh)+ZT*tkh,Zh);z=zb*(1-ok[...,0])+ZT*ok[...,0];px=(XQ-540)/F*z;py=(YQ-HZ)/F*z
     E=np.zeros((H//2,W//2,3),'f4')
     for lx,ly,lz,c in Lk:
         dx,dy,dz=lx-px,ly-py,lz-z;d2=dx*dx+dy*dy+dz*dz;nl=(dx*n[...,0]+dy*n[...,1]+dz*n[...,2])/np.sqrt(d2);e=np.clip(.22+.78*nl,0,1)/(.30+d2)
@@ -145,7 +158,7 @@ def szoba(t,Lk,im,i):
     g=a*E*.95;go=g*.62;go=go/(1+go.max(2,keepdims=True)*2.6);return g*(1-okf)+go*okf
 # --- konfetti
 import poko
-KN=2700;rk=np.random.default_rng(77);KT0=12.40
+KN=2700;rk=np.random.default_rng(77);KT0=11.96
 KSZ=np.float32([[.95,.45,.03],[.80,.02,.03],[.03,.14,.90],[.02,.50,.10],[.85,.07,.38],[.85,.85,.88],[.08,.48,.90],[1.,.66,.05]])
 KP=dict(z=np.where(rk.random(KN)<.22,rk.uniform(1.3,2.6,KN),rk.uniform(2.6,4.8,KN)),t0=KT0+rk.gamma(1.5,.60,KN)+rk.uniform(0,.15,KN),v=rk.uniform(.62,1.05,KN),f=rk.uniform(0,6.28,(KN,4)),om=rk.uniform(3.5,9.5,KN)*rk.choice([-1,1],KN),am=rk.uniform(.05,.16,KN),sz=KSZ[rk.integers(0,8,KN)],a=rk.uniform(.013,.022,KN),b=rk.uniform(.008,.013,KN),fem=rk.random(KN)<.4)
 KP['x']=rk.uniform(-.62,.62,KN)*KP['z']*.62;KP['ang']=rk.uniform(0,6.28,KN)
@@ -217,9 +230,9 @@ import poko
 def alap(i):
     f=cv2.imread(f'alap/{i:03d}.png')[...,::-1];return (cv2.resize(f,(W,H),interpolation=cv2.INTER_LANCZOS4).astype('f4')/255)**2.2
 def kocka(i):
-    t=i/FPS;Lk=fenyek(t);im=alap(i);cx,cy,R_=KOR[i];r2=np.sqrt((X-cx)**2+(Y-cy)**2);TAK=np.where(r2<R_-1.5,2.2,TAK0).astype('f4');OKM=np.clip((R_+1-r2)/5,0,1)[...,None]
+    t=i/FPS;Lk=fenyek(t);im=alap(i);cx,cy,R_=KOR[i];r2=np.sqrt((X-cx)**2+(Y-cy)**2);TKt=takaro(t);TAK=np.where(r2<R_-1.5,2.2,np.where(TKt>.5,ZT,99)).astype('f4');OKM=np.clip((R_+1-r2)/5,0,1)[...,None]
     im=im.astype('f4')
-    if Lk:im=(im+szoba(t,Lk,im,i)).astype('f4')
+    if Lk:im=(im+szoba(t,Lk,im,i,TKt)).astype('f4')
     sz=np.zeros((H,W,3),'f4');S=szikrak(t);ig=min(int(t/DTG),len(GX)-1);gx,gz=GX[ig],GZ[ig];el=T0<=t;eg=float(ego(t));e=.55+.45*min(eg,1)
     nf=float(nyit(t));add=gb.add_glow
     if nf>.01:add(im,400,1440,190*nf+40,62,gb.KEK,.9*nf,True)
@@ -261,7 +274,7 @@ def kocka(i):
     P0=np.array([(600-540)/F*3.3,(340-HZ)/F*3.3,3.0]);fe=np.float32([1,1,1])
     for lx,ly,lz,c in Lk:fe=fe+c*(1.5/(.45+((np.array([lx,ly,lz])-P0)**2).sum()))
     fe=1+(fe-1)/(1+.22*(fe-1));im=poko.zsak(im,t,fe);im=poko.pok(im,t,fe)
-    im=im+fust(t,Lk)*(1-.80*np.maximum(TK[...,None],OKM))+sz
+    im=im+fust(t,Lk)*.55*(1-.80*np.maximum(TKt[...,None],OKM))+sz
     if t>KT0:
         NS=11;ko=[np.zeros((H,W,3),'f4') for _ in range(2)];ka=[np.zeros((H,W),'f4') for _ in range(2)];arny=np.zeros((H,W),'f4');rg=np.zeros((H,W,3),'f4')
         for s in range(NS):
@@ -277,7 +290,7 @@ def kocka(i):
         im=im*(1-.5*cv2.GaussianBlur(arny,(0,0),2)[...,None]);im=im*(1-ka[0][...,None])+ko[0]
         ko[1]=cv2.GaussianBlur(ko[1],(0,0),3.2);ka[1]=cv2.GaussianBlur(ka[1],(0,0),3.2);im=im*(1-ka[1][...,None])+ko[1]
     im=im+bloom(im)*(1-.55*OKM)
-    im=np.where(im>.7,.7+.3*(1-np.exp(-(im-.7)/.75)),im)
+    mx=im.max(2,keepdims=True);g=np.where(mx>.7,.7+.3*(1-np.exp(-(mx-.7)/1.1)),mx);hu=im*(g/np.maximum(mx,1e-4));im=np.where(im>.7,.7+.3*(1-np.exp(-(im-.7)/.9)),im);kv=.45*(1-float(sm(TG-.5,TG,t)));im=im*(1-kv)+hu*kv
     r=np.random.default_rng(i);return ((np.clip(im,0,1)**(1/2.2)+r.normal(0,.004,(H,W,1)))*255+.5).clip(0,255).astype('u1')
 if __name__=='__main__':
     if sys.argv[1]=='nez':
