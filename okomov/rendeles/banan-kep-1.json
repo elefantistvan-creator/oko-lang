@@ -1,0 +1,41 @@
+{
+ "mappa": "banan",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "Edit @Image1, same dark cozy attic at night, same characters and photorealistic 3D animated film style, vertical picture.\nThe blackboard: replace it with a much WIDER, larger old school blackboard with a thin wooden frame on a wooden stand, landscape format, turned only slightly, almost facing the viewer, completely EMPTY and clean dark green-black slate, no writing at all. It takes up the right two thirds of the picture's width, in the middle height of the picture, fully inside the picture.\nThe dark red velvet cloth draped over the hidden object stands at the left, further back, whole cloth visible, with a little blue light at its hem on the floor. The full moon shines in through the round window: its bluish light falls on the right side of the cloth, the warm lantern light falls on its left side.\nThe blue ball character (exactly the face, blue colour, big round cute eyes and eyebrows of @Image1 and @Image2) floats in FRONT of the lower left corner of the blackboard, big in the picture, seen in three-quarter view, looking up at the blackboard, thinking, cheeks a little full, mouth closed, chewing. He is only a round ball with two separate floating hands: no arms, no wrists, no body, no legs. His right hand, nearer to the viewer, holds a half-eaten peeled banana with the yellow peel hanging down, close to his mouth. His left hand holds a plain white glass ball, the size of a tennis ball, no pattern on it.\nHe must not cover the middle or the right side of the blackboard. No chalk, no stick, no spider, no text, no letters anywhere, no floating dust particles.\nComposition: the ball character is at the lower left of the board, his face overlaps only the board's lower left edge.",
+   "refs": [
+    "okomov/klipek/oko/tabla-alap-a.jpg",
+    "okomov/klipek/oko/film-gondol.jpg"
+   ],
+   "max": 0.01
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "Edit @Image1, same dark cozy attic at night, same characters and photorealistic 3D animated film style, vertical picture.\nThe blackboard: replace it with a much WIDER, larger old school blackboard with a thin wooden frame on a wooden stand, landscape format, turned only slightly, almost facing the viewer, completely EMPTY and clean dark green-black slate, no writing at all. It takes up the right two thirds of the picture's width, in the middle height of the picture, fully inside the picture.\nThe dark red velvet cloth draped over the hidden object stands at the left, further back, whole cloth visible, with a little blue light at its hem on the floor. The full moon shines in through the round window: its bluish light falls on the right side of the cloth, the warm lantern light falls on its left side.\nThe blue ball character (exactly the face, blue colour, big round cute eyes and eyebrows of @Image1 and @Image2) floats in FRONT of the lower left corner of the blackboard, big in the picture, seen in three-quarter view, looking up at the blackboard, thinking, cheeks a little full, mouth closed, chewing. He is only a round ball with two separate floating hands: no arms, no wrists, no body, no legs. His right hand, nearer to the viewer, holds a half-eaten peeled banana with the yellow peel hanging down, close to his mouth. His left hand holds a plain white glass ball, the size of a tennis ball, no pattern on it.\nHe must not cover the middle or the right side of the blackboard. No chalk, no stick, no spider, no text, no letters anywhere, no floating dust particles.\nComposition: the ball character floats a little lower, below the board's lower left corner, looking up, so the whole blackboard is free.",
+   "refs": [
+    "okomov/klipek/oko/tabla-alap-a.jpg",
+    "okomov/klipek/oko/film-gondol.jpg"
+   ],
+   "max": 0.01
+  },
+  {
+   "nev": "c",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "Edit @Image1, same dark cozy attic at night, same characters and photorealistic 3D animated film style, vertical picture.\nThe blackboard: replace it with a much WIDER, larger old school blackboard with a thin wooden frame on a wooden stand, landscape format, turned only slightly, almost facing the viewer, completely EMPTY and clean dark green-black slate, no writing at all. It takes up the right two thirds of the picture's width, in the middle height of the picture, fully inside the picture.\nThe dark red velvet cloth draped over the hidden object stands at the left, further back, whole cloth visible, with a little blue light at its hem on the floor. The full moon shines in through the round window: its bluish light falls on the right side of the cloth, the warm lantern light falls on its left side.\nThe blue ball character (exactly the face, blue colour, big round cute eyes and eyebrows of @Image1 and @Image2) floats in FRONT of the lower left corner of the blackboard, big in the picture, seen in three-quarter view, looking up at the blackboard, thinking, cheeks a little full, mouth closed, chewing. He is only a round ball with two separate floating hands: no arms, no wrists, no body, no legs. His right hand, nearer to the viewer, holds a half-eaten peeled banana with the yellow peel hanging down, close to his mouth. His left hand holds a plain white glass ball, the size of a tennis ball, no pattern on it.\nHe must not cover the middle or the right side of the blackboard. No chalk, no stick, no spider, no text, no letters anywhere, no floating dust particles.\nComposition: medium-wide shot, the ball character stands between the cloth and the board, his face just left of the board, the whole blackboard is free.",
+   "refs": [
+    "okomov/klipek/oko/tabla-alap-a.jpg",
+    "okomov/klipek/oko/film-gondol.jpg"
+   ],
+   "max": 0.01
+  }
+ ]
+}
