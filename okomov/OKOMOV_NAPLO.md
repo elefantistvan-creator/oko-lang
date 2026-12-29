@@ -341,6 +341,11 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Ingyen javítva: 3-2-2 számolás (egy ujj elvéve), mérges pillantás a pördülés előtt (kivágva), a szájából jövő fénykúp (háttérrel pótolva; a kérésben a „kék fény alulról" okozta), a takaró árnyékolása követi az emelkedést.
 - Tanulság: a „bright blue light from the floor shines on his face" helyett: „no light beam in the air". A mérges arcot külön tiltani kell („never angry, eyebrows never frown").
 
+### Muse vagy mi? Próba (dec. 29., 0,20 $, `klipek/szilv-muse-1-1.mp4`)
+- Ugyanaz a jelenet teljesen Muse-ból: üveggolyó, tűzijáték, görögtűz szebb, mint a számolt. Hibái: a zászlók gurulás közben átváltanak, a rakéták nem a golyókból indulnak, 4 mp-nél kiürül.
+- István: a Muse grafikailag jobb, erre tervezték; a realisztikusság önmagában nem hoz nézési időt; ilyen összetett filmet a Muse egyedül csak sok hibával tudott volna. **Irány: a kettő tudását kombináljuk.**
+- Munkamegosztás: Muse = látvány (tűz, füst, üveg, szövet, Oko játéka); mi = pontosság (betű, szám, zászló, időzítés, Poko, javítások).
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
