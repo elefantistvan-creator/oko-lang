@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.16,
+ "tetelek": [
+  {
+   "nev": "dob",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "a06cf0bbdddb5e463a56dc9ddbebc7cd",
+   "cost": 0.16,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86c36/mT28VhWzgGKl8TYT5BFPM_c3ec68350a4140c3bb9ef9cebdfb9ed5.mp4",
+   "err": null,
+   "file": "okomov/klipek/banan-film-2-dob.mp4"
+  }
+ ]
+}
