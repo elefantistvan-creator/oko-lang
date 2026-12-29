@@ -346,6 +346,12 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - István: a Muse grafikailag jobb, erre tervezték; a realisztikusság önmagában nem hoz nézési időt; ilyen összetett filmet a Muse egyedül csak sok hibával tudott volna. **Irány: a kettő tudását kombináljuk.**
 - Munkamegosztás: Muse = látvány (tűz, füst, üveg, szövet, Oko játéka); mi = pontosság (betű, szám, zászló, időzítés, Poko, javítások).
 
+## Következő film: Poko, a lendülő pók (terv, dec. 29.)
+- István sztorija: Oko jobbra alszik (horkol, csorog a nyála, álombuborék). Poko balról, Ene mögül besurran a takaró alá; Ene kidobja, kék energiával feltöltve; hálót vet a gerendára, háromszor átlendül, a negyediknél lendülés közben kialszik az energia, hálóstul lezuhan, kis pukkanás; Oko álmosan, értetlenül felébred.
+- Javaslat (még nem döntött): az álomban birkák számozva, egy / two / drei / quat…, Poko lendüléseivel egy ütemre; a végén Oko: „…cinque?" A legnehezebb a lendülő Poko, előbb ingyenes próba.
+- **Nagyobb padlás:** hátrébb lépett kamera, négy keresztgerenda (`klipek/oko/padlas-hold-a.jpg`, `-b.jpg`; 4 cent). István rajzolja be Poko útját.
+- **Szabály innentől (István): a hold kékes fénye rávetül a lepelre** (jobb oldala kékes, bal oldala a lámpástól meleg, árnyéka balra).
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
