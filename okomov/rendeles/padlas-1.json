@@ -1,0 +1,27 @@
+{
+ "mappa": "Oko – Poko",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Image 1 is a frame of a 3D animated film. Move the camera several metres back and show the same place in a much wider view. Everything that is visible in image 1 stays the same objects in the same arrangement, only smaller, and we see more of the room above, to the left, to the right and in front. The result is one seamless 3D animated film picture in vertical 9:16: the same old attic at night, seen from further back, so there is much more space. Same mood, same warm red-brown wood, same light: warm lantern on the left, cold blue moonlight from the round window on the right.\nThe attic is now a big, high, wide room: a tall pointed roof with a high ridge, and MANY strong old wooden beams. At least four clearly visible, thick, horizontal cross beams run high up through the room, one behind the other and side by side from the left to the right, with free empty air under them, so that something could swing from beam to beam. A few thin cobwebs in the corners.\nThe red velvet cloth with its smooth round top and the narrow blue light under its hem stands on the floor on the left, smaller in the picture, about one quarter of the picture height. The lantern stands left of it. The round moon window and the old wooden chest are on the right at the back wall. The wooden floor boards run in the same diagonal direction as before; the middle and the right side of the floor stay completely empty and clean.\nNo characters, no blue ball, no spider, no other light sources, no new big objects, no text, no frame, no border.",
+   "refs": [
+    "okomov/klipek/oko/kezdo-csent-3.jpg"
+   ]
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Image 1 shows a finished film picture in the middle, surrounded by an empty grey area. Fill the whole grey area: continue the attic naturally in all directions, above, left, right and below, with matching perspective, light and wood, so that no edge of the inner picture can be seen. Keep the inner picture as it is, at the same place and size. The result is one seamless 3D animated film picture in vertical 9:16: the same old attic at night, seen from further back, so there is much more space. Same mood, same warm red-brown wood, same light: warm lantern on the left, cold blue moonlight from the round window on the right.\nThe attic is now a big, high, wide room: a tall pointed roof with a high ridge, and MANY strong old wooden beams. At least four clearly visible, thick, horizontal cross beams run high up through the room, one behind the other and side by side from the left to the right, with free empty air under them, so that something could swing from beam to beam. A few thin cobwebs in the corners.\nThe red velvet cloth with its smooth round top and the narrow blue light under its hem stands on the floor on the left, smaller in the picture, about one quarter of the picture height. The lantern stands left of it. The round moon window and the old wooden chest are on the right at the back wall. The wooden floor boards run in the same diagonal direction as before; the middle and the right side of the floor stay completely empty and clean.\nNo characters, no blue ball, no spider, no other light sources, no new big objects, no text, no frame, no border.",
+   "refs": [
+    "okomov/klipek/oko/padlas-nagy-vaz.jpg"
+   ]
+  }
+ ]
+}
