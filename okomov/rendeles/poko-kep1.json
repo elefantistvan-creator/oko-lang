@@ -1,0 +1,31 @@
+{
+ "mappa": "Oko – Poko",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Edit image 1. Keep everything exactly as it is: the attic, the camera, the framing, all beams, the round moon window with the moonbeam, the chest, the lantern, the floor, and the red velvet cloth on the left with its blue moonlit right side and the narrow blue light under its hem. Same positions, same sizes, same light.\n\nAdd ONLY this, in the foreground at the lower right of the picture, on the empty wooden floor, centre at about 70 percent of the picture width and 76 percent of the picture height:\n1. A small old thin mattress, a cosy little bed for a child: off-white and faded blue stripes, soft, slightly lumpy, with one or two sewn patches, lying flat on the floor boards, turned a little diagonally like the boards, with a soft contact shadow. It is about 45 percent of the picture width.\n2. On the mattress the blue ball character Oko lies on his side and sleeps deeply. Images 2 and 3 show who Oko is: a smooth blue ball with a face, short dark eyebrows, no nose, no ears, no legs, no body (only his look, do NOT copy his pose, his hat or the background). His ball is about 27 percent of the picture width and sinks a little into the soft mattress. He lies DOWN: his whole face is tilted by about 65 degrees to the left, so that his left and right eye are nearly one above the other and his cheek rests on his hands. The face is turned to us and well visible. Both eyes are peacefully closed, simple soft curved eyelids, relaxed eyebrows. The mouth is a little open, relaxed, as if he snores softly, and a tiny shiny drop of drool runs from the lower corner of his mouth.\nHis two separate, chubby, smooth, blue cartoon hands (each exactly four fingers: one thumb and three fingers, no arms, no wrists, no sleeves) lie flat one on top of the other on the mattress under his cheek, like a pillow, palm to palm, as a sleeping child does.\n\nWarm soft light from the left, cold blue moonlight from the upper right on his skin. Very cute, calm and cosy.\nExactly one character, exactly two hands. No blanket on him, no pillow, no hat, no speech bubble, no letters, no spider, no other new objects.",
+   "refs": [
+    "okomov/klipek/oko/padlas-hold-b.jpg",
+    "okomov/klipek/oko/film-mosoly.jpg",
+    "okomov/klipek/oko/kezdo-szilv-3.jpg"
+   ]
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Edit image 1. Keep everything exactly as it is: the attic, the camera, the framing, all beams, the round moon window with the moonbeam, the chest, the lantern, the floor, and the red velvet cloth on the left with its blue moonlit right side and the narrow blue light under its hem. Same positions, same sizes, same light.\n\nAdd ONLY this, in the foreground at the lower right of the picture, on the empty wooden floor, centre at about 70 percent of the picture width and 76 percent of the picture height:\n1. A small old thin mattress, a cosy little bed for a child: off-white and faded blue stripes, soft, slightly lumpy, with one or two sewn patches, lying flat on the floor boards, turned a little diagonally like the boards, with a soft contact shadow. It is about 45 percent of the picture width.\n2. On the mattress the blue ball character Oko lies on his side and sleeps deeply. Images 2 and 3 show who Oko is: a smooth blue ball with a face, short dark eyebrows, no nose, no ears, no legs, no body (only his look, do NOT copy his pose, his hat or the background). His ball is about 27 percent of the picture width and sinks a little into the soft mattress. He lies DOWN: his whole face is tilted by about 65 degrees to the left, so that his left and right eye are nearly one above the other and his cheek rests on his hands. The face is turned to us and well visible. Both eyes are peacefully closed, simple soft curved eyelids, relaxed eyebrows. The mouth is a little open, relaxed, as if he snores softly, and a tiny shiny drop of drool runs from the lower corner of his mouth.\nHis two separate, chubby, smooth, blue cartoon hands (each exactly four fingers: one thumb and three fingers, no arms, no wrists, no sleeves) lie flat one on top of the other on the mattress under his cheek, like a pillow, palm to palm, as a sleeping child does.\n\nWarm soft light from the left, cold blue moonlight from the upper right on his skin. Very cute, calm and cosy.\nExactly one character, exactly two hands. No blanket on him, no pillow, no hat, no speech bubble, no letters, no spider, no other new objects.",
+   "refs": [
+    "okomov/klipek/oko/padlas-hold-b.jpg",
+    "okomov/klipek/oko/film-mosoly.jpg",
+    "okomov/klipek/oko/kezdo-szilv-3.jpg"
+   ]
+  }
+ ]
+}
