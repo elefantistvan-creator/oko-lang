@@ -426,6 +426,8 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - Kép elfogadva. Pontosítás (István): Oko tényleg megeszi a banánt, falatonként fogy; az utolsó falat után a héjat a SAJÁT jobbjára, maga mögé dobja (a képen balra, Ene felé), ott szippantja be Ene. A homlokára a felszabadult jobb kezével csap, a gömb a balban marad.
 
+- 1. klip kész, elsőre: `klipek/banan-film-1-eszik.mp4` (8 mp, 0,32 $), kezdőkép `oko/banan-ures.jpg` (üres tábla, fehér gömb). Szöveg és zászlós gömb rá: `jelenet/banan/klip1.py` (a gömböt kockánként követi). Az „exactly the same size” mondat bevált, Oko nem nőtt meg. Terv: 2. dobás 4 mp, 3. nyalábok, csend, robbanás 6 mp, 4. homlokcsapás 4 mp; mindegyik az előző utolsó kockájáról indul.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
