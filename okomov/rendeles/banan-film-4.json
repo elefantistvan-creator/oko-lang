@@ -1,0 +1,16 @@
+{
+ "mappa": "banan",
+ "tetelek": [
+  {
+   "nev": "homlok",
+   "op": "start",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "One continuous locked-off shot, the camera never moves, no zoom, no cuts. The picture is exactly the start image: a dark cozy attic at night, a tall object at the left completely hidden under a dark red velvet cloth, a large EMPTY blackboard, and a blue ball character with two separate floating hands. In his left hand (picture right) he holds a plain white ball. Six yellow letter cubes lie still on the wooden floor in front of him.\n\nWhat happens:\n0.0-0.6 s: he still looks up at the blackboard, chewing the last bit.\n0.6-1.3 s: he stops chewing. His eyes drop down to the yellow cubes on the floor, then the whole ball tilts down after them, face toward the viewer and the floor.\n1.3-2.3 s: his eyes slide along the row of cubes from picture left to picture right, reading them. Then he freezes: eyebrows jump up, eyes open wide, mouth falls open in a small round \"o\".\n2.3-2.8 s: his free right hand (picture left) swings up in a quick arc and slaps flat onto the middle of his forehead with a soft smack; the ball rocks back a little from the slap, eyes squeeze shut for a moment.\n2.8-4.0 s: the hand stays on the forehead and slides down a little over one eyebrow; he opens his eyes, looks at the viewer with an embarrassed crooked smile and shakes slightly from side to side.\n\nVery important: he stays exactly the same size and at the same place, only tilting. The left hand keeps holding the plain white ball at the same place the whole time; the ball stays plain white. The right hand is the same small blue mitten hand, only one, no third hand. Plain smooth eyelids: no eyelashes, no blush, no makeup. No arms, no wrists, no body. The six yellow cubes never move and never change, nothing covers them. The cloth hangs completely still. The blackboard stays completely empty. The lantern and the attic stay still. No spider, no new objects, no new text.\nSound: quiet attic at night, soft chewing that stops, a tiny surprised gasp, a soft comic smack on the forehead, a small embarrassed sigh \"ohh\". No music, no words.",
+   "refs": [],
+   "kep": "okomov/klipek/oko/banan-4b-indul.jpg",
+   "sec": 4,
+   "max": 0.17
+  }
+ ]
+}
