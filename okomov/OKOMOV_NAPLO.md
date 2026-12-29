@@ -327,6 +327,13 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - **2. próba (István kérései):** a 2027 a padló perspektívájában fekszik, jobbra lejt és nő (a deszkák szögében teljesen elfektetve olvashatatlan volt, ezért kompromisszum); összetett rakéták (kétszínű, gyűrűs, kétszer robbanó, pálma, színváltó); Poko zsinórral tartja a konfettis zsákot, rángatja, a végén elengedi (`poko.py`); arany görögtűz az ablak fölötti gerendáról.
 
+### Oko szilvesztere – kész (dec. 29.)
+- 15,8 mp, 1080×1920. Költség: képek 0,04 $, videó 0,60 $ (4 + 11 mp, elsőre jó). Kezdőképek: `klipek/oko/kezdo-szilv-1/2.jpg`; számolás: `jelenet/szilveszter/`.
+- A Muse a visszaszámlálásból kihagyta a „2"-t: a mutatóujj másolatával kockánként pótoltuk (ingyen).
+- A vágás a pördülés elmosódásában tűnik el. A vége optikai áramlással 1,6-szor lassabb, hogy a konfettire maradjon idő.
+- A robbanások színe és ideje a Muse fényeihez igazítva. Oko arca elé semmi nem kerülhet: a gömbjét kockánként követjük (`kovet.py`), a szikra és a konfetti mögötte megy, a rá eső fény korlátozott.
+- „Wow!" és „Húúú!" a Muse-tól; alattuk a robbanások halkulnak.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
