@@ -403,6 +403,14 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - Szilveszteri: december 31. délelőtt (nem 30-án éjjel). „A tábla”: január 3-4. Poko-film: elfogadva („szuper lett”), napja még nincs.
 
+## Oko világa: irányok (István, 2026-12-29 este)
+
+- Az Oko-videók külön kis sorozat, saját örömre, heti 1 rész, akkora, amekkora a történetnek kell. Az Okoling-reklám ettől külön megy.
+- A videóban és a leírásban a póknak NINCS neve, a „Poko” csak belső név. A leírás ne magyar legyen.
+- Szakaszok: 1. Oko és a pók vicces riválisok, benne egy kis dráma a póknak; 2. hűvös barátság; 3. ekkor jön az egér, feszültségnek. Mindenki a saját dolgát teszi.
+- Ene titok marad: energia, erő, jó és bölcs. A lepel talán soha nem kerül le róla. (A lepel tehát egyik filmben se szálljon el.)
+- Később: Oko bemutatkozó videója, talán Ene is sorra kerül; a padlás új helyszínekkel bővülhet.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
