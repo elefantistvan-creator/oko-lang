@@ -1,0 +1,16 @@
+{
+ "mappa": "banan",
+ "tetelek": [
+  {
+   "nev": "csatt",
+   "op": "start",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "One continuous locked-off shot, the camera never moves, no zoom, no cuts. The picture is exactly the start image: a dark cozy attic at night, a tall object at the left completely hidden under a dark red velvet cloth, a large EMPTY blackboard, a blue ball character with two separate floating hands: his right hand (picture left) rests on his forehead, his left hand (picture right) holds a plain white ball. Six yellow letter cubes lie still on the floor in front.\n\nWhat happens:\n0.0-0.7 s: calm. He smiles with embarrassment at the viewer, his right hand sinks from the forehead down to his side.\n0.7-1.1 s: behind him the lower front hem of the velvet cloth suddenly whips up in one quick kick, a bright electric-blue flash underneath, and one yellow empty banana peel shoots out of the blue light, spinning through the air toward the back of his head.\n1.1-1.4 s: SPLAT: the banana peel slaps hard against the back of his head from picture left, its flaps wrap around the side of his head for an instant. The ball is knocked forward and tilts toward the viewer. On the hit his face scrunches up in a wince: both eyebrows pull down and together, a small crease between them, eyes squeeze shut, cheeks push up, the lips press together into a short tight slightly crooked line.\n1.4-2.4 s: the cloth sinks back and hangs still again. The peel slides slowly off his head and drops down.\n2.4-2.9 s: the peel lands limp on the wooden floor with a soft wet flop, right below him, in the free space between him and the row of cubes, and lies there still.\n2.9-5.0 s: he swings back upright and opens his eyes halfway; the eyebrows stay drawn together with the inner ends raised, the lips stay pressed together. He looks down at the peel on the floor, lowers his head a little, then glances up at the viewer from below for a moment, ashamed, and looks away down to the side. Nothing else moves. The peel stays lying on the floor.\n\nVery important: only one banana peel, plain yellow, empty, no fruit. The top of the cloth stays in place on the hidden object the whole time; the cloth never flies off, never uncovers it; under the hem only blinding blue light, no object, no creature. The blue ball stays exactly the same size and in the same place, only knocked and tilting back. The left hand keeps holding the plain white ball the whole time. Only two hands. Plain smooth eyelids: no eyelashes, no blush, no makeup. No arms, no body. The six yellow cubes never move and never change, nothing covers them. The blackboard stays completely empty. No spider, no text, no other new objects.\nSound: quiet attic at night, a sudden electric whoosh with a flap of heavy cloth, a loud juicy comic slap, a short surprised \"mph\", a slow squeaky slide, a soft wet flop on wood, silence. No music, no words.",
+   "refs": [],
+   "kep": "okomov/klipek/oko/banan-5-indul.jpg",
+   "sec": 5,
+   "max": 0.21
+  }
+ ]
+}
