@@ -6,4 +6,4 @@ ffmpeg -y -loglevel error -i film.mp4 -i Banan_1_eszik.mp4 -i Banan_2_dob.mp4 -i
 [4:a]aresample=48000,atrim=start=0.041667:end=4,asetpts=PTS-STARTPTS,volume=1.45,afade=t=in:d=0.04,adelay=17917:all=1[d];
 [5:a]volume=0.55,adelay=11917:all=1[e];
 [6:a]lowpass=f=700,highpass=f=60,volume=0.10,aformat=channel_layouts=stereo[f];
-[a][b][c][d][e][f]amix=inputs=6:normalize=0:duration=longest,atrim=end=21.875,afade=t=out:st=21.6:d=0.275,alimiter=limit=0.87:level=0[o]" -map 0:v -map "[o]" -c:v copy -c:a aac -b:a 224k -movflags +faststart ../kuld/Banan_film.mp4
+[a][b][c][d][e][f]amix=inputs=6:normalize=0:duration=longest,atrim=end=21.875,afade=t=out:st=21.6:d=0.275,acompressor=threshold=0.08:ratio=3.2:attack=4:release=120:makeup=1,volume=2.5,alimiter=limit=0.85:level=0[o]" -map 0:v -map "[o]" -c:v copy -c:a aac -b:a 224k -movflags +faststart ../kuld/Banan_film.mp4
