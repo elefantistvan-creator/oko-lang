@@ -1,0 +1,41 @@
+{
+ "osszesen": 0.03,
+ "tetelek": [
+  {
+   "nev": "ijedt",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "d6d05fc9bf832b215a5faea563c8d049",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab868e1/qqRf9LTacaRsUVypMFjXw_bad91ee89ddd4f0b80a856dae7aef67a.webp",
+   "err": null,
+   "file": "okomov/klipek/poko-ebred-1-ijedt.webp"
+  },
+  {
+   "nev": "jobb",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "9aaff32da98d05fdca94876f517630f1",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab868e0/sY-km6Bon8EuptCzGjmOl_91404862470e43778fd98fcda8ad816f.webp",
+   "err": null,
+   "file": "okomov/klipek/poko-ebred-1-jobb.webp"
+  },
+  {
+   "nev": "almos",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "94700f5136011e82e046535e35b5df0d",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab868e1/6Wl2q8HoylHY5arrBCted_f280a9f9594945fbb03cbcaed60c8478.webp",
+   "err": null,
+   "file": "okomov/klipek/poko-ebred-1-almos.webp"
+  }
+ ]
+}
