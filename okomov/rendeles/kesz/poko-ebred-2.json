@@ -1,0 +1,29 @@
+{
+ "osszesen": 0.02,
+ "tetelek": [
+  {
+   "nev": "ijedt",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "45e5972ca11fcc0d6a4e9108de03b316",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab868e9/d9QbbTGWHjP56dDQ8sMPP_c2e5143df7a74030adad087efd04685f.webp",
+   "err": null,
+   "file": "okomov/klipek/poko-ebred-2-ijedt.webp"
+  },
+  {
+   "nev": "bal",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "38ac5741f9378650f59aa9b95287b3bc",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab868e8/yWrR9mI0PDB8_MoCtMOdV_e42fa509f54f41e087913c6a88733d1d.webp",
+   "err": null,
+   "file": "okomov/klipek/poko-ebred-2-bal.webp"
+  }
+ ]
+}
