@@ -355,6 +355,15 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - **Poko útja István rajzából (1080x1920 képpont, `padlas-hold-b.jpg`):** somfordál (205,1390)→(145,1470)→be a lepel alá (215,1450); fél mp; Ene kidobja (292,1455)→(247,1612); megrázza magát, sétál (100,1460)-ig, megáll; háló a 2. gerenda aljára (170,635), felhúzza magát (157,755)-ig; új háló, lendül (320,820)-on át (420,745)-ig; új háló, lendül (545,828)-on át a leghátsó gerenda tetejére (620,765); végigsétál (762,735)-ig; visszalendül balra (705,887)-en át, energia fogy; (635,838): kialszik, pörög, háló rátekeredik; Ene mögé esik (380,1118), halk zörej a kacatok közt. „Fülelős" film: zene nincs, csak halk hangok.
 - **Alvó Oko** (`alvo-4.jpg`, képek 8 cent; a nyál a száj alsó sarkából folyik, a két tenyér egymáson, imádkozó formában, a kezet nagyított kivágaton javítva és visszaillesztve): oldalára dőlve, arca két egymásra tett kezén, csíkos kis matracon, jobb elöl. Az első képen karokat kapott, külön tiltani kell.
 
+## Poko-film: ingyenes 3D mozgáspróba (2026-12-29)
+
+- István döntése: 20–25 mp-es, kerek történetek, magunknak; nem a nézett másodpercekre dolgozunk.
+- Új eleje: Poko előbb Okóhoz somfordál, megpiszkálja, Oko moccan, Poko megdermed, majd iszkol Ene lepele alá.
+- A lendülés pókember-filmes (mély, gyors ív, szaltó a holtponton, új háló), István rajzpontjai csak az útvonalat adják.
+- Kód: `okomov/jelenet/poko/` (poko3d: 3D keresztespók; mozgas: út, járás, lendülés; film: háló, izzás, árnyék, lepel; hang). Futtatás előtt: `gcc -O3 -march=native -ffast-math -shared -fPIC gomb3d.c -o gomb3d.so -lm`, ugyanígy `raj.c`. Alapkép: `okomov/klipek/oko/alvo-4.jpg`. Hossz 21,4 mp.
+- Idők: bökés 5,2 és 5,5; dermedés 5,7–7,0; bebújik 9,0; kilövés 9,5; első háló 12,3; gerenda 16,1; utolsó lendülés 17,5; kialvás 18,65; zörej 19,5.
+- Helykitöltő még: Oko moccanása, horkolása, a lepel emelkedése (ezt a Muse játssza majd). Videórendelés NEM ment, Oko része (álom, ébredés) nincs meg.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
