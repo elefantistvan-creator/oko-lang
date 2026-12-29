@@ -1,0 +1,18 @@
+{
+ "mappa": "poko",
+ "tetelek": [
+  {
+   "nev": "muse",
+   "op": "edit",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "@Video1 is a rough animation draft of one continuous shot. Re-render it as a finished, photorealistic high-end 3D animated film shot. Keep the locked-off camera, the framing, the attic, every object's position and the exact timing and path of every movement from @Video1. Only raise the quality of materials, light, shadows and motion. @Image1 shows the exact look of the scene and of the sleeping blue ball character.\n\nThe spider: one small realistic brown garden cross spider with eight thin jointed banded legs, fine hair, a round abdomen with a pale cross on it. Never more than one spider, always the same size as in the draft.\n\nWhat happens, in the same timing as the draft:\n0.0-1.0 s: the small spider stands on the sleeping blue ball's folded hands, raises one front leg and pokes the ball's forehead twice, very carefully. The blue ball sleeps with closed eyes, mouth slightly open, a drop of drool hanging from the lower corner of his mouth.\n1.0-1.6 s: his whole head stirs sleepily, a small grumble. The spider freezes on the spot with one leg lifted in the air.\n1.2-1.6 s: he slurps the hanging drool back into his mouth, the drool is gone.\n1.7-3.2 s: with eyes still closed he smacks his lips three times like a sleeping person tasting something in a dream, cheeks and lips moving softly, swallows, a tiny contented smile, then the mouth relaxes slightly open again and he sleeps on, breathing slowly. The spider stays completely motionless all this time.\n3.4-4.7 s: the spider turns and scurries across the floor to the left and slips under the left hem of the dark red velvet cloth, the hem lifts a little and blue light seeps out.\n5.8-6.4 s: a burst of blue energy from under the cloth billows the heavy velvet up like real fabric with natural folds, and throws the spider out in an arc; the cloth sinks back down softly.\n6.4-7.0 s: the spider lands on the wooden floor on its feet, now charged: its leg bands and the cross on its back glow electric blue, small sparks, blue light on the floorboards around it.\n\nThe blue ball never opens his eyes, has no arms, only the two folded hands; he is never angry. The cloth never reveals an object underneath, only blue light. No text, no new objects, no camera movement, no cuts.\nSound: quiet attic at night, soft snoring, two tiny taps, a sleepy grumble, a wet slurp, three soft lip smacks, a swallow, tiny quick spider steps on wood, a soft fabric rustle, a muffled electric whoomp, faint electric crackle. No music, no speech.",
+   "refs": [
+    "okomov/klipek/oko/alvo-4.jpg"
+   ],
+   "video": "okomov/klipek/poko-vazlat-1.mp4",
+   "src": 7,
+   "max": 0.57
+  }
+ ]
+}
