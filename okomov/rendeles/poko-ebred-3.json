@@ -1,0 +1,16 @@
+{
+ "mappa": "poko",
+ "tetelek": [
+  {
+   "nev": "oko",
+   "op": "start",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "One continuous locked-off shot, no camera movement, no cuts. The picture is exactly the start image: a dark attic at night, a blue ball character asleep on his cheek on a small striped mattress, two folded hands beside him.\n\nOnly the blue ball moves, as one flowing, fluid performance by a great character animator, every expression melting naturally into the next:\n0.0-0.3 s: he sleeps, breathing slowly.\n0.3-0.8 s: a noise startles him: he flinches, his head jerks up a little, his eyelids spring open, big round cute eyes with white eyeballs and blue irises, eyebrows shoot up, his mouth opens into a small 'o'.\n0.8-2.0 s: still lying on his cheek, he blinks, and his pupils travel slowly to the left toward the red cloth, his head turning slightly along with them, the 'o' closing into a puzzled little mouth, one eyebrow lifting.\n2.0-3.2 s: his gaze sweeps smoothly across, up and over to the right, the head following a moment later, eyelids already getting heavy, a slow sleepy blink.\n3.2-4.3 s: he sees nothing, relaxes, the eyelids sink lower and lower, flutter once, and close; his face softens into a small contented smile and his head settles back down.\n4.3-5.0 s: he sleeps again, breathing slowly.\n\nHis eyes always look in the same direction, never cross-eyed. The eyes open and close with real moving eyelids. He stays lying in the same place at the same size, no arms, only the two folded hands, never angry, no drool. The red cloth, the lantern, the attic and the mattress stay completely still. No spider, no new objects, no text.\nSound: a sleepy startled gasp, a puzzled sleepy hum, then soft snoring. No music, no speech.",
+   "refs": [],
+   "kep": "okomov/klipek/oko/alvo-5.jpg",
+   "sec": 5,
+   "max": 0.21
+  }
+ ]
+}
