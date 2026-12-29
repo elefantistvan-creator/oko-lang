@@ -26,22 +26,31 @@ q=4;PXq,PYq,Zq=[cv2.resize(a.astype('f4'),(W//q,H//q),interpolation=cv2.INTER_AR
 SZIN={'arany':((1,.72,.30),(1,.42,.10)),'kek':((.30,.62,1),(.12,.28,1)),'voros':((1,.22,.16),(1,.08,.05)),'zold':((.35,1,.45),(.10,.8,.22)),'feher':((1,.95,.88),(1,.75,.45)),'lila':((.78,.36,1),(.5,.15,1))}
 # (idő, x, y, z, sebesség, darab, szín, élet, fajta)
 ROB=[(1.80,.62,-1.15,3.6,1.5,70,'feher',.7,'pici'),
- (3.05,-.42,-.95,3.3,3.9,420,'arany',1.7,'fuz'),(3.40,.55,-.55,3.9,3.6,330,'kek',1.25,'gomb'),(3.80,-.05,-1.30,3.0,4.1,380,'voros',1.3,'gomb'),
- (4.25,.72,-1.05,3.4,3.5,300,'zold',1.2,'gomb'),(4.60,-.62,-.50,3.9,3.6,320,'lila',1.25,'gomb'),(5.05,.15,-.95,3.3,4.3,480,'arany',1.7,'fuz'),
- (5.50,-.50,-1.15,3.5,3.7,330,'kek',1.25,'gomb'),(5.90,.60,-.85,3.5,3.7,330,'voros',1.25,'gomb'),(6.35,-.15,-1.25,3.4,3.9,340,'zold',1.25,'gomb'),(6.95,.05,-.95,3.3,4.6,620,'arany',2.0,'fuz')]
+ (3.05,-.42,-.95,3.3,3.9,420,'arany',1.7,'fuz'),(3.42,.55,-.60,3.9,3.9,420,'kek',1.35,'duplo'),(3.85,-.05,-1.25,3.0,4.0,440,'voros',1.35,'szaturn'),
+ (4.30,.72,-1.05,3.4,3.3,297,'zold',1.55,'kereszt'),(4.70,-.62,-.55,3.9,3.7,360,'lila',1.45,'valto'),(5.15,.15,-.95,3.3,4.6,364,'arany',2.0,'palma'),
+ (5.60,-.50,-1.15,3.5,3.8,430,'kek',1.35,'szaturn'),(6.00,.60,-.85,3.5,3.4,324,'arany',1.6,'kereszt'),(6.40,-.15,-1.25,3.4,4.1,440,'zold',1.4,'duplo'),(6.95,.05,-.95,3.3,4.6,620,'arany',2.0,'fuz')]
+SZ2={2:'feher',3:'arany',4:'feher',5:'kek',7:'lila',8:'voros',9:'voros'}      # a második szín
 from golyok import GX,GZ,GM,NG,NEV,KIL,RW,TG,GYUJT,DTG
 KILO=[(t0-(.85 if k==0 else .40),t0,KIL[k]) for k,(t0,*_) in enumerate(ROB)]
 SUB=5;DT=1/(FPS*SUB)
+OSZ=.44
 def szimul():
     R=[]
     for bi,(t0,x,y,z,v0,n,sz,el,fa) in enumerate(ROB):
-        r=np.random.default_rng(bi+40);u=r.normal(size=(n,3));u/=np.linalg.norm(u,axis=1,keepdims=True)
-        v=u*v0*r.normal(1,.12 if fa=='gomb' else .27,(n,1));p=np.tile(np.array([x,y,z],float),(n,1));k=int((el*1.5+.6)/DT);T=np.zeros((k,n,3),'f4')
-        dr=2.7 if fa!='fuz' else 2.2;gr=1.15 if fa!='fuz' else 1.5
+        r=np.random.default_rng(bi+40);u=r.normal(size=(n,3));u/=np.linalg.norm(u,axis=1,keepdims=True);m=np.arange(n);sp=r.normal(1,.12 if fa not in('fuz','pici') else .27,(n,1))
+        C0=np.tile(np.float32(SZIN[sz][0]),(n,1));C1=np.tile(np.float32(SZIN[sz][1]),(n,1));B0=np.float32(SZIN[SZ2.get(bi,sz)][0]);B1=np.float32(SZIN[SZ2.get(bi,sz)][1]);szet=None
+        if fa=='duplo':b=m%5<2;sp=np.where(b[:,None],.50*r.normal(1,.05,(n,1)),r.normal(1,.05,(n,1)));C0[b],C1[b]=B0,B1              # mag és héj
+        if fa=='szaturn':                                                                                          # gömb, körülötte ferde gyűrű
+            b=m%7<4;a=r.uniform(0,6.283,n);N=np.array([.42*(-1)**bi,.62,.66]);N/=np.linalg.norm(N);e1=np.cross(N,[0,0,1.]);e1/=np.linalg.norm(e1);e2=np.cross(N,e1);u[b]=(np.cos(a)[:,None]*e1+np.sin(a)[:,None]*e2)[b];sp=np.where(b[:,None],1.25*r.normal(1,.018,(n,1)),.55*r.normal(1,.07,(n,1)));C0[b],C1[b]=B0,B1
+        if fa=='kereszt':g=m//9;U=r.normal(size=(n,3));U/=np.linalg.norm(U,axis=1,keepdims=True);u=U[g];sp=r.normal(1,.10,(n,1))[g];szet=r.normal(size=(n,3));szet/=np.linalg.norm(szet,axis=1,keepdims=True);szet*=v0*.36*r.normal(1,.12,(n,1));B=(B0,B1);C1=np.tile(B1,(n,1))      # minden csillag újra szétrobban
+        if fa=='palma':g=m//26;U=r.normal(size=(n,3));U[:,1]=-np.abs(U[:,1])*.9-.15;U/=np.linalg.norm(U,axis=1,keepdims=True);u=U[g]+r.normal(0,.028,(n,3));sp=(r.normal(1,.10,(n,1))[g])*(1-.34*r.random((n,1))**1.6)
+        v=u*v0*sp;p=np.tile(np.array([x,y,z],float),(n,1));k=int((el*1.5+.6)/DT);T=np.zeros((k,n,3),'f4')
+        dr=2.7 if fa not in('fuz','palma') else 2.1;gr=1.15 if fa not in('fuz','palma') else 1.5
         for i in range(k):
+            if szet is not None and i==int(OSZ/DT):v=v*.35+szet
             T[i]=p;v+=(-dr*v*(.45+.55*np.linalg.norm(v,axis=1,keepdims=True)/v0)+[0,gr,0])*DT;p=p+v*DT
             a=(p[:,1]>.985)&(v[:,1]>0);v[a,1]*=-.38;v[a,0]*=.7;v[a,2]*=.7;p[a,1]=.985;a=p[:,2]>4.95;v[a,2]*=-.3;p[a,2]=4.95;p[:,2]=np.maximum(p[:,2],1.1)
-        R.append((T,r.uniform(.62,1.25,n)*el,r.uniform(0,6.28,n),r.uniform(18,40,n),r.uniform(.6,1.25,n)))
+        R.append((T,r.uniform(.62,1.25,n)*el,r.uniform(0,6.28,n),r.uniform(18,40,n),r.uniform(.6,1.25,n),C0,C1,B0,B1))
     return R
 SIM=szimul()
 def vet(p):return p[...,0]/p[...,2]*F+540,p[...,1]/p[...,2]*F+HZ
@@ -54,18 +63,24 @@ def rakpoz(k,t):
     p=a+(v-a)*np.asarray(e)[...,None]
     if k==0:p=p+np.stack([.05*np.sin(s*24)*s*(1-s),0*s,0*s],-1)*2
     return p
+GOR=8.85;_g=np.random.default_rng(61);GN=5200;_s=_g.random(GN);GO=dict(z=np.full(GN,3.7),t=GOR+(_g.random(GN)**1.05)*4.4,l=_g.uniform(.75,1.7,GN),vx=_g.normal(0,.045,GN),vy=_g.uniform(.05,.30,GN),f=_g.uniform(0,6.28,GN),o=_g.uniform(20,45,GN),b=_g.uniform(.35,1.1,GN)**1.4)
+GO['x']=(694+_s*372-540)/F*3.7;GO['y']=(168-_s*96-HZ)/F*3.7;GO['t']=np.maximum(GO['t'],GOR+.55*_s+_g.uniform(0,.1,GN))      # végigfut a gerendán a gyújtás
+gore=lambda t:sm(GOR,GOR+.7,t)*(.92+.08*np.sin(t*41)+.05*np.sin(t*67))
 def szikrak(t):
     S=[]
     for k,(t0,x,y,z,v0,n,sz,el,fa) in enumerate(ROB):
         d=t-t0
         if d<0 or d>el*1.5+.4:continue
-        T,le,f,om,fe=SIM[k];hn=int((.34 if fa=='fuz' else .15)/DT);c0,c1=[np.float32(c) for c in SZIN[sz]];i1=min(int(d/DT)+SUB//2,len(T)-1);idx=np.unique(np.linspace(max(0,i1-hn),i1,16).astype(int))
+        T,le,f,om,fe,c0,c1,B0,B1=SIM[k];hn=int({'fuz':.34,'palma':.55}.get(fa,.15)/DT)
+        if fa=='valto':q_=sm(.42,.55,d/el);c0=c0*(1-q_)+B0*q_;c1=c1*(1-q_)+B1*q_
+        if fa=='kereszt' and d>OSZ:c0=np.tile(B0,(n,1));hn=min(hn,int((d-OSZ)/DT)+1)
+        i1=min(int(d/DT)+SUB//2,len(T)-1);idx=np.unique(np.linspace(max(0,i1-hn),i1,16).astype(int))
         rg_=np.random.default_rng(int(d*24)+k*99);vas=np.where(np.arange(n)%3==0,1.25,.8);ere=3.6 if fa=='fuz' else 3.9;x2,y2=vet(T[idx]);zz=T[i1,:,2];eg=d/le;b=np.clip(1.15-eg,0,1)**1.3*fe
-        csil=np.where(eg>.55,.35+1.3*(np.sin(om*d+f)>.25),1.) if fa!='fuz' else np.where(eg>.6,.45+.9*(np.sin(om*d*1.4+f)>.3),1.);b=b*csil
-        heb=np.exp(-d/.10);col=(c0*(1-heb)+np.float32([1,.95,.85])*heb)[None]*(1-np.clip(eg,0,1)[:,None])+c1[None]*np.clip(eg,0,1)[:,None]
+        csil=np.where(eg>.55,.35+1.3*(np.sin(om*d+f)>.25),1.) if fa!='fuz' else np.where(eg>.6,.45+.9*(np.sin(om*d*1.4+f)>.3),1.);b=b*csil*(.32 if fa=='kereszt' and d<OSZ else 1)*(.55 if fa=='palma' else 1)
+        heb=np.exp(-d/.10);col=(c0*(1-heb)+np.float32([1,.95,.85])*heb)*(1-np.clip(eg,0,1)[:,None])+c1*np.clip(eg,0,1)[:,None]
         for j in range(len(idx)-1):
             a0,a1=(j/(len(idx)-1))**2.0,((j+1)/(len(idx)-1))**2.0;w=(.62+.42*a1)*3.4/zz*vas
-            rez=np.where(rg_.random(n)<.5,.45,1.5) if fa=='fuz' else np.ones(n);t_=np.clip(.35+.65*j/len(idx),0,1);cc=col*t_+c1[None]*(1-t_)
+            rez=np.where(rg_.random(n)<.5,.45,1.5) if fa=='fuz' else np.ones(n);t_=np.clip(.35+.65*j/len(idx),0,1);cc=col*t_+c1*(1-t_)
             S.append(np.c_[x2[j],y2[j],x2[j+1],y2[j+1],w,cc*(b*a0*ere)[:,None]*rez[:,None],cc*(b*a1*ere)[:,None]*rez[:,None],zz])
         fej=np.c_[x2[-1],y2[-1],x2[-1]+.01,y2[-1],1.15*3.4/zz*vas,(col*.7+.3)*(b*5.5)[:,None],(col*.7+.3)*(b*5.5)[:,None],zz];S.append(fej)
     # a visítós: izzó fej és szóródó szikrák
@@ -78,6 +93,12 @@ def szikrak(t):
             h=rakpoz(k,np.array([t-.03,t]));xh,yh=vet(h);S.append(np.float32([[xh[0],yh[0],xh[1],yh[1],3.0,5,3.4,1.6,9,8,6,h[1,2]]]))
         if t-ts<.16:                                  # indulás: szikraszökőkút a golyón
             n=60;u=r.normal(size=(n,3))*[.5,.35,.5]-[0,.9,0];g=t-ts;P0=rakpoz(k,np.array(ts));xa,ya=vet(P0+u*max(g-.04,0));xb,yb=vet(P0+u*g);b=np.full(n,3*(1-g/.16));S.append(np.c_[xa,ya,xb,yb,np.full(n,1.1),c*b[:,None]*.5,c*b[:,None],np.full(n,P0[2]-.05)])
+    if t>GOR:
+        d=t-GO['t'];a=(d>0)&(d<GO['l'])
+        if a.any():
+            G={k:v[a] for k,v in GO.items()};d=d[a];q=d/G['l'];po=lambda d:np.c_[G['x']+G['vx']*d,G['y']+G['vy']*d+.55*d*d,G['z']+0*d]
+            p0=po(d);p1=po(np.maximum(d-.055-.03*G['b'],0));xa,ya=vet(p1);xb,yb=vet(p0);b=(1-q)**.8*(.55+.9*(np.sin(d*G['o']+G['f'])>-.1))*G['b']*3.1;c=np.float32([1,.90,.66])*(1-q[:,None])+np.float32([1,.46,.12])*q[:,None]
+            S.append(np.c_[xa,ya,xb,yb,(1.0+.5*G['b'])*3.4/p0[:,2]*.62,c*(b*.25)[:,None],c*b[:,None],p0[:,2]])
     return np.ascontiguousarray(np.concatenate(S),'f4') if S else None
 rf=np.random.default_rng(9);FTEX=[]
 for k in range(5):
@@ -106,6 +127,8 @@ def fenyek(t):
         if ts<t<te:p=rakpoz(k,np.array(t));o.append((p[0],p[1],p[2],np.float32([1,.62,.25])*.45*(1+.25*np.sin(t*90))))
     e=float(ego(t));o.append((.0,.62,2.75,np.float32([.10,.34,1.])*(.05*sm(2.3,4,t)+.30*e)*(1+.05*np.sin(t*23)+.04*np.sin(t*37))))
     o.append((-.30,.90,3.55,np.float32([.10,.36,1.])*.30*nyit(t)))
+    if t>GOR:
+        for x_ in(760,960):o.append(((x_-540)/F*3.7,(300-HZ)/F*3.7,3.45,np.float32([1,.72,.36])*.42*gore(t)))
     return o
 def szoba(t,Lk):
     E=np.zeros((H,W,3),'f4')
@@ -117,16 +140,17 @@ def szoba(t,Lk):
         E+=e[...,None]*c
     return ALB*E*1.05
 # --- konfetti
+import poko
 KN=3000;rk=np.random.default_rng(77);KT0=9.45
 KSZ=np.float32([[.95,.45,.03],[.80,.02,.03],[.03,.14,.90],[.02,.50,.10],[.85,.07,.38],[.85,.85,.88],[.08,.48,.90],[1.,.66,.05]])
 KP=dict(z=rk.uniform(1.25,4.7,KN)**1.0,t0=KT0+rk.gamma(1.6,.85,KN)+rk.uniform(0,.15,KN),v=rk.uniform(.62,1.05,KN),f=rk.uniform(0,6.28,(KN,4)),om=rk.uniform(3.5,9.5,KN)*rk.choice([-1,1],KN),am=rk.uniform(.05,.16,KN),sz=KSZ[rk.integers(0,8,KN)],a=rk.uniform(.013,.022,KN),b=rk.uniform(.008,.013,KN),fem=rk.random(KN)<.4)
 KP['x']=rk.uniform(-.62,.62,KN)*KP['z']*.62;KP['ang']=rk.uniform(0,6.28,KN)
-ytop=-1.0*KP['z']*HZ/F-.12;KP['yt']=ytop;TESES=(0.992-ytop)/KP['v']+KP['t0']
+ytop=-1.0*KP['z']*HZ/F-.12;KP['yt']=ytop;KP['zs']=np.arange(KN)<620;_n=620;KP['z'][:_n]=rk.uniform(2.7,3.7,_n);KP['x'][:_n]=(rk.uniform(400,560,_n)-540)/F*KP['z'][:_n];KP['yt'][:_n]=(rk.uniform(205,275,_n)-HZ)/F*KP['z'][:_n];KP['t0'][:_n]=poko.TE+.05+rk.random(_n)**1.7*.75;KP['ki']=np.where(KP['zs'],rk.normal(.10,.30,KN),0.);ytop=KP['yt'];TESES=(0.992-ytop)/KP['v']+KP['t0']
 def konf(t,Lk,EF):
     d=t-KP['t0'];a=(d>0)&(KP['z']>1.2)
     if not a.any():return None
     K={k:v[a] for k,v in KP.items()};d=d[a];tl=TESES[a];fd=np.minimum(d,tl-K['t0']);fold=t>=tl;f=K['f']
-    x=K['x']+K['am']*np.sin(2.1*fd+f[:,0])+.4*K['am']*np.sin(5.3*fd+f[:,1]);y=K['yt']+K['v']*fd+.35*K['am']*np.cos(4.2*fd+f[:,0]);y=np.where(fold,.992,np.minimum(y,.99));z=K['z']+.6*K['am']*np.sin(1.7*fd+f[:,2])
+    x=K['x']+K['ki']*(1-np.exp(-1.6*fd))+K['am']*np.minimum(1,fd*2.5+(~K['zs']))*np.sin(2.1*fd+f[:,0])+.4*K['am']*np.sin(5.3*fd+f[:,1]);y=K['yt']+K['v']*fd+.35*K['am']*np.cos(4.2*fd+f[:,0]);y=np.where(fold,.992,np.minimum(y,.99));z=K['z']+.6*K['am']*np.sin(1.7*fd+f[:,2])
     th=K['om']*fd+f[:,3];ps=K['ang']+.8*np.sin(1.3*fd+f[:,1])
     e1=np.stack([np.cos(ps),np.sin(ps)*.35,np.sin(ps)],1);e1/=np.linalg.norm(e1,axis=1,keepdims=True);h=np.cross(e1,[0.,1,0]);h/=np.linalg.norm(h,axis=1,keepdims=True);w_=np.cross(e1,h);e2=h*np.cos(th)[:,None]+w_*np.sin(th)[:,None]
     fe1=np.stack([np.cos(ps),0*ps,np.sin(ps)],1);fe2=np.stack([-np.sin(ps),0*ps,np.cos(ps)],1);e1=np.where(fold[:,None],fe1,e1);e2=np.where(fold[:,None],fe2,e2);nn=np.cross(e1,e2)
@@ -167,9 +191,9 @@ def vonalak(t):                                   # izzó energiacsík a golyók
     if e<=0:return None,None
     k=sm(0,1,np.clip((t-TG)/.30-np.linspace(0,.35,len(EL)),0,1));P=EA;Q=EA+(EB-EA)*k[:,None];y=1-RW*.45;f=lambda p:(p[:,0]*F/p[:,1]+540,y*F/p[:,1]+HZ,F/p[:,1])
     x0,y0,s0=f(P);x1,y1,s1=f(Q);b=(.85+.15*np.sin(t*21+np.arange(len(EL))*1.7))*min(e,1.9);z=EA[:,1]-.02;r=[]
-    for w,c in((.0085,(.75,.95,1.6)),(.022,(.05,.24,1.15))):c=np.float32(c);r.append(np.c_[x0,y0,x1,y1,w*s0,c*b[:,None],c*b[:,None],z])
+    for w,c in((.0065,(.75,.95,1.6)),(.016,(.05,.24,1.1))):c=np.float32(c);r.append(np.c_[x0,y0,x1,y1,w*s0,c*b[:,None],c*b[:,None],z])
     d=t-Vt;a=(d>0)&(d<Vl);d,l,q_,u,ff,m=d[a],Vl[a],Ve[a],Vu[a],Vf[a],Vm[a];q=d/l;p=EA[q_]+(EB[q_]-EA[q_])*u[:,None];s=F/p[:,1];X0=(p[:,0]+.012*np.sin(ff+t*12+q*5)*q)*s+540;Y0=(y-(.055+.075*m)*q)*s+HZ;dl=(.016+.024*(1-q))*s
-    bb=np.sin(np.pi*np.clip(q*1.02+.06,0,1))**1.1*.55;c=np.float32([.40,.72,1.])*(1-q[:,None])**1.6+np.float32([.02,.15,1.])*(1-(1-q[:,None])**1.6)
+    bb=np.sin(np.pi*np.clip(q*1.02+.06,0,1))**1.1*.36;c=np.float32([.40,.72,1.])*(1-q[:,None])**1.6+np.float32([.02,.15,1.])*(1-(1-q[:,None])**1.6)
     return np.ascontiguousarray(np.concatenate(r),'f4'),np.ascontiguousarray(np.c_[X0,Y0-dl,X0,Y0,.0115*(1-.6*q)*s,c*(bb*.4)[:,None],c*bb[:,None],p[:,1]],'f4')
 def lang(t):
     e=.42+.58*float(sm(TG-.1,TG+.3,t));d=t-Lt;a=(d>0)&(d<Ll)&(Lt>T0[Lb]+.12)&(Lm<e)
@@ -185,6 +209,7 @@ def felszallo(t):
     if not a.any():return None
     P={k:v[a] for k,v in FP.items()};d=d[a];q=d/P['l'];x=P['x']+.05*np.sin(1.9*d+P['f'][:,0]);y=.93-P['v']*d;s=F/P['z'];b=np.sin(np.pi*q)**.7*(.6+.4*np.sin(9*d+P['f'][:,1]))*3;c=np.float32([.35,.62,1.]);X0=x*s+540;Y0=y*s+HZ
     return np.ascontiguousarray(np.c_[X0,Y0+.4,X0,Y0-.4,.0027*s*P['g'],c*b[:,None],c*b[:,None],P['z']],'f4')
+import poko
 def kocka(i):
     t=i/FPS;Lk=fenyek(t);im=BG.copy()
     if Lk:im=im+szoba(t,Lk)
@@ -224,6 +249,9 @@ def kocka(i):
     Q=felszallo(t)
     if Q is not None:L.vonal(sz,W,H,Q,len(Q),TA)
     if S is not None:L.vonal(sz,W,H,S,len(S),TA)
+    P0=np.array([(600-540)/F*3.3,(340-HZ)/F*3.3,3.0]);fe=np.float32([1,1,1])
+    for lx,ly,lz,c in Lk:fe=fe+c*(1.5/(.45+((np.array([lx,ly,lz])-P0)**2).sum()))
+    fe=1+(fe-1)/(1+.22*(fe-1));im=poko.zsak(im,t,fe);im=poko.pok(im,t,fe)
     im=im+fust(t,Lk)*(1-.85*TK[...,None])+sz
     if t>KT0:
         NS=11;ko=[np.zeros((H,W,3),'f4') for _ in range(2)];ka=[np.zeros((H,W),'f4') for _ in range(2)];arny=np.zeros((H,W),'f4');rg=np.zeros((H,W,3),'f4')

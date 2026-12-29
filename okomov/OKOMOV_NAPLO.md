@@ -325,6 +325,8 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - **Próbák ingyen, számolva** (`jelenet/unnep/`): tűzijáték + konfetti, majd 41 zászlós golyó, 10 nagy robbanás a golyókból kilőve, a padlón lángoló 2027. Munkamegosztás (István): a takaró emelkedését és Ene fényét a Muse csinálja, a golyókat, tűzijátékot, számot, konfettit mi. A TikTok felirata miatt a szám nem kerülhet túl alacsonyra.
 
+- **2. próba (István kérései):** a 2027 a padló perspektívájában fekszik, jobbra lejt és nő (a deszkák szögében teljesen elfektetve olvashatatlan volt, ezért kompromisszum); összetett rakéták (kétszínű, gyűrűs, kétszer robbanó, pálma, színváltó); Poko zsinórral tartja a konfettis zsákot, rángatja, a végén elengedi (`poko.py`); arany görögtűz az ablak fölötti gerendáról.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.

@@ -1,11 +1,9 @@
 """41 zászlós golyó: kigurulnak a takaró alól, szétszaladnak, a végén kirakják a padlón: 2027 (világkoordináta: x, z; padló y=1)"""
 import numpy as np
 from scipy.optimize import linear_sum_assignment
-F,HZ=1700.,960.;RW=.0455;SP=.100;DTG=1/120;TG=8.65;GYUJT=6.9
+F,HZ=1700.,960.;RW=.0412;SP=.100;DTG=1/120;TG=8.65;GYUJT=6.9
 BETU={'2':["110","001","010","100","111"],'0':["111","101","101","101","111"],'7':["111","001","010","010","010"]}
-KET=["111","..1","111","1..","111"];BETU['2']=KET;BETU['7']=["111","..1",".1.",".1.",".1."]
-ys=[1700.]
-for _ in range(4):z=F/(ys[-1]-HZ);ys.append(ys[-1]-SP*F/z*1.02)
+KET=["111","..1","111","1..","111"];BETU['2']=KET;BETU['7']=["111","..1","..1","..1","..1"]
 CEL=[];x0=0;RAC=[]
 for ch in "2027":
     for r,sor in enumerate(BETU[ch]):
@@ -13,10 +11,16 @@ for ch in "2027":
             if v=='1':
                 dx=dy=0
                 if ch=='0' and r in(0,4) and c!=1:dx=.10*(1-c);dy=.10*(1 if r==0 else -1)      # lekerekített sarkok
-                if ch=='7' and r>1:dx=(.05,-.22,-.48)[r-2]
-                zz=np.interp(4-r-dy,range(5),[F/(y-HZ) for y in ys]);CEL.append(((x0+c+dx),zz));RAC.append((round(x0*10),r,c))
+                if ch=='7' and r>1:dx=(-.24,-.48,-.72)[r-2]
+                CEL.append(((x0+c+dx),4-r-dy));RAC.append((round(x0*10),r,c))
     x0+=2+1.55
-CEL=np.array(CEL);CEL[:,0]=(CEL[:,0]-CEL[:,0].max()/2)*SP;ZM=2.75;CEL[:,0]*=1.10*(.42*CEL[:,1]/ZM+.58);NG=len(CEL);EL=[(a,b) for a in range(NG) for b in range(a+1,NG) if RAC[a][0]==RAC[b][0] and abs(RAC[a][1]-RAC[b][1])+abs(RAC[a][2]-RAC[b][2])==1 or (RAC[a][0]==RAC[-1][0]==RAC[b][0] and (RAC[a][1:],RAC[b][1:])==((1,2),(2,1)))]
+CEL=np.array(CEL);CEL-=(CEL.max(0)+CEL.min(0))/2
+# a padlódeszkák iránya a képből mérve: a szám álló szárai a deszkákkal futnak, az alapvonala jobbra, felénk lejt
+import os,cv2
+RW=.0405;SAR=np.float32([float(q) for q in os.environ.get('SZAM','175,1452,985,1555,75,1642,900,1812').split(',')]).reshape(4,2)   # bal-fent, jobb-fent, bal-lent, jobb-lent a képen
+m_=CEL.max(0);HM=cv2.getPerspectiveTransform(np.float32([[-m_[0],m_[1]],[m_[0],m_[1]],[-m_[0],-m_[1]],[m_[0],-m_[1]]]),SAR);q_=cv2.perspectiveTransform(CEL[None].astype('f4'),HM)[0]
+CEL=np.c_[(q_[:,0]-540)/(q_[:,1]-HZ),F/(q_[:,1]-HZ)]          # képpont -> padlópont
+NG=len(CEL);EL=[(a,b) for a in range(NG) for b in range(a+1,NG) if RAC[a][0]==RAC[b][0] and abs(RAC[a][1]-RAC[b][1])+abs(RAC[a][2]-RAC[b][2])==1 or (RAC[a][0]==RAC[-1][0]==RAC[b][0] and (RAC[a][1:],RAC[b][1:])==((1,2),(2,1)))]
 r=np.random.default_rng(12);T0=np.r_[.35,np.sort(r.uniform(2.05,5.3,NG-1))];M=int(13.2/DTG)
 NEV=[('hu','it','de','gb','fr','es','ro')[k%7] for k in range(NG)];NEV[0]='it'
 KIL=[0]          # melyik golyó lövi ki a k. rakétát
@@ -55,7 +59,7 @@ for k in range(NG):
     sl=Slerp([0,1],Ro.from_matrix(np.stack([A[k].as_matrix(),B[k]])));u=np.clip((np.arange(i0,M)-i0)/(i1-i0),0,1);u=u*u*(3-2*u);GM[i0:,k]=sl(u).as_matrix()
 if __name__=='__main__':
     for t in(7.5,8,8.3,8.6,9):i=int(t/DTG);print(t,np.abs(np.c_[GX[i],GZ[i]]-cel).max().round(3))
-    i=int(12/DTG);print(NG,(GX[i]/GZ[i]*F+540).min(),(GX[i]/GZ[i]*F+540).max(),ys)
+    i=int(12/DTG);print(NG,(GX[i]/GZ[i]*F+540).min(),(GX[i]/GZ[i]*F+540).max(),(HZ+F/GZ[i]).min(),(HZ+F/GZ[i]).max())
 # minden rakétához olyan golyó, amelyik már kint gurul
 for ts in(2.65,3.0,3.4,3.85,4.2,4.65,5.1,5.5,5.95,6.55):
     i=int(ts/DTG);j=[k for k in range(1,NG) if T0[k]<ts-.25 and k not in KIL and GZ[i,k]<3.6];KIL.append(j[int(r.integers(len(j)))] if j else KIL[-1])

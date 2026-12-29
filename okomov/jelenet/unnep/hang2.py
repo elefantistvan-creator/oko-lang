@@ -1,7 +1,8 @@
 import numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve
 from scipy.io import wavfile
-from unnep2 import ROB,N,FPS,KP,TESES,KILO,KT0,TG
+from unnep2 import ROB,N,FPS,KP,TESES,KILO,KT0,TG,GOR,OSZ
+import poko
 from golyok import GX,GZ,T0,DTG,NG
 S=48000;D=N/FPS;n=int(D*S);r=np.random.default_rng(3);o=np.zeros((n+S*3,2))
 def sz(x,a,b,k=2):return sosfilt(butter(k,[a,b],'band',fs=S,output='sos'),x)
@@ -33,6 +34,17 @@ for i,k in ko[::max(1,len(ko)//260)]:
 # takaró suhanása, a szám fellobbanása
 for a_,g_ in((.0,.35),(1.95,.5)):t=np.arange(int(.6*S))/S;be(a_,sz(r.normal(size=len(t)),150,1400)*np.exp(-((t-.2)/.13)**2)*g_*.5,1,-.3)
 t=np.arange(int(4.2*S))/S;f=np.cumsum(70+60*np.exp(-t/.2))/S*2*np.pi;be(TG,np.sin(f)*np.exp(-t/.5)*.45+sz(r.normal(size=len(t)),200,2600)*(np.exp(-((t-.12)/.12)**2)*.55+.035*np.minimum(1,t/.4))+sum(np.sin(2*np.pi*fr*t+k)*np.minimum(1,t/.05)*np.exp(-t/1.5)*.045 for k,fr in enumerate((523.3,659.3,784.,1046.5))),1)
+# kettős robbanások második csattanása
+for k,(t0,x,y,z,v0,c,sn,el,fa) in enumerate(ROB):
+    if fa=='kereszt':
+        for i in range(33):q=np.arange(int(.05*S))/S;be(t0+OSZ+r.uniform(-.02,.10),sz(r.normal(size=len(q)),400,8000)*np.exp(-q/.009),.32*r.uniform(.5,1),np.clip(x+r.normal(0,.5),-1,1))
+# görögtűz: tartós sistergés, apró pattogás
+t=np.arange(int((D-GOR)*S))/S;be(GOR,sz(r.normal(size=len(t)),2600,11000)*np.minimum(1,t/.6)*.050*(.8+.2*np.sin(2*np.pi*13*t)),1,.55)
+for i in range(420):q=np.arange(int(.010*S))/S;be(GOR+.2+r.random()*(D-GOR-.3),sz(r.normal(size=len(q)),2500,12000)*np.exp(-q/.0018),.07*r.uniform(.3,1.2),r.uniform(.2,.9))
+# Poko: kötélnyikorgás minden rántásnál, a végén pendülés, zsáksuhanás
+for a_,b_ in((.45,.8),(.8,1.25),(1.9,2.15),(2.15,2.55),(3.2,3.5),(3.5,3.95),(4.8,5.2),(5.45,5.75),(5.75,6.3),(6.9,7.2),(7.2,7.7)):
+    t=np.arange(int((b_-a_)*S))/S;w_=t/(b_-a_);f=np.interp(w_,[0,1],[310,520] if b_-a_<.36 else [560,300]);ph=np.cumsum(f)/S;be(a_,sz(np.sign(np.sin(2*np.pi*ph*.14))*0+((ph%1)-.5)*(.6+.4*np.sin(2*np.pi*27*t)),500,3800)*np.sin(np.pi*w_)**.7,.085,.1)
+t=np.arange(int(.5*S))/S;be(poko.TE,np.sin(2*np.pi*(210-60*t)*t)*np.exp(-t/.09)*.30+sz(r.normal(size=len(t)),300,2600)*np.exp(-((t-.13)/.09)**2)*.45,1,-.1)
 # padlás visszhangja
 t=np.arange(int(.9*S))/S;ir=np.stack([sz(r.normal(size=len(t)),150,5200)*np.exp(-t/.20) for _ in(0,1)],1);ir/=np.sqrt((ir**2).sum(0))
 w=np.stack([fftconvolve(o[:,c],ir[:,c])[:len(o)] for c in(0,1)],1);o=(o+.42*w)[:n];o=np.tanh(o*1.5)/1.5;o*=.84/np.abs(o).max();fo=int(.35*S);o[-fo:]*=np.linspace(1,0,fo)[:,None]
