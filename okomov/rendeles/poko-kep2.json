@@ -1,0 +1,29 @@
+{
+ "mappa": "Oko – Poko",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Edit image 1. Keep the whole attic, the camera, the light, the red velvet cloth, the lantern, the window and the floor exactly as they are. Change ONLY the sleeping blue ball Oko and his bed in the lower right.\n\n1. WRONG in image 1: he has blue ARMS. Remove both arms completely. Oko has NO arms, NO forearms, NO wrists, NO elbows. He is only a smooth round ball and two small separate cartoon hands, which are not connected to the ball. Image 2 shows his real hands: small, chubby, blue, each with four fingers, ending in a round smooth palm, with nothing behind the palm.\n2. New pose: Oko lies on his side like a sleeping child. The whole ball is rolled over to the left by about 75 degrees: the line between his two closed eyes is almost vertical, one eye above the other, the mouth is on the right side of the eyes, his left cheek is pressed down on his hands. His two small hands lie flat on top of each other on the mattress, palm on palm, squeezed between his cheek and the mattress at the lower left of the ball, the fingers of both hands visible, pointing to the left. Between the hands and the ball there is nothing else, no arm. The ball is one clean round sphere, its complete outline is visible.\n3. The face is turned to us: eyes closed with soft curved eyelids and small dark lash lines, short relaxed dark eyebrows, the mouth a little open, softly snoring, a small shiny drop of drool at the lower corner of the mouth.\n4. The bed: instead of the thick square cushion a small, thin, old rectangular child's mattress, clearly longer than wide, about two and a half balls long, flat, about as thick as one of his hands, off-white with faded blue stripes, one small patch, a little worn, straight edges with piping. It lies lengthwise from the left to the right, slightly diagonal, flat on the floor boards. The ball lies on its left half, the right half of the mattress is empty.\nBall size and place in the picture stay as in image 1.\n\nExactly one character, exactly two hands, no arms. No blanket, no pillow, no hat, no text, no other new objects.",
+   "refs": [
+    "okomov/klipek/oko/alvo-1.jpg",
+    "okomov/klipek/oko/kezdo-szilv-3.jpg"
+   ]
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Edit image 1. Keep the whole attic, the camera, the light, the red velvet cloth, the lantern, the window and the floor exactly as they are. Change ONLY the sleeping blue ball Oko and his bed in the lower right.\n\n1. WRONG in image 1: he has blue ARMS. Remove both arms completely. Oko has NO arms, NO forearms, NO wrists, NO elbows. He is only a smooth round ball and two small separate cartoon hands, which are not connected to the ball. Image 2 shows his real hands: small, chubby, blue, each with four fingers, ending in a round smooth palm, with nothing behind the palm.\n2. New pose: Oko lies on his side like a sleeping child. The whole ball is rolled over to the left by about 75 degrees: the line between his two closed eyes is almost vertical, one eye above the other, the mouth is on the right side of the eyes, his left cheek is pressed down on his hands. His two small hands lie flat on top of each other on the mattress, palm on palm, squeezed between his cheek and the mattress at the lower left of the ball, the fingers of both hands visible, pointing to the left. Between the hands and the ball there is nothing else, no arm. The ball is one clean round sphere, its complete outline is visible.\n3. The face is turned to us: eyes closed with soft curved eyelids and small dark lash lines, short relaxed dark eyebrows, the mouth a little open, softly snoring, a small shiny drop of drool at the lower corner of the mouth.\n4. The bed: instead of the thick square cushion a small, thin, old rectangular child's mattress, clearly longer than wide, about two and a half balls long, flat, about as thick as one of his hands, off-white with faded blue stripes, one small patch, a little worn, straight edges with piping. It lies lengthwise from the left to the right, slightly diagonal, flat on the floor boards. The ball lies on its left half, the right half of the mattress is empty.\nBall size and place in the picture stay as in image 1.\n\nExactly one character, exactly two hands, no arms. No blanket, no pillow, no hat, no text, no other new objects.",
+   "refs": [
+    "okomov/klipek/oko/alvo-1.jpg",
+    "okomov/klipek/oko/kezdo-szilv-3.jpg"
+   ]
+  }
+ ]
+}
