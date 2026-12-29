@@ -43,6 +43,11 @@ def fa(f,d,g,t):x=T(d);tesz(sum(np.sin(2*np.pi*f*k*x+k)*np.exp(-x*(26+14*i))/(i+
 def badog(f,g,t):x=T(.5);tesz(sum(np.sin(2*np.pi*f*k*x)*np.exp(-x*(9+5*i))*a for i,(k,a) in enumerate(((1,.7),(2.76,.5),(5.4,.3),(8.9,.15)))),t,g,-.2)
 fa(170,.35,.40,TZ);badog(640,.085,TZ+.07);fa(260,.22,.20,TZ+.17);badog(910,.05,TZ+.27);fa(330,.18,.11,TZ+.36)
 for k in range(9):badog(1500+60*k,.020*(1-k/10),TZ+.52+.085*k+.012*k*k*.5)
+# apró cserepek koppanásai
+from film import TOR
+for i,(m,_,_,_,ho) in enumerate(TOR):
+    for t,x_,v_ in ho[:3]:
+        x=T(.16);f=R.uniform(2300,5200)*(.022/m)**.5;tesz((np.sin(2*np.pi*f*x)+.6*np.sin(2*np.pi*f*1.63*x))*np.exp(-x*55)+bp(R.normal(size=len(x)),2000,8000)*np.exp(-x*300)*.5,t,.022*min(v_,2.5)/2.5,float(np.clip((kep(x_)[0]-540)/540,-1,1))*.8)
 # csendes padlás
 h=lp(R.normal(size=(n)),240)*.012;o+=np.c_[h,np.roll(h,900)]
 ir=R.normal(size=(int(.7*SR),2))*np.exp(-np.arange(int(.7*SR))/SR*9)[:,None];ir=np.c_[lp(ir[:,0],3800),lp(ir[:,1],3800)];ir/=np.sqrt((ir**2).sum(0));wv=np.c_[fftconvolve(o[:,0],ir[:,0])[:n],fftconvolve(o[:,1],ir[:,1])[:n]];o=o+wv*.20

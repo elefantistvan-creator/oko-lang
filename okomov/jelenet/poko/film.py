@@ -68,7 +68,7 @@ def halo(t):
     S=[]
     for n,(a,b,c,A) in enumerate(HAL):
         if t<a or t>c+1.6:continue
-        P=POZ[min(int(t/DT),len(POZ)-1)];ax,ay=kep(A);far=.30+.7*P['tol'] if t<c else .30+.35*np.exp(-(t-c)*3);col=np.float32([.42,.68,1.])*far;sz=1.05
+        P=POZ[min(int(t/DT),len(POZ)-1)];ax,ay=kep(A);far=.25 if t<c else .20;col=np.float32([.80,.84,.95])*far;sz=.62
         r=np.random.default_rng(n)
         if t>=b:                                   # tapadó kis pókháló a gerenda alján
             u=float(sm(b,b+.10,t));el=(1-sm(c+.9,c+1.6,t));R=21*u*(3.4/A[2])**.6;m=7;an=np.linspace(0,2*np.pi,m,endpoint=False)+.3*n;hr=r.uniform(.75,1.2,m);pt=np.c_[ax+R*hr*np.cos(an)*1.25,ay-6+R*hr*np.sin(an)*.55]
@@ -86,7 +86,7 @@ def halo(t):
             d=t-c;le=1.0*np.exp(-d*2.2);e_=(1-d/1.6);N=18;s=np.linspace(0,1,N);l0=.75;x=ax+(10+14*n%3)*np.sin(s*3+d*4)*s*min(d*3,1);y=ay+s*l0*F/A[2]*(.85-.25*min(d,1));k=col*e_*.55*(1-s[:,None]*.8)
             for i in range(N-1):S.append([x[i],y[i],x[i+1],y[i+1],.8,*k[i],*k[i+1],A[2]-.2])
     if t>=TE and t<TZ:                              # rátekeredő háló
-        P=POZ[min(int(t/DT),len(POZ)-1)];d=t-TE;N=int(34+90*min(d/.4,1));s=np.arange(N)/12.;rr=P['U']*(1.05-.27*min(d/.35,1));an=s*2*np.pi+d*16;h=(s/s.max()-.5)*2*P['U'];e,f,o=P['e'],P['f'],P['o'];L=P['p']-e*P['U']*.42+e*(h[:,None]*1.25)+f*(rr*np.sqrt(np.clip(1-(h/(P["U"]*1.25))**2,.15,1))*np.cos(an))[:,None]+o*(rr*np.sqrt(np.clip(1-(h/(P["U"]*1.25))**2,.15,1))*np.sin(an))[:,None];x,y=kep(L);k=np.float32([.40,.50,.66])*.45
+        P=POZ[min(int(t/DT),len(POZ)-1)];d=t-TE;N=int(34+90*min(d/.4,1));s=np.arange(N)/12.;rr=P['U']*(1.05-.27*min(d/.35,1));an=s*2*np.pi+d*16;h=(s/s.max()-.5)*2*P['U'];e,f,o=P['e'],P['f'],P['o'];L=P['p']-e*P['U']*.42+e*(h[:,None]*1.25)+f*(rr*np.sqrt(np.clip(1-(h/(P["U"]*1.25))**2,.15,1))*np.cos(an))[:,None]+o*(rr*np.sqrt(np.clip(1-(h/(P["U"]*1.25))**2,.15,1))*np.sin(an))[:,None];x,y=kep(L);k=np.float32([.50,.53,.60])*.42
         for i in range(N-1):
             if L[i,2]<=(P['p']-e*P['U']*.42+e*h[i]*1.25)[2]+.004:S.append([x[i],y[i],x[i+1],y[i+1],.5,*(k*.75),*(k*.75),P['p'][2]-.2])
         N=20;s=np.linspace(0,1,N);tp=P['p'];x0,y0=kep(tp);x=x0+(30+60*s)*s*np.sin(3*s+d*7);y=y0-120*s*(1-.3*np.sin(d*5));k=np.float32([.40,.50,.66])*.4
@@ -105,6 +105,34 @@ def szikra(t):
             r=np.random.default_rng(int(t0*10));v=r.normal(size=(nn,2))*[190,120]-[0,150];p=np.array([x_,y_])+v*d_+[0,1]*np.array(260*d_*d_);p0=p-v*.02;b=(1-d_/.6)*1.3
             for i in range(nn):S.append([*p0[i],*p[i],.9,*(np.float32(c_)*b*.4),*(np.float32(c_)*b),z_])
     return np.ascontiguousarray(np.array(S),'f4') if S else None
+# apró törött darabok a zuhanásnál: kirepülnek Ene mögül, pattannak, a padlón maradnak
+def _tor():
+    r=np.random.default_rng(21);D=[]
+    for i in range(26):
+        p=vil(392,1215,4.0);jobb=r.random()<.8;v=np.array([r.uniform(.15,.85) if jobb else r.uniform(-1.15,-.8),r.uniform(-2.1,-.5),r.uniform(-1.0,.25)]);m=r.uniform(.018,.042);n=int(r.integers(3,6));an=np.sort(r.uniform(0,6.28,n));al=np.c_[np.cos(an),np.sin(an),0*an]*r.uniform(.5,1,n)[:,None]
+        fa=[(.30,.13,.07),(.34,.17,.09),(.22,.24,.27),(.16,.085,.045)][int(r.integers(4))];w=r.normal(size=3)*14;th=r.uniform(0,6,3);H_=[];x,vv,ho=p.copy(),v.copy(),[]
+        for k in range(int((VEGE-TZ+1)/DT)):
+            vv[1]+=7.5*DT;x=x+vv*DT
+            if x[1]>1-.004 and vv[1]>0:
+                if vv[1]>.5:ho.append((TZ+k*DT,x.copy(),vv[1]))
+                x[1]=1-.004;vv=vv*[.52,-.34,.52];w=w*.45
+                if abs(vv[1])<.25:vv=vv*[.8,0,.8];w=w*0;th=np.array([1.45,0,th[2]])
+            th=th+w*DT;H_.append(np.r_[x,th])
+        D.append((m,al,np.float32(fa),np.array(H_),ho))
+    return D
+TOR=_tor();OKM=np.clip(134-np.hypot(X-722,Y-1494),0,1);OKM=np.maximum(OKM,((Y>1520)&(X>400)).astype('f4'))
+def torott(im,t):
+    k=int((t-TZ)/DT)
+    if k<0:return im
+    for m,al,fa,h,_ in TOR:
+        x=h[min(k,len(h)-1)];a,b,c=x[3:];R=np.array([[np.cos(b),0,np.sin(b)],[0,1,0],[-np.sin(b),0,np.cos(b)]])@np.array([[1,0,0],[0,np.cos(a),-np.sin(a)],[0,np.sin(a),np.cos(a)]])@np.array([[np.cos(c),-np.sin(c),0],[np.sin(c),np.cos(c),0],[0,0,1]]);q=x[:3]+(al@R.T)*m;u,v=kep(q);n=R[:,2];L=fenyek(x[:3]);s=np.float32([.10,.08,.10])+sum(abs(float(np.dot(n,l[:3])))*l[3:]*.8 for l in L)
+        cx,cy=int(u.mean()),int(v.mean())
+        if not(40<cx<W-40 and 40<cy<H-40):continue
+        y0,x0=cy-32,cx-32;M=np.zeros((64,64),'u1');cv2.fillPoly(M,[np.round((np.c_[u,v]-[x0,y0])*16).astype('i4')],255,cv2.LINE_AA,4);M=M.astype('f4')/255
+        if x[1]>.93:Sg=cv2.GaussianBlur(np.roll(M,2,0),(0,0),2)*.55;im[y0:y0+64,x0:x0+64]*=(1-Sg*(1-LM[y0:y0+64,x0:x0+64]*(x[2]>3.55)))[...,None]
+        if x[2]>3.55:M=M*(1-LM[y0:y0+64,x0:x0+64])
+        M=M*(1-OKM[y0:y0+64,x0:x0+64]);im[y0:y0+64,x0:x0+64]=im[y0:y0+64,x0:x0+64]*(1-M[...,None])+fa*s*1.5*M[...,None]
+    return im
 def arnyek(im,P,G):
     """érintkezési árnyék: a test a talpak síkjára vetítve"""
     if P['mod']!='fold':
@@ -125,9 +153,10 @@ def kocka(i):
     if t>TZ-.02:                                    # tompa kék pukkanás a lepel mögött
         d=t-TZ+.02;g=np.exp(-(((X-400)/70)**2+((Y-1215)/60)**2))*np.exp(-d/.10)*1.6*(1-LM);im=im+(ALB+.04)*g[...,None]*np.float32([.3,.55,1.2])
         po=np.exp(-(((X-405-20*d)/(60+90*d))**2+((Y-1225+70*d)/(34+80*d))**2))*np.clip(d/.08,0,1)*np.exp(-d/.75)*.075*(1-LM);im=im+po[...,None]*np.float32([1.,.72,.55])
+    im=torott(im,t)
     TA=NO if t<12 else TAKL
     H_=halo(t);sz=np.zeros((H,W,3),'f4')
-    if H_ is not None:R_.vonal(sz,W,H,H_,len(H_),TA);im=im+sz+cv2.GaussianBlur(sz,(0,0),5)*.8*(.3+.7*tol)
+    if H_ is not None:R_.vonal(sz,W,H,H_,len(H_),TA);im=im+sz+cv2.GaussianBlur(sz,(0,0),2)*.12
     if not bent:
         alm=1 if P['mod']=='fold' and np.linalg.norm(P['vel'])<.35 and not 10.1<t<10.85 else 11;Fe=fenyek(P['p']);C_=np.zeros((H,W,3),'f4');A_=np.zeros((H,W),'f4')
         for s in range(alm):
