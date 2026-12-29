@@ -430,6 +430,12 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - 2. klip kész: `klipek/banan-film-2-dob.mp4` (4 mp, 0,16 $). A Muse szempillát és pirosítót tett Okóra; levéve: `jelenet/banan/pilla.py`. MINDEN Oko-leírásba: „no eyelashes, no blush, no makeup, plain smooth eyelids”. A 3. klip kezdőképe: `oko/banan-3-indul.jpg`.
 
+## Banán – 3. klip (Ene) kész
+- Muse 6 mp, 0,24 $: csápok, beszippantás, csend, robbanás elsőre jó; a lepel fent marad. Eddig a film 0,75 $.
+- Mi (ingyen): sárga BANANA kockák (`kocka.py`), tábla + zászlós labda + kopogás (`klip3.py`), szempilla-tisztítás.
+- Tanulság: villanáskor a tábla is megvilágosodik, a fix fényküszöb eltünteti a feliratot; a megvilágítást előbb le kell vonni. Kockának kell érintkezési árnyék, de a kék fényben nem.
+- Hátravan: 4. klip (Oko odanéz, homlokára csap; 4 mp, 0,16 $, „mehet" után), por az egész filmre, hang összehangolása.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
