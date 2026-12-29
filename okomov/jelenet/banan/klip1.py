@@ -26,6 +26,8 @@ sz,a,por=tabla_kep();W=lambda x:cv2.warpPerspective(x,Hm,(1080,1920),flags=cv2.I
 def ratesz(k,g):
     f=k.astype('f4')/255;t=(1-takar(k))[...,None];A=TA[...,None]*t;o=np.clip(f*(1-A)+TS[...,::-1]*FE*t+TP[...,None]*t*.8,0,1)*255;return gomb(o,*g) if g is not None else o
 if __name__=='__main__':
-    K=be(sys.argv[1]);G=gombhely(K);print(np.round(G[::16],1).tolist());ff=subprocess.Popen(f'ffmpeg -loglevel error -y -f rawvideo -pix_fmt bgr24 -s 1080x1920 -r 24 -i - -i {sys.argv[1]} -map 0:v -map 1:a -c:v libx264 -crf 16 -preset medium -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart {sys.argv[2]}'.split(),stdin=subprocess.PIPE)
+    K=be(sys.argv[1]);G=gombhely(K)
+    if len(sys.argv)>3:from pilla import tiszta;K=[tiszta(k) for k in K];cv2.imwrite(sys.argv[3],K[-1],[1,97])
+    print(len(K));print(np.round(G[::16],1).tolist());ff=subprocess.Popen(f'ffmpeg -loglevel error -y -f rawvideo -pix_fmt bgr24 -s 1080x1920 -r 24 -i - -i {sys.argv[1]} -map 0:v -map 1:a -c:v libx264 -crf 16 -preset medium -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart {sys.argv[2]}'.split(),stdin=subprocess.PIPE)
     for k,g in zip(K,G):ff.stdin.write(ratesz(k,g).clip(0,255).astype('u1').tobytes())
     ff.stdin.close();ff.wait()
