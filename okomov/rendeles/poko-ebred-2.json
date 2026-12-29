@@ -1,0 +1,29 @@
+{
+ "mappa": "poko",
+ "tetelek": [
+  {
+   "nev": "ijedt",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "Edit @Image1: keep the picture exactly as it is: same crop, same blue ball lying on his cheek on the striped mattress at the same tilt, same two folded hands under him, same light, same background. Change ONLY his face. @Image2 shows how his open eyes look: big, round, cute, with white eyeballs and dark round pupils. The whole face stays tilted sideways exactly like now, the eyes sit exactly where the closed eyelids are now. No drool, no arms, no text, no wrinkles between the brows, never angry. He has just been startled awake: both eyes wide open and round, both pupils exactly in the center of their eyeballs (not cross-eyed), looking straight at the viewer, eyebrows raised high, mouth a small round 'o'.",
+   "refs": [
+    "okomov/klipek/oko/alvo-5-kozel.jpg",
+    "okomov/klipek/oko/film-gondol.jpg"
+   ],
+   "max": 0.01
+  },
+  {
+   "nev": "bal",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "Edit @Image1: keep the picture exactly as it is: same crop, same blue ball lying on his cheek on the striped mattress at the same tilt, same two folded hands under him, same light, same background. Change ONLY his face. @Image2 shows how his open eyes look: big, round, cute, with white eyeballs and dark round pupils. The whole face stays tilted sideways exactly like now, the eyes sit exactly where the closed eyelids are now. No drool, no arms, no text, no wrinkles between the brows, never angry. He is awake but sleepy and puzzled, looking around: eyes two thirds open, both pupils pushed to the picture's left edge of their eyeballs, both looking in the same direction toward the picture's left side, one eyebrow raised, mouth small and closed.",
+   "refs": [
+    "okomov/klipek/oko/alvo-5-kozel.jpg",
+    "okomov/klipek/oko/film-gondol.jpg"
+   ],
+   "max": 0.01
+  }
+ ]
+}
