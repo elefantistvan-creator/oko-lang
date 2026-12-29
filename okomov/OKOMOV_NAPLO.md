@@ -424,6 +424,8 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Kép kész: `klipek/oko/banan-tabla.jpg` (alap: `banan-kep-1-b`, 3 cent; szöveg, zászlók, gömb, holdfény: `jelenet/banan/tabla.py`; betű: Caveat 700, @fontsource/caveat).
 - Munkamegosztás: Muse = majszolás, gondolkodás, dobás, homlokcsapás (közelről, külön); mi = tábla, zászló, kockák, energia, por. Muse-ár jan. 1-től duplája.
 
+- Kép elfogadva. Pontosítás (István): Oko tényleg megeszi a banánt, falatonként fogy; az utolsó falat után a héjat a SAJÁT jobbjára, maga mögé dobja (a képen balra, Ene felé), ott szippantja be Ene. A homlokára a felszabadult jobb kezével csap, a gömb a balban marad.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
