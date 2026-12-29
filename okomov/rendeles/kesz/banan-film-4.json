@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.16,
+ "tetelek": [
+  {
+   "nev": "homlok",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "ea5cbf0489f40e05805c95b4bf63e4ec",
+   "cost": 0.16,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86cf9/UwpMaYToBIdtG5-VJJZ0E_f0e0d56369854934969295a06baafff7.mp4",
+   "err": null,
+   "file": "okomov/klipek/banan-film-4-homlok.mp4"
+  }
+ ]
+}
