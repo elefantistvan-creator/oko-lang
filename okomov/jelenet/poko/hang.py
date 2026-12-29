@@ -27,8 +27,30 @@ for t,d,g in((8.68,.4,.10),(TK-.05,.75,.42)):x=T(d);tesz(bp(R.normal(size=len(x)
 x=T(.7);tesz(np.sin(2*np.pi*np.cumsum(62+95*np.exp(-x*13))/SR)*np.exp(-x*6.5),TK-.02,.55,-.3);tesz(bp(R.normal(size=len(x)),2500,9000)*np.exp(-x*18)*(R.random(len(x))>.6),TK-.02,.22,-.3)
 # elektromos zizegés: a töltéssel él, a végén leül
 tt=np.arange(n)/SR;ti=np.array([P['t'] for P in POZ]);tol_=np.interp(tt,ti,[P['tol'] for P in POZ]);seb=np.interp(tt,ti,[np.linalg.norm(P['vel']) for P in POZ]);pan=np.interp(tt,ti,[bal(P['p']) for P in POZ])
-ki=np.interp(tt,[0,TE-.62,TE],[1,1,.35]);fz=100*ki*(1+.05*np.minimum(seb,5));ph=2*np.pi*np.cumsum(fz)/SR;z=sum(np.sin(ph*k)/k for k in(1,2,3,5,7,9))*.5;z=z*(1+.35*np.sin(2*np.pi*7.3*tt))+bp(R.normal(size=n),3000,9000)*(R.random(n//480+1)[np.arange(n)//480]>.72)*.9;g=tol_*(.020+.006*np.minimum(seb,5));z=lp(z,6500)*g;o+=np.c_[z*np.cos((pan+1)*np.pi/4),z*np.sin((pan+1)*np.pi/4)]*1.4
-x=T(.75);tesz(np.sin(2*np.pi*np.cumsum(620*np.exp(-x*3.6)+40)/SR)*np.exp(-x*3)*(1+.6*np.sign(np.sin(2*np.pi*(26-20*x)*x)))*.5,TE-.62,.13,.15)
+from energia import ero,TR,SZIK
+qs=np.interp(tt,np.arange(0,VEGE,1/240),[ero(v) for v in np.arange(0,VEGE,1/240)]);qk=np.clip(qs,0,2.4)
+def pa(z,g):
+    global o
+    z=z*g;o=o+np.c_[z*np.cos((pan+1)*np.pi/4),z*np.sin((pan+1)*np.pi/4)]*1.4
+# búgás: a töltéssel együtt él, lendüléskor feljebb megy, a végén leereszkedik és akadozik
+le_=np.interp(tt,[0,17.55,TR,TR+.01,TR+.7],[1,1,1.9,.8,.25]);fz=100*le_*(1+.07*np.minimum(seb,5)+.10*np.clip(qs-1,0,1.5));ph=2*np.pi*np.cumsum(fz)/SR
+z=sum(np.sin(ph*k+k)/k**.8 for k in(1,2,3,4,5,7,9,12))*.42;z=np.tanh(z*1.6)*(1+.30*np.sin(2*np.pi*7.3*tt));pa(lp(z,5200),qk*(.052+.010*np.minimum(seb,5)));pa(np.sin(ph*12.03)*.5+np.sin(ph*17.9)*.3,qk*.010)
+def zap(t,g,p,d=.10):
+    x=T(d);s_=bp(R.normal(size=len(x)),1400,9500)*(R.random(len(x)//96+1)[np.arange(len(x))//96]>.45)*np.exp(-x*(4.2/d))+.45*np.sin(2*np.pi*np.cumsum(2600*np.exp(-x*22)+180)/SR)*np.exp(-x*(5/d));s_[:24]*=np.linspace(0,1,24);tesz(s_,t,g,p)
+def ut(t,g,p,f0=48,d=.55):x=T(d);tesz(np.sin(2*np.pi*np.cumsum(f0+90*np.exp(-x*24))/SR)*np.exp(-x*(4.6/d)),t,g,p)
+bo=lambda t:bal(hely_(t))
+zap(TK,.38,-.4,.28);ut(TL,.62,bo(TL));zap(TL,.42,bo(TL),.34);zap(TL+.09,.24,bo(TL),.2)
+t=TK+.15
+while t<TR:                                              # sercegő kisülések
+    q=ero(t);sur=(16 if 10.1<t<10.85 else 5.5)*min(q,1.6)+.4;t+=R.exponential(1/sur)
+    if ero(t)>.15 and t<TR:zap(t,R.uniform(.05,.15)*min(ero(t),1.8),bo(t),R.uniform(.03,.11))
+for a,_,_,_ in HAL:zap(a,.16,bo(a),.12)
+# gyülemlés, robbanás, aztán leereszkedő hang akadozva, pukk, csend
+x=T(TR-17.55);u=x/x[-1];f=150*(7.5**u);y=np.tanh(1.7*np.sin(2*np.pi*np.cumsum(f)/SR)+.8*np.sin(4*np.pi*np.cumsum(f*1.005)/SR))*u**1.7*(.55+.45*np.sin(2*np.pi*(4*u+9*u*u)));tesz(lp(y,6500),17.55,.24,bo(18.1))
+zap(TR,.40,bo(TR),.42);zap(TR+.03,.24,bo(TR),.25);ut(TR,.55,bo(TR)*.5,42,.85);x=T(.9);tesz(bp(R.normal(size=len(x)),90,1500)*np.exp(-x*6)*np.minimum(x/.004,1),TR,.26,bo(TR)*.5)
+x=T(.80);u=x/.80;f=620*(.06**u);y=np.tanh(1.5*np.sin(2*np.pi*np.cumsum(f)/SR)+.7*np.sin(3*np.pi*np.cumsum(f)/SR));ak=np.interp(TR+.05+x,tt,np.clip(qs,0,1))**.6;tesz(lp(y,4200)*(.35+.65*ak)*(1-u)**.6,TR+.05,.26,bo(TE))
+for a,g in SZIK:zap(a,.26*g,bo(a),.07)
+x=T(.5);tesz(bp(R.normal(size=len(x)),500,3200)*np.exp(-x*8)*np.minimum(x/.02,1),TR+.62,.06,bo(TE))
 # rázkódás
 x=T(.68);tesz(bp(R.normal(size=len(x)),1200,6000)*(.5+.5*np.sin(2*np.pi*22*x))**2*np.sin(np.pi*x/.68),10.12,.15,-.45)
 # hálólövés: „thwip” és tapadás; suhanás a sebességgel
@@ -51,3 +73,10 @@ h=lp(R.normal(size=(n)),240)*.012;o+=np.c_[h,np.roll(h,900)]
 ir=R.normal(size=(int(.7*SR),2))*np.exp(-np.arange(int(.7*SR))/SR*9)[:,None];ir=np.c_[lp(ir[:,0],3800),lp(ir[:,1],3800)];ir/=np.sqrt((ir**2).sum(0));wv=np.c_[fftconvolve(o[:,0],ir[:,0])[:n],fftconvolve(o[:,1],ir[:,1])[:n]];o=o+wv*.20
 o*=np.minimum(1,(n-np.arange(n))/(.4*SR))[:,None];o=np.tanh(o*1.25);o*=.80/np.abs(o).max()
 with wave.open('hang.wav','wb') as f:f.setnchannels(2);f.setsampwidth(2);f.setframerate(SR);f.writeframes((o*32767).astype('i2').tobytes())
+
+# a feltöltődés hangja külön (a lepel alatti, megnyújtott részhez): 1,40 mp
+d_=1.40;x=np.arange(int(d_*SR))/SR;u=x/d_;f=62*(13**(u**1.15));fa_=2*np.pi*np.cumsum(f)/SR;lu=.62+.38*np.sin(2*np.pi*(3.5*x+4.2*x*x));y=np.tanh(1.9*np.sin(fa_)+.9*np.sin(2.01*fa_)+.5*np.sin(3.02*fa_))*lu*(.10+.90*u**1.6);y=lp(y,3200)*.75+bp(y,900,6000)*.35*u;y+=np.sin(2*np.pi*np.cumsum(f*7.03)/SR)*.10*u**2;rr=np.zeros(len(x))
+for t in np.sort(1.4*R.random(46)**.55):
+    if t<1.33:m=T(R.uniform(.02,.07));i=int(t*SR);z=bp(R.normal(size=len(m)),1500,8000)*np.exp(-m*70);k=min(len(z),len(rr)-i);rr[i:i+k]+=z[:k]*R.uniform(.2,.8)*(t/1.4)
+y=(y*.30+rr*.35)*np.minimum(1,x/.05)*np.minimum(1,(d_-x)/.01);y=np.c_[y*1.15,y*.8]
+with wave.open('tolt.wav','wb') as f:f.setnchannels(2);f.setsampwidth(2);f.setframerate(SR);f.writeframes((np.clip(y,-1,1)*32767).astype('i2').tobytes())

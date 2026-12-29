@@ -391,6 +391,12 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Oko ébredése: Muse `start` az alvó képről (`poko-ebred-3`, 5 mp, 0,20 $), nyitott szemű állóképek NÉLKÜL. Az arcjáték folyamatos lett, de Oko közben 2,4-szeresére nőtt. `kivag.py` kivágja (kör/ellipszis + kezek), visszakicsinyíti a helyére; üres matrac: `poko-matrac-1` (0,01 $). KÖVETKEZŐRE a leírásba: „the ball keeps exactly the same size, no close-up”.
 - Por: `ossze.py` poros(): az alapképbe fagyott szemcsék le, `por.py` lebegő pora rá. ELLENŐRZÉS MINDEN FILMNÉL: áll-e a por.
 
+## Poko-film 3. változat: az energia látszik és hallatszik (2026-12-29, 26,5 mp)
+
+- István: nem érződött, hogy Poko feltöltődik és hogy elveszti az energiát. Ötletei: feltöltő hang a lepel alatt, utánanyúló energianyalábok kidobáskor, robbanásszerű fellángolás a kialvás előtt.
+- `energia.py`: a kész kockára rakott fény (ero(t) = pillanatnyi erő): kisülések, lökéshullám a padlón, fénycsóva lendüléskor, gyülemlés 17,55-től, robbanás TR, három gyengülő fellobbanás, füst. A lepel alatti rész 20 kockával hosszabb. Hang ugyanebből az ero(t)-ból, `tolt.wav` a feltöltődés.
+- A robbanás hangja ne legyen erősebb a zörejnél, mert Oko a zörejre ébred.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
