@@ -1,0 +1,15 @@
+{
+ "mappa": "Oko – Szilveszter",
+ "tetelek": [
+  {
+   "nev": "1",
+   "op": "start",
+   "model": "muse",
+   "ar": "9:16",
+   "kep": "okomov/klipek/oko/kezdo-szilv-4.jpg",
+   "sec": 5,
+   "max": 0.2,
+   "prompt": "One continuous shot from a high-end 3D animated family film, night, old attic. The camera stands completely still on a tripod: no zoom, no pan, no shake, no cuts.\n\nOko is a blue ball with a face, a gold party hat and two separate floating hands without arms, each hand has four fingers. He floats on the right side of the picture in front of the old wooden chest, almost still, only bobbing gently, and watches with big round happy eyes and an amazed open smile. On the left side stands the red velvet cloth over a glowing blue energy; it stays in its place, there is always a wide empty gap between it and Oko.\n\nTiming:\n0.0 to 0.6 s: the front lower hem of the red velvet cloth lifts up high in the middle like a curtain, softly waving velvet folds, underneath an intense living blue energy, swirling glowing wisps, bright shine on the floor boards.\n0.4 to 4.0 s: about forty shiny glass marbles roll out from under the lifted hem, one after the other and in groups, and spread all over the wooden floor towards the camera. They are clear glass balls about as big as a tangerine, each with a national flag inside: Hungary, Germany, United Kingdom, Italy, France, Spain, Romania. They roll with real weight, bump into each other, reflect the lights and leave a faint blue glow.\n0.8 to 4.4 s: some of the rolling marbles shoot small rockets with a spark trail up into the air, and a huge, magnificent, realistic fireworks show explodes in the room under the roof beams, on the left and in the middle: big golden willow bursts, blue, red, green and violet spheres, rings, crackling stars, about ten bursts one after the other. Every burst lights up the beams, the cloth, the floor and Oko in its colour, sparks rain down, bounce on the wooden floor and fade, thin smoke glows in the colours. The bursts do not cover Oko's face.\n4.0 to 5.0 s: from the upper roof beam above the round moon window a golden spark waterfall ignites and pours down in a dense curtain of glowing golden sparks behind Oko, while the last fireworks fade.\n\nNo other characters, no spider, no confetti, no text, no numbers.\n\nSound: velvet rustle, rolling and clicking glass marbles, rocket whistles, deep firework booms with crackle in a wooden attic, hissing of the golden spark waterfall. No speech, no music."
+  }
+ ]
+}
