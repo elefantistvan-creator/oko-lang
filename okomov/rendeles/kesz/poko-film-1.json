@@ -1,0 +1,29 @@
+{
+ "osszesen": 1.68,
+ "tetelek": [
+  {
+   "nev": "eleje",
+   "op": "edit",
+   "model": "muse",
+   "status": "ok",
+   "id": "5589a11a3a2f2aeb5ee3c4206cbd5974",
+   "cost": 0.4,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab869ad/otO1uA-9VPE7L_zx9QKfY_062596dce6c04472a1a8c3c32ab10088.mp4",
+   "err": null,
+   "file": "okomov/klipek/poko-film-1-eleje.mp4"
+  },
+  {
+   "nev": "vege",
+   "op": "edit",
+   "model": "muse",
+   "status": "ok",
+   "id": "91e802239e07e0a69650f34247a85e5f",
+   "cost": 1.28,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab869b3/b5zXFBCQ2wKm4nZkjA8Y8_27a73ebb53b14466aa4e761834a91aa9.mp4",
+   "err": null,
+   "file": "okomov/klipek/poko-film-1-vege.mp4"
+  }
+ ]
+}
