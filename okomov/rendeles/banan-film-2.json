@@ -1,0 +1,16 @@
+{
+ "mappa": "banan",
+ "tetelek": [
+  {
+   "nev": "dob",
+   "op": "start",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "One continuous locked-off shot, the camera never moves, no zoom, no cuts. The picture is exactly the start image: a dark cozy attic at night, a large EMPTY clean blackboard, a blue ball character floating in front of it with two separate floating hands. In his right hand a banana peel with only one last short piece of banana in it, in his left hand a plain white glass ball. At the left, further back, stands an object under a dark red velvet cloth.\n\nOnly the blue ball character and the banana peel move, one flowing natural performance, very casual and funny:\n0.0-0.9 s: he pops the last piece of banana into his mouth, now the peel is completely EMPTY, just a limp yellow peel hanging from his fingers.\n0.9-1.7 s: he chews happily with a full cheek, eyes on the blackboard.\n1.7-2.2 s: without looking, still gazing at the blackboard, he casually flicks the empty peel backwards over himself with his right hand, toward the LEFT side of the picture, behind his back.\n2.2-3.0 s: the limp yellow peel tumbles through the air in a high lazy arc to the left and flops onto the wooden floor just in front of the bottom of the red velvet cloth, at the left, and lies there, clearly visible.\n3.0-4.0 s: he does not notice anything, his empty right hand sinks back down beside him, relaxed, he keeps chewing and keeps looking up at the blackboard, thinking.\n\nHe never turns around. He stays exactly the same size and at the same place the whole time, only gently bobbing in the air. Both of his eyes always look in the same direction, big, round and cute, never angry. He has no arms, no wrists, no body: just the ball and two hands. The left hand keeps holding the plain white ball still. The blackboard stays completely empty. The red velvet cloth, the lantern and the attic stay completely still. No spider, no new objects, no text.\nSound: quiet attic at night, one soft bite, moist chewing, a small whoosh of the toss, a soft wet flop of the peel on wood, chewing. No music, no speech.",
+   "refs": [],
+   "kep": "okomov/klipek/oko/banan-2-indul.jpg",
+   "sec": 4,
+   "max": 0.17
+  }
+ ]
+}
