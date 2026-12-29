@@ -60,7 +60,7 @@ def oko(im,t):
     """lélegzik; a bökésre megmoccan (helykitöltő, a filmben a Muse játssza)"""
     le=.5-.5*np.cos(2*np.pi*((t%2.6)/2.6 if not FOLYT else ((t-7.7)%3.2)/3.2));
     if not FOLYT and 5.65<t<8.5:le*=.0+sm(8.0,8.5,t)
-    mo=0 if FOLYT else sm(5.60,5.74,t)*(1-sm(6.2,6.6,t))+.30*sum(np.sin(np.pi*np.clip((t-a_)/d_,0,1)) for a_,d_ in CSAM)*(not FOLYT);a=np.radians(-3.4*mo*(np.sin(np.clip((t-5.60)/.55,0,1.4)*np.pi*1.2) if t<6.55 else 1.));k=1+(.030 if FOLYT else .011)*le;cx,cy=722.,(1618. if FOLYT else 1545.);x0,x1,y0,y1=545,900,1330,1660
+    mo=0 if FOLYT else sm(5.60,5.74,t)*(1-sm(6.2,6.6,t))+.30*sum(np.sin(np.pi*np.clip((t-a_)/d_,0,1)) for a_,d_ in CSAM)*(not FOLYT);a=np.radians(-3.4*mo*(np.sin(np.clip((t-5.60)/.55,0,1.4)*np.pi*1.2) if t<6.55 else 1.));k=1+(.030 if FOLYT else .024)*le;cx,cy=722.,(1618. if FOLYT or t<5.0 else 1545.);x0,x1,y0,y1=545,900,1330,1660
     xx=X[y0:y1,x0:x1];yy=Y[y0:y1,x0:x1];w=np.clip((150-np.hypot(xx-722,yy-1497))/16,0,1)*np.clip((1625-yy)/30,0,1);dx=xx-cx;dy=yy-cy+(26*np.exp(-max(t-TZ-.2,0)*5)*sm(TZ+.2,TZ+.27,t) if FOLYT else 0);sx=cx+(dx*np.cos(a)-dy*np.sin(a))/k;sy=cy+(dx*np.sin(a)+dy*np.cos(a))/k;mx=(xx+(sx-xx)*w).astype('f4');my=(yy+(sy-yy)*w).astype('f4');o=im.copy();o[y0:y1,x0:x1]=cv2.remap(im,mx,my,cv2.INTER_CUBIC);return np.maximum(o,0)
 NO=np.full((H,W),99,'f4')
 TAKL=np.where(LM>.5,3.57,99).astype('f4')
