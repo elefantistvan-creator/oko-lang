@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.2,
+ "tetelek": [
+  {
+   "nev": "oko",
+   "op": "start",
+   "model": "muse",
+   "status": "ok",
+   "id": "212a4bc61749019cd6d2ac0210299f43",
+   "cost": 0.2,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86a28/IDzWo1i1zHmDYUO9ZJujZ_f3bfa1b13dbd40a1894ed98fbdf19c82.mp4",
+   "err": null,
+   "file": "okomov/klipek/poko-ebred-3-oko.mp4"
+  }
+ ]
+}
