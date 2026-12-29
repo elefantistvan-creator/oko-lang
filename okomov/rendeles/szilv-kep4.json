@@ -1,0 +1,27 @@
+{
+ "mappa": "Oko – Szilveszter",
+ "tetelek": [
+  {
+   "nev": "a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Edit image 1. It is a frame of a 3D animated film. Keep everything exactly as it is: the attic, the camera, the framing, the light, the beams, the round moon window, the red velvet cloth with its smooth round top and the narrow blue light under its hem, the lantern, the floor, and the blue ball character Oko floating in the air at exactly the same place, same size, same colours, facing us, with the same wide empty gap to the red cloth.\n\nChange ONLY these things:\n1. Oko now wears a small pointed New Year party hat, a cone made of shiny gold cardboard with thin blue stripes and a little white fluffy pompom on the tip. It sits on top of his head, slightly tilted to the left, a bit too small for him, funny. His eyebrows stay visible.\n2. In the middle of his mouth he has a classic paper party blower: a short white plastic mouthpiece between his lips and a paper tube with red and gold stripes, now rolled up in a small spiral right in front of his mouth. His cheeks are puffed up, he is just about to blow. Big round wide open happy eyes looking straight at us.\n3. His LEFT hand, on the RIGHT side of him, now holds the mouthpiece of the party blower between thumb and fingers, close to the right side of his mouth. It does not cover the eyes. It is a separate floating chubby cartoon hand with exactly FOUR fingers in total (one thumb and three fingers), no arm, no wrist, no sleeve.\nHis RIGHT hand on the LEFT side of him stays exactly as it is, floating low beside the ball, four fingers in total.\n\nExactly one character, exactly two hands. No spider, no balls, no confetti, no streamers, no other new objects. No text, no numbers.",
+   "refs": [
+    "okomov/klipek/oko/kezdo-szilv-3.jpg"
+   ]
+  },
+  {
+   "nev": "b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "max": 0.01,
+   "prompt": "Edit image 1. It is a frame of a 3D animated film. Keep everything exactly as it is: the attic, the camera, the framing, the light, the beams, the round moon window, the red velvet cloth with its smooth round top and the narrow blue light under its hem, the lantern, the floor, and the blue ball character Oko floating in the air at exactly the same place, same size, same colours, facing us, with the same wide empty gap to the red cloth.\n\nChange ONLY these things:\n1. Oko now wears a small pointed New Year party hat, a cone made of shiny gold cardboard with thin blue stripes and a little white fluffy pompom on the tip. It sits on top of his head, slightly tilted to the left, a bit too small for him, funny. His eyebrows stay visible.\n2. In the middle of his mouth he has a classic paper party blower: a short white plastic mouthpiece between his lips and a paper tube with red and gold stripes, now rolled up in a small spiral right in front of his mouth. His cheeks are puffed up, he is just about to blow. Big round wide open happy eyes looking straight at us.\n3. His LEFT hand, on the RIGHT side of him, now holds the mouthpiece of the party blower between thumb and fingers, close to the right side of his mouth. It does not cover the eyes. It is a separate floating chubby cartoon hand with exactly FOUR fingers in total (one thumb and three fingers), no arm, no wrist, no sleeve.\nHis RIGHT hand on the LEFT side of him stays exactly as it is, floating low beside the ball, four fingers in total.\n\nExactly one character, exactly two hands. No spider, no balls, no confetti, no streamers, no other new objects. No text, no numbers.",
+   "refs": [
+    "okomov/klipek/oko/kezdo-szilv-3.jpg"
+   ]
+  }
+ ]
+}
