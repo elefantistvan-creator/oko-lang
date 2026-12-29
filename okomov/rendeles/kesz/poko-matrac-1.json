@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.01,
+ "tetelek": [
+  {
+   "nev": "ures",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "bda161efa0d2e46e5b5bfe7566e23029",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86a30/-8addI9JD-_wkW4R_NNSw_d3de0794640e47b0b86c0f02c0cb00c3.webp",
+   "err": null,
+   "file": "okomov/klipek/poko-matrac-1-ures.webp"
+  }
+ ]
+}
