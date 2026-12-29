@@ -436,6 +436,12 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Tanulság: villanáskor a tábla is megvilágosodik, a fix fényküszöb eltünteti a feliratot; a megvilágítást előbb le kell vonni. Kockának kell érintkezési árnyék, de a kék fényben nem.
 - Hátravan: 4. klip (Oko odanéz, homlokára csap; 4 mp, 0,16 $, „mehet" után), por az egész filmre, hang összehangolása.
 
+## Banán – kész film (2026-12-30)
+- 21,9 mp, 525 kocka: `okomov/klipek/banan-film-kesz.mp4`. Muse összesen 0,91 $ (kép 0,03 + 0,32 + 0,16 + 0,24 + 0,16). Mind a négy klip elsőre sikerült.
+- 4. klip: a kockák benne voltak az induló képben, ezért Oko valóban végigolvassa őket; utána a saját éles kockáinkat visszatettük fölé.
+- Tanulság: finom mimika is megy a Muse-nak, ha egy klipben egy cselekvés van és testmozgással írjuk le (szem lecsúszik, végigfut, megfagy, kéz a homlokra).
+- Összerakás: `ossze.py` (kép, por), `hang.sh` (hangszint, padláscsend, kopogás).
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
