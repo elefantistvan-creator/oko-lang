@@ -1,0 +1,49 @@
+{
+ "mappa": "erzes",
+ "tetelek": [
+  {
+   "nev": "nyers",
+   "op": "image",
+   "model": "muse",
+   "ar": "1:1",
+   "prompt": "Edit image 1, a 3D animated film character: a round glossy blue ball with a face and two separate small floating blue mitten hands, on a plain light grey background. Keep the same character, same size, same position, same soft studio light, same plain background. Big round cute eyes, no eyelashes, no blush, no arms, no tears, no text. Change only the expression and the hands.\n\nHe is disappointed.",
+   "refs": [
+    "okomov/klipek/oko/film-mosoly.jpg"
+   ],
+   "max": 0.011
+  },
+  {
+   "nev": "vart",
+   "op": "image",
+   "model": "muse",
+   "ar": "1:1",
+   "prompt": "Edit image 1, a 3D animated film character: a round glossy blue ball with a face and two separate small floating blue mitten hands, on a plain light grey background. Keep the same character, same size, same position, same soft studio light, same plain background. Big round cute eyes, no eyelashes, no blush, no arms, no tears, no text. Change only the expression and the hands.\n\nA moment ago he expected a gift and got nothing. The smile is just melting away: the corners of the mouth are still level, lips softly closed, the mouth slightly smaller. The inner ends of the eyebrows are lifted a little, the left one higher than the right. The eyes stay wide but have stopped moving, looking down at his own open empty palm, upper eyelids one quarter lowered. One hand is still held out in front of him palm up, empty; the other hangs low.",
+   "refs": [
+    "okomov/klipek/oko/film-mosoly.jpg"
+   ],
+   "max": 0.011
+  },
+  {
+   "nev": "masban",
+   "op": "image",
+   "model": "muse",
+   "ar": "1:1",
+   "prompt": "Edit image 1, a 3D animated film character: a round glossy blue ball with a face and two separate small floating blue mitten hands, on a plain light grey background. Keep the same character, same size, same position, same soft studio light, same plain background. Big round cute eyes, no eyelashes, no blush, no arms, no tears, no text. Change only the expression and the hands.\n\nSomebody he trusted let him down. He does not look at the viewer: the ball is turned slightly away to picture left, the eyes look down to the far lower left corner. Upper eyelids half lowered. The eyebrows are almost flat, only the inner ends slightly raised. The lips are pressed together into a thin straight line, one corner pulled in. Both hands hang low and close to him, fingers closed loosely.",
+   "refs": [
+    "okomov/klipek/oko/film-mosoly.jpg"
+   ],
+   "max": 0.011
+  },
+  {
+   "nev": "magaban",
+   "op": "image",
+   "model": "muse",
+   "ar": "1:1",
+   "prompt": "Edit image 1, a 3D animated film character: a round glossy blue ball with a face and two separate small floating blue mitten hands, on a plain light grey background. Keep the same character, same size, same position, same soft studio light, same plain background. Big round cute eyes, no eyelashes, no blush, no arms, no tears, no text. Change only the expression and the hands.\n\nHe is let down by himself, he made a silly mistake. The ball is tilted forward, head lowered, looking up at the viewer from below with an apologetic glance. The inner ends of the eyebrows are raised and drawn together, small crease between them. The mouth is a small crooked half-smile that does not reach the eyes, one corner up, the other down. One hand is on the back of his head, the other hangs open.",
+   "refs": [
+    "okomov/klipek/oko/film-mosoly.jpg"
+   ],
+   "max": 0.011
+  }
+ ]
+}
