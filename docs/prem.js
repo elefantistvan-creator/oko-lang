@@ -115,7 +115,14 @@ function dayEnd(){
     <div class="row">${free && !watched ? `<button id="deNo">${T('Most nem')}</button>` : `<button id="deNo">${T('Vissza')}</button>`}<button id="deX">${T('Bezárás')}</button></div>`;
   if($('deV')) $('deV').onclick = async () => { await vidWatch('end'); dayEnd(); };
   $('deNo').onclick = home;
-  $('deX').onclick = () => { save(); if(window.OkoApp && OkoApp.exit) OkoApp.exit(); else { home(); if(typeof okoShow === 'function') okoShow(T('A telefonos appban ez bezárja az alkalmazást.'), 'calm'); } };
+  $('deX').onclick = () => { save(); if(window.OkoApp && OkoApp.exit) OkoApp.exit(); else dayBye(); };
+}
+// böngészőben a lap nem zárhatja be magát: elköszönő képernyő, visszagomb nélkül (újratöltéskor a szokásos kezdőlap jön)
+function dayBye(){
+  app.classList.add('clean');
+  app.innerHTML = `<div class="big" style="margin-top:12vh"><span class="mslot" data-size="110" data-mood="wave"></span></div>
+    <h2 class="center">${T('Viszlát holnap!')}</h2>
+    <p class="center mut">${T('Most már bezárhatod az ablakot.')}</p>`;
 }
 const dayFinish = dayEnd;   // régi hívók (Befejeztem gombok)
 // másnap induláskor: tegnap tanult, de nem nézett videót → bejelentett videó a tanulás előtt (naponta egyszer)
