@@ -1033,6 +1033,7 @@ function gMatch(pairs, done){
       <div>${R.map(p=>`<button class="mtb" data-s="m" data-i="${ps.indexOf(p)}">${esc(p.m)}</button>`).join('')}</div></div></div>`;
     app.querySelectorAll('.mtb').forEach(b=>b.onclick=()=>{
       if(b.classList.contains('ok')) return;
+      if(b.dataset.s === 'd' && typeof say === 'function') say(ps[+b.dataset.i].de);   // a tanult nyelvű szót koppintáskor felolvassa
       if(!sel || sel.dataset.s === b.dataset.s){ if(sel) sel.classList.remove('sel'); sel = b; b.classList.add('sel'); return; }
       const a = sel; sel = null; a.classList.remove('sel');
       if(a.dataset.i === b.dataset.i){
