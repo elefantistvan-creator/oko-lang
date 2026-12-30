@@ -1,7 +1,7 @@
 // Okoling – két új játék (2026-12-23)
 //  • Hibavadász (nyelvtan): a saját tanult mondataidból Oko mindegyikbe egy hibát tesz (névelő/eset, igealak, elírt szó, szórend) – bökj a hibás szóra.
 //    Egy kör 10 mondat, egy AI-hívás. Jó elsőre +10, másodikra +5. 💡 1 pont: megmutatja, a mondat melyik felében van.
-//  • Szólánc Oko ellen (szókincs): felváltva mondtok szót, mindig az előző utolsó betűjével. 20 mp / lépés, egy szó csak egyszer.
+//  • Szólánc Oko ellen (szókincs): felváltva mondtok szót, mindig az előző utolsó betűjével. 30 mp / lépés, egy szó csak egyszer.
 //    Pont: a szó hossza; ha Oko feladja, +10. 💡 2 pont: egy lehetséges szó első két betűje. Minden szó mellett ott a jelentése.
 'use strict';
 
@@ -106,7 +106,7 @@ async function lcReal(w){
     save(); return j.ok;
   }catch(e){ return false; }
 }
-const LC_SEC = 20;
+const LC_SEC = 30;   // 20 → 30 mp (2026-12-30): hosszabb szóra is legyen idő
 const lcBare = k => czBare(String(k).toLowerCase());
 function jLanc(){
   const dict = skDict(30), learned = new Set(Object.entries(G().words || {}).filter(([, v]) => v.done).map(([w]) => wKey(w)));
