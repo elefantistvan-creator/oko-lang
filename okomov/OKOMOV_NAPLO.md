@@ -158,7 +158,7 @@ Az összeillesztést Claude végzi. Szabály: egyforma fény és szemmagasságú
 - **Végleges magyar buborékok (István jóváhagyta):** komolyabb, egyértelmű szöveg poén helyett: „Mit mondott? Nem értem…" / „Kért valamit, de mit?" / „Egy szót sem értek franciául." / „Hová tegyem? Nem értem, mit mond." / „Megint nem értem. Most mit csináljak?". A befejezésben nincs felirat (`FELIRAT` kapcsoló a `veg.py`-ban).
 - Szöveget előbb a beszélgetésben mutatunk meg, csak jóváhagyás után kerül a filmbe.
 - Kitétel után a megtartási görbét nézzük: hol görgetnek tovább, és aszerint cserélünk jelenetet.
-- 1 centes képjavítás külön kérdés nélkül mehet, videó csak István „mehet"-ére.
+- ÉRVÉNYTELEN (2026-12-30, István nem hagyta jóvá): ~~1 centes képjavítás külön kérdés nélkül mehet~~. Lásd: Munkarend.
 - Összerakó: `jelenet/film2.py` (a buborékszövegek nyelvenként az `SZ` táblában). Átvezető: a buborék kitölti a képet, felhő alakú nyíláson jön a következő; a jelenet vége lelassul.
 
 ## A műhelyt Claude is kezeli (István kérése, 2026-12-26)
@@ -462,7 +462,7 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Gesztussablon nem kell: az érzést István mondja meg jelenetenként, mi fordítjuk mozdulatra.
 
 ## Munkarend (István, 2026-12-30)
-- Az 1 centes képekhez is előbb kérdezni kell, nem csak a videóhoz. Ami pénzbe kerül: előbb „mehet".
+- Semmi fizetős nem indul István jóváhagyása nélkül, összegtől függetlenül: 1 centes kép sem. Előtte: mi készül, hány darab, mennyi. Ha egyszer jóváhagyja, hogy 1-2 centes képek kérdés nélkül mehetnek, onnantól mehetnek; ezt eddig NEM adta meg.
 - Érzésteszt: előbb István írja le, mi mozdul az arcon, csak utána jön kép.
 
 ## Következik
