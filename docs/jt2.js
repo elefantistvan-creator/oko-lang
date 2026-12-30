@@ -121,17 +121,18 @@ function jLanc(){
   const nextLetter = k => { const b = lcBare(k); for(let i = b.length - 1; i >= 0; i--) if(starts.has(b[i])) return b[i]; return b[b.length - 1]; };
   const st = { chain:[], used:new Set(), score:0, help:0, letter:'', timer:null, t0:0, msg:'', M:{} };
   const add = (k, who) => { st.chain.push({ k, who }); st.used.add(k); st.letter = nextLetter(k); st.M[k] = wMeanLocal(k);
-    if(!st.M[k]) wMeanP([k]).then(M => { st.M[k] = M[k] || ''; if($('lcList')) draw(); }); };
+    if(!st.M[k]) wMeanP([k]).then(M => { st.M[k] = M[k] || ''; if($('lcList')) $('lcList').innerHTML = listH(); }); };   // csak a lista frissül: a teljes újrarajzolás törölte a beírt szót (2026-12-30)
   const cands = (pool) => pool.filter(k => !st.used.has(k) && lcBare(k)[0] === st.letter);
   const stopT = () => { if(st.timer){ clearInterval(st.timer); st.timer = null; } };
   const end = (why, bonus) => { stopT(); st.score += bonus || 0;
     const list = st.chain.map(x => `${x.who === 'o' ? '🔵' : '🟠'} ${esc(D(x.k))}${st.M[x.k] ? ` <span class="mut">(${esc(st.M[x.k])})</span>` : ''}`).join(' → ');
     jEnd('l', st.score, why + `<div class="lcend">${list}</div>`); };
+  const listH = () => st.chain.slice(-3)   // kevesebb sor, hogy a beíró és a gomb a billentyűzet fölött maradjon
+    .map(x => `<div class="lci ${x.who}"><b>${esc(D(x.k))}</b>${st.M[x.k] ? `<span class="mut">${esc(st.M[x.k])}</span>` : ''}</div>`).join('');
   const draw = () => {
-    const last = st.chain.slice(-3);   // kevesebb sor, hogy a beíró és a gomb a billentyűzet fölött maradjon
     app.innerHTML = `<div class="top czs"><button class="ghost bkc" id="quit">←</button><span>🔗 ${T('Szólánc')} · ${st.score}</span><span>${st.chain.length}</span></div>
       <div class="bar lcbar"><i id="lcT" style="width:100%"></i></div>
-      <div class="lclist" id="lcList">${last.map(x => `<div class="lci ${x.who}"><b>${esc(D(x.k))}</b>${st.M[x.k] ? `<span class="mut">${esc(st.M[x.k])}</span>` : ''}</div>`).join('')}</div>
+      <div class="lclist" id="lcList">${listH()}</div>
       <div class="lcrow"><span class="lcq">${T('A te szavad ezzel kezdődik:')}</span><span class="lcl">${esc(st.letter.toUpperCase())}</span></div>
       <div class="lcin"><input id="lcIn" class="inp" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="pri" id="lcOk">${T('Mehet')}</button></div>
       <div class="fb" id="lcFb">${st.msg}</div>
