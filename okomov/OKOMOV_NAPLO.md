@@ -461,6 +461,10 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Oko és Ene még nem ismerik egymást, csak piszkálódnak; Ene a domináns, ezt Oko tudja.
 - Gesztussablon nem kell: az érzést István mondja meg jelenetenként, mi fordítjuk mozdulatra.
 
+## Munkarend (István, 2026-12-30)
+- Az 1 centes képekhez is előbb kérdezni kell, nem csak a videóhoz. Ami pénzbe kerül: előbb „mehet".
+- Érzésteszt: előbb István írja le, mi mozdul az arcon, csak utána jön kép.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
