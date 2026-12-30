@@ -1,0 +1,29 @@
+{
+ "osszesen": 0.02,
+ "tetelek": [
+  {
+   "nev": "allomas",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "59017858c9ab416170782b59415bb04d",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab88c1b/rcrUZfXoyw1jCPZV3NPbF_e859c3a19ecd4fafaa8d16cdbb1eb497.webp",
+   "err": null,
+   "file": "okomov/klipek/vonat-kep1-allomas.webp"
+  },
+  {
+   "nev": "hid",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "242f42209e924277c40ed8cbf1b8bb3f",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab88c1b/-ZUExfXPsg40rb7yUzYOC_4a9dc7bf67a5493096a96b1bb694eb99.webp",
+   "err": null,
+   "file": "okomov/klipek/vonat-kep1-hid.webp"
+  }
+ ]
+}
