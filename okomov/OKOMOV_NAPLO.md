@@ -477,6 +477,8 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - 3D-váz three.js-ben (`jelenet/vonat/vonat.js`, futtatás `ren.py`): pályaudvar, gyorsvonat, alagút, falu, sorompó, híd, alatta tehervonat, alagút. Ingyen.
 - Terv: a vázat Muse öltözteti fel (`edit`), az alagút sötétjében vágva kétszer 12 mp; kb. 1,92 $ dec. 31-ig. Az 1 centes képekre István még nem mondott igent ennél a filmnél.
 
+- Vonat, István javításai: a sorompó az utat zárja (nem a sínt); víz nincs, terepasztalon nincs folyó. Új második fél: mező, fűrésztelep, viadukt fölöttünk átmenő vonattal, óriáskerék, álló szerelvények, alagút.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
