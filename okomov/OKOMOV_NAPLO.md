@@ -455,6 +455,12 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - A lepel alól csak fény jöhet (és amit Ene kidob); alak, árnyék, körvonal soha. A kék csík mindig ott van, nappal is.
 - Ablak-ötletek: holló vagy más madár odaszáll és eltakarja a holdfényt, mindig kint marad; napsütés, hóesés, eső.
 
+## Szereplők játéka (István, 2026-12-30)
+- Egyetlen arc van: Oko. Ő sem szólal meg, csak gesztus és mimika.
+- A póknak és Enének soha nincs arca, csak reakciója (mozgás, illetve fény és lepel).
+- Oko és Ene még nem ismerik egymást, csak piszkálódnak; Ene a domináns, ezt Oko tudja.
+- Gesztussablon nem kell: az érzést István mondja meg jelenetenként, mi fordítjuk mozdulatra.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
