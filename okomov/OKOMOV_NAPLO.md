@@ -450,6 +450,11 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 ## Megjelenés (István, 2026-12-30)
 - Szilveszteri: dec. 31. délelőtt. A tábla: jan. 3-4. A mai munka (Banán): január, pontos nap még nincs. A Pokós film napja is nyitott.
 
+## Oko-filmek: szabályok és ötletek (István, 2026-12-30)
+- Minden film önálló, előzmény nélkül is kerek. Nem sorozat, nincs visszautalás, amit ismerni kellene.
+- A lepel alól csak fény jöhet (és amit Ene kidob); alak, árnyék, körvonal soha. A kék csík mindig ott van, nappal is.
+- Ablak-ötletek: holló vagy más madár odaszáll és eltakarja a holdfényt, mindig kint marad; napsütés, hóesés, eső.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
