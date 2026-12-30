@@ -1,0 +1,53 @@
+{
+ "osszesen": 0.04,
+ "tetelek": [
+  {
+   "nev": "nyers",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "9f983cfa7fd5db77fe25a46681e27763",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86e42/pP0mb3bp5mSsPFhWeNyNF_20651a5a063f41a2bd50f8cb43220910.webp",
+   "err": null,
+   "file": "okomov/klipek/erzes-1-nyers.webp"
+  },
+  {
+   "nev": "vart",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "19134c2f41b6bb17e222b34857fcb83e",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86e42/CwTUUj__X2LXHfNmfRN0w_a26086998b4b4e23aaf6aaf299952867.webp",
+   "err": null,
+   "file": "okomov/klipek/erzes-1-vart.webp"
+  },
+  {
+   "nev": "masban",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "84136df49b6ed9d36145adda263dbca2",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86e42/qxv9SAOT0TaYan7X0AG94_c168a2710bce49b89f06813fe8ca6d49.webp",
+   "err": null,
+   "file": "okomov/klipek/erzes-1-masban.webp"
+  },
+  {
+   "nev": "magaban",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "d057ff45ac5f28ef3de9ee3340aee77c",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab86e42/vDgIadDFIMRLOQS0-f4hc_dc38096da85646238251df0092253a53.webp",
+   "err": null,
+   "file": "okomov/klipek/erzes-1-magaban.webp"
+  }
+ ]
+}
