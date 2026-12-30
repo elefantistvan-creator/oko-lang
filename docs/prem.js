@@ -106,7 +106,7 @@ function dayEnd(){
   app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="happy"></span></div>
     <h2 class="center">${T('Mára kész! Ügyes voltál.')}</h2>
     <div class="sec"><div class="li">🧩 ${T('Új szavak ma')} <b style="float:inline-end">${g.newToday || 0}</b></div>
-      ${m && m.done ? `<div class="li">🔀 ${T('Napi mix')} <b style="float:inline-end">${m.ok} / ${m.items.length}</b></div>` : ''}
+      ${m && m.done ? `<div class="li">🔀 ${T('Napi mix')} <b style="float:inline-end">${m.ok} / ${m.items.length}</b></div>` : `<div class="li mut">🔀 ${T('Napi mix – holnap is megcsinálhatod')}</div>`}
       ${typeof ptN === 'function' ? `<div class="li">🪙 ${T('Pontjaid')} <b style="float:inline-end">${ptN()}</b></div>` : ''}</div>
     ${free && !watched ? `<div class="sec center">
       <p>${T('Egy rövid videóért {n} pont jár. 200 pontból 1 nap prémium lesz – ez kb. 10 videó.', {n:PT_VIDEO})}</p>
@@ -212,10 +212,21 @@ async function dailyMix(){
 function mixTiles(){
   const g = G(), m = mixToday(), ready = mixReady();
   if(!ready && !m) return '';
-  if(mixDone()) return `<button class="pri kzgo" id="gFin">✅ ${T('Befejeztem mára')}</button>`;
-  return `<div class="lesson" id="gMix"><div class="ic">🔀</div><div class="nm"><b>${T('Napi mix')}</b><span>${m && m.n ? T('{a} / {b} kész – folytatás', {a:m.n, b:m.items.length}) : T('{n} friss mondat a mai és a régebbi szavaidból', {n:MIX_N})}</span></div><span class="chip go">${T('Indít')}</span></div>`;
+  if(mixDone()) return `<button class="pri kzgo" id="gFin">✅ ${T('Befejeztem mára')}</button>` + dayLeft();
+  const wordsDone = S.unl ? false : (g.newToday >= DAILY() || !g.queue.length);   // a napi szavak megvannak → a mix nélkül is lezárható a nap
+  return `<div class="lesson" id="gMix"><div class="ic">🔀</div><div class="nm"><b>${T('Napi mix')}</b><span>${m && m.n ? T('{a} / {b} kész – folytatás', {a:m.n, b:m.items.length}) : T('{n} friss mondat a mai és a régebbi szavaidból', {n:MIX_N})}</span></div><span class="chip go">${T('Indít')}</span></div>` + (wordsDone ? `<button class="pri kzgo" id="gFin">✅ ${T('Befejeztem mára')}</button>` + dayLeft() : '');
 }
-function mixWire(){ if($('gMix')) $('gMix').onclick = dailyMix; if($('gFin')) $('gFin').onclick = dayFinish; }
+// a Befejeztem mára gomb alatt: ami ma még kimaradt (Szójáték, Olvasó; a napi mix csempéje közvetlenül fölötte van) – koppintásra oda visz
+function dayLeft(){
+  const it = [];
+  if(!(S.jt && S.jt.day === today() && S.jt.n > 0)) it.push(['j', '🎮', T('Szójáték')]);
+  if(typeof rdToday === 'function' && !rdToday().length) it.push(['r', '📖', T('Olvasó')]);
+  if(!it.length) return '';
+  return `<div class="dleft"><p class="mut center" style="font-size:13.5px;margin:8px 0 6px">${T('Ha van még kedved, ma ezek is várnak:')}</p>
+    <div class="row" style="flex-wrap:wrap;gap:6px;justify-content:center">${it.map(([k, ic, n]) => `<button class="ghost dlb" data-k="${k}">${ic} ${esc(n)}</button>`).join('')}</div></div>`;
+}
+function mixWire(){ if($('gMix')) $('gMix').onclick = dailyMix; if($('gFin')) $('gFin').onclick = dayFinish;
+  document.querySelectorAll('.dlb').forEach(b => b.onclick = () => { const k = b.dataset.k; if(k === 'mix') return dailyMix(); S.tab = k; save(); home(); }); }
 
 // ---------- prémium Oko: kérdezz a saját szavaiddal ----------
 const OKO_ASK_CAP = 10;    // napi kérdés-keret (prémium)
