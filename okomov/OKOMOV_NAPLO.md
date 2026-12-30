@@ -465,6 +465,13 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Semmi fizetős nem indul István jóváhagyása nélkül, összegtől függetlenül: 1 centes kép sem. Előtte: mi készül, hány darab, mennyi. **Végleges szabály (István): az 1-2 centes képekre projektenként EGYSZER, az elején rákérdezünk; ha jóváhagyja, annál a filmnél mehetnek, darabszámot és összeget utána megírjuk. Új filmnél újra kérdezünk. Videó mindig külön „mehet"-re.**
 - Érzésteszt: előbb István írja le, mi mozdul az arcon, csak utána jön kép.
 
+## Érzés → arc az Okomovban (István és mi, 2026-12-30)
+- A felhasználó csak annyit mond: mi történik és mit érez a szereplő. Az arcmozdulatot az Okomov írja meg (az alapérzések mozdulatait ismerjük).
+- Ha hiányzik, visszakérdez, legfeljebb ennyit: mi történt? ki látja (egyedül van-e)? ki ő neki? milyen természetű a szereplő?
+- István: a néző a szájat látja meg először, és a száj kontrollált, attól függ, ki van jelen. Egyedül leolvad a mosoly, tanú előtt megtartja.
+- Istvántól az érzés kell, nem az arc leírása; amit nem szükséges kérdezni, azt nem kérdezzük.
+- 4 tesztkép (0,04 $): `klipek/erzes-1-*.webp`, István még nem látta.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
