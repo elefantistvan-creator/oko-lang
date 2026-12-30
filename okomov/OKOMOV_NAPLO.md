@@ -472,6 +472,11 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Istvántól az érzés kell, nem az arc leírása; amit nem szükséges kérdezni, azt nem kérdezzük.
 - 4 tesztkép (0,04 $): `klipek/erzes-1-*.webp`, István még nem látta.
 
+## Terepasztal vonat (2026-12-30, István gyerekkori ötlete, nem Oko)
+- Kilátás a kis gőzmozdonyról egy terepasztalon: sok vágány, váltók, álló és szembejövő vonatok, makett figurák. 24 mp, álló kép.
+- 3D-váz three.js-ben (`jelenet/vonat/vonat.js`, futtatás `ren.py`): pályaudvar, gyorsvonat, alagút, falu, sorompó, híd, alatta tehervonat, alagút. Ingyen.
+- Terv: a vázat Muse öltözteti fel (`edit`), az alagút sötétjében vágva kétszer 12 mp; kb. 1,92 $ dec. 31-ig. Az 1 centes képekre István még nem mondott igent ennél a filmnél.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
