@@ -96,7 +96,7 @@ const learnedOn = n => (S.uDays || []).includes(n) || Object.values((S.g && S.g.
 const vidMark = () => { S.vidDay = dayN(); };
 async function vidWatch(why){
   const ok = await adShow();
-  if(ok){ vidMark(); if(why === 'end') S.g.closed = today(); save(); if(typeof ptAdd === 'function') ptAdd(PT_VIDEO, 'video'); }
+  if(ok){ if(why === 'end'){ vidMark(); S.g.closed = today(); } save(); if(typeof ptAdd === 'function') ptAdd(PT_VIDEO, 'video'); }   // a pótló (tegnapi) videó nem számít a mai nap végi videónak
   return ok;
 }
 function dayEnd(){
