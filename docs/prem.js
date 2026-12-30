@@ -88,11 +88,55 @@ function adShow(){
   });
 }
 const dayClosed = () => S.g && S.g.closed === today();
-async function dayFinish(){
-  if(S.premium){ S.g.closed = today(); save(); return home(); }      // a prémium reklámmentes
+// ---------- nap vége (2026-12-30) ----------
+// · a napi mix után és a menü „Befejeztem mára” gombjára: összegzés + önként indítható jutalmas videó (+20 pont), „Most nem”, „Bezárás”
+// · aki tanult, de a nap végén nem nézett videót, annak másnap induláskor jön egy bejelentett videó (5 mp, „Kihagyom”);
+//   végignézve ugyanúgy +20 pont, átlépve nincs pont. Prémiumban semmi reklám. (Az appban később AdMob jutalmas / jutalmas közbeiktatott.)
+const learnedOn = n => (S.uDays || []).includes(n) || Object.values((S.g && S.g.words) || {}).some(v => v && v.done && Math.floor((v.done - new Date().getTimezoneOffset() * 60000) / 86400000) === n);
+const vidMark = () => { S.vidDay = dayN(); };
+async function vidWatch(why){
   const ok = await adShow();
-  if(ok){ S.g.closed = today(); save(); if(typeof ptAdd === 'function') ptAdd(PT_VIDEO, 'video'); else if(typeof okoShow === 'function') okoShow(T('Ennyi volt mára. Holnap folytatjuk!'), 'happy'); }
-  home();
+  if(ok){ vidMark(); if(why === 'end') S.g.closed = today(); save(); if(typeof ptAdd === 'function') ptAdd(PT_VIDEO, 'video'); }
+  return ok;
+}
+function dayEnd(){
+  const g = G(), m = mixToday(), first = !S.endSeen, free = !S.premium, watched = S.vidDay === dayN();
+  S.endSeen = 1; save();
+  app.classList.remove('clean');
+  app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="happy"></span></div>
+    <h2 class="center">${T('Mára kész! Ügyes voltál.')}</h2>
+    <div class="sec"><div class="li">🧩 ${T('Új szavak ma')} <b style="float:inline-end">${g.newToday || 0}</b></div>
+      ${m && m.done ? `<div class="li">🔀 ${T('Napi mix')} <b style="float:inline-end">${m.ok} / ${m.items.length}</b></div>` : ''}
+      ${typeof ptN === 'function' ? `<div class="li">🪙 ${T('Pontjaid')} <b style="float:inline-end">${ptN()}</b></div>` : ''}</div>
+    ${free && !watched ? `<div class="sec center">
+      <p>${T('Egy rövid videóért {n} pont jár. 200 pontból 1 nap prémium lesz – ez kb. 10 videó.', {n:PT_VIDEO})}</p>
+      ${first ? `<p class="mut" style="font-size:14px">${T('Ha most kihagyod, holnap a tanulás előtt jön egy rövid videó. Ha a nap végén megnézed, holnap nem lesz.')}</p>` : ''}
+      <button class="pri" id="deV">▶ ${T('Rövid videó: +{n} pont', {n:PT_VIDEO})}</button></div>` : free && watched ? `<p class="center mut">${T('A mai videó megvan. Holnap nem jön videó induláskor.')}</p>` : ''}
+    <div class="row">${free && !watched ? `<button id="deNo">${T('Most nem')}</button>` : `<button id="deNo">${T('Vissza')}</button>`}<button id="deX">${T('Bezárás')}</button></div>`;
+  if($('deV')) $('deV').onclick = async () => { await vidWatch('end'); dayEnd(); };
+  $('deNo').onclick = home;
+  $('deX').onclick = () => { save(); if(window.OkoApp && OkoApp.exit) OkoApp.exit(); else { home(); if(typeof okoShow === 'function') okoShow(T('A telefonos appban ez bezárja az alkalmazást.'), 'calm'); } };
+}
+const dayFinish = dayEnd;   // régi hívók (Befejeztem gombok)
+// másnap induláskor: tegnap tanult, de nem nézett videót → bejelentett videó a tanulás előtt (naponta egyszer)
+function makeupDue(){
+  if(S.premium || S.unl || !S.profile || S.onb) return false;
+  const y = dayN() - 1;
+  return S.mkDay !== dayN() && S.vidDay !== y && learnedOn(y);
+}
+function makeup(after){
+  S.mkDay = dayN(); save();
+  app.classList.remove('clean');
+  app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="wave"></span></div>
+    <h2 class="center">${T('Tegnap kimaradt a videó')}</h2>
+    <p class="center">${T('Most jön egy rövid. Ha végignézed, megkapod a {n} pontot.', {n:PT_VIDEO})}</p>
+    <p class="center mut" style="font-size:14px">${T('Ha a nap végén megnézed, holnap nem lesz.')}</p>
+    <div class="big" id="mkC" style="font-size:44px">5</div>
+    <div class="row"><button id="mkSk">${T('Kihagyom')}</button></div>`;
+  let c = 5, stop = false;
+  const t = setInterval(async () => { c--; const e = $('mkC'); if(e) e.textContent = c;
+    if(c <= 0){ clearInterval(t); if(stop) return; await vidWatch('makeup'); after(); } }, 1000);
+  $('mkSk').onclick = () => { stop = true; clearInterval(t); after(); };
 }
 
 // ---------- napi mix: 10 friss mondat (a mai új szavak + régebbiek) ----------
@@ -159,8 +203,7 @@ async function dailyMix(){
     app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${m.ok === N ? 'happy' : 'wave'}"></span></div>
       <h2 class="center">${m.ok} / ${N} ${T('elsőre jó')}</h2>
       <p class="center mut">${T('Mára megvan a teljes adag.')}</p>
-      <div class="row">${!S.premium && !dayClosed() ? `<button class="pri" id="fin">✅ ${T('Befejeztem')}</button>` : ''}<button id="hm">${T('Vissza')}</button></div>
-      ${!S.premium ? `<p class="center mut" style="font-size:13px">${T('A Befejeztem után egy rövid reklám zárja a napot.')}</p>` : ''}`;
+      <div class="row"><button class="pri" id="fin">✅ ${T('Befejeztem mára')}</button><button id="hm">${T('Vissza')}</button></div>`;
     if($('fin')) $('fin').onclick = dayFinish; $('hm').onclick = home;
   };
   next();
@@ -169,7 +212,7 @@ async function dailyMix(){
 function mixTiles(){
   const g = G(), m = mixToday(), ready = mixReady();
   if(!ready && !m) return '';
-  if(mixDone()) return !S.premium && !dayClosed() ? `<button class="pri kzgo" id="gFin">✅ ${T('Befejeztem')}</button>` : '';
+  if(mixDone()) return `<button class="pri kzgo" id="gFin">✅ ${T('Befejeztem mára')}</button>`;
   return `<div class="lesson" id="gMix"><div class="ic">🔀</div><div class="nm"><b>${T('Napi mix')}</b><span>${m && m.n ? T('{a} / {b} kész – folytatás', {a:m.n, b:m.items.length}) : T('{n} friss mondat a mai és a régebbi szavaidból', {n:MIX_N})}</span></div><span class="chip go">${T('Indít')}</span></div>`;
 }
 function mixWire(){ if($('gMix')) $('gMix').onclick = dailyMix; if($('gFin')) $('gFin').onclick = dayFinish; }
@@ -366,7 +409,7 @@ const PREM_PERKS = [
   ['🧠', 'Segítség a nehéz szavakhoz', 'Ha egy szó nem megy, Oko ad hozzá egy emlékeztetőt: hasonló hangzás vagy eredet, egy kis jelenettel.'],
   ['🪙', 'Havi 150 pont', 'Segítségre a játékokban és plusz mondatokra – a pontok nem járnak le.'],
   ['🎨', 'Színtémák', 'Öt kellemes színvilág: sötét, világos, olíva, bézs-barna és pink.'],
-  ['🚫', 'Nincs kötelező reklám', 'A nap végén nincs reklám. Videót csak akkor látsz, ha pontokért te kéred.']
+  ['🚫', 'Reklám nélkül', 'Prémiumban egyáltalán nincs videó: se a nap végén, se induláskor.']
 ];
 const PREM_PRICES = [['1 hónap', 1950, 1], ['3 hónap', 5290, 3], ['6 hónap', 9390, 6], ['12 hónap', 14990, 12]];
 function premSrcTxt(){
