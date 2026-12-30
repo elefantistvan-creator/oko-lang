@@ -867,7 +867,7 @@ function ask(o){
       const seen = conf => { if(o.onSeen){ const list = words.map(t=>({ t:strip(t), m:glossOf(t) })); list.sig = de; o.onSeen(list, marked, conf); } };
       if(words.length){
         const row = document.createElement('div'); row.className = 'mark mk2';
-        row.innerHTML = `<div class="mkh">${T('Koppints arra, ami új – a többi ismerősként a szótárba kerül.')}</div><div class="mkw">` +
+        row.innerHTML = `<div class="mkh">${T('Koppints arra a szóra, amit nem ismersz – a többi ismerősként a szótárba kerül.')}</div><div class="mkw">` +
           words.map(t=>`<button data-w="${esc(strip(t))}">${esc(strip(t))}</button>`).join('') + `</div>`;
         $('btns').before(row);
         const gl = document.createElement('div'); gl.className = 'gloss'; row.after(gl);
