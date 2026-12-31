@@ -484,6 +484,10 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - Vonat, István kérései a 2. részhez: valós alagút (sötét téglafal, közeledő fény), 2027 az utolsó alagút fölött, síncsattogás nem kell („mintha csontokon járnánk"). A váz kész: 15,83 mp, a két rész a sötétben úszik össze (1. rész 268. kocka). Ár 1,27 $, „mehet"-re vár. 1. részből ki kell szedni a fehér csíkot (~228. kocka).
 
+- **Vonat, kész film (2026-12-31):** 27 mp, `klipek/vonat-film-kesz.mp4`. Összesen 2,25 $ (videó 0,93 + 1,27; 5 kép 0,05).
+- Utómunka: a Muse három figurát és egy sorompóoszlopot tett a sínek közé; az ismert kameraútból felülnézeti talajtérképet építettünk, és abból pótoltuk (`tisztit2.py`). Fehér csík az 1. részből kivéve.
+- Tanulság: ha a váz 3D-ből jön, a kamera minden kockán ismert, így a hibák pontosan javíthatók. A Muse a háttérben kétszer küldte át a kék vonatot a hídon; két vonatnak látszik, maradt.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
