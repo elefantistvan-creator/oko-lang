@@ -1,0 +1,18 @@
+{
+ "mappa": "vonat",
+ "tetelek": [
+  {
+   "nev": "resz",
+   "op": "edit",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "@Video1 is a rough 3D layout draft of one continuous shot. Re-render it as a real macro film of a lovingly hand-built H0 scale model railway layout, filmed by a tiny camera riding on top of a small black model steam locomotive. @Image1 shows exactly the wanted look: materials, light, colours, figures, gravel, rails, locomotive.\n\nKeep the camera, the speed, the timing and the position of EVERYTHING from @Video1 in every frame: every track, switch, sleeper, train, wagon, building, signal, tree group, figure and tunnel portal. The tracks run exactly as in the draft, no track is added, removed or merged. The black boiler with the chimney, the two brass valves and the thin handrails stays fixed at the bottom of the picture the whole time, exactly the same shape and size.\n\nWhat happens, in the same timing as the draft:\n0.0-3.0 s: the locomotive starts slowly and rolls along a station platform at the left with small hand-painted plastic passengers standing frozen; goods wagons stand at the right.\n3.0-6.0 s: it accelerates over a field of switches, under a dark metal signal bridge, past a standing dark green steam engine at the left and a green goods wagon at the right.\n6.0-8.5 s: open track in a gentle curve between model fir trees and bushes towards a stone tunnel portal.\n7.2-10.8 s: an express train with a black steam engine and dark red coaches comes out of the tunnel on the left track, grows quickly and rushes past very close at the left.\n10.8-11.7 s: the locomotive enters the tunnel, everything turns completely black.\n\nMaterials: metal rails with brown plastic sleepers on real fine gravel, static grass fibres, bottle-brush fir trees, foam bushes, plastic kit houses with moulded roof tiles and light weathering, model wagons with fine moulded details. The figures are stiff hand-painted plastic, they never move, never walk, never turn. All signals and trees stand still. Only the trains move. Thin light wisps of white steam come from the chimney and drift back, transparent, never hiding the tracks. The sky is a softly painted blue backdrop with clouds.\n\nLook: real photographed miniature, macro lens, shallow depth of field, far background slightly soft, natural motion blur close to the camera, warm sunny studio light, soft real shadows. Not computer graphics, not a real landscape. No flicker, surfaces and details stay stable from frame to frame. No text, no logo, no water, no real-size people.\nSound: small steam locomotive chuffing, wheels clicking over rail joints, a passing train whoosh, tunnel echo. No music, no voices.",
+   "refs": [
+    "okomov/klipek/vonat-kep2-allomas.webp"
+   ],
+   "video": "okomov/klipek/vonat/vaz-1.mp4",
+   "src": 11.667,
+   "max": 0.96
+  }
+ ]
+}
