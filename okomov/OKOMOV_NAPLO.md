@@ -482,6 +482,8 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Vonat, 1. rész kész (0,93 $, `klipek/vonat-film-1b-resz.mp4`), elsőre jó: minden sín, váltó, vonat a váz szerint. Képek eddig 3 × 0,01 $. A módszer: részletes 3D-váz + 1 stíluskép ugyanarról a kockáról + `edit`.
 - Tanulság: a Muse hűen másolja a váz formáit (hengerbábu -> bábu), ezért a figurákat a vázban kell emberré tenni. Forrásvideó csak a `klipek/` gyökerében lehet. A rendelést külön commitba, `[skip ci]` nélkül.
 
+- Vonat, István kérései a 2. részhez: valós alagút (sötét téglafal, közeledő fény), 2027 az utolsó alagút fölött, síncsattogás nem kell („mintha csontokon járnánk"). A váz kész: 15,83 mp, a két rész a sötétben úszik össze (1. rész 268. kocka). Ár 1,27 $, „mehet"-re vár. 1. részből ki kell szedni a fehér csíkot (~228. kocka).
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
