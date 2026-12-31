@@ -1,0 +1,17 @@
+{
+ "mappa": "vonat",
+ "tetelek": [
+  {
+   "nev": "allomas",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "Image 1 is a rough 3D layout draft. Turn it into a real macro photograph of a lovingly hand-built H0 scale model railway layout, seen from a tiny camera sitting on top of a small black model steam locomotive.\n\nKeep the layout of image 1 EXACTLY: same camera, same perspective, same position and number of every railway track, switch, sleeper, train, wagon, building, signal, bridge, tunnel portal, tree group and figure. Do not add or remove tracks. Do not move anything.\n\nReplace the simple shapes with real model-making materials: finely detailed black metal locomotive boiler with tiny rivets, brass safety valves and thin handrails, slightly dusty; metal rails with brown plastic sleepers on real fine gravel ballast; static grass fibres and foam foliage, bottle-brush fir trees, foam deciduous trees; plastic kit houses with moulded roof tiles, window frames and light weathering; model wagons with printed lettering-like tiny markings that are unreadable; small hand-painted stiff plastic figures with glossy paint and little round bases. The sky is a softly painted blue backdrop with clouds. White wisps of steam from the chimney.\n\nLook: real photo, macro lens, shallow depth of field with the far background slightly soft, warm sunny studio light, soft real shadows, natural colours, childhood wonder. Clearly a miniature world, not a real landscape and not a computer graphic. No text, no logo, no water, no people of real size.\nScene: a busy model station, platform with waiting figures at the left, freight wagons at the right. Image 2 shows the wanted materials, light and colours; take the look from it, but the figures from image 1. The figures on the platform are finely moulded, realistically proportioned H0 railway passengers of the 1950s with arms, legs, faces, coats, skirts, hats and suitcases, hand-painted plastic, frozen in their poses, about 2 cm tall. They are not pegs and not wooden dolls.",
+   "refs": [
+    "okomov/klipek/vonat/vaz-allomas2.jpg",
+    "okomov/klipek/vonat-kep1-allomas.webp"
+   ],
+   "max": 0.011
+  }
+ ]
+}
