@@ -824,6 +824,8 @@ function ask(o){
     if(gHand && typeof guideHandDone === 'function') guideHandDone();
     if(ok === false && o.clean && typeof nyRecord === 'function') nyRecord(picked.map(t=>t.t), de, hu, l);
     // 2026-12-24: szóhiba csak az, ami nem volt meg a kirakásban (rossz alak, csali, kimaradt); ha minden szó megvolt, csak rossz sorrendben, az szórend-hiba
+    if(o.clean && !o.calm && su !== null){ S.ordAll = (S.ordAll || []).concat([Date.now()]).slice(-400); }   // az összes kirakott mondat (a Szórend arányhoz)
+    if(ok && o.onGood) o.onGood(tokens(de));   // jól kirakott mondat: a benne lévő „elcsúszott” szavak jó pontot kapnak (2026-12-31)
     if(ok === false && su !== null){
       const bag = {}; picked.forEach(t => { const x = lc(strip(t.t)); bag[x] = (bag[x] || 0) + 1; });
       const ans = tokens(de), miss = ans.filter(a => { const x = lc(strip(a)); if(bag[x]){ bag[x]--; return false; } return !g.slips.some(sl => lc(strip(sl.a)) === x); });

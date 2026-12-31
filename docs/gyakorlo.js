@@ -601,6 +601,7 @@ function homeG(){
   const weakW = learned.filter(([,v])=>v.weak && Date.now() - v.weak < 30*86400000 && v.items && v.items.length).sort((x,y)=>y[1].weak-x[1].weak);
   const pool = Object.values(g.words).flatMap(v=>v.items||[]);
   const ordN = (S.ordErr || []).filter(t => Date.now() - t < 7 * 864e5).length;
+  const ordT = (S.ordAll || []).filter(t => Date.now() - t < 7 * 864e5).length, ordShow = ordN && ordT >= 10 && ordN / ordT >= 0.1;   // csak ha feltűnő: legalább 10 mondatból 10% fölött (2026-12-31)
   const next = g.queue.slice(0, Math.max(left,1));
   const name = S.profile ? esc(S.profile.name) : '';
   app.innerHTML = `<div class="masc"><span class="mslot" data-size="48" data-mood="wave"></span><span>${left ? T('Szia, {n}! Mára {k} új szó vár.', {n:name, k:left}) : (gate ? T('Szia, {n}! Előbb átismételjük a régebbi szavaidat ({k}), utána jöhet az új.', {n:name, k:due}) : typeof mixDone === 'function' && mixDone() ? T('Szia, {n}! Mára mindent megcsináltál. Ügyes!', {n:name}) : T('Szia, {n}! Az új szavak és az ismétlés megvan. Jöhet a Napi mix vagy egy játék.', {n:name}))}</span></div>
@@ -612,7 +613,7 @@ function homeG(){
     ${learned.some(([,v])=>!v.known && !v.vt) ? `<div class="sec"><h3>🕘 ${T('Legutóbb tanult')}</h3>${gRecent(learned)}</div>` : ''}
     ${weakW.length ? `<div class="sec"><h3>⚠️ ${T('Ezeken csúsztál el')}</h3><div class="otc">${weakW.slice(0,8).map(([w])=>`<span class="pchip">${esc(w)}</span>`).join('')}</div>
       <div class="row" style="margin-top:10px"><button id="gWk">${T('Gyakorold ezeket')}</button></div></div>` : ''}
-    ${ordN ? `<div class="sec"><h3>🔀 ${T('Szórend')}</h3><p>${T('Az elmúlt héten {n} mondatban csúszott el a sorrend – a szavakat tudtad.', {n:ordN})}</p><div class="row" style="margin-top:6px"><button id="gOrd">📐 ${T('Gyakorold a Nyelvtanban')}</button></div></div>` : ''}
+    ${ordShow ? `<div class="sec"><h3>🔀 ${T('Szórend')}</h3><p>${T('Az elmúlt héten {t} mondatból {n}-ben csúszott el a sorrend – a szavakat tudtad.', {t:ordT, n:ordN})}</p><div class="row" style="margin-top:6px"><button id="gOrd">📐 ${T('Gyakorold a Nyelvtanban')}</button></div></div>` : ''}
     <div class="sec"><h3>${T('Következő szavak')}</h3><p class="mut">${g.queue.slice(0,6).map(esc).join(' · ')}</p></div>
     ${learned.length ? `<p class="center"><button class="ghost" id="gAll">📚 ${T('Összes szavam ({n}) → Szótár', {n:learned.length})}</button></p>` : ''}`;
   if($('gAll')) $('gAll').onclick = ()=>{ S.tab = 'd'; save(); home(); };
@@ -736,7 +737,7 @@ function runWord(w){
     if(!queue.length) return end();
     const x = queue[0];
     ask({ l:x.l, idx:0, ty:'sent', head:esc(w), progTxt:`${Math.min(n,total)} / ${total}`, prog:Math.min(n,total)/total,
-      clean:true, maxExtra:gDistr(), onQuit: home, onMark, markSkip, onSeen:(list, marked, conf)=>{ gSeen(list, marked, conf, w); dk = dKnownSet(); }, onWeak:gWeak,
+      clean:true, maxExtra:gDistr(), onQuit: home, onMark, markSkip, onSeen:(list, marked, conf)=>{ gSeen(list, marked, conf, w); dk = dKnownSet(); }, onWeak:gWeak, onGood:gGood,
       onDone: res=>{ queue.shift();
         if(!again.has(x.it.id)){ n++; if(res.ok) okFirst++; lvRecord(res.ok, 1); }
         if(!res.ok){ again.add(x.it.id); queue.push(x); }
@@ -751,7 +752,7 @@ function runWord(w){
     g.queue = g.queue.filter(x=>x!==w);
     save();
     // felidézés: kipontozott mondat – ha nem megy, a szó holnap biztosan visszajön (gyenge jellel)
-    gCloze(w, rec, { head:T('Emlékszel?'), nearHint:true, onQuit: home, done: (ok, sk, near)=>{ if(!ok){ rec.weak = Date.now(); rec.due = dayN() + 1; } else if(near) srsNear(rec); else delete rec.weak; save();
+    gCloze(w, rec, { head:T('Emlékszel?'), nearHint:true, onQuit: home, done: (ok, sk, near)=>{ if(!ok){ rec.weak = Date.now(); rec.wkOk = 0; rec.due = dayN() + 1; } else if(near) srsNear(rec); else delete rec.weak; save();
       const last = !g.queue.length || DAILY() - g.newToday <= 0 || (S.unl && g.newToday % 2 === 0);   // a nap utolsó új szava (korlátlan tesztben minden 2. szó után): párosító helyett beírós ellenőrzés
       if(last && gWriteRows().length >= 2) gWrite(gWriteRows(), ()=>dNewBook(summary));
       else gMatch(gMatchPairs(w), ()=>dNewBook(summary)); } });   // utána párosító, és ha megvan a következő 20 szó, új könyv a polcon
@@ -896,7 +897,7 @@ function srsDue(){
 function srsGrade(rec, ok){
   if(typeof okoDay === 'function') okoDay();
   if(ok){ rec.st++; if(rec.st >= SRS_LAD.length){ if(!rec.sure && typeof okoLater === 'function') okoLater('sure'); rec.sure = Date.now(); } else rec.due = dayN() + SRS_LAD[rec.st]; }
-  else { rec.st = 0; rec.due = dayN() + 1; rec.weak = Date.now(); }
+  else { rec.st = 0; rec.due = dayN() + 1; rec.weak = Date.now(); rec.wkOk = 0; }
 }
 // melyik mondat jöjjön: a 7 napos lépcsőtől lehetőleg friss (a mostani szinten írt) mondat, különben a legkevésbé használt
 function srsPick(rec){
@@ -985,7 +986,7 @@ function freePractice(){
   const next = ()=>{
     if(!queue.length) return end();
     const x = queue[0];
-    ask({ l:x.l, idx:0, ty:'sent', head:esc(x.w), progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home, clean:true, maxExtra:gDistr(), onWeak:gWeak,
+    ask({ l:x.l, idx:0, ty:'sent', head:esc(x.w), progTxt:`${Math.min(n,N)} / ${N}`, prog:Math.min(n,N)/N, onQuit: home, clean:true, maxExtra:gDistr(), onWeak:gWeak, onGood:gGood,
       onDone: res=>{ queue.shift(); if(res.ok && g.words[x.w]) delete g.words[x.w].weak; if(!again.has(x.it.id)){ n++; fpS().n++; if(res.ok) okFirst++; lvRecord(res.ok, 1); }
         if(!res.ok){ again.add(x.it.id); queue.push(x); } next(); } });
   };
@@ -1095,7 +1096,7 @@ function gWrite(rows, done){
   $('gwGo').onclick = () => {
     const g = G(); let ok = 0;
     const res = rows.map((r, i) => { const v = (app.querySelector(`.gwi[data-i="${i}"]`) || {}).value; const c = gwCheck(r, v); if(c.ok) ok++;
-      else if(g.words[r.w]){ g.words[r.w].weak = Date.now(); g.words[r.w].due = dayN() + 1; }
+      else if(g.words[r.w]){ g.words[r.w].weak = Date.now(); g.words[r.w].wkOk = 0; g.words[r.w].due = dayN() + 1; }
       return { r, v, c }; });
     save();
     app.innerHTML = `<div class="kz"><div class="kzbar"><span></span><span class="mut">✍️ ${T('{a} / {b} jó', {a:ok, b:rows.length})}</span><span></span></div>
@@ -1108,11 +1109,18 @@ function gWrite(rows, done){
   };
 }
 
+// jól kirakott mondatban szereplő „elcsúszott” szó: 2 jó után lekerül az „Ezeken csúsztál el” listáról (bármelyik feladatban – 2026-12-31)
+function gGood(toks){
+  const g = G(), keys = new Map(Object.keys(g.words).filter(w=>g.words[w].weak).map(w=>[wKey(w), w]));
+  let hit = false;
+  new Set(toks.map(t=>keys.get(wKey(t))).filter(Boolean)).forEach(w=>{ const v = g.words[w]; v.wkOk = (v.wkOk || 0) + 1; if(v.wkOk >= 2){ delete v.weak; delete v.wkOk; } hit = true; });
+  if(hit) save();
+}
 // kirakásnál rossz helyre tett szavak: ha a szó már tanult, „gyenge” jelet kap, és a következő ismétlésben előrébb jön
 function gWeak(bad){
   const g = G(), keys = new Map(Object.keys(g.words).filter(w=>g.words[w].done).map(w=>[wKey(w), w]));
   let hit = false;
-  bad.forEach(t=>{ const w = keys.get(wKey(t)); if(w){ g.words[w].weak = Date.now(); hit = true; } });
+  bad.forEach(t=>{ const w = keys.get(wKey(t)); if(w){ g.words[w].weak = Date.now(); g.words[w].wkOk = 0; hit = true; } });
   if(hit) save();
 }
 

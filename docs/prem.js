@@ -199,7 +199,7 @@ async function dailyMix(){
         if(!ok){ again.add(x.it.id); queue.push(x); } next(); };
       return gGap(w, rec, { item:x.it, n:md.n || 1, full:md.m === 'full', hintW:md.hint, head:'🔀 ' + T('Napi mix'), progTxt:`${Math.min(m.n,N)} / ${N}`, prog:Math.min(m.n,N)/N, onQuit:home, done:ok => d1(!!ok) });
     }
-    ask({ l:x.l, idx:0, ty:'sent', head:'🔀 ' + T('Napi mix'), progTxt:`${Math.min(m.n,N)} / ${N}`, prog:Math.min(m.n,N)/N, onQuit:home, clean:true, maxExtra:gDistr(), onWeak:gWeak,
+    ask({ l:x.l, idx:0, ty:'sent', head:'🔀 ' + T('Napi mix'), progTxt:`${Math.min(m.n,N)} / ${N}`, prog:Math.min(m.n,N)/N, onQuit:home, clean:true, maxExtra:gDistr(), onWeak:gWeak, onGood:gGood,
       onDone: res => { queue.shift();
         if(!again.has(x.it.id)){ m.n++; if(res.ok) m.ok++; lvRecord(res.ok, 1); save(); }
         if(!res.ok){ again.add(x.it.id); queue.push(x); } next(); } });
