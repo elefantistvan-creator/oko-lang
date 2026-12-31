@@ -1,0 +1,12 @@
+{
+ "osszesen": 0,
+ "tetelek": [
+  {
+   "nev": "resz",
+   "op": "edit",
+   "model": "muse",
+   "status": "err",
+   "err": "Hiányzik a forrásvideó vagy a hossza."
+  }
+ ]
+}
