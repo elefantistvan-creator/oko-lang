@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.01,
+ "tetelek": [
+  {
+   "nev": "alagut",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "1259d4c0ef831ccecfd121edf97af446",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8957d/q-qs4Lr3GW7UkTJmr9Tcx_8ea95577d06c4f848e65c7fdbf03b3d1.webp",
+   "err": null,
+   "file": "okomov/klipek/vonat-kep4-alagut.webp"
+  }
+ ]
+}
