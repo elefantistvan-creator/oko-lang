@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.01,
+ "tetelek": [
+  {
+   "nev": "allomas",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "0942dac64eb4ca7187a2c7c078d7f9ea",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab89067/dLDBxlGwrWGRI2mOBSoWf_5aa728109fc04382bd855585cf1acc9f.webp",
+   "err": null,
+   "file": "okomov/klipek/vonat-kep2-allomas.webp"
+  }
+ ]
+}
