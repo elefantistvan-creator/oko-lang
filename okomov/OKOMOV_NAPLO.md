@@ -479,6 +479,9 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - Vonat, István javításai: a sorompó az utat zárja (nem a sínt); víz nincs, terepasztalon nincs folyó. Új második fél: mező, fűrésztelep, viadukt fölöttünk átmenő vonattal, óriáskerék, álló szerelvények, alagút.
 
+- Vonat, 1. rész kész (0,93 $, `klipek/vonat-film-1b-resz.mp4`), elsőre jó: minden sín, váltó, vonat a váz szerint. Képek eddig 3 × 0,01 $. A módszer: részletes 3D-váz + 1 stíluskép ugyanarról a kockáról + `edit`.
+- Tanulság: a Muse hűen másolja a váz formáit (hengerbábu -> bábu), ezért a figurákat a vázban kell emberré tenni. Forrásvideó csak a `klipek/` gyökerében lehet. A rendelést külön commitba, `[skip ci]` nélkül.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
