@@ -1,0 +1,17 @@
+{
+ "mappa": "vonat",
+ "tetelek": [
+  {
+   "nev": "alagut",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/vonat/vaz-2027.jpg",
+    "okomov/klipek/vonat-kep2-allomas.webp"
+   ],
+   "max": 0.011,
+   "prompt": "Image 1 is a rough 3D layout draft. Turn it into a real macro photograph of a lovingly hand-built H0 scale model railway layout, seen from a tiny camera sitting on top of a small black model steam locomotive.\n\nKeep the layout of image 1 EXACTLY: same camera, same perspective, same position and number of every railway track, switch, sleeper, train, wagon, building, signal, bridge, tunnel portal, tree group and figure. Do not add or remove tracks. Do not move anything.\n\nReplace the simple shapes with real model-making materials: finely detailed black metal locomotive boiler with tiny rivets, brass safety valves and thin handrails, slightly dusty; metal rails with brown plastic sleepers on real fine gravel ballast; static grass fibres and foam foliage, bottle-brush fir trees, foam deciduous trees; plastic kit houses with moulded roof tiles, window frames and light weathering; model wagons with printed lettering-like tiny markings that are unreadable; small hand-painted stiff plastic figures with glossy paint and little round bases. The sky is a softly painted blue backdrop with clouds. White wisps of steam from the chimney.\n\nLook: real photo, macro lens, shallow depth of field with the far background slightly soft, warm sunny studio light, soft real shadows, natural colours, childhood wonder. Clearly a miniature world, not a real landscape and not a computer graphic. No text, no logo, no water, no people of real size.\nScene: the track leads to the last stone tunnel portal of the layout. Above the arch a dark slate plaque in a carved stone frame carries the raised polished brass numerals \"2027\", exactly these four digits, exactly in the size, font and place of image 1. Below the plaque hangs a small model fir garland with tiny red and golden balls, two tiny lit lanterns stand left and right. Through the dark brick tunnel a warm golden light shines at its far end. A dark red steam engine with tank wagons stands at the left, green coaches at the right.\nImage 2 shows the wanted materials, light and colours; take only the look from it, and the same black locomotive boiler with chimney, two brass valves, dome and thin handrails. Foliage in natural muted greens, irregular foam and flock trees, no round ball bushes. Apart from 2027 no text."
+  }
+ ]
+}
