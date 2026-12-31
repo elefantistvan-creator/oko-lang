@@ -1,0 +1,17 @@
+{
+ "osszesen": 0.933,
+ "tetelek": [
+  {
+   "nev": "resz",
+   "op": "edit",
+   "model": "muse",
+   "status": "ok",
+   "id": "68b0321292a4a38203838d40eee1bdde",
+   "cost": 0.933,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8907e/9fmReIAmVSoym5M-OD_qH_b06b783789e54eadb138122ef89de2c2.mp4",
+   "err": null,
+   "file": "okomov/klipek/vonat-film-1b-resz.mp4"
+  }
+ ]
+}
