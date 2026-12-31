@@ -1,0 +1,19 @@
+{
+ "mappa": "vonat",
+ "tetelek": [
+  {
+   "nev": "resz",
+   "op": "edit",
+   "model": "muse",
+   "ar": "9:16",
+   "prompt": "@Video1 is a rough 3D layout draft of one continuous shot. Re-render it as a real macro film of a lovingly hand-built H0 scale model railway layout, filmed by a tiny camera riding on top of a small black model steam locomotive. @Image1 and @Image2 show exactly the wanted look: materials, light, colours, gravel, rails, figures, locomotive, foliage and the last tunnel portal.\n\nKeep the camera, the speed, the timing and the position of EVERYTHING from @Video1 in every frame: every track, switch, sleeper, train, wagon, building, signal, tree group, figure, bridge and tunnel. The tracks run exactly as in the draft, no track is added, removed or merged. The black boiler with chimney, dome, two brass valves and thin handrails stays fixed at the bottom of the picture the whole time, exactly the same shape and size as in the images.\n\nWhat happens, in the same timing as the draft:\n0.0-2.8 s: inside a dark brick tunnel, almost black. The bright arch of the tunnel exit is small at first, comes closer and grows; daylight slowly creeps along the curved brick walls and over the rails and the boiler; then we burst out into the sunlight.\n2.8-6.0 s: a model village: plastic kit houses, a church with a dark pointed spire at the left, a red railcar on the right track that we slowly overtake.\n6.0 s: a level crossing; the red and white barriers are closed across the road, little cars and frozen figures wait behind them.\n6.0-9.0 s: meadow with toy cows, straw bales and a green tractor at the right, a sawmill with log wagons and a yellow crane at the left, a small ferris wheel turning slowly far at the left.\n9.0-10.2 s: a dark red steel truss bridge crosses above us; a dark blue steam engine with goods wagons rolls over it from left to right, right above our heads.\n10.2-13.4 s: a dark red steam engine with tank wagons stands at the left, a green passenger train at the right. We head to the last stone tunnel portal: above its arch a dark slate plaque in a stone frame with raised polished brass numerals \"2027\", always sharp, correct and stable, exactly as in @Image1, with a fir garland with tiny red and golden balls below and two little lanterns.\n13.4-15.8 s: we enter the dark brick tunnel; a warm golden light at its end comes closer and grows until it nearly fills the arch.\n\nMaterials: metal rails with brown plastic sleepers on real fine gravel, static grass fibres, bottle-brush fir trees, irregular foam and flock deciduous trees and bushes in natural muted greens, never round balls, never polygonal, plastic kit houses with moulded roof tiles and light weathering, model wagons with fine moulded details. The figures are stiff hand-painted plastic, they never move, never walk, never turn. All signals and trees stand still. Only the trains move. Thin light wisps of white steam come from the chimney and drift back, transparent, never hiding the tracks. The sky is a softly painted blue backdrop with clouds.\n\nLook: real photographed miniature, macro lens, shallow depth of field, far background slightly soft, natural motion blur close to the camera, warm sunny studio light, soft real shadows. Not computer graphics, not a real landscape. No flicker, surfaces and details stay stable from frame to frame. No text except the brass number 2027, no logo, no water, no real-size people.\nSound: small steam locomotive chuffing, tunnel echo, a train rumbling overhead. No music, no voices.",
+   "refs": [
+    "okomov/klipek/vonat-kep4-alagut.webp",
+    "okomov/klipek/vonat-kep2-allomas.webp"
+   ],
+   "video": "okomov/klipek/vonat-vaz-2.mp4",
+   "src": 15.833,
+   "max": 1.28
+  }
+ ]
+}
