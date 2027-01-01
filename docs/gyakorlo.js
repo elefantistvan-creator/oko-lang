@@ -36,8 +36,16 @@ function G(){
   // belső szint: 0–100 (szint × 10 + alszint); a felhasználó nem látja
   if(S.g.sub == null){ const lv = S.profile && S.profile.level != null ? S.profile.level : 3; S.g.sub = lv * 10; S.g.win = []; }
   if(S.k && S.k.w && S.g.queue.some(w => S.k.w[w])) S.g.queue = S.g.queue.filter(w => !S.k.w[w]);   // amit a kezdő részben megtanult, nem jön újra
-  if(S.g.day !== today()){ S.g.day = today(); S.g.newToday = 0; S.g.revToday = 0; }
+  if(S.g.day !== today()){ S.g.day = today(); S.g.newToday = 0; S.g.revToday = 0; gFixFuture(); }
+  else if(!S.g.fx1){ S.g.fx1 = 1; gFixFuture(); }   // a javítás első indulásakor azonnal is
   return S.g;
+}
+// a Tesztpult időeltolásával „jövőbeli” dátumot kapott szavak (mindig a legfrissebbnek látszottak, így minden nap
+// bekerültek a nap végi beíró ellenőrzésbe és „ma” jelzést kaptak): naponta egyszer 2 nappal a valódi most elé tesszük őket (2027-01-01)
+function gFixFuture(){
+  const now = typeof realNow === 'function' ? realNow() : Date.now(); if(Date.now() > now + 3600000) return;   // épp eltolt idővel tesztel: ne nyúljunk hozzá
+  let n = 0; Object.values(S.g.words || {}).forEach(v => { if(v && v.done > now + 60000){ v.done = now - 2 * 86400000; n++; } if(v && v.weak > now + 60000) v.weak = now - 2 * 86400000; });
+  if(n) save();
 }
 
 // ---------- szintek: a rendszerterv 0–10 lépcsője, szintenként 10 alszint ----------
@@ -1306,7 +1314,7 @@ async function vtCheck(marked){
 }
 function vtEnd(marked, pick, good, mean){
   const g = G(), all = good === pick.length, credit = all ? marked : pick.filter((w, i) => false);
-  credit.forEach(w => { if(!g.words[w]) g.words[w] = { items:[], n:0 }; const r = g.words[w]; r.done = Date.now(); r.known = true; r.vt = 1; if(mean[w] && !r.m) r.m = mean[w]; });
+  credit.forEach(w => { if(!g.words[w]) g.words[w] = { items:[], n:0 }; const r = g.words[w]; if(!r.done) r.done = Date.now(); r.known = true; r.vt = 1; if(mean[w] && !r.m) r.m = mean[w]; });   // már tanult szó dátuma nem frissül (különben „új”-nak látszana)
   g.queue = g.queue.filter(w => !credit.includes(w)); save();
   app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${all ? 'happy' : 'wave'}"></span></div>
     <h2 class="center">${all ? T('{n} szó ismertnek jelölve', {n:credit.length}) : T('{a} / {b} jó', {a:good, b:pick.length})}</h2>
