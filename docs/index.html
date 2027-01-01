@@ -39,7 +39,7 @@ main{padding:14px 16px 40px;max-width:640px;margin:0 auto}
 .tip{background:var(--card);border-left:4px solid var(--acc);border-radius:8px;padding:10px 12px;color:var(--mut);font-size:15px;margin-bottom:14px}
 .answer{min-height:64px;border:2px dashed var(--line);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;margin-bottom:14px}
 .pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:18px}
-.tile{background:var(--tile,#2a3b50);border:1px solid var(--tileb,#3b5170);border-radius:10px;padding:9px 13px;font-size:18px;user-select:none}
+.tdsrc{opacity:.35}.tdmark{display:inline-block;width:3px;align-self:stretch;min-height:34px;background:var(--acc,#4da3ff);border-radius:2px;margin:0 2px}.tile{background:var(--tile,#2a3b50);border:1px solid var(--tileb,#3b5170);border-radius:10px;padding:9px 13px;font-size:18px;user-select:none}
 .tile.used{visibility:hidden}
 .tile.ok{background:var(--okbg,#173d2a);border-color:var(--ok)}
 .tile.warn{background:var(--warnbg,#3d3416);border-color:var(--warn)}
@@ -654,6 +654,42 @@ function speakSeq(parts, onEnd){
   parts.forEach((p,i)=>{ const u = utter(p.text, p.who); if(i===parts.length-1 && onEnd) u.onend = onEnd; speechSynthesis.speak(u); });
 }
 
+// ---------- kirakós: húzás ujjal/egérrel ----------
+// a lenti szó a mondat bármelyik helyére behúzható, a mondat szavai átrendezhetők; a kis függőleges jel mutatja, hová kerül.
+// A mondatból kihúzott és a mondaton kívül elengedett szó kikerül. Koppintás marad, ahogy volt.
+let tdragAt = 0; const tdragged = () => Date.now() - tdragAt < 350;
+function tileDrag(ans, pool, drop){
+  const pick = (el) => el.parentNode === pool ? { pool:true, id:+el.dataset.id } : { pool:false, i:+el.dataset.i };
+  const slot = (x, y) => {   // az ans-on belüli beszúrási hely (olvasási sorrend: sorok, azon belül balról jobbra)
+    const ts = [...ans.querySelectorAll('.tile:not(.tdsrc)')].map(e => ({ e, r:e.getBoundingClientRect() }));
+    for(let k = 0; k < ts.length; k++){ const r = ts[k].r; if(y < r.top - 4) return k; if(y <= r.bottom + 4 && x < r.left + r.width / 2) return k; }
+    return ts.length;
+  };
+  const inAns = (x, y) => { const r = ans.getBoundingClientRect(); return x >= r.left - 10 && x <= r.right + 10 && y >= r.top - 14 && y <= r.bottom + 14; };
+  [...ans.querySelectorAll('.tile'), ...pool.querySelectorAll('.tile:not(.used)')].forEach(el => {
+    el.style.touchAction = 'none';
+    el.addEventListener('pointerdown', ev => {
+      if(ev.button > 0) return;
+      const sx = ev.clientX, sy = ev.clientY, from = pick(el); let ghost = null, mark = null, to = null;
+      const move = e => {
+        if(!ghost){ if(Math.hypot(e.clientX - sx, e.clientY - sy) < 8) return;
+          const r = el.getBoundingClientRect(); ghost = el.cloneNode(true); ghost.className = 'tile tdghost';
+          ghost.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;pointer-events:none;z-index:90;opacity:.9;transform:scale(1.06)`;
+          ghost.dataset.dx = sx - r.left; ghost.dataset.dy = sy - r.top; document.body.appendChild(ghost); el.classList.add('tdsrc');
+          mark = document.createElement('span'); mark.className = 'tdmark'; }
+        ghost.style.left = (e.clientX - ghost.dataset.dx) + 'px'; ghost.style.top = (e.clientY - ghost.dataset.dy) + 'px';
+        if(inAns(e.clientX, e.clientY)){ to = slot(e.clientX, e.clientY); const ref = [...ans.querySelectorAll('.tile:not(.tdsrc)')][to] || null; ans.insertBefore(mark, ref); }
+        else { to = null; mark.remove(); }
+        e.preventDefault();
+      };
+      const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+        if(!ghost) return; ghost.remove(); mark && mark.remove(); el.classList.remove('tdsrc'); tdragAt = Date.now();
+        if(to !== null || !from.pool) drop(from, to === null ? null : (from.pool ? to : (to >= from.i ? to + 1 : to)), to); };
+      addEventListener('pointermove', move, { passive:false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    });
+  });
+}
+
 // ---------- értékelés ----------
 function grade(picked, de){
   const ans = tokens(de);
@@ -802,8 +838,12 @@ function ask(o){
   const draw = ()=>{
     $('ans').innerHTML = picked.map((t,i)=>`<span class="tile" data-i="${i}">${t.t}</span>`).join('');
     $('pool').innerHTML = tiles.map(t=>`<span class="tile ${picked.includes(t)?'used':''}${helpAlways && l.forms.includes(lc(strip(t.t))) ? ' vb' : ''}" data-id="${t.id}">${t.t}</span>`).join('');
-    $('ans').querySelectorAll('.tile').forEach(e=>e.onclick=()=>{ picked.splice(+e.dataset.i,1); draw(); });
-    $('pool').querySelectorAll('.tile').forEach(e=>e.onclick=()=>{ const t=tiles.find(x=>x.id==+e.dataset.id); if(!picked.includes(t)){ picked.push(t); draw(); } });
+    $('ans').querySelectorAll('.tile').forEach(e=>e.onclick=()=>{ if(tdragged()) return; picked.splice(+e.dataset.i,1); draw(); });
+    $('pool').querySelectorAll('.tile').forEach(e=>e.onclick=()=>{ if(tdragged()) return; const t=tiles.find(x=>x.id==+e.dataset.id); if(!picked.includes(t)){ picked.push(t); draw(); } });
+    tileDrag($('ans'), $('pool'), (from, idx, to) => {   // behúzás: lentről a mondat bármelyik helyére, vagy a mondaton belül átrendezés (2027-01-01)
+      if(from.pool){ const t = tiles.find(x=>x.id==from.id); if(!t || picked.includes(t)) return; picked.splice(to, 0, t); }
+      else { const [t] = picked.splice(from.i, 1); if(to === null) { draw(); return; } picked.splice(to > from.i ? to - 1 : to, 0, t); }
+      draw(); });
     $('bSure').disabled = !picked.length;
     if(gHand){ const want = tokens(de)[picked.length]; const t = want && tiles.find(x => !picked.includes(x) && lc(strip(x.t)) === lc(strip(want)));   // legelső feladat: a kéz mindig a következő jó szóra mutat
       if(t) guideHand($('pool').querySelector(`.tile[data-id="${t.id}"]`)); }
