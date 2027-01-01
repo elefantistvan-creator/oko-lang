@@ -1,7 +1,7 @@
 import re,json,base64
 s=open('logo.svg').read();L=re.findall(r'<path d="([^"]+)" fill="#FFFFFF"/>',s);K,LING=L
 BK=re.search(r'<path d="(M27 112[^"]+)"',s).group(1)
-D=json.load(open('oko.json'));SZ=open('szavak.json').read();W=base64.b64encode(open('oko.webp','rb').read()).decode()
+D=json.load(open('oko.json'));SZ=json.dumps([w for w in json.load(open('szavak.json')) if w[0]=='Hello!']);W=base64.b64encode(open('oko.webp','rb').read()).decode()
 def cl(i,x,w,y=10,h=90):return f'<clipPath id="{i}"><rect x="{x}" y="{y}" width="{w}" height="{h}"/></clipPath>'
 g=lambda i,c,d=LING:f'<g id="{i}"><path fill="#fff" d="{d}"'+(f' clip-path="url(#{c})"' if c else '')+'/></g>'
 html=f'''<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Okoling nyitókép próba</title><meta name="claude:search" content="Okoling nyitókép próba: a kék Oko begurul, nekimegy a logó betűinek, majd kacsint. Legfeljebb 3 másodperces app-indító animáció, újrajátszás és lassítás gombbal.">
@@ -40,7 +40,7 @@ button:focus-visible{{outline:3px solid #FFA41B;outline-offset:2px}}
 <g id="bub" style="display:none"><path id="bt" fill="#F7FAFF"/><path id="bs" fill="#1565DB"/></g>
 <g id="ut3" stroke="#FFA41B" stroke-width="4" stroke-linecap="round"><path d="M77 20 L80 9"/><path d="M84 25 L93 17"/><path d="M70 17 L68 6"/></g>
 </svg><canvas id="oko" width="336" height="336" aria-hidden="true"></canvas></div></div>
-<div id="ut"><button id="va">Könyves</button><button id="vb">Buborékos</button><button id="la">Lassítva</button></div>
+<div id="ut"><button id="va" hidden>Könyves</button><button id="vb">Még egyszer</button><button id="la">Lassítva</button></div>
 <script>
 const D={json.dumps(D,separators=(',',':'))},$=i=>document.getElementById(i),HIT=.6,VEGE=3,SZ={SZ};let mod='b',ny=-1;
 const im=new Image();im.src="data:image/webp;base64,{W}";

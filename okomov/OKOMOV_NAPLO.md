@@ -509,6 +509,8 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - 3. változat: István szerint a könyv kérdéses a témánkhoz. Mellé készült a **buborékos**: nincs könyv, a villanáskor a második O-ból szövegbuborék pattan ki, indításonként más köszönéssel (Hallo! Hola! Hello! Ciao! Salut!; betűk Fredoka 600 körvonalként, `szavak.json`). Ugyanazon az oldalon váltható. Döntésre vár.
 
+- 4. változat: István: „A Hellot mindenki érti”, ezért a buborékban mindig **Hello!** van, nyelvváltás nélkül. A próbaoldalon csak a buborékos maradt; a könyves + ötnyelvű változat: `build_ketto.py`. Beépítés az appba még nincs.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
