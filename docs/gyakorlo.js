@@ -37,7 +37,8 @@ function G(){
   if(S.g.sub == null){ const lv = S.profile && S.profile.level != null ? S.profile.level : 3; S.g.sub = lv * 10; S.g.win = []; }
   if(S.k && S.k.w && S.g.queue.some(w => S.k.w[w])) S.g.queue = S.g.queue.filter(w => !S.k.w[w]);   // amit a kezdő részben megtanult, nem jön újra
   if(S.g.day !== today()){ S.g.day = today(); S.g.newToday = 0; S.g.revToday = 0; gFixFuture(); }
-  else if(!S.g.fx1){ S.g.fx1 = 1; gFixFuture(); }   // a javítás első indulásakor azonnal is
+  else if(!S.g.fx1){ S.g.fx1 = 1; gFixFuture(); }
+  if(!S.g.ws2 && S.g.words && typeof gRequeue === 'function'){ S.g.ws2 = 1; gRequeue(S.g, Math.min(10, Math.floor((S.g.sub || 0) / 10))); }   // 2027-01-01: új szókincs-görbe – a szósor egyszer újraépül   // a javítás első indulásakor azonnal is
   return S.g;
 }
 // a Tesztpult időeltolásával „jövőbeli” dátumot kapott szavak (mindig a legfrissebbnek látszottak, így minden nap
@@ -451,7 +452,7 @@ It can be any kind of word: verb, noun, adjective, adverb, small word or a fixed
 Give: its basic meaning in ${LANG_NAME} (1–4 words) – the meaning of the ${TGT_NAME} word exactly as written: never a ${LANG_NAME} word that only looks or sounds the same (a false friend), and ${IS_DE ? 'in German the capital letter matters: a lowercase word is not a noun ("bar" = in cash, "die Bar" = bar/pub), so the meaning and every sentence must use the word as written, not a noun of the same spelling' : 'every sentence must use this very word, not another word of the same spelling'};${TGT === 'en' ? ' if it is a verb, "irr": [base form, past simple, past participle] (e.g. ["go","went","gone"], ["work","worked","worked"]), otherwise null;' : ''} "type": "verb", "noun", "expr" (fixed expression) or "other"; if it is a verb, its present-tense forms in "conj" (otherwise "conj": null); if it is a noun, "plural" ${IS_DE ? 'with the article (e.g. "die Schlüssel"; "–" if it has no plural, otherwise null)' : '(with the article if the language has one; "–" if it has no plural, otherwise null)'}; and ${n} practice sentences for a word-tile exercise — the learner sees the ${LANG_NAME} sentence and assembles the ${TGT_NAME} one from tiles.
 Every sentence must contain the target word itself (in some form) – a sentence that is only about the same topic does NOT count (varied forms; a fixed expression may stand as it is, inside a short natural exchange or sentence). ${lvPrompt(sub, n)}
 MOST IMPORTANT: every sentence must be something a native ${TGT_NAME} speaker would really say in that situation, with a clear, sensible everyday meaning – and its ${LANG_NAME} translation must make sense to a ${LANG_NAME} speaker too. Never build an odd or absurd sentence just to fit the word rules below; natural meaning wins over every other rule except containing the target word. ${NAT_RULES()} The target word must fit its sentence the way a native would choose it: if another word would sound more natural there (e.g. German "gemütlich", not "bequem", for staying cosily at home), pick a different situation where the target word is the natural choice.
-Vocabulary: build mostly on words the learner already knows: <known>${gKnown().join(', ')}</known>, plus basic function words and the most common everyday words. You MAY add one or two extra words per sentence of similar difficulty to the target word when that makes the sentence natural (the learner can mark them as new). Situations for these sentences: ${gSituations()} – vary them, every sentence a different moment. ${TGT_CFG.variety}; no quotes or brackets. Check the grammar of every ${TGT_NAME} sentence before answering.
+Vocabulary: ${Math.floor((sub||0)/10) >= 4 ? `the learner already knows roughly the ${wordStart(Math.min(10, Math.floor((sub||0)/10)))} most common ${TGT_NAME} words – use vocabulary of that level freely; examples of known words:` : 'build mostly on words the learner already knows:'} <known>${gKnown().join(', ')}</known>, plus basic function words and the most common everyday words. You MAY add one or two extra words per sentence of similar difficulty to the target word when that makes the sentence natural (the learner can mark them as new). Situations for these sentences: ${gSituations()} – vary them, every sentence a different moment. ${TGT_CFG.variety}; no quotes or brackets. Check the grammar of every ${TGT_NAME} sentence before answering.
 Write each ${TGT_NAME} sentence FIRST, then translate exactly that sentence into natural ${LANG_NAME}. The translation must mean the same thing and nothing more. ${FAITH()}: same sentence type (question stays a yes/no question, statement stays a statement), same person, same tense, no added or missing ideas or question words. Example: "Möchtest du im Zug arbeiten?" (German) means "Would you like to work on the train?" — NOT "What would you like to work on when you travel by train?". Before answering, re-read every pair and fix any whose ${LANG_NAME} sentence would translate back to a different ${TGT_NAME} sentence. Proofread the ${LANG_NAME} sentence too: correct grammar, no doubled or missing words.
 ${old.length ? 'Do NOT repeat these: ' + old.join(' | ') : ''}
 ${pvw.length ? `Also give the basic ${LANG_NAME} meaning (1–3 words) of these words in "preview": <pv>${pvw.join(' | ')}</pv>.` : ''}
@@ -523,7 +524,10 @@ function gSituations(){ const a = G_SIT.slice().sort(()=>Math.random() - .5); re
 function gKnown(){
   const g = S.g || {}, kz = Object.keys((S.k && S.k.w) || {});
   const learned = Object.entries(g.words || {}).filter(([,v])=>v.done).sort((a,b)=>a[1].done - b[1].done).map(([w])=>w);
-  return [...new Set(kz.concat(learned))].slice(-120);
+  // 2027-01-01: a szint alatti szókincset ismertnek vesszük (aki 4-es szinten lép be, az ~850 szót tud) – a sáv felső részéből mintát adunk
+  const ws = typeof wordStart === 'function' ? wordStart(Math.min(10, Math.floor((g.sub || 0) / 10))) : 0;
+  const band = ws > 60 && typeof WORDS !== 'undefined' ? WORDS.slice(Math.max(0, ws - 400), ws).sort(() => Math.random() - .5).slice(0, 60) : [];
+  return [...new Set(kz.concat(band, learned))].slice(-120);
 }
 // a szó adatait egy helyre teszi (generálás vagy előre készítés után)
 // a jelentés nem lehet a tanult nyelv egy alakja (2026-12-24: „in” → „im” volt). Rossz, ha minden szava a szó saját
@@ -1229,7 +1233,7 @@ function gramTest(){
 // + a kezdő szint alatti szavak (a felmérés szerint ismertnek vesszük) + félig az Olvasó „ismerős” szavai (3 szövegben megértette).
 // A napi új szó marad 2 / 3 (a mélység miatt); aki több szót tud, a Szóteszttel jelezheti.
 function vocNeed(sub){
-  const L = Math.min(10, Math.floor(sub / 10)), s = sub % 10, a = wordStart(L), b = L < 10 ? wordStart(L + 1) : wordStart(10) + 300;
+  const L = Math.min(10, Math.floor(sub / 10)), s = sub % 10, a = wordStart(L), b = L < 10 ? wordStart(L + 1) : wordStart(10) + 600;
   return Math.round(a + (b - a) * s / 10);
 }
 function vocSet(){
@@ -1421,7 +1425,7 @@ async function tpProbe(a, b){
   const N = 10, PER = 3, words = typeof WORDS !== 'undefined' ? WORDS : [];
   const picks = [];
   for(let i = 0; i < N; i++){
-    const lv = a + (b - a) * (N > 1 ? i / (N - 1) : 0), sub = Math.round(lv * 10);
+    const lv = a + (b - a) * (N > 1 ? i / (N - 1) : 0), sub = Math.min(100, Math.round(lv * 10) + 5);   // a szint közepe (az új nyelvtani lépés ott már több mondatban van)
     const hi = Math.min(words.length, Math.max(20, vocNeed(sub))), lo = Math.min(hi - 1, Math.max(0, vocNeed(Math.max(0, sub - 10))));
     let w = null; for(let t = 0; t < 20 && !w; t++){ const c = words[lo + Math.floor(Math.random() * Math.max(1, hi - lo))]; if(c && !picks.some(p => p.w === c)) w = c; }
     if(w) picks.push({ w, sub, lv:Math.round(lv * 10) / 10 });
