@@ -488,6 +488,11 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Utómunka: a Muse három figurát és egy sorompóoszlopot tett a sínek közé; az ismert kameraútból felülnézeti talajtérképet építettünk, és abból pótoltuk (`tisztit2.py`). Fehér csík az 1. részből kivéve.
 - Tanulság: ha a váz 3D-ből jön, a kamera minden kockán ismert, így a hibák pontosan javíthatók. A Muse a háttérben kétszer küldte át a kék vonatot a hídon; két vonatnak látszik, maradt.
 
+## Poko közeli képek (2027-01-01)
+- István ChatGPT-vel és Grokkal próbálta: Oko lett más színben. Nálunk: a saját 3D Poko közeli vázlata (`jelenet/poko/kozeli_kep.py`, `klipek/poko/kozeli-vaz.jpg`) ment be a Muse-nak, kimondott tiltással: nincs rajzfilmarc, száj, szemöldök. Kérése: igazi pókos, de ne túl félelmetes.
+- 3 kép, 0,03 $ (jóváhagyta): `klipek/poko-kozeli-1-all / -nez / -fonal.webp`. A kép ára januárban is 1 cent.
+- TikTok: mindhárom kint lévő videó kb. 9% végignézés, átlag 5 mp (fejből mondta); Upsz 589 nézés. Javaslat: az első másodperc már mozogjon; fizetett hirdetés csak utána.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
