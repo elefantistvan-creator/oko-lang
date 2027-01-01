@@ -499,6 +499,20 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - Poko nézetek (3 kép, 0,03 $; Poko-képek összesen 0,09 $): `klipek/poko/POKO_oldal / _hatul / _fonal.webp`. Mintának az alapkép + a jelenethez illő nézet menjen be. Az oldalsó képen a kereszt kissé elcsúszott, a mintát a POKO_hatul mutatja pontosan.
 
+## Okoling nyitókép próba (2027-01-01)
+- István döntése: a nyitókép FIX, minden témán ugyanaz, sötét háttérrel, legfeljebb 3 mp, hogy megjegyezhető legyen. (Eddig a témához igazodott.)
+- Oko balról begurul, nekimegy a k-nak, a betűk végigdőlnek, az i pontja felugrik, a g majdnem leesik; Oko odanéz, mosolyog, kacsint, integet. Ő az első O. Ingyen készült.
+- Forrás: `jelenet/okoling-nyito/` (ren.py = Oko képkockái a mascot3d.js-ből, `oko.webp` 260 KB; build.py = oldal). Nem kell hozzá élő 3D, ezért rögtön indul. ren.py-hez kell mellé a docs/mascot3d.js (m3.js: `_ENG` kivezetve) és a three.min.js az okoling-kezdo ágról.
+- Az appba még NINCS beépítve, István jóváhagyására vár. A docs/ mappát az Okoling-szoba kezeli.
+
+- 2. változat (István kérése): igazi nyitott könyv (lapok, kék borító, egy lap a betűk hullámával átfordul), a narancs sugarak 1,9 mp-nél pattannak ki és Oko kacsintására, 2,05-nél egyszer felvillannak (csillag, fény az O-n és a lapokon). Próba: claude.ai artifact d5af4dc6-0228-4224-9d43-6232672710aa.
+
+- 3. változat: István szerint a könyv kérdéses a témánkhoz. Mellé készült a **buborékos**: nincs könyv, a villanáskor a második O-ból szövegbuborék pattan ki, indításonként más köszönéssel (Hallo! Hola! Hello! Ciao! Salut!; betűk Fredoka 600 körvonalként, `szavak.json`). Ugyanazon az oldalon váltható. Döntésre vár.
+
+- 4. változat: István: „A Hellot mindenki érti”, ezért a buborékban mindig **Hello!** van, nyelvváltás nélkül. A próbaoldalon csak a buborékos maradt; a könyves + ötnyelvű változat: `build_ketto.py`. Beépítés az appba még nincs.
+
+- Átadva az Okoling-szobának (István kérése): `okomov/atadas/okoling-nyito/` (nyito.js, nyito-oko.webp, ATADAS.md). A beépítést ott végezzük, itt nincs több teendő vele.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
