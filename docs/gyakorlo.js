@@ -153,7 +153,7 @@ function lvPrompt(sub, n){
   const gram = L === 0
     ? `Grammar of this level: ${LV10()[0]}. All ${n} sentences stay inside it.`
     : `New grammar step of this level: ${newest}. Use it in about ${k} of the ${n} sentences; the other sentences use only grammar the learner already knows: ${prev}. Do NOT use grammar of later steps yet${st.length > open.length ? ' (' + st.slice(open.length).join('; ') + ')' : ''}.`;
-  return `The learner is at level ${L}.${s} of 10 (second number = progress inside the level). ${gram} Every sentence ${minW}–${maxW} words – count them; shorter sentences are rejected.${L >= 7 ? ' At least half of the sentences are complex: a main clause plus a subordinate or second linked clause (because, that, when, if, although, which/who …), as a native speaker at this level would talk.' : ''}`;
+  return `The learner is at level ${L}.${s} of 10 (second number = progress inside the level). ${gram} Every sentence ${minW}–${maxW} words – count them; shorter sentences are rejected.${L >= 7 ? ' At least half of the sentences are complex: a main clause plus a subordinate or second linked clause (because, that, when, if, although, which/who …), as a native speaker at this level would talk. The link must be logical ("because" = a real reason, "although" = a real contrast) and both parts must belong together; never force a connector – a natural sentence with a fitting link is the goal.' : ''}`;
 }
 // csúszó ablak: az utolsó 30 mondat hibaaránya léptet; az ismétlés (másnap+) hibája kétszeres súlyú
 // gyors szintváltás után a szósor az új szinttől épül újra (a megtanult és ismert szavak kimaradnak)
@@ -492,7 +492,9 @@ Keep the JSON compact (no spaces, no line breaks).`;
   const longOk = x => j.type === 'expr' || LVn < 3 || wCount(x.de) >= minW - 1;   // fix kifejezésnél és kezdő szinten nem szűr
   const arr0 = clean.filter(x => sentHasWord(w, x, j) && longOk(x));
   // második, olcsó ellenőrzés: egy „anyanyelvi” szem átnézi a mondatokat (helyes-e, így mondaná-e, illik-e oda a szó)
-  const arr = await gReview(w, arr0);
+  const meta = { m:j.meaning };
+  const arr = await gReview(w, arr0, meta);
+  if(meta.m2) j.meaning = meta.m2;   // az ellenőrző kihúzta a rossz mellékjelentést
   if(arr.length < 2 && clean.length && !count) return genWord(w, sub, old, 3);
   if(!arr.length && clean.length) arr.push(...clean);                // második próbára sem jött jó: ne akadjon el a tanuló
   if(!arr.length) throw { code:'empty' };
@@ -520,19 +522,21 @@ Keep the JSON compact (no spaces, no line breaks).`;
 const NAT_RULES = () => `Requests (asking someone to do something, with "please" or not) are questions in both languages and end with "?" – in ${TGT_NAME} use the natural question form (e.g. German "Machst du bitte das Fenster auf?", never "Du machst bitte das Fenster auf."); "bitte"/"please" goes where a native puts it, never tacked on at the end.${TIME_RULE()}`;
 // 2026-12-24: „abends” egyszeri alkalomra hibás volt (Este felhívlak → Ich rufe dich abends an)
 const TIME_RULE = () => IS_DE ? ' Time words: "abends", "morgens", "montags" (lowercase, with -s) mean a habit (every evening / on Mondays); for one single occasion use "am Abend", "heute Abend", "morgen früh", "am Montag". The ' + LANG_NAME + ' sentence must match: habit (e.g. Hungarian "esténként") vs. one occasion ("este", "ma este").' : '';
-async function gReview(w, arr){
+async function gReview(w, arr, meta){
   if(arr.length < 2) return arr;
   try{
     const sample = await claudeSample; if(!sample) return arr;
     const list = arr.map((x,i)=>`${i}. ${x.de} = ${x.hu}`).join('\n');
     const r = await sample(`You are a native ${TGT_NAME} speaker checking practice sentences for a ${LANG_NAME}-speaking learner. Target word: <word>${w}</word>.
-For each numbered pair (${TGT_NAME} = ${LANG_NAME}) decide: is the ${TGT_NAME} sentence correct AND something a native would really say? Reject it if the grammar is wrong, the word order is unnatural, a native would choose a different word than the target word there, or a request is phrased as a statement instead of a question.${TIME_RULE()}
+For each numbered pair (${TGT_NAME} = ${LANG_NAME}) decide: is the ${TGT_NAME} sentence correct AND something a native would really say? Reject it if the grammar is wrong, the word order is unnatural, a native would choose a different word than the target word there, or a request is phrased as a statement instead of a question. Also reject it if a connector does not fit logically (e.g. "because" where there is no reason, "Do you know the area yet, because you only just moved in?") or if the two parts of the sentence have nothing to do with each other.${TIME_RULE()}
 Then check each ${LANG_NAME} sentence separately: does it say exactly the same thing – same person (I / you / he), same direction of the action (giving vs. asking for, coming vs. going), same tense, same question or statement, and every piece of information in both (time words like tomorrow/today/in the evening, places, numbers, negation, possessives (my / your / his vs. the: Hungarian "a telefonomat" = "mein Handy", not "das Handy"), polite conditional vs. plain question (but a polite request may be rendered with the natural request form of the other language: "Kannst du bitte …?" = Hungarian "…hoznád / hoznál?" is correct) – nothing extra, nothing missing; e.g. Hungarian "Holnap visszaadom neked a pénzt." does NOT match German "Ich gebe dir das Geld zurück.", which has no "morgen")? If the ${TGT_NAME} sentence is fine but its ${LANG_NAME} sentence is not, do NOT reject it: put a corrected, natural ${LANG_NAME} sentence in "fix" (for example, German "Gibst du mir bitte das Salz?" is "Ideadnád a sót?" in Hungarian, not "Kéred a sót?" – the person giving and the person asking must not swap).
 <pairs>
 ${list}
 </pairs>
-Reply ONLY with compact JSON: {"bad":[numbers of the rejected pairs],"fix":{"number":"corrected ${LANG_NAME} sentence"}} ({"bad":[],"fix":{}} if all are fine).`, { modelTier:'default', maxTokens:500 });
+${meta && meta.m ? `\nAlso check the given ${LANG_NAME} meaning of the target word: <meaning>${meta.m}</meaning>. If any part of it is wrong (a sense the ${TGT_NAME} word does not have), give the corrected meaning in "meaning" (keep the correct parts, 1–4 words, same style); otherwise "meaning":null.` : ''}
+Reply ONLY with compact JSON: {"bad":[numbers of the rejected pairs],"fix":{"number":"corrected ${LANG_NAME} sentence"}${meta && meta.m ? ',"meaning":null' : ''}} ({"bad":[],"fix":{}} if all are fine).`, { modelTier:'default', maxTokens:500 });
     const j = pickJson(r && r.text);
+    if(meta && j && typeof j.meaning === 'string' && j.meaning.trim() && j.meaning.trim().length <= 80) meta.m2 = j.meaning.trim();
     if(!j || !Array.isArray(j.bad)) return arr;
     if(j.fix && typeof j.fix === 'object') Object.entries(j.fix).forEach(([i, t]) => { const x = arr[+i]; if(x && typeof t === 'string' && t.trim()) x.hu = t.trim(); });   // csak a fordítás volt rossz: javítva megtartjuk
     const bad = new Set(j.bad.map(Number));
