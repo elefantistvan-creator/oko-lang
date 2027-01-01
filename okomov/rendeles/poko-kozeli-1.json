@@ -1,0 +1,40 @@
+{
+ "mappa": "poko",
+ "tetelek": [
+  {
+   "nev": "all",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/poko/kozeli-vaz.jpg"
+   ],
+   "max": 0.011,
+   "prompt": "Image 1 is a rough 3D draft. Keep its composition: same camera, same spider position, same leg placement, same blurred background. Replace the crude bead-like spider with a finished one, and the floor with real worn wooden floorboards. The spider: a European garden cross spider, real spider anatomy, seen like in a top quality feature-film CG render. Two body parts, exactly eight legs. Warm brown and cream body covered in soft fine velvety short hair, slightly plump rounded abdomen with the pale cream cross pattern on its back, legs softly banded in light and dark brown, fine hairs glowing in the rim light. Natural small glossy round black spider eyes in a spider's own arrangement, two in the middle a little bigger, each with one tiny warm light reflection. It is believable as a real animal, a little charming, soft and curious, not frightening: no visible fangs, no dripping, no sharp claws, no aggressive pose. IMPORTANT: it has NO cartoon face: no mouth, no smile, no eyebrows, no eyelids, no white eyeballs, no pupils, no human expression. It is not a ball with a face. Place: a dusty old wooden attic at night. Warm orange lantern light from the left, cool blue moonlight from the right and behind. Dust motes in the air. In the soft blurred background a tall dark red cloth draped over something, with a little blue light at the bottom edge of the cloth. Cinematic macro lens, shallow depth of field, rich dark colours, no text, no watermark. Nobody else is in the picture."
+  },
+  {
+   "nev": "nez",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/poko/kozeli-vaz.jpg",
+    "okomov/klipek/oko/padlas-hold-b.jpg"
+   ],
+   "max": 0.011,
+   "prompt": "Image 1 is a rough 3D draft of the spider's body and proportions. Image 2 is the attic. Make a closer macro shot at floor level: the spider fills most of the width of the vertical frame, standing on worn wooden floorboards, turned three quarters toward the camera, one front leg lifted a little as if carefully feeling the air. The whole body stays in frame. The spider: a European garden cross spider, real spider anatomy, seen like in a top quality feature-film CG render. Two body parts, exactly eight legs. Warm brown and cream body covered in soft fine velvety short hair, slightly plump rounded abdomen with the pale cream cross pattern on its back, legs softly banded in light and dark brown, fine hairs glowing in the rim light. Natural small glossy round black spider eyes in a spider's own arrangement, two in the middle a little bigger, each with one tiny warm light reflection. It is believable as a real animal, a little charming, soft and curious, not frightening: no visible fangs, no dripping, no sharp claws, no aggressive pose. IMPORTANT: it has NO cartoon face: no mouth, no smile, no eyebrows, no eyelids, no white eyeballs, no pupils, no human expression. It is not a ball with a face. Place: a dusty old wooden attic at night. Warm orange lantern light from the left, cool blue moonlight from the right and behind. Dust motes in the air. In the soft blurred background a tall dark red cloth draped over something, with a little blue light at the bottom edge of the cloth. Cinematic macro lens, shallow depth of field, rich dark colours, no text, no watermark. Nobody else is in the picture."
+  },
+  {
+   "nev": "fonal",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/poko/kozeli-vaz.jpg",
+    "okomov/klipek/oko/padlas-hold-b.jpg"
+   ],
+   "max": 0.011,
+   "prompt": "Image 1 is a rough 3D draft of the spider's body and proportions. Image 2 is the attic. New shot: the spider hangs in the air in the middle of the vertical frame on one single thin shining silk thread coming from the wooden beam above, head downwards, holding the thread with its back legs, front legs loosely open, looking toward the camera. The whole spider is in frame and fills about two thirds of the width. The spider: a European garden cross spider, real spider anatomy, seen like in a top quality feature-film CG render. Two body parts, exactly eight legs. Warm brown and cream body covered in soft fine velvety short hair, slightly plump rounded abdomen with the pale cream cross pattern on its back, legs softly banded in light and dark brown, fine hairs glowing in the rim light. Natural small glossy round black spider eyes in a spider's own arrangement, two in the middle a little bigger, each with one tiny warm light reflection. It is believable as a real animal, a little charming, soft and curious, not frightening: no visible fangs, no dripping, no sharp claws, no aggressive pose. IMPORTANT: it has NO cartoon face: no mouth, no smile, no eyebrows, no eyelids, no white eyeballs, no pupils, no human expression. It is not a ball with a face. Place: a dusty old wooden attic at night. Warm orange lantern light from the left, cool blue moonlight from the right and behind. Dust motes in the air. In the soft blurred background a tall dark red cloth draped over something, with a little blue light at the bottom edge of the cloth. Cinematic macro lens, shallow depth of field, rich dark colours, no text, no watermark. Nobody else is in the picture."
+  }
+ ]
+}
