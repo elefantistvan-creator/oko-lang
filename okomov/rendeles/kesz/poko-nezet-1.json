@@ -1,0 +1,41 @@
+{
+ "osszesen": 0.03,
+ "tetelek": [
+  {
+   "nev": "oldal",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "d4d18bd4ca2e4bcdf66838a6689ea9d5",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8c536/v4d6uzzJv8tQGX4qjZyGp_12e38115ecd14dca836fae73af7cae35.webp",
+   "err": null,
+   "file": "okomov/klipek/poko-nezet-1-oldal.webp"
+  },
+  {
+   "nev": "hatul",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "fbcb3514bd2928c6baa50a1994041750",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8c536/Afxp-L8H1L11YRR8-vuCG_464608615ed445d4b2080e968f0e952d.webp",
+   "err": null,
+   "file": "okomov/klipek/poko-nezet-1-hatul.webp"
+  },
+  {
+   "nev": "fonal",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "26af21c0fe0f8726cc72a042bf3b60a8",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8c536/o8PG6hZd5Wt3R6OPhCGga_48fb633712b34400b6c0b0a98c7926ae.webp",
+   "err": null,
+   "file": "okomov/klipek/poko-nezet-1-fonal.webp"
+  }
+ ]
+}
