@@ -1,0 +1,10 @@
+<body><script>window.Oko=function(){}</script><script src="three.min.js"></script><script src="m3.js"></script><script>
+const S=336,G=_ENG(),T3=THREE,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),M=G.mouthCanvas();
+// p: rz fej forgása, tx ty tekintet/fej, u0 u1 szemhéj (0 nyitva,1 csukva), sz ll alsó szem, mw mo mc as száj, by szemöldök, bt döntés, sx sy nyomás, hx hy hs kéz, al árnyék
+window.fr=p=>{G.root.position.y=0;G.body.rotation.set(p.ty*.22,p.tx*.42,p.rz);G.body.scale.set(1,1,1);G.root.scale.set(p.sx,p.sy,1);G.root.position.y=p.sy-1;
+ G.shadow.visible=false;G.eyes.forEach((e,i)=>{const k=.72-p.ll*.4;G.shape(e.sc,k,0,0);for(const q of e.caps)G.shape(q,k,.2+p.ty*.34,e.bx+p.tx*.4);const u=i?p.u1:p.u0;G.shape(e.up,k,-1.45+u*2.95,0,(i?-1:1)*p.bt*.3);e.gl.visible=u<.25});
+ G.brows.forEach((b,i)=>{b.m.position.y=(i?p.b1:p.b0)*.05;b.m.rotation.z=b.side*p.bt*.4});
+ G.drawMouth(M,{w:p.mw,o:p.mo,c:p.mc,t:0,asym:p.as});G.mMouth.map=M.t;if(!G.mMouth._had){G.mMouth.needsUpdate=true;G.mMouth._had=true}
+ G.hands[1].visible=false;G.hands[0].visible=p.hs>.02;G.hands[0].position.set(p.hx,p.hy,.35);G.hands[0].scale.setScalar(Math.max(.02,p.hs));
+ const a=1.75;Object.assign(G.cam,{left:-a,right:a,top:a,bottom:-a});G.cam.updateProjectionMatrix();G.renderTo(x,S,S);return c.toDataURL('image/png')}
+</script>

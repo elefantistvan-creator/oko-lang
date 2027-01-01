@@ -499,6 +499,12 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - Poko nézetek (3 kép, 0,03 $; Poko-képek összesen 0,09 $): `klipek/poko/POKO_oldal / _hatul / _fonal.webp`. Mintának az alapkép + a jelenethez illő nézet menjen be. Az oldalsó képen a kereszt kissé elcsúszott, a mintát a POKO_hatul mutatja pontosan.
 
+## Okoling nyitókép próba (2027-01-01)
+- István döntése: a nyitókép FIX, minden témán ugyanaz, sötét háttérrel, legfeljebb 3 mp, hogy megjegyezhető legyen. (Eddig a témához igazodott.)
+- Oko balról begurul, nekimegy a k-nak, a betűk végigdőlnek, az i pontja felugrik, a g majdnem leesik; Oko odanéz, mosolyog, kacsint, integet. Ő az első O. Ingyen készült.
+- Forrás: `jelenet/okoling-nyito/` (ren.py = Oko képkockái a mascot3d.js-ből, `oko.webp` 260 KB; build.py = oldal). Nem kell hozzá élő 3D, ezért rögtön indul. ren.py-hez kell mellé a docs/mascot3d.js (m3.js: `_ENG` kivezetve) és a three.min.js az okoling-kezdo ágról.
+- Az appba még NINCS beépítve, István jóváhagyására vár. A docs/ mappát az Okoling-szoba kezeli.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
