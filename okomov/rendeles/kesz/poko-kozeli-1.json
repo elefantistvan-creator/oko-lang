@@ -1,0 +1,41 @@
+{
+ "osszesen": 0.03,
+ "tetelek": [
+  {
+   "nev": "all",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "05d47a3c7a320b39d19d0966122769a7",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8c315/8659mNj6BDYO7Pg8gK7Sz_d646d3ef70784c0293288084009b62de.webp",
+   "err": null,
+   "file": "okomov/klipek/poko-kozeli-1-all.webp"
+  },
+  {
+   "nev": "nez",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "592cfe1e0e460b4fdddcf827eb4dfbf9",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8c316/8iMZBoQ22TJ_sSUa9cSPQ_8286b1309f544454a57745ad1bde93f8.webp",
+   "err": null,
+   "file": "okomov/klipek/poko-kozeli-1-nez.webp"
+  },
+  {
+   "nev": "fonal",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "db75d724f89b0099527440c423ee6f31",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8c316/wRZt8p8FgfUVopBgnJ3v__9459af018be348958a6647ea9e3d7a9d.webp",
+   "err": null,
+   "file": "okomov/klipek/poko-kozeli-1-fonal.webp"
+  }
+ ]
+}
