@@ -493,6 +493,8 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - 3 kép, 0,03 $ (jóváhagyta): `klipek/poko-kozeli-1-all / -nez / -fonal.webp`. A kép ára januárban is 1 cent.
 - TikTok: mindhárom kint lévő videó kb. 9% végignézés, átlag 5 mp (fejből mondta); Upsz 589 nézés. Javaslat: az első másodperc már mozogjon; fizetett hirdetés csak utána.
 
+- Tömörebb, bolyhosabb, nagyobb szemű változat István kérésére (3 kép, 0,03 $): `klipek/poko-kozeli-2-mancs-a / -mancs-b / -all-b.webp`. A felemelt láb mindkettőn lekerült, a mancs-b bal oldalán öt láb látszik. Döntésre vár.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
