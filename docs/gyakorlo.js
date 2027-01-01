@@ -422,6 +422,11 @@ function sentHasWord(w, x, j){
     .forEach(f => wNorm(f).split(/\s+/).forEach(t => { if(t.length >= 2 && !W_STOP.has(t)) forms.add(t); }));
   const ge = t => t.startsWith('ge') && t.length > 5 ? t.slice(2) : t;
   if(toks.some(t => forms.has(t) || stems.some(st => t.includes(st) || (t.length >= 5 && ge(t).startsWith(st.slice(0, 4)))))) return true;
+  // német elváló ige befejezett és zu-s alakja (2027-01-01): einziehen → eingezogen, einzuziehen; aufstehen → aufgestanden
+  if(TGT === 'de'){ const SEP = ['zurück','zusammen','weiter','vorbei','heraus','herein','hinaus','hinein','herunter','hinunter','mit','weg','fort','nach','vor','los','fest','fern','frei','hin','her','heim','ein','aus','auf','ab','an','bei','zu','um','durch','über','unter','wieder'];
+    for(const l of lem){ const pf = SEP.filter(x => l.startsWith(x) && l.length >= x.length + 4).sort((a, b) => b.length - a.length)[0]; if(!pf) continue;
+      const r = l.slice(pf.length), rs = r.replace(/(e?n)$/, '');
+      if(toks.some(t => (t.startsWith(pf + 'ge') && t.length >= pf.length + 5 && t[pf.length + 2] === r[0]) || t.startsWith(pf + 'zu' + rs))) return true; } }
   // az AI megnevezi, melyik alakban van benne (pl. genommen): elfogadjuk, ha tényleg ott van, és a kezdőbetűje stimmel
   const tw = wNorm(x.w || '').split(/\s+/).filter(t => t && !W_STOP.has(t) && !art.has(t));
   return tw.length > 0 && tw.every(t => toks.includes(t)) && tw.some(t => stems.some(st => ge(t)[0] === st[0]));
