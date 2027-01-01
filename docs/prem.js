@@ -110,8 +110,7 @@ function dayEnd(){
       ${typeof ptN === 'function' ? `<div class="li">🪙 ${T('Pontjaid')} <b style="float:inline-end">${ptN()}</b></div>` : ''}</div>
     ${free && !watched ? `<div class="sec center">
       <p>${T('Egy rövid videóért {n} pont jár. 200 pontból 1 nap prémium lesz – ez kb. 10 videó.', {n:PT_VIDEO})}</p>
-      ${first ? `<p class="mut" style="font-size:14px">${T('Ha most kihagyod, holnap a tanulás előtt jön egy rövid videó. Ha a nap végén megnézed, holnap nem lesz.')}</p>` : ''}
-      <button class="pri" id="deV">▶ ${T('Rövid videó: +{n} pont', {n:PT_VIDEO})}</button></div>` : free && watched ? `<p class="center mut">${T('A mai videó megvan. Holnap nem jön videó induláskor.')}</p>` : ''}
+      <button class="pri" id="deV">▶ ${T('Rövid videó: +{n} pont', {n:PT_VIDEO})}</button></div>` : free && watched ? `<p class="center mut">${T('A mai videó megvan – köszönöm!')}</p>` : ''}
     <div class="row">${free && !watched ? `<button id="deNo">${T('Most nem')}</button>` : `<button id="deNo">${T('Vissza')}</button>`}<button id="deX">${T('Bezárás')}</button></div>`;
   if($('deV')) $('deV').onclick = async () => { await vidWatch('end'); dayEnd(); };
   $('deNo').onclick = home;
@@ -124,9 +123,24 @@ function dayBye(){
     <h2 class="center">${T('Viszlát holnap!')}</h2>
     <p class="center mut">${T('Most már bezárhatod az ablakot.')}</p>`;
 }
-const dayFinish = dayEnd;   // régi hívók (Befejeztem gombok)
+const dayFinish = dayEnd;
+// ---------- napi egy reklám az ismétlés után, az új szavak előtt (ingyenes tanulónak, prémiumban nincs) – 2027-01-01 ----------
+// Sima közbeiktatott reklám (átugorható, pont nem jár érte); a pontos videó a nap végén és a Pontboltban önkéntes.
+function newAdGate(then){
+  if(S.premium || S.unl || S.adDay === today()) return false;
+  S.adDay = today(); save();
+  app.classList.remove('clean');
+  app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="wave"></span></div>
+    <h2 class="center">${T('Jönnek az új szavak!')}</h2>
+    <p class="center">${T('Előtte egy rövid reklám – ebből marad ingyenes az Okoling.')}</p>
+    <p class="center mut" style="font-size:14px">${T('Prémiumban nincs reklám.')}</p>
+    <div class="big" id="naC" style="font-size:40px">3</div>`;
+  let c = 3; const t = setInterval(async () => { c--; const e = $('naC'); if(e) e.textContent = c; if(c <= 0){ clearInterval(t); try{ await adShow(); }catch(e){} then(); } }, 1000);
+  return true;
+}   // régi hívók (Befejeztem gombok)
 // másnap induláskor: tegnap tanult, de nem nézett videót → bejelentett videó a tanulás előtt (naponta egyszer)
 function makeupDue(){
+  return false;   // 2027-01-01: a másnapi pótló videó kivezetve – helyette napi egy reklám az ismétlés és az új szavak között (newAdGate)
   if(S.premium || S.unl || !S.profile || S.onb) return false;
   const y = dayN() - 1;
   return S.mkDay !== dayN() && S.vidDay !== y && learnedOn(y);
@@ -210,8 +224,8 @@ async function dailyMix(){
     app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${m.ok === N ? 'happy' : 'wave'}"></span></div>
       <h2 class="center">${m.ok} / ${N} ${T('elsőre jó')}</h2>
       <p class="center mut">${T('Mára megvan a teljes adag.')}</p>
-      <div class="row"><button class="pri" id="fin">✅ ${T('Befejeztem mára')}</button><button id="hm">${T('Vissza')}</button></div>`;
-    if($('fin')) $('fin').onclick = dayFinish; $('hm').onclick = home;
+      <div class="row"><button class="pri" id="fin">${T('Tovább')}</button></div>`;
+    $('fin').onclick = dayEnd;   // a mix után a nap vége képernyő jön (videó-ajánlat pontokért)
   };
   next();
 }
@@ -219,13 +233,14 @@ async function dailyMix(){
 function mixTiles(){
   const g = G(), m = mixToday(), ready = mixReady();
   if(!ready && !m) return '';
-  if(mixDone()) return `<button class="pri kzgo" id="gFin">✅ ${T('Befejeztem mára')}</button>` + dayLeft();
+  if(mixDone()) return dayLeft();
   const wordsDone = S.unl ? false : (g.newToday >= DAILY() || !g.queue.length);   // a napi szavak megvannak → a mix nélkül is lezárható a nap
-  return `<div class="lesson" id="gMix"><div class="ic">🔀</div><div class="nm"><b>${T('Napi mix')}</b><span>${m && m.n ? T('{a} / {b} kész – folytatás', {a:m.n, b:m.items.length}) : T('{n} friss mondat a mai és a régebbi szavaidból', {n:MIX_N})}</span></div><span class="chip go">${T('Indít')}</span></div>` + (wordsDone ? `<button class="pri kzgo" id="gFin">✅ ${T('Befejeztem mára')}</button>` + dayLeft() : '');
+  return `<div class="lesson" id="gMix"><div class="ic">🔀</div><div class="nm"><b>${T('Napi mix')}</b><span>${m && m.n ? T('{a} / {b} kész – folytatás', {a:m.n, b:m.items.length}) : T('{n} friss mondat a mai és a régebbi szavaidból', {n:MIX_N})}</span></div><span class="chip go">${T('Indít')}</span></div>` + (wordsDone ? dayLeft() : '');
 }
 // a Befejeztem mára gomb alatt: ami ma még kimaradt (Szójáték, Olvasó; a napi mix csempéje közvetlenül fölötte van) – koppintásra oda visz
-function dayLeft(){
+function dayLeft(withMix){
   const it = [];
+  if(withMix && !mixDone() && mixReady()) it.push(['mix', '🔀', T('Napi mix')]);
   if(!(S.jt && S.jt.day === today() && S.jt.n > 0)) it.push(['j', '🎮', T('Szójáték')]);
   if(typeof rdToday === 'function' && !rdToday().length) it.push(['r', '📖', T('Olvasó')]);
   if(!it.length) return '';
@@ -427,7 +442,7 @@ const PREM_PERKS = [
   ['🧠', 'Segítség a nehéz szavakhoz', 'Ha egy szó nem megy, Oko ad hozzá egy emlékeztetőt: hasonló hangzás vagy eredet, egy kis jelenettel.'],
   ['🪙', 'Havi 150 pont', 'Segítségre a játékokban és plusz mondatokra – a pontok nem járnak le.'],
   ['🎨', 'Színtémák', 'Öt kellemes színvilág: sötét, világos, olíva, bézs-barna és pink.'],
-  ['🚫', 'Reklám nélkül', 'Prémiumban egyáltalán nincs videó: se a nap végén, se induláskor.']
+  ['🚫', 'Reklám nélkül', 'Prémiumban nincs reklám: se az új szavak előtt, se máshol.']
 ];
 const PREM_PRICES = [['1 hónap', 1950, 1], ['3 hónap', 5290, 3], ['6 hónap', 9390, 6], ['12 hónap', 14990, 12]];
 function premSrcTxt(){

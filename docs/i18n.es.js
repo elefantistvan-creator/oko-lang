@@ -895,3 +895,5 @@ Object.assign(I18N.es, {"Mondd ki hangosan – Oko meghallgatja a kiejtésed.": 
 Object.assign(I18N.es, {"Ha van még kedved, ma ezek is várnak:": "Si te apetece más, hoy también te esperan:", "Napi mix – holnap is megcsinálhatod": "Mezcla del día – también puedes hacerla mañana"});
 Object.assign(I18N.es, {"Viszlát holnap!": "¡Hasta mañana!", "Most már bezárhatod az ablakot.": "Ya puedes cerrar la ventana."});
 Object.assign(I18N.es, {"Az elmúlt héten {t} mondatból {n}-ben csúszott el a sorrend – a szavakat tudtad.": "La semana pasada el orden falló en {n} de {t} frases – las palabras las sabías."});
+Object.assign(I18N.es, {"A mai videó megvan – köszönöm!": "El vídeo de hoy está hecho – ¡gracias!", "Jönnek az új szavak!": "¡Llegan las palabras nuevas!", "Előtte egy rövid reklám – ebből marad ingyenes az Okoling.": "Antes, un anuncio corto – así Okoling sigue siendo gratis.", "Prémiumban nincs reklám.": "En Premium no hay anuncios."});
+Object.assign(I18N.es, {"Prémiumban nincs reklám: se az új szavak előtt, se máshol.": "En Premium no hay anuncios: ni antes de las palabras nuevas ni en ningún otro sitio."});

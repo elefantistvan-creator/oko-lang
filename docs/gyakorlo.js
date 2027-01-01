@@ -674,6 +674,7 @@ async function learnWord(w){
   const g = G();
   if(!w) return homeG();
   if(gramGate(() => learnWord(w))) return;                      // új nyelvtani lépés: előbb Oko bemutatja
+  if(!g.newToday && typeof newAdGate === 'function' && newAdGate(() => learnWord(w))) return;   // a nap első új szava előtt: napi egy reklám (ingyenes)
   kzTabs(false); app.classList.add('clean');
   const rec = g.words[w] || (g.words[w] = { items:[], n:0 });
   if(!rec.items.length){
@@ -770,11 +771,12 @@ function runWord(w){
     const left = srsDue().length ? 0 : Math.max(0, DAILY() - g.newToday);
     app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${okFirst===total?'happy':'wave'}"></span></div>
       <h2 class="center">${esc(w)} ✓</h2><p class="center">${okFirst} / ${total} ${T('elsőre jó')}</p>${msg?`<p class="center mut">${msg}</p>`:''}
-      <div class="row">${left ? `<button class="pri" id="nx">${T('Következő szó')}</button>` : `<p class="center">${T('Mára megvan. Holnap jön a következő adag.')}</p>${xBtn('xMore')}`}<button id="hm">${T('Vissza')}</button></div>`;
+      <div class="row">${left ? `<button class="pri" id="nx">${T('Következő szó')}</button>` : `<p class="center">${T('Mára megvan. Holnap jön a következő adag.')}</p>${xBtn('xMore')}`}<button id="hm">${T('Vissza')}</button></div>${left ? '' : (typeof dayLeft === 'function' ? dayLeft(true) : '')}`;   // a napi szavak után: mivel tanulhat még (2027-01-01)
     if(left) $('nx').onclick = ()=>learnWord(g.queue[0]);
     if(okFirst === total && typeof okoSay === 'function') setTimeout(()=>okoSay('p_clean', OKO_POS.clean, 'pos'), 400);
     if($('xMore')) $('xMore').onclick = ()=>{ xAdd(); learnWord(g.queue[0]); };
     $('hm').onclick = home;
+    if(typeof mixWire === 'function') mixWire();
   };
   next();
 }
