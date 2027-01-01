@@ -495,6 +495,8 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - Tömörebb, bolyhosabb, nagyobb szemű változat István kérésére (3 kép, 0,03 $): `klipek/poko-kozeli-2-mancs-a / -mancs-b / -all-b.webp`. A felemelt láb mindkettőn lekerült, a mancs-b bal oldalán öt láb látszik. Döntésre vár.
 
+- **DÖNTÉS (István, 2027-01-01): Poko hivatalos kinézete a 6-os kép**, `okomov/klipek/poko/POKO_ALAP.webp`. Zömök, bolyhos, nagy fekete gombszemek, kereszt a hátán, nincs arca. Ezentúl minden Poko-kép és -videó ezt kapja mintának. A kész Poko-filmben még a régi, vékony lábú van.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
