@@ -507,6 +507,8 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - 2. változat (István kérése): igazi nyitott könyv (lapok, kék borító, egy lap a betűk hullámával átfordul), a narancs sugarak 1,9 mp-nél pattannak ki és Oko kacsintására, 2,05-nél egyszer felvillannak (csillag, fény az O-n és a lapokon). Próba: claude.ai artifact d5af4dc6-0228-4224-9d43-6232672710aa.
 
+- 3. változat: István szerint a könyv kérdéses a témánkhoz. Mellé készült a **buborékos**: nincs könyv, a villanáskor a második O-ból szövegbuborék pattan ki, indításonként más köszönéssel (Hallo! Hola! Hello! Ciao! Salut!; betűk Fredoka 600 körvonalként, `szavak.json`). Ugyanazon az oldalon váltható. Döntésre vár.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
