@@ -511,6 +511,8 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - 4. változat: István: „A Hellot mindenki érti”, ezért a buborékban mindig **Hello!** van, nyelvváltás nélkül. A próbaoldalon csak a buborékos maradt; a könyves + ötnyelvű változat: `build_ketto.py`. Beépítés az appba még nincs.
 
+- Átadva az Okoling-szobának (István kérése): `okomov/atadas/okoling-nyito/` (nyito.js, nyito-oko.webp, ATADAS.md). A beépítést ott végezzük, itt nincs több teendő vele.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
