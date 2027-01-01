@@ -1413,3 +1413,36 @@ function czumNote(){
   if(!S.czd.includes(d)){ if(S.czd.length >= 7) return ''; S.czd.push(d); save(); }
   return `<p class="center mut czumh">(${T('Ezekkel a gombokkal beírhatod azokat a betűket, amelyek nincsenek a billentyűzeteden.')})</p>`;
 }
+
+// ---------- Tesztpult: mondatpróba (2027-01-01) ----------
+// 10 szó a megadott szintek között egyenletesen, szavanként 3 mondat (összesen 30), a szokásos generálással és AI-ellenőrzéssel;
+// az eredmény egy blokkban a vágólapra kerül, hogy Claude-nak beillesztve át lehessen nézni. A tanulási állapotot nem módosítja.
+async function tpProbe(a, b){
+  const N = 10, PER = 3, words = typeof WORDS !== 'undefined' ? WORDS : [];
+  const picks = [];
+  for(let i = 0; i < N; i++){
+    const lv = a + (b - a) * (N > 1 ? i / (N - 1) : 0), sub = Math.round(lv * 10);
+    const hi = Math.min(words.length, Math.max(20, vocNeed(sub))), lo = Math.min(hi - 1, Math.max(0, vocNeed(Math.max(0, sub - 10))));
+    let w = null; for(let t = 0; t < 20 && !w; t++){ const c = words[lo + Math.floor(Math.random() * Math.max(1, hi - lo))]; if(c && !picks.some(p => p.w === c)) w = c; }
+    if(w) picks.push({ w, sub, lv:Math.round(lv * 10) / 10 });
+  }
+  const head = `Okoling mondatpróba · anyanyelv: ${LANG_NAME} (${LANG}) · tanult: ${TGT_NAME} (${TGT}) · szint ${a}–${b} · ${new Date().toISOString().slice(0, 16)}`;
+  let out = head + '\n', done = 0;
+  app.classList.remove('clean');
+  const show = (txt, fin) => { app.innerHTML = `<div class="sec"><h3>🧪 ${T('Mondatpróba')}</h3><p class="mut">${fin ? '' : `${done} / ${picks.length} szó…`}</p>
+    <textarea id="tpOut" class="inp" rows="18" style="width:100%;font-size:13px;font-family:monospace;text-align:left">${esc(txt)}</textarea>
+    <div class="row">${fin ? `<button class="pri" id="tpCp">📋 Másolás</button>` : ''}<button id="tpBk">${T('Vissza')}</button></div></div>`;
+    $('tpBk').onclick = home;
+    if($('tpCp')) $('tpCp').onclick = () => { const t = $('tpOut'); t.select(); try{ navigator.clipboard.writeText(t.value); }catch(e){ try{ document.execCommand('copy'); }catch(x){} } $('tpCp').textContent = '✓ Kimásolva – illeszd be Claude-nak'; }; };
+  show(out, false);
+  for(const p of picks){
+    try{
+      const r = await genWord(p.w, p.sub, [], PER);
+      out += `\n[szint ${p.lv}] ${p.w} = ${r.meaning || '?'}${r.type ? ' (' + r.type + ')' : ''}\n`;
+      (r.items || []).forEach((it, k) => { out += `  ${k + 1}. ${TGT.toUpperCase()}: ${it.de}\n     ${LANG.toUpperCase()}: ${it.hu}\n`; });
+      if(r.conj && Object.keys(r.conj).length) out += `  ragozás: ${Object.entries(r.conj).map(([k, v]) => k + ' ' + v).join(', ')}\n`;
+    }catch(e){ out += `\n[szint ${p.lv}] ${p.w}: HIBA – ${e && (e.code || e.message) || e}\n`; }
+    done++; show(out, false);
+  }
+  show(out, true);
+}
