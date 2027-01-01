@@ -1439,6 +1439,8 @@ async function tpProbe(a, b){
     $('tpBk').onclick = home;
     if($('tpCp')) $('tpCp').onclick = () => { const t = $('tpOut'); t.select(); try{ navigator.clipboard.writeText(t.value); }catch(e){ try{ document.execCommand('copy'); }catch(x){} } $('tpCp').textContent = '✓ Kimásolva – illeszd be Claude-nak'; }; };
   show(out, false);
+  window.okoProbe = true;   // a próba hívásai nem a napi tanulási keretből mennek
+  try{
   for(const p of picks){
     try{
       const r = await genWord(p.w, p.sub, [], PER);
@@ -1448,5 +1450,6 @@ async function tpProbe(a, b){
     }catch(e){ out += `\n[szint ${p.lv}] ${p.w}: HIBA – ${e && (e.code || e.message) || e}\n`; }
     done++; show(out, false);
   }
+  } finally { window.okoProbe = false; }
   show(out, true);
 }

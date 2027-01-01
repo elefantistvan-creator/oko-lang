@@ -1549,7 +1549,7 @@ if(!S.aiOwn && !(window.claude && window.claude.use)){
     let r, j;
     try{
       r = await fetch(OKO_API + '/ai', { method:'POST', headers:{ 'content-type':'application/json' },
-        body: JSON.stringify({ d: okoDev(), p: String(prompt), m: (opts && opts.maxTokens) || 1500, prem: !!S.premium }) });
+        body: JSON.stringify({ d: okoDev(), p: String(prompt), m: (opts && opts.maxTokens) || 1500, prem: !!S.premium, t: window.okoProbe ? 1 : 0 }) });   // t: Tesztpult-próba, nem eszi a napi keretet (a szerver csak tesztelőnek engedi)
       j = await r.json();
     }catch(e){ throw { code:'offline' }; }
     if(!j || !j.ok) throw { code: SERVER_CODES[j && j.code] || 'rate_limited' };

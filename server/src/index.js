@@ -55,14 +55,17 @@ async function ai(req, env) {
     env.DB.prepare('SELECT n, cost FROM daily WHERE day=?').bind(d).first()
   ]);
   const lim = prem ? c.prem_calls : c.free_calls;
+  // Tesztpult-próba (t:1): csak kijelölt tesztelő eszköznek, és nem eszi a napi keretet (a napi költségfék ugyanúgy érvényes)
+  const probe = !!b.t && !!(await env.DB.prepare('SELECT 1 FROM testers WHERE dev=?').bind(dev).first());
   if ((g && g.cost >= c.day_cost_usd)) return json({ ok: false, code: 'srv_brake' }, 429);
-  if (u.n >= lim) return json({ ok: false, code: 'limit', used: u.n, max: lim }, 429);
-  if (ipu && ipu.n >= c.ip_calls) return json({ ok: false, code: 'limit' }, 429);
+  if (!probe && u.n >= lim) return json({ ok: false, code: 'limit', used: u.n, max: lim }, 429);
+  if (!probe && ipu && ipu.n >= c.ip_calls) return json({ ok: false, code: 'limit' }, 429);
 
-  // a hívást előre lefoglaljuk (így párhuzamos kérések sem szaladnak túl)
+  // a hívást előre lefoglaljuk (így párhuzamos kérések sem szaladnak túl); a próba csak az összesítőbe számít
   await env.DB.batch([
-    env.DB.prepare('INSERT INTO usage(day,dev,n) VALUES(?,?,1) ON CONFLICT(day,dev) DO UPDATE SET n=n+1').bind(d, dev),
-    env.DB.prepare('INSERT INTO ipuse(day,ip,n) VALUES(?,?,1) ON CONFLICT(day,ip) DO UPDATE SET n=n+1').bind(d, ip),
+    ...(probe ? [] : [
+      env.DB.prepare('INSERT INTO usage(day,dev,n) VALUES(?,?,1) ON CONFLICT(day,dev) DO UPDATE SET n=n+1').bind(d, dev),
+      env.DB.prepare('INSERT INTO ipuse(day,ip,n) VALUES(?,?,1) ON CONFLICT(day,ip) DO UPDATE SET n=n+1').bind(d, ip)]),
     env.DB.prepare('INSERT INTO daily(day,n) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET n=n+1').bind(d)
   ]);
 
@@ -81,12 +84,12 @@ async function ai(req, env) {
   let j; try { j = JSON.parse(txt); } catch (e) { return json({ ok: false, code: 'error' }, 502); }
   const cost = j.usage ? (j.usage.input_tokens || 0) * PRICE_IN + (j.usage.output_tokens || 0) * PRICE_OUT : 0;
   if (cost) await env.DB.batch([
-    env.DB.prepare('UPDATE usage SET cost=cost+? WHERE day=? AND dev=?').bind(cost, d, dev),
+    ...(probe ? [] : [env.DB.prepare('UPDATE usage SET cost=cost+? WHERE day=? AND dev=?').bind(cost, d, dev)]),
     env.DB.prepare('UPDATE daily SET cost=cost+? WHERE day=?').bind(cost, d)
   ]);
   let out = (j.content || []).filter(x => x.type === 'text').map(x => x.text).join('').trim();
   if (j.stop_reason === 'max_tokens') out += ' …';
-  return json({ ok: true, text: out, used: u.n + 1, max: lim });
+  return json({ ok: true, text: out, used: probe ? u.n : u.n + 1, max: lim });
 }
 
 async function status(url, env) {
