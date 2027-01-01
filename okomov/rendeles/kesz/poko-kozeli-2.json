@@ -1,0 +1,41 @@
+{
+ "osszesen": 0.03,
+ "tetelek": [
+  {
+   "nev": "mancs-a",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "0549f77f5ae87f948ce26baf550f1edc",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8c330/TMK50oZfOoOk9i-s17BPg_360ac026b48040ec823e602428f4c503.webp",
+   "err": null,
+   "file": "okomov/klipek/poko-kozeli-2-mancs-a.webp"
+  },
+  {
+   "nev": "mancs-b",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "fe2d0a8902469d05178e379d72bc5d81",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8c330/SuRCb1d9dosyiukGxlkEd_3edc4bd863644608875434ebc8362e62.webp",
+   "err": null,
+   "file": "okomov/klipek/poko-kozeli-2-mancs-b.webp"
+  },
+  {
+   "nev": "all-b",
+   "op": "image",
+   "model": "muse",
+   "status": "ok",
+   "id": "29f7204fcba71023c0906329d466c492",
+   "cost": 0.01,
+   "dropped": [],
+   "url": "https://v3b.fal.media/files/b/0ab8c330/t-mLFYVY4PzbyHItqv0tU_02ef71dec0004969bb4a612d50fc3205.webp",
+   "err": null,
+   "file": "okomov/klipek/poko-kozeli-2-all-b.webp"
+  }
+ ]
+}
