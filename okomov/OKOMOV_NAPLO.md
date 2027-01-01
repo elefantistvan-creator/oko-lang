@@ -513,8 +513,9 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - Átadva az Okoling-szobának (István kérése): `okomov/atadas/okoling-nyito/` (nyito.js, nyito-oko.webp, ATADAS.md). A beépítést ott végezzük, itt nincs több teendő vele.
 
-## Mit néznek meg az idegenek (TikTok, István számai, 2027-01-01)
-- „A tábla" (Jaj – Ouch – Aua – Ahi, 12 mp): átlag 9 mp nézés, a film kb. háromnegyede. A többi: átlag kb. 5 mp, 9% végignézés (fejből). Nézésszám a táblásnál még nincs meg, kevésből az átlag csalóka.
+## Mit néznek meg az idegenek (István számai, 2027-01-01)
+- **JAVÍTÁS: a tábla 9 mp-es átlaga INSTAGRAM, nem TikTok** (István helyesbítette). A kettő nem vethető össze: filmet filmmel csak ugyanazon a felületen szabad mérni. Az alábbi feltevés ezért gyengébb.
+- „A tábla" (Jaj – Ouch – Aua – Ahi, 12 mp), Instagram: átlag 9 mp nézés, a film kb. háromnegyede. A többi, TikTok: átlag kb. 5 mp, 9% végignézés (fejből). Nézésszám a táblásnál még nincs meg, kevésből az átlag csalóka.
 - Feltevés, még nem szabály: rövid (12–18 mp), sorozatra várni lehet, a végén Oko ráfizet, szöveg nélkül is érthető. A „lassú eleje" magyarázat (dec. 31.) nem áll meg, a tábla is nyugodtan indul.
 - Ötlet: a Banán (27 mp) januári megjelenés előtt rövidebbre vágva, ingyen. István még nem döntött.
 
