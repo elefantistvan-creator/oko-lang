@@ -795,3 +795,5 @@ Object.assign(I18N.ro, {"Mondd ki hangosan – Oko meghallgatja a kiejtésed.": 
 Object.assign(I18N.ro, {"Ha van még kedved, ma ezek is várnak:": "Dacă mai ai chef, azi te mai așteaptă:", "Napi mix – holnap is megcsinálhatod": "Mixul zilei – îl poți face și mâine"});
 Object.assign(I18N.ro, {"Viszlát holnap!": "Pe mâine!", "Most már bezárhatod az ablakot.": "Acum poți închide fereastra."});
 Object.assign(I18N.ro, {"Az elmúlt héten {t} mondatból {n}-ben csúszott el a sorrend – a szavakat tudtad.": "Săptămâna trecută ordinea a scăpat în {n} din {t} propoziții – cuvintele le știai."});
+Object.assign(I18N.ro, {"A mai videó megvan – köszönöm!": "Video-ul de azi e gata – mulțumesc!", "Jönnek az új szavak!": "Vin cuvintele noi!", "Előtte egy rövid reklám – ebből marad ingyenes az Okoling.": "Înainte, o reclamă scurtă – așa rămâne Okoling gratuit.", "Prémiumban nincs reklám.": "În Premium nu există reclame."});
+Object.assign(I18N.ro, {"Prémiumban nincs reklám: se az új szavak előtt, se máshol.": "În Premium nu există reclame: nici înainte de cuvintele noi, nici altundeva."});

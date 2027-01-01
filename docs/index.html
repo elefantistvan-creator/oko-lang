@@ -2357,7 +2357,6 @@ function home(){
   premSync();   // teszt-kapcsoló vagy ajándék/előfizetés
   // első belépés: név → nyelv → szint (0–10)
   if(!S.profile || S.onb){ onboard(); return; }
-  if(typeof makeupDue === 'function' && makeupDue()){ makeup(home); return; }   // tegnap kimaradt a nap végi videó
   // „Nem tudom” után: a szintfelmérő eredményéből lesz a 0–10
   if(S.profile.level == null && S.placed){ S.profile.level = levelFromPlacement(); delete S.g; save(); S.tab = 'g'; }
   if(!S.tab || !tgtHas(S.tab)) S.tab = 'g';

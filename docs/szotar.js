@@ -306,8 +306,8 @@ function homeMenu(){
   $('mGo').onclick = menuGo;
   // a tanult nyelv váltása a Beállításokban van (Nyelvek) – a főmenüben nem kell
   // kilépés az appból (a telefonos appban bezárja; böngészőben csak jelzi)
-  const ex = document.createElement('button'); ex.className = 'kzgo mgo mexitw'; ex.textContent = '✓ ' + T('Befejeztem mára'); app.querySelector('.mgrid').after(ex);
-  ex.onclick = () => { save(); dayEnd(); };   // a nap vége képernyő (videó, pontok), onnan a Bezárás zárja az appot
+  const ex = document.createElement('button'); ex.className = 'kzgo mgo mexitw'; ex.textContent = T('Kilépés'); app.querySelector('.mgrid').after(ex);
+  ex.onclick = () => { save(); if(window.OkoApp && OkoApp.exit) OkoApp.exit(); else if(typeof dayBye === 'function') dayBye(); };   // 2027-01-01: vissza Kilépésre (böngészőben elköszönő képernyő)
   // prémium: a feloldás célja, az ajándék vagy a hátralévő idő – egy sor a gomb alatt
   premCheckUnlock();
   const pl = S.gift && S.gift.avail ? `<button class="ghost" id="mGift">🎁 ${T('3 nap prémium ajándék – indítás')}</button>` : giftLeftTxt() ? `<span>⭐ ${giftLeftTxt()}</span>` : '';
