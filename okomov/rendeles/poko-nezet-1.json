@@ -1,0 +1,39 @@
+{
+ "mappa": "poko",
+ "tetelek": [
+  {
+   "nev": "oldal",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/poko/POKO_ALAP.webp"
+   ],
+   "max": 0.011,
+   "prompt": "Image 1 shows a spider character. Draw exactly the SAME spider again: same chubby compact body, same round head, same short thick fluffy legs with soft rounded feet, same brown and cream plush fur, same pale cream cross on the round abdomen, same two big glossy solid black front eyes with the small ones beside them. Exactly eight legs, four on each side. No mouth, no eyebrows, no eyelids, no cartoon face, no human expression. Same dusty wooden attic, warm lantern light from the left, cool blue moonlight from the right, blurred background, wooden floorboards, feature-film CG quality, no text. Nobody else in the picture. New view: pure side view, the spider faces to the right, standing on the floor, camera at floor level. Head on the right, abdomen on the left, the four legs of the near side clearly visible and separate. The whole spider is in frame and fills about 70 percent of the width."
+  },
+  {
+   "nev": "hatul",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/poko/POKO_ALAP.webp"
+   ],
+   "max": 0.011,
+   "prompt": "Image 1 shows a spider character. Draw exactly the SAME spider again: same chubby compact body, same round head, same short thick fluffy legs with soft rounded feet, same brown and cream plush fur, same pale cream cross on the round abdomen, same two big glossy solid black front eyes with the small ones beside them. Exactly eight legs, four on each side. No mouth, no eyebrows, no eyelids, no cartoon face, no human expression. Same dusty wooden attic, warm lantern light from the left, cool blue moonlight from the right, blurred background, wooden floorboards, feature-film CG quality, no text. Nobody else in the picture. New view: seen from behind and slightly above, the spider faces away from the camera into the attic. The round fluffy abdomen with the whole cream cross is toward us, the back of the head is just visible beyond it, no eyes visible, four legs on the left and four on the right. The whole spider is in frame and fills about 70 percent of the width."
+  },
+  {
+   "nev": "fonal",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/poko/POKO_ALAP.webp",
+    "okomov/klipek/poko-kozeli-1-fonal.webp"
+   ],
+   "max": 0.011,
+   "prompt": "Image 1 shows a spider character. Draw exactly the SAME spider again: same chubby compact body, same round head, same short thick fluffy legs with soft rounded feet, same brown and cream plush fur, same pale cream cross on the round abdomen, same two big glossy solid black front eyes with the small ones beside them. Exactly eight legs, four on each side. No mouth, no eyebrows, no eyelids, no cartoon face, no human expression. Same dusty wooden attic, warm lantern light from the left, cool blue moonlight from the right, blurred background, wooden floorboards, feature-film CG quality, no text. Nobody else in the picture. New view: the spider hangs in the air in the middle of the frame on one single thin shining silk thread that comes straight down from a wooden beam above and ends at the rear tip of its abdomen. It hangs head downwards, abdomen on top, the underside turned away, front eyes looking toward the camera, its short fluffy legs loosely spread, four on each side. The wooden beams of the attic blurred behind. The floor is not near. Use image 2 only for the hanging pose and the background, not for the spider's look."
+  }
+ ]
+}
