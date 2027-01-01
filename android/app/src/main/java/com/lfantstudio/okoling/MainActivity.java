@@ -48,7 +48,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         web = new WebView(this);
-        web.setBackgroundColor(0xFF16202C);
+        web.setBackgroundColor(0xFF0D141D);   // a nyitókép háttere: indításkor ne villanjon más szín
         setContentView(web);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
