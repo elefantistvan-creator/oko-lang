@@ -875,6 +875,7 @@ function gCloze(w, rec, o){
       : `<div class="badt">${T('Nem ez volt.')}</div><div class="mut">${T('Helyesen:')} <b>${esc(ans)}</b> · ${T('Holnap újra jön.')}</div>${memBtn(rec)}`;
     $('czBtns').innerHTML = `<button id="czSay" aria-label="${T('Felolvasás')}">🔊</button>${typeof spkBtn === 'function' ? spkBtn(pk.it.de) : ''}<button class="pri" id="czNx">${T('Tovább')}</button>`;
     memWire(w, rec);
+    say(pk.it.de);   // a kirakóshoz hasonlóan a kitöltős feladat is felolvassa a mondatot ellenőrzés után (némítva nem) – 2027-01-01
     $('czSay').onclick = ()=>say(pk.it.de); $('czNx').onclick = ()=>o.done(ok || near, false, near);
     if(typed) $('czIn').disabled = true;
   };
