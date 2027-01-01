@@ -15,13 +15,27 @@ html,body{{margin:0;height:100%;background:#0d141d;color:#dfe8f5;font:16px syste
 button:focus-visible{{outline:3px solid #FFA41B;outline-offset:2px}}
 </style></head><body>
 <div id="sp" role="img" aria-label="Okoling"><div id="lg"><svg viewBox="0 -14 290 152" aria-hidden="true">
-<defs>{cl('cl',170,22.5)}{cl('cid',192.5,15.5,-20,57.5)}{cl('ci',192.5,15.5,37.5,50)}{cl('cn',208,35.5)}{cl('cg',243.5,42)}</defs>
-<g id="bk"><path d="{BK}" fill="#1E8BFF"/><path d="M41 104 Q89 90 139 110M249 104 Q201 90 151 110" stroke="#0B5FD1" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+<defs>{cl('cl',170,22.5)}{cl('cid',192.5,15.5,-20,57.5)}{cl('ci',192.5,15.5,37.5,50)}{cl('cn',208,35.5)}{cl('cg',243.5,42)}
+<linearGradient id="pb"><stop offset="0" stop-color="#E9F1FF"/><stop offset=".7" stop-color="#F7FAFF"/><stop offset=".92" stop-color="#C3D4EF"/><stop offset="1" stop-color="#8CA6D0"/></linearGradient><linearGradient id="pj"><stop offset="0" stop-color="#8CA6D0"/><stop offset=".09" stop-color="#C9D9F1"/><stop offset=".32" stop-color="#F7FAFF"/><stop offset="1" stop-color="#DFE9FA"/></linearGradient>
+<radialGradient id="fm" gradientUnits="userSpaceOnUse" cx="141" cy="92" r="105"><stop offset="0" stop-color="#FFB13A" stop-opacity=".85"/><stop offset="1" stop-color="#FFB13A" stop-opacity="0"/></radialGradient>
+<radialGradient id="fg"><stop offset="0" stop-color="#FFF3D6"/><stop offset=".16" stop-color="#FFC257" stop-opacity=".85"/><stop offset=".5" stop-color="#FF9A1E" stop-opacity=".28"/><stop offset="1" stop-color="#FF9A1E" stop-opacity="0"/></radialGradient>
+<linearGradient id="iv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD991"/><stop offset=".45" stop-color="#FFB13A" stop-opacity="0"/></linearGradient></defs>
+<circle id="fe" cx="141.264" cy="1" r="70" fill="url(#fg)" opacity="0"/>
 <ellipse id="ar" cx="38" cy="84" rx="25" ry="3.6" fill="#000" opacity=".35"/>
+<g id="bk">
+<path d="M25 104 L13 113.5 Q11 115.5 12 119 Q88 108 138 127 Q145 131.5 152 127 Q202 108 278 119 Q279 115.5 277 113.5 L265 104 L145 112Z" fill="#1568DE"/><path d="M12 119 Q88 108 138 127 Q145 131.5 152 127 Q202 108 278 119 L278 122 Q202 111.5 152 130.5 Q145 135 138 130.5 Q88 111.5 12 122Z" fill="#0A3F96"/>
+<g id="lap"><path d="M22 111 Q90 101 145 119 Q200 101 268 111 L267 116.5 Q200 106.5 145 124.5 Q90 106.5 23 116.5Z" fill="#DCE7F8"/><path d="M22.3 112.9 Q90 102.9 145 120.9 Q200 102.9 267.7 112.9 M22.6 114.7 Q90 104.7 145 122.7 Q200 104.7 267.4 114.7" fill="none" stroke="#8FA9D2" stroke-width=".8"/>
+<path d="M145 97 Q95 82 36 91 L22 111 Q90 101 145 119Z" fill="url(#pb)"/><path d="M145 97 Q195 82 254 91 L268 111 Q200 101 145 119Z" fill="url(#pj)"/>
+<g fill="none" stroke="#7FA3DA" stroke-width="1.7" stroke-linecap="round" opacity=".75"><path d="M44 95.5 Q90 89 127 97.5M39.5 100 Q88 93.3 127 102.800M35 104.6 Q70 99.5 104 102.800"/><path d="M246 95.5 Q200 89 163 97.5M250.5 100 Q202 93.3 163 102.800M220 101.200 Q190 99.800 163 108"/></g>
+<path id="mel" d="M145 97 Q95 82 36 91 L22 111 Q90 101 145 119 Q200 101 268 111 L254 91 Q195 82 145 97Z" fill="url(#fm)" opacity="0"/></g>
+<path id="fl" fill="#F4F8FF" stroke="#A9C0E4" stroke-width=".8"/></g>
+
 {g('k','',K)}
 <g id="o2"><circle cx="141.264" cy="47" r="28" fill="none" stroke="#1E8BFF" stroke-width="11"/><path id="ms" d="M128.264 50 Q141.264 61 154.264 50" stroke="#1E8BFF" stroke-width="7" fill="none" stroke-linecap="round" pathLength="100" stroke-dasharray="100 200"/></g>
 {g('l','cl')}{g('i','ci')}{g('id','cid')}{g('n','cn')}{g('g','cg')}
+<circle id="iv2" cx="141.264" cy="47" r="28" fill="none" stroke="url(#iv)" stroke-width="11" opacity="0"/>
 <g stroke="#FFA41B" stroke-width="6" stroke-linecap="round"><path id="r1" d="M121.264 10 L113.264 1"/><path id="r2" d="M141.264 4 L141.264 -8"/><path id="r3" d="M161.264 10 L169.264 1"/></g>
+<g id="mag" stroke="#FFF6E0" stroke-width="3.6" stroke-linecap="round" opacity="0"><path d="M121.264 10 L113.264 1M141.264 4 L141.264 -8M161.264 10 L169.264 1"/><path id="cs" d="M141.264 -40 Q142.3 -5.5 176 -3 Q142.3 -.5 141.264 34 Q140.2 -.5 106 -3 Q140.2 -5.5 141.264 -40Z" fill="#FFF6E0" stroke="none"/></g>
 <g id="ut3" stroke="#FFA41B" stroke-width="4" stroke-linecap="round"><path d="M77 20 L80 9"/><path d="M84 25 L93 17"/><path d="M70 17 L68 6"/></g>
 </svg><canvas id="oko" width="336" height="336" aria-hidden="true"></canvas></div></div>
 <div id="ut"><button id="uj">Még egyszer</button><button id="la">Lassítva</button></div>
@@ -39,7 +53,12 @@ function kep(t){{
  const tj=t-HIT-.18,hj=tj>0&&tj<.5?-62*tj*(1-tj/.5)*2.2:tj>=.5&&tj<.68?-14*(tj-.5)*(1-(tj-.5)/.18)*4:0;forg('id',tj>0&&tj<.5?tj*720:0,200.5,30,0,hj);
  $('bk').setAttribute('transform',`translate(0 ${{rug(t,HIT,5,3,6)}})`);
  const m=cl((t-1.6)/.22,0,1);$('ms').style.strokeDashoffset=100*(1-m);$('ms').style.opacity=m>0?1:0;
- [['r2',141,4],['r1',121,10],['r3',161,10]].forEach(([i,a,b],j)=>$(i).setAttribute('transform',`translate(${{a}} ${{b}}) scale(${{pop(t,1.76+j*.06,.24)}}) translate(${{-a}} ${{-b}})`));
+ [['r2',141,4],['r1',121,10],['r3',161,10]].forEach(([i,a,b],j)=>$(i).setAttribute('transform',`translate(${{a}} ${{b}}) scale(${{pop(t,1.9+j*.05,.2)}}) translate(${{-a}} ${{-b}})`));
+ const v=t<1.97?0:t<2.05?(t-1.97)/.08:Math.exp(-(t-2.05)*9);$('fe').style.opacity=v;$('fe').setAttribute('r',46+34*v);$('mag').style.opacity=v;$('iv2').style.opacity=v;$('mel').style.opacity=v*.9;$('cs').setAttribute('transform',`translate(141.264 -3) rotate(${{(t-2.05)*50}}) scale(${{.35+.65*v}}) translate(-141.264 3)`);
+ // egy lap átfordul balról jobbra, követi a betűk hullámát
+ {{const p=cl((t-.72)/.62,0,1),e=p*p*(3-2*p),th=Math.PI*(1-e),c=Math.cos(th),h=Math.sin(th),f=$('fl');f.style.opacity=p>0&&p<1?1:0;
+  const xb=145+109*c,yb=91-34*h+6*h,xe=145+123*c,ye=111-34*h,g=-16*h*(e<.5?1:-1);
+  f.setAttribute('d',`M145 97 Q${{145+54*c+g}} ${{86-26*h}} ${{xb}} ${{yb}} L${{xe}} ${{ye}} Q${{145+58*c+g}} ${{102-24*h}} 145 119Z`);}}
  const s=(t-HIT)/.24,z=$('ut3');z.style.opacity=s>0&&s<1?1-s*s:0;z.setAttribute('transform',`translate(${{77*(1-.7-s*.6)}} ${{24*(1-.7-s*.6)}}) scale(${{.7+s*.6}})`);
  $('lg').style.opacity=cl(t/.12,0,1);$('sp').style.opacity=t>VEGE-.35?cl((VEGE-t)/.35,0,1):1;
 }}

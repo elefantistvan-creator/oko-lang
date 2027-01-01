@@ -505,6 +505,8 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 - Forrás: `jelenet/okoling-nyito/` (ren.py = Oko képkockái a mascot3d.js-ből, `oko.webp` 260 KB; build.py = oldal). Nem kell hozzá élő 3D, ezért rögtön indul. ren.py-hez kell mellé a docs/mascot3d.js (m3.js: `_ENG` kivezetve) és a three.min.js az okoling-kezdo ágról.
 - Az appba még NINCS beépítve, István jóváhagyására vár. A docs/ mappát az Okoling-szoba kezeli.
 
+- 2. változat (István kérése): igazi nyitott könyv (lapok, kék borító, egy lap a betűk hullámával átfordul), a narancs sugarak 1,9 mp-nél pattannak ki és Oko kacsintására, 2,05-nél egyszer felvillannak (csillag, fény az O-n és a lapokon). Próba: claude.ai artifact d5af4dc6-0228-4224-9d43-6232672710aa.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
