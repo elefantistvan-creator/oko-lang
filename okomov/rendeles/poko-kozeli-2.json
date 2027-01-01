@@ -1,0 +1,38 @@
+{
+ "mappa": "poko",
+ "tetelek": [
+  {
+   "nev": "mancs-a",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/poko-kozeli-1-nez.webp"
+   ],
+   "max": 0.011,
+   "prompt": "Edit image 1. Keep the same attic, same camera, same light, same blurred background, same wooden floor and the same spider pose with the same position of each leg. Change only the spider's build, so it looks gentler and more compact:\n- legs clearly shorter and about one and a half times thicker, softly rounded, ending in small soft rounded feet instead of thin pointed tips\n- body rounder and chubbier, head a bit larger compared to the abdomen\n- hair denser, shorter, soft and fluffy like plush velvet, no stiff spiky bristles\n- the two middle front eyes about twice as big, the other small eyes stay small\n- the dark mouth parts under the eyes small and hidden in soft fur. It stays a believable spider with exactly eight legs, the brown and cream colours and the pale cream cross on its back. Eyes stay plain solid glossy black beads, no white, no iris, no pupil. NO cartoon face: no mouth, no smile, no eyebrows, no eyelids, no human expression. Feature-film CG quality, no text."
+  },
+  {
+   "nev": "mancs-b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/poko-kozeli-1-nez.webp"
+   ],
+   "max": 0.011,
+   "prompt": "Edit image 1. Keep the same attic, same camera, same light, same blurred background, same wooden floor and the same spider pose with the same position of each leg. Change only the spider's build, so it looks gentler and more compact:\n- legs short, thick and stubby, about twice as thick as now, covered in fluffy fur, with soft round paw-like feet\n- very round chubby compact body, big round head, like a fluffy jumping spider\n- dense soft plush fur everywhere, no stiff bristles\n- the two middle front eyes very big, round and shiny, about three times as big as now, two small eyes beside them\n- the mouth parts completely hidden in soft fur. It stays a believable spider with exactly eight legs, the brown and cream colours and the pale cream cross on its back. Eyes stay plain solid glossy black beads, no white, no iris, no pupil. NO cartoon face: no mouth, no smile, no eyebrows, no eyelids, no human expression. Feature-film CG quality, no text."
+  },
+  {
+   "nev": "all-b",
+   "op": "image",
+   "model": "muse",
+   "ar": "9:16",
+   "refs": [
+    "okomov/klipek/poko-kozeli-1-all.webp"
+   ],
+   "max": 0.011,
+   "prompt": "Edit image 1. Keep the same attic, same camera, same light, same blurred background, same wooden floor and the same spider pose with the same position of each leg. Change only the spider's build, so it looks gentler and more compact:\n- legs short, thick and stubby, about twice as thick as now, covered in fluffy fur, with soft round paw-like feet\n- very round chubby compact body, big round head, like a fluffy jumping spider\n- dense soft plush fur everywhere, no stiff bristles\n- the two middle front eyes very big, round and shiny, about three times as big as now, two small eyes beside them\n- the mouth parts completely hidden in soft fur. It stays a believable spider with exactly eight legs, the brown and cream colours and the pale cream cross on its back. Eyes stay plain solid glossy black beads, no white, no iris, no pupil. NO cartoon face: no mouth, no smile, no eyebrows, no eyelids, no human expression. Feature-film CG quality, no text."
+  }
+ ]
+}
