@@ -1314,7 +1314,7 @@ async function vtCheck(marked){
 }
 function vtEnd(marked, pick, good, mean){
   const g = G(), all = good === pick.length, credit = all ? marked : pick.filter((w, i) => false);
-  credit.forEach(w => { if(!g.words[w]) g.words[w] = { items:[], n:0 }; const r = g.words[w]; r.done = Date.now(); r.known = true; r.vt = 1; if(mean[w] && !r.m) r.m = mean[w]; });
+  credit.forEach(w => { if(!g.words[w]) g.words[w] = { items:[], n:0 }; const r = g.words[w]; if(!r.done) r.done = Date.now(); r.known = true; r.vt = 1; if(mean[w] && !r.m) r.m = mean[w]; });   // már tanult szó dátuma nem frissül (különben „új”-nak látszana)
   g.queue = g.queue.filter(w => !credit.includes(w)); save();
   app.innerHTML = `<div class="big"><span class="mslot" data-size="90" data-mood="${all ? 'happy' : 'wave'}"></span></div>
     <h2 class="center">${all ? T('{n} szó ismertnek jelölve', {n:credit.length}) : T('{a} / {b} jó', {a:good, b:pick.length})}</h2>
