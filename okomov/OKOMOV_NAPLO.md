@@ -497,6 +497,8 @@ István célja: az is tudjon realisztikus videót készíteni, aki nem előrelá
 
 - **DÖNTÉS (István, 2027-01-01): Poko hivatalos kinézete a 6-os kép**, `okomov/klipek/poko/POKO_ALAP.webp`. Zömök, bolyhos, nagy fekete gombszemek, kereszt a hátán, nincs arca. Ezentúl minden Poko-kép és -videó ezt kapja mintának. A kész Poko-filmben még a régi, vékony lábú van.
 
+- Poko nézetek (3 kép, 0,03 $; Poko-képek összesen 0,09 $): `klipek/poko/POKO_oldal / _hatul / _fonal.webp`. Mintának az alapkép + a jelenethez illő nézet menjen be. Az oldalsó képen a kereszt kissé elcsúszott, a mintát a POKO_hatul mutatja pontosan.
+
 ## Következik
 - Első éles videó a Grok taxis képéből, aztán folytatás: öt klip egymás után, Muse és Kling.
 - Tolmács (Claude): magyar mondatból részletes utasítás, visszakérdezéssel. Gyorsított bélyegkép. Videók tartós tárolása.
