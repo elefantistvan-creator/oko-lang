@@ -153,7 +153,7 @@ function lvPrompt(sub, n){
   const gram = L === 0
     ? `Grammar of this level: ${LV10()[0]}. All ${n} sentences stay inside it.`
     : `New grammar step of this level: ${newest}. Use it in about ${k} of the ${n} sentences; the other sentences use only grammar the learner already knows: ${prev}. Do NOT use grammar of later steps yet${st.length > open.length ? ' (' + st.slice(open.length).join('; ') + ')' : ''}.`;
-  return `The learner is at level ${L}.${s} of 10 (second number = progress inside the level). ${gram} Every sentence ${minW}–${maxW} words.`;
+  return `The learner is at level ${L}.${s} of 10 (second number = progress inside the level). ${gram} Every sentence ${minW}–${maxW} words – count them; shorter sentences are rejected.${L >= 7 ? ' At least half of the sentences are complex: a main clause plus a subordinate or second linked clause (because, that, when, if, although, which/who …), as a native speaker at this level would talk.' : ''}`;
 }
 // csúszó ablak: az utolsó 30 mondat hibaaránya léptet; az ismétlés (másnap+) hibája kétszeres súlyú
 // gyors szintváltás után a szósor az új szinttől épül újra (a megtanult és ismert szavak kimaradnak)
@@ -442,7 +442,19 @@ const GTERM_EX = {
 const GTERM = () => `Grammar names: use the established terms that ${LANG_NAME} schools and grammar books use${GTERM_EX[LANG] ? ' (for example: ' + GTERM_EX[LANG] + ')' : ''}; never invent a term and never mix two languages inside one term (wrong: "modalige igék"); you may add the ${TGT_NAME} name in brackets.`;
 // fordítás-hűség minden nyelvpárra (2026-12-22): ki kinek mit – ugyanaz a személy, irány, idő, kérdés/állítás
 const FAITH = () => `The ${LANG_NAME} and ${TGT_NAME} sentences must say exactly the same thing: same person (I / you / he / we), same direction of the action (giving vs. asking for, coming vs. going, buying vs. selling, lending vs. borrowing), same tense, a question stays a question, a request stays a request.`;
-async function genWord(w, sub, old, count, extra){
+// 2027-01-01: a szint szerinti mondathosszt és összetettséget a program ellenőrzi (az AI gyakran rövidebbet ír a kértnél)
+const LV_MINW = sub => { const mx = Math.round(4 + (sub||0) * 0.1); return Math.max(3, mx - 3); };
+const SUBCONJ = { de:'weil|dass|wenn|ob|als|obwohl|damit|bevor|nachdem|während|bis|seit|sodass|der|die|das|den|dem|deren|dessen|wo|was|wie|und|aber|denn|sondern|oder',
+  en:'because|that|when|if|although|though|which|who|whom|whose|while|before|after|since|until|unless|so|where|and|but|or',
+  es:'porque|que|cuando|si|aunque|mientras|donde|quien|cual|pero|y|o|antes|después|hasta|para que',
+  it:'perché|che|quando|se|anche se|mentre|dove|chi|cui|ma|e|o|prima|dopo|finché|sebbene',
+  fr:'parce que|que|qu|quand|si|bien que|pendant que|où|qui|lorsque|mais|et|ou|avant|après|pour que|dont' };
+const wCount = t => String(t||'').replace(/[.,!?;:«»"„“”…–-]/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+const isComplex = t => { const x = ' ' + String(t||'').toLowerCase() + ' ';
+  if(/,\s*\S/.test(String(t||'').replace(/^[^,]{0,12},/, ''))) return true;   // vessző utáni második tagmondat (a megszólítás/indulatszó nem számít)
+  const re = new RegExp('[\\s,](' + (SUBCONJ[TGT] || SUBCONJ.en).split('|').filter(c => !/^(und|and|y|e|et|o|ou|oder|or|aber|but|ma|pero|mais|der|die|das|den|dem)$/.test(c)).join('|') + ")[\\s,']", 'i');
+  return re.test(x); };
+async function genWord(w, sub, old, count, extra, depth){
   const sample = await claudeSample;
   if(!sample) throw { code:'unavailable' };
   const n = count || PER_WORD;
@@ -476,17 +488,28 @@ Keep the JSON compact (no spaces, no line breaks).`;
   // elcsúszott mondat („te te înțeleg”) és értelmetlen mondat (az AI saját pontja 3 vagy kevesebb) kimarad
   const clean = all.filter(x => !sentDup(x.hu) && !sentDup(x.de) && !(Number(x.nat) > 0 && Number(x.nat) < 4));
   // a mondatban benne kell lennie a tanult szónak (essen → a mondat nem csak „evésről” szólhat, az essen-nek is ott kell lennie)
-  const arr0 = clean.filter(x => sentHasWord(w, x, j));
+  const minW = LV_MINW(sub), LVn = Math.min(10, Math.floor((sub||0)/10));
+  const longOk = x => j.type === 'expr' || LVn < 3 || wCount(x.de) >= minW - 1;   // fix kifejezésnél és kezdő szinten nem szűr
+  const arr0 = clean.filter(x => sentHasWord(w, x, j) && longOk(x));
   // második, olcsó ellenőrzés: egy „anyanyelvi” szem átnézi a mondatokat (helyes-e, így mondaná-e, illik-e oda a szó)
   const arr = await gReview(w, arr0);
   if(arr.length < 2 && clean.length && !count) return genWord(w, sub, old, 3);
   if(!arr.length && clean.length) arr.push(...clean);                // második próbára sem jött jó: ne akadjon el a tanuló
   if(!arr.length) throw { code:'empty' };
+  // pótlás: ha a szűrések után 3-nál kevesebb maradt, vagy 7-es szinttől kevés az összetett mondat, egyszer még kér (a meglévőket nem ismétli)
+  const needCx = LVn >= 7 && j.type !== 'expr' && arr.filter(x => isComplex(x.de)).length * 2 < arr.length;
+  if(!depth && !count && (arr.length < 3 || needCx)){   // csak a fő kérésnél (az ismétlés 2 mondatos frissítése ne kérjen pluszt)
+    try{
+      const more = await genWord(w, sub, old.concat(arr.map(x => x.de)), 3, (extra ? extra + '\n' : '') + (needCx ? 'All of these sentences must be complex (main clause + subordinate or second linked clause).' : ''), 1);
+      const seen = new Set(arr.map(x => String(x.de).trim().toLowerCase()));
+      (more && more._raw || []).forEach(x => { const k = String(x.de).trim().toLowerCase(); if(!seen.has(k) && (!needCx || isComplex(x.de))){ seen.add(k); arr.push(x); } });
+    }catch(e){}
+  }
   const type = ['verb','noun','expr','other'].includes(j.type) ? j.type : null;
   const preview = {};
   if(j.preview && typeof j.preview === 'object') pvw.forEach(x=>{ const v = j.preview[x]; if(v) preview[x] = String(v).trim(); });
   const irr = type === 'verb' && Array.isArray(j.irr) && j.irr.length === 3 ? j.irr.map(x => String(x).trim()) : null;
-  return { preview, irr, meaning:String(j.meaning||'').trim(), type, plural: type === 'noun' && j.plural ? String(j.plural).trim() : null,
+  return { _raw: arr, preview, irr, meaning:String(j.meaning||'').trim(), type, plural: type === 'noun' && j.plural ? String(j.plural).trim() : null,
     conj: type !== 'noun' && type !== 'expr' && j.conj && typeof j.conj === 'object' ? j.conj : null, items: arr.map((x,i)=>({ id:Date.now()+i, hu:String(x.hu).trim(), de:String(x.de).trim(),
     forms:Array.isArray(x.verb)?x.verb.map(String):[], extra:Array.isArray(x.distractors)?x.distractors.map(String).slice(0,4):[], gloss:(x.gloss && typeof x.gloss === 'object') ? x.gloss : null, alt:gAlt(x.de, x.alt, Array.isArray(x.verb) ? x.verb : []), parts:gParts(x), vf:gVf(x), lv:sub, t:Date.now() })) };
 }
@@ -504,7 +527,7 @@ async function gReview(w, arr){
     const list = arr.map((x,i)=>`${i}. ${x.de} = ${x.hu}`).join('\n');
     const r = await sample(`You are a native ${TGT_NAME} speaker checking practice sentences for a ${LANG_NAME}-speaking learner. Target word: <word>${w}</word>.
 For each numbered pair (${TGT_NAME} = ${LANG_NAME}) decide: is the ${TGT_NAME} sentence correct AND something a native would really say? Reject it if the grammar is wrong, the word order is unnatural, a native would choose a different word than the target word there, or a request is phrased as a statement instead of a question.${TIME_RULE()}
-Then check each ${LANG_NAME} sentence separately: does it say exactly the same thing – same person (I / you / he), same direction of the action (giving vs. asking for, coming vs. going), same tense, same question or statement, and every piece of information in both (time words like tomorrow/today/in the evening, places, numbers, negation, possessives (my / your / his vs. the: Hungarian "a telefonomat" = "mein Handy", not "das Handy"), polite conditional vs. plain question – nothing extra, nothing missing; e.g. Hungarian "Holnap visszaadom neked a pénzt." does NOT match German "Ich gebe dir das Geld zurück.", which has no "morgen")? If the ${TGT_NAME} sentence is fine but its ${LANG_NAME} sentence is not, do NOT reject it: put a corrected, natural ${LANG_NAME} sentence in "fix" (for example, German "Gibst du mir bitte das Salz?" is "Ideadnád a sót?" in Hungarian, not "Kéred a sót?" – the person giving and the person asking must not swap).
+Then check each ${LANG_NAME} sentence separately: does it say exactly the same thing – same person (I / you / he), same direction of the action (giving vs. asking for, coming vs. going), same tense, same question or statement, and every piece of information in both (time words like tomorrow/today/in the evening, places, numbers, negation, possessives (my / your / his vs. the: Hungarian "a telefonomat" = "mein Handy", not "das Handy"), polite conditional vs. plain question (but a polite request may be rendered with the natural request form of the other language: "Kannst du bitte …?" = Hungarian "…hoznád / hoznál?" is correct) – nothing extra, nothing missing; e.g. Hungarian "Holnap visszaadom neked a pénzt." does NOT match German "Ich gebe dir das Geld zurück.", which has no "morgen")? If the ${TGT_NAME} sentence is fine but its ${LANG_NAME} sentence is not, do NOT reject it: put a corrected, natural ${LANG_NAME} sentence in "fix" (for example, German "Gibst du mir bitte das Salz?" is "Ideadnád a sót?" in Hungarian, not "Kéred a sót?" – the person giving and the person asking must not swap).
 <pairs>
 ${list}
 </pairs>
@@ -1443,7 +1466,7 @@ async function tpProbe(a, b){
   try{
   for(const p of picks){
     try{
-      const r = await genWord(p.w, p.sub, [], PER);
+      const r = await genWord(p.w, p.sub, []);   // ugyanúgy, mint tanuláskor (5 mondat, újrapróba, pótlás)
       out += `\n[szint ${p.lv}] ${p.w} = ${r.meaning || '?'}${r.type ? ' (' + r.type + ')' : ''}\n`;
       (r.items || []).forEach((it, k) => { out += `  ${k + 1}. ${TGT.toUpperCase()}: ${it.de}\n     ${LANG.toUpperCase()}: ${it.hu}\n`; });
       if(r.conj && Object.keys(r.conj).length) out += `  ragozás: ${Object.entries(r.conj).map(([k, v]) => k + ' ' + v).join(', ')}\n`;
