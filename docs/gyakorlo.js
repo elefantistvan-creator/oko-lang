@@ -153,7 +153,7 @@ function lvPrompt(sub, n){
   const gram = L === 0
     ? `Grammar of this level: ${LV10()[0]}. All ${n} sentences stay inside it.`
     : `New grammar step of this level: ${newest}. Use it in about ${k} of the ${n} sentences; the other sentences use only grammar the learner already knows: ${prev}. Do NOT use grammar of later steps yet${st.length > open.length ? ' (' + st.slice(open.length).join('; ') + ')' : ''}.`;
-  return `The learner is at level ${L}.${s} of 10 (second number = progress inside the level). ${gram} Every sentence ${minW}–${maxW} words – count them; shorter sentences are rejected. Each sentence has a different structure and starts differently (not the same pattern with other nouns).${L >= 7 ? ' At least half of the sentences are complex: a main clause plus a subordinate or second linked clause (vary them: relative clauses with which/who, that-clauses, when/if, although – use because only for a real reason), as a native speaker at this level would talk. The link must be logical ("because" = a real reason, "although" = a real contrast) and both parts must belong together; never force a connector – a natural sentence with a fitting link is the goal.' : ''}`;
+  return `The learner is at level ${L}.${s} of 10 (second number = progress inside the level). ${gram} Every sentence ${minW}–${maxW} words – count them; shorter sentences are rejected. Each sentence has a different structure and starts differently (not the same pattern with other nouns), and each plays in a different everyday situation (home, work, shopping, travel, friends, health …) – not all in the kitchen or all in the garden.${L >= 7 ? ' At least half of the sentences are complex: a main clause plus a subordinate or second linked clause (vary them: relative clauses with which/who, that-clauses, when/if, although – use because only for a real reason), as a native speaker at this level would talk. The link must be logical ("because" = a real reason, "although" = a real contrast) and both parts must belong together; never force a connector – a natural sentence with a fitting link is the goal.' : ''}`;
 }
 // csúszó ablak: az utolsó 30 mondat hibaaránya léptet; az ismétlés (másnap+) hibája kétszeres súlyú
 // gyors szintváltás után a szósor az új szinttől épül újra (a megtanult és ismert szavak kimaradnak)
@@ -413,7 +413,9 @@ function wNorm(t){ return String(t).toLowerCase().replace(/ß/g, 'ss').normalize
 const W_STOP = new Set('ich du er sie es wir ihr i you he she it we they yo tu el ella usted nosotros vosotros ellos ellas ustedes eu ea noi voi ei ele io lui lei loro je il elle nous vous ils elles on auf an ab aus mit vor zu ein nach weg up out off se me te ne vi ci si'.split(' '));
 function sentHasWord(w, x, j){
   const art = new Set((TGT_CFG.art || []).concat(['to', 'sich', 'se', 'a']).map(wNorm));
-  const lem = wNorm(w).split(/[\s\/,;()]+/).filter(t => t && !art.has(t) && t !== '…');
+  // a zárójel csak magyarázat (pl. „back (again)”): nem a tanult szó része, a mondatban nem kell szerepelnie
+  const wCore = (wNorm(w).replace(/\([^)]*\)/g, ' ').trim()) || wNorm(w);
+  const lem = wCore.split(/[\s\/,;()]+/).filter(t => t && !art.has(t) && t !== '…');
   if(!lem.length || lem.every(t => t.length < 3)) return true;
   const toks = wNorm(x.de).split(/[^a-z0-9ăâîșțşţ'-]+/i).filter(Boolean).flatMap(t => [t].concat(t.split(/['-]/)));
   const stems = lem.filter(t => t.length >= 3).map(t => t.length > 4 && TGT === 'de' ? t.replace(/(e?n)$/, '') : t.length > 4 ? t.slice(0, Math.max(3, t.length - 2)) : t);
@@ -503,7 +505,7 @@ Keep the JSON compact (no spaces, no line breaks).`;
   // a mondatban benne kell lennie a tanult szónak (essen → a mondat nem csak „evésről” szólhat, az essen-nek is ott kell lennie)
   const minW = LV_MINW(sub), LVn = Math.min(10, Math.floor((sub||0)/10));
   const longOk = x => j.type === 'expr' || LVn < 3 || wCount(x.de) >= minW - 1;   // fix kifejezésnél és kezdő szinten nem szűr
-  ND_SKIP = wNorm(w).split(/[\s\/,;()]+/).filter(t => t.length >= 4).map(t => t.slice(0, 4));
+  ND_SKIP = ((wNorm(w).replace(/\([^)]*\)/g, ' ').trim()) || wNorm(w)).split(/[\s\/,;()]+/).filter(t => t.length >= 4).map(t => t.slice(0, 4));
   const arr0 = dropNear(clean.filter(x => sentHasWord(w, x, j) && longOk(x)));
   // második, olcsó ellenőrzés: egy „anyanyelvi” szem átnézi a mondatokat (helyes-e, így mondaná-e, illik-e oda a szó)
   const meta = { m:j.meaning };
