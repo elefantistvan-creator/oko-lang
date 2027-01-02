@@ -508,6 +508,7 @@ Keep the JSON compact (no spaces, no line breaks).`;
   ND_SKIP = ((wNorm(w).replace(/\([^)]*\)/g, ' ').trim()) || wNorm(w)).split(/[\s\/,;()]+/).filter(t => t.length >= 4).map(t => t.slice(0, 4));
   const arr0 = dropNear(clean.filter(x => sentHasWord(w, x, j) && longOk(x)));
   // második, olcsó ellenőrzés: egy „anyanyelvi” szem átnézi a mondatokat (helyes-e, így mondaná-e, illik-e oda a szó)
+  if(arr0.length > n + 1) arr0.length = n + 1;   // a fölösleg az ellenőrzésre se menjen el (1 tartalék, ha az ellenőrző kidob egyet)
   const meta = { m:j.meaning };
   const arr = await gReview(w, arr0, meta);
   if(meta.m2) j.meaning = meta.m2;   // az ellenőrző kihúzta a rossz mellékjelentést
