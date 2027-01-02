@@ -185,7 +185,8 @@ Do all checking silently. Reply ONLY with one compact JSON object, no markdown:
 {"sentences":[{"w":"the learner's word used in it, exactly as listed","de":"${TGT_NAME} sentence","hu":"${LANG_NAME} sentence","verb":["${TGT_NAME} words belonging to the verb, exactly as written"],"distractors":["3 similar but wrong ${TGT_NAME} words"],"gloss":{"each word of the ${TGT_NAME} sentence except articles, pronouns, auxiliaries and prepositions":"its ${LANG_NAME} meaning here (1–3 words)"}}]}`;
   const r = await sample(prompt, { modelTier:'default', maxTokens:2400 });
   const j = pickJson(r && r.text); if(!j || !Array.isArray(j.sentences)) throw { code:'parse' };
-  const rev = await gReview(todayW.join(', '), j.sentences.filter(x => x && x.de && x.hu));
+  const raw = j.sentences.filter(x => x && x.de && x.hu); let rev = await gReview(todayW.join(', '), raw);
+  if(!rev.length) rev = raw;   // a napi mix ne maradjon üres, ha az ellenőrző mindet elvetné
   const items = rev.slice(0, MIX_N).map((x,i) => ({ id:Date.now() + i, w:String(x.w || todayW[0] || '').trim(), de:String(x.de).trim(), hu:String(x.hu).trim(),
     forms:Array.isArray(x.verb) ? x.verb.map(String) : [], extra:Array.isArray(x.distractors) ? x.distractors.map(String).slice(0, 4) : [], gloss:x.gloss && typeof x.gloss === 'object' ? x.gloss : null, parts:gParts(x), vf:gVf(x) }));
   if(!items.length) throw { code:'empty' };

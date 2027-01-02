@@ -527,7 +527,7 @@ Keep the JSON compact (no spaces, no line breaks).`;
   if(arr0.length > n + 1) arr0.length = n + 1;   // a fölösleg az ellenőrzésre se menjen el (1 tartalék, ha az ellenőrző kidob egyet)
   const meta = { m:j.meaning };
   const arr = await gReview(w, arr0, meta);
-  ST.ellenőrzés = arr.length;
+  ST.ellenőrzés = arr.length + (meta.rv && meta.rv !== 'ok' ? ' [' + meta.rv + ']' : '');
   if(meta.m2) j.meaning = meta.m2;
   j.meaning = [...new Set(String(j.meaning||'').split(/\s*,\s*/).map(x => x.trim()).filter(Boolean))].join(', ');   // „rotund, rotund” → „rotund”   // az ellenőrző kihúzta a rossz mellékjelentést
   // semmi sem maradt: egyszer tiszta lappal újrakér (3 mondat); ha maradt 1–2 jó, azt megtartja, és lent a pótlás egészíti ki (korábban eldobta és újrakérte)
@@ -562,9 +562,10 @@ const NAT_RULES = () => `Requests (asking someone to do something, with "please"
 // 2026-12-24: „abends” egyszeri alkalomra hibás volt (Este felhívlak → Ich rufe dich abends an)
 const TIME_RULE = () => IS_DE ? ' Time words: "abends", "morgens", "montags" (lowercase, with -s) mean a habit (every evening / on Mondays); for one single occasion use "am Abend", "heute Abend", "morgen früh", "am Montag". The ' + LANG_NAME + ' sentence must match: habit (e.g. Hungarian "esténként") vs. one occasion ("este", "ma este").' : '';
 async function gReview(w, arr, meta){
-  if(arr.length < 2) return arr;
+  const rv = v => { if(meta) meta.rv = v; };
+  if(arr.length < 2){ rv('kihagyva'); return arr; }
   try{
-    const sample = await claudeSample; if(!sample) return arr;
+    const sample = await claudeSample; if(!sample){ rv('nincs AI'); return arr; }
     const list = arr.map((x,i)=>`${i}. ${x.de} = ${x.hu}`).join('\n');
     const r = await sample(`You are a native ${TGT_NAME} speaker checking practice sentences for a ${LANG_NAME}-speaking learner. Target word: <word>${w}</word>.
 For each numbered pair (${TGT_NAME} = ${LANG_NAME}) decide: is the ${TGT_NAME} sentence correct AND something a native would really say? Reject it if the grammar is wrong, the word order is unnatural, a native would choose a different word than the target word there, or a request is phrased as a statement instead of a question. Also reject it if a connector does not fit logically (e.g. "because" where there is no reason, "Do you know the area yet, because you only just moved in?") or if the two parts of the sentence have nothing to do with each other, or if a word is used in a sense it only has in English (false friend / calque, e.g. Spanish "te trataré con la comida" for "I will treat you to food"), or if the situation makes no sense in real life (e.g. asking "what time is it at the bank?"), or if the target word appears only inside a different word or verb (e.g. target "bereiten" but the sentence uses "vorbereiten"; target "stehen" but the sentence uses "aufstehen"). For every sentence with a reason connector (because, weil, denn, da, porque, perché, parce que, car): is the second part really the reason for the first? If not, reject it (e.g. "The choir performs the concert because the hall is closed tomorrow" – no real reason).${TIME_RULE()}
@@ -574,16 +575,17 @@ ${list}
 </pairs>
 ${meta && meta.m ? `\nAlways give in "meaning" the ${LANG_NAME} meaning of the target word exactly as it is used in the pairs you did NOT reject (1–4 words, written in ${LANG_NAME} – never in English or another language). Start from the given meaning <meaning>${meta.m}</meaning>: keep its parts that match these sentences, drop senses the ${TGT_NAME} word does not have or that the sentences do not use (e.g. Spanish "con cuidado" = carefully / caution, not "caring"; "común" in "es común" = frequent, common), and add a form most sentences use (e.g. reflexive "sich ernähren" = to eat / feed oneself). If the word has several senses, give the one the sentences use (e.g. German "Mailbox" on the phone = voicemail).` : ''}
 For every sentence with a reason connector (because, weil, porque, perché, parce que …) or a contrast connector (although, obwohl, aunque, anche se, bien que …) or a condition (if / wenn / falls / si / se …), write in "why" (in English, max 8 words) what the link is and whether it really holds – a reason must explain, a contrast must be a real surprise, a condition must really lead to its result – ending with "ok" or "no" (e.g. "tired → eat healthy: no", "never lost enthusiasm although she practises daily: no", "more money → talk brother out of buying car: no"); every "no" is rejected.
-Reply ONLY with compact JSON: {"why":{"number":"reason: ok|no"},"bad":[numbers of the rejected pairs],"fix":{"number":"corrected ${LANG_NAME} sentence"}${meta && meta.m ? ',"meaning":"..."' : ''}} ("why", "bad" and "fix" empty if all are fine).`, { modelTier:'default', maxTokens:700 });
+Reply ONLY with compact JSON: {"why":{"number":"reason: ok|no"},"bad":[numbers of the rejected pairs],"fix":{"number":"corrected ${LANG_NAME} sentence"}${meta && meta.m ? ',"meaning":"..."' : ''}} ("why", "bad" and "fix" empty if all are fine).`, { modelTier:'default', maxTokens:1100 });
     const j = pickJson(r && r.text);
     if(meta && j && typeof j.meaning === 'string' && j.meaning.trim() && j.meaning.trim().length <= 80) meta.m2 = j.meaning.trim();
-    if(!j || !Array.isArray(j.bad)) return arr;
+    if(!j || !Array.isArray(j.bad)){ rv(r && r.truncated ? 'félbeszakadt' : 'nem olvasható válasz'); return arr; }
     if(j.why && typeof j.why === 'object') Object.entries(j.why).forEach(([k, v]) => { if(/\bno\W*$/i.test(String(v).trim()) && !j.bad.includes(+k)) j.bad.push(+k); });   // kimondott, de nem valódi ok → kiesik
     if(j.fix && typeof j.fix === 'object') Object.entries(j.fix).forEach(([i, t]) => { const x = arr[+i]; if(x && typeof t === 'string' && t.trim()) x.hu = t.trim(); });   // csak a fordítás volt rossz: javítva megtartjuk
     const bad = new Set(j.bad.map(Number));
     const keep = arr.filter((x,i)=>!bad.has(i));
-    return keep.length ? keep : arr;
-  }catch(e){ return arr; }
+    rv(keep.length ? 'ok' : 'mindet elvetette');
+    return keep;   // ha mindet elvetette: üres – a genWord tiszta lappal újrakér (korábban ilyenkor mind átment)
+  }catch(e){ rv('hiba'); return arr; }
 }
 
 // véletlen helyzetek a mondatokhoz: ugyanarra a szóra is mindig más mondatok jönnek
