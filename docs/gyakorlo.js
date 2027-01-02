@@ -532,7 +532,7 @@ Keep the JSON compact (no spaces, no line breaks).`;
   j.meaning = [...new Set(String(j.meaning||'').split(/\s*,\s*/).map(x => x.trim()).filter(Boolean))].join(', ');   // „rotund, rotund” → „rotund”   // az ellenőrző kihúzta a rossz mellékjelentést
   // semmi sem maradt: egyszer tiszta lappal újrakér (3 mondat); ha maradt 1–2 jó, azt megtartja, és lent a pótlás egészíti ki (korábban eldobta és újrakérte)
   if(!arr.length && !count) return genWord(w, sub, old, 3);
-  if(!arr.length && clean.length) arr.push(...clean);                // második próbára sem jött jó: ne akadjon el a tanuló
+  if(!arr.length && arr0.length) arr.push(...arr0);                  // második próbára sem jött jó: ne akadjon el a tanuló – de csak olyan mondat, amelyben tényleg benne van a szó (korábban a szó nélkülieket is visszatette)
   if(!arr.length) throw { code:'empty', st:`AI ${all.length} mondat → tiszta ${clean.length} → szóval+hosszal ${arr0.length} → ellenőrzés után 0` };
   // pótlás: ha a szűrések után 3-nál kevesebb maradt, vagy 7-es szinttől kevés az összetett mondat, egyszer még kér (a meglévőket nem ismétli)
   const needCx = LVn >= 7 && j.type !== 'expr' && arr.filter(x => isComplex(x.de)).length * 2 < arr.length;
