@@ -153,7 +153,7 @@ function lvPrompt(sub, n){
   const gram = L === 0
     ? `Grammar of this level: ${LV10()[0]}. All ${n} sentences stay inside it.`
     : `New grammar step of this level: ${newest}. Use it in about ${k} of the ${n} sentences; the other sentences use only grammar the learner already knows: ${prev}. Do NOT use grammar of later steps yet${st.length > open.length ? ' (' + st.slice(open.length).join('; ') + ')' : ''}.`;
-  return `The learner is at level ${L}.${s} of 10 (second number = progress inside the level). ${gram} Every sentence ${minW}–${maxW} words – count them; shorter sentences are rejected.${L >= 7 ? ' At least half of the sentences are complex: a main clause plus a subordinate or second linked clause (because, that, when, if, although, which/who …), as a native speaker at this level would talk. The link must be logical ("because" = a real reason, "although" = a real contrast) and both parts must belong together; never force a connector – a natural sentence with a fitting link is the goal.' : ''}`;
+  return `The learner is at level ${L}.${s} of 10 (second number = progress inside the level). ${gram} Every sentence ${minW}–${maxW} words – count them; shorter sentences are rejected.${L >= 7 ? ' At least half of the sentences are complex: a main clause plus a subordinate or second linked clause (vary them: relative clauses with which/who, that-clauses, when/if, although – use because only for a real reason), as a native speaker at this level would talk. The link must be logical ("because" = a real reason, "although" = a real contrast) and both parts must belong together; never force a connector – a natural sentence with a fitting link is the goal.' : ''}`;
 }
 // csúszó ablak: az utolsó 30 mondat hibaaránya léptet; az ismétlés (másnap+) hibája kétszeres súlyú
 // gyors szintváltás után a szósor az új szinttől épül újra (a megtanult és ismert szavak kimaradnak)
@@ -459,6 +459,10 @@ const isComplex = t => { const x = ' ' + String(t||'').toLowerCase() + ' ';
   if(/,\s*\S/.test(String(t||'').replace(/^[^,]{0,12},/, ''))) return true;   // vessző utáni második tagmondat (a megszólítás/indulatszó nem számít)
   const re = new RegExp('[\\s,](' + (SUBCONJ[TGT] || SUBCONJ.en).split('|').filter(c => !/^(und|and|y|e|et|o|ou|oder|or|aber|but|ma|pero|mais|der|die|das|den|dem)$/.test(c)).join('|') + ")[\\s,']", 'i');
   return re.test(x); };
+// majdnem azonos mondat (csak a személy vagy egy-két szó más): a szóhalmazok átfedése alapján
+const wSet = t => new Set(String(t||'').toLowerCase().replace(/[.,!?;:«»"„“”…–-]/g, ' ').split(/\s+/).filter(x => x.length > 2));
+const nearDup = (a, b) => { const A = wSet(a), B = wSet(b); if(!A.size || !B.size) return false; let n = 0; A.forEach(x => { if(B.has(x)) n++; }); return n / Math.min(A.size, B.size) >= 0.7; };
+const dropNear = list => list.filter((x, i) => !list.slice(0, i).some(y => nearDup(x.de, y.de)));
 async function genWord(w, sub, old, count, extra, depth){
   const sample = await claudeSample;
   if(!sample) throw { code:'unavailable' };
@@ -495,7 +499,7 @@ Keep the JSON compact (no spaces, no line breaks).`;
   // a mondatban benne kell lennie a tanult szónak (essen → a mondat nem csak „evésről” szólhat, az essen-nek is ott kell lennie)
   const minW = LV_MINW(sub), LVn = Math.min(10, Math.floor((sub||0)/10));
   const longOk = x => j.type === 'expr' || LVn < 3 || wCount(x.de) >= minW - 1;   // fix kifejezésnél és kezdő szinten nem szűr
-  const arr0 = clean.filter(x => sentHasWord(w, x, j) && longOk(x));
+  const arr0 = dropNear(clean.filter(x => sentHasWord(w, x, j) && longOk(x)));
   // második, olcsó ellenőrzés: egy „anyanyelvi” szem átnézi a mondatokat (helyes-e, így mondaná-e, illik-e oda a szó)
   const meta = { m:j.meaning };
   const arr = await gReview(w, arr0, meta);
@@ -507,9 +511,9 @@ Keep the JSON compact (no spaces, no line breaks).`;
   const needCx = LVn >= 7 && j.type !== 'expr' && arr.filter(x => isComplex(x.de)).length * 2 < arr.length;
   if(!depth && !count && (arr.length < 3 || needCx)){   // csak a fő kérésnél (az ismétlés 2 mondatos frissítése ne kérjen pluszt)
     try{
-      const more = await genWord(w, sub, old.concat(arr.map(x => x.de)), 3, (extra ? extra + '\n' : '') + (needCx ? 'All of these sentences must be complex (main clause + subordinate or second linked clause).' : ''), 1);
+      const more = await genWord(w, sub, old.concat(arr.map(x => x.de)), 3, (extra ? extra + '\n' : '') + (needCx ? 'All of these sentences must be complex (main clause + subordinate or second linked clause).' : '') + '\nUse new situations and subjects – not the earlier sentences with another person or small changes.', 1);
       const seen = new Set(arr.map(x => String(x.de).trim().toLowerCase()));
-      (more && more._raw || []).forEach(x => { const k = String(x.de).trim().toLowerCase(); if(!seen.has(k) && (!needCx || isComplex(x.de))){ seen.add(k); arr.push(x); } });
+      (more && more._raw || []).forEach(x => { const k = String(x.de).trim().toLowerCase(); if(!seen.has(k) && !arr.some(y => nearDup(x.de, y.de)) && (!needCx || isComplex(x.de))){ seen.add(k); arr.push(x); } });
     }catch(e){}
   }
   const type = ['verb','noun','expr','other'].includes(j.type) ? j.type : null;
@@ -533,8 +537,8 @@ async function gReview(w, arr, meta){
     const sample = await claudeSample; if(!sample) return arr;
     const list = arr.map((x,i)=>`${i}. ${x.de} = ${x.hu}`).join('\n');
     const r = await sample(`You are a native ${TGT_NAME} speaker checking practice sentences for a ${LANG_NAME}-speaking learner. Target word: <word>${w}</word>.
-For each numbered pair (${TGT_NAME} = ${LANG_NAME}) decide: is the ${TGT_NAME} sentence correct AND something a native would really say? Reject it if the grammar is wrong, the word order is unnatural, a native would choose a different word than the target word there, or a request is phrased as a statement instead of a question. Also reject it if a connector does not fit logically (e.g. "because" where there is no reason, "Do you know the area yet, because you only just moved in?") or if the two parts of the sentence have nothing to do with each other.${TIME_RULE()}
-Then check each ${LANG_NAME} sentence separately: does it say exactly the same thing – same person (I / you / he), same direction of the action (giving vs. asking for, coming vs. going), same tense, same question or statement, and every piece of information in both (time words like tomorrow/today/in the evening, places, numbers, negation, possessives (my / your / his vs. the: Hungarian "a telefonomat" = "mein Handy", not "das Handy"), polite conditional vs. plain question (but a polite request may be rendered with the natural request form of the other language: "Kannst du bitte …?" = Hungarian "…hoznád / hoznál?" is correct) – nothing extra, nothing missing; e.g. Hungarian "Holnap visszaadom neked a pénzt." does NOT match German "Ich gebe dir das Geld zurück.", which has no "morgen")? If the ${TGT_NAME} sentence is fine but its ${LANG_NAME} sentence is not, do NOT reject it: put a corrected, natural ${LANG_NAME} sentence in "fix" (for example, German "Gibst du mir bitte das Salz?" is "Ideadnád a sót?" in Hungarian, not "Kéred a sót?" – the person giving and the person asking must not swap).
+For each numbered pair (${TGT_NAME} = ${LANG_NAME}) decide: is the ${TGT_NAME} sentence correct AND something a native would really say? Reject it if the grammar is wrong, the word order is unnatural, a native would choose a different word than the target word there, or a request is phrased as a statement instead of a question. Also reject it if a connector does not fit logically (e.g. "because" where there is no reason, "Do you know the area yet, because you only just moved in?") or if the two parts of the sentence have nothing to do with each other. For every sentence with a reason connector (because, weil, denn, da, porque, perché, parce que, car): is the second part really the reason for the first? If not, reject it (e.g. "The choir performs the concert because the hall is closed tomorrow" – no real reason).${TIME_RULE()}
+Then check each ${LANG_NAME} sentence separately: does it say exactly the same thing – same person (I / you / he), same direction of the action (giving vs. asking for, coming vs. going, asking someone a question vs. asking someone to do something, who asks whom), same tense, same question or statement, and every piece of information in both (time words like tomorrow/today/in the evening, places, numbers, negation, possessives (my / your / his vs. the: Hungarian "a telefonomat" = "mein Handy", not "das Handy"), polite conditional vs. plain question (but a polite request may be rendered with the natural request form of the other language: "Kannst du bitte …?" = Hungarian "…hoznád / hoznál?" is correct) – nothing extra, nothing missing; e.g. Hungarian "Holnap visszaadom neked a pénzt." does NOT match German "Ich gebe dir das Geld zurück.", which has no "morgen")? If the ${TGT_NAME} sentence is fine but its ${LANG_NAME} sentence is not, do NOT reject it: put a corrected, natural ${LANG_NAME} sentence in "fix" (for example, German "Gibst du mir bitte das Salz?" is "Ideadnád a sót?" in Hungarian, not "Kéred a sót?" – the person giving and the person asking must not swap).
 <pairs>
 ${list}
 </pairs>
