@@ -476,6 +476,9 @@ const nearDup = (a, b) => { const A = wSet(a), B = wSet(b); if(!A.size || !B.siz
 const start2 = t => String(t||'').toLowerCase().replace(/[.,!?;:«»"„“”…–-]/g, ' ').trim().split(/\s+/).slice(0, 2).join(' ');
 const dropNear = list => list.filter((x, i) => { const prev = list.slice(0, i);
   return !prev.some(y => nearDup(x.de, y.de)) && prev.filter(y => start2(y.de) === start2(x.de)).length < 2; });   // ugyanazzal a két szóval legfeljebb 2 mondat kezdődhet
+// idegen írásjel latin betűs nyelvben (2027-01-02: „io eroго” – cirill betű az olasz ragozásban): az ilyen mondat kiesik, a ragozás nem jelenik meg
+const LATIN_LANGS = new Set(['de','en','es','it','fr','hu','ro','pl']);
+const badScript = (t, lang) => LATIN_LANGS.has(lang) && /[\u0370-\u03FF\u0400-\u04FF\u0590-\u06FF\u3040-\u30FF\u4E00-\u9FFF]/.test(String(t||''));
 async function genWord(w, sub, old, count, extra, depth){
   const sample = await claudeSample;
   if(!sample) throw { code:'unavailable' };
@@ -512,7 +515,7 @@ Keep the JSON compact (no spaces, no line breaks).`;
   const all = (Array.isArray(j) ? j : (j.sentences||[])).filter(x=>x && x.hu && x.de).map(x => ({ ...x, de:String(x.de).replace(/\s+([?!:;»])/g, '$1').replace(/«\s+/g, '«'),
     alt:Array.isArray(x.alt) ? x.alt.map(a => String(a).replace(/\s+([?!:;»])/g, '$1').replace(/«\s+/g, '«')) : x.alt }));
   // elcsúszott mondat („te te înțeleg”) és értelmetlen mondat (az AI saját pontja 3 vagy kevesebb) kimarad
-  const clean = all.filter(x => !sentDup(x.hu) && !sentDup(x.de) && !(Number(x.nat) > 0 && Number(x.nat) < 4));
+  const clean = all.filter(x => !sentDup(x.hu) && !sentDup(x.de) && !(Number(x.nat) > 0 && Number(x.nat) < 4) && !badScript(x.de, TGT) && !badScript(x.hu, LANG));
   // a mondatban benne kell lennie a tanult szónak (essen → a mondat nem csak „evésről” szólhat, az essen-nek is ott kell lennie)
   const minW = LV_MINW(sub), LVn = Math.min(10, Math.floor((sub||0)/10));
   const longOk = x => j.type === 'expr' || LVn < 3 || wCount(x.de) >= minW - 1;   // fix kifejezésnél és kezdő szinten nem szűr
@@ -543,7 +546,7 @@ Keep the JSON compact (no spaces, no line breaks).`;
   const irr = type === 'verb' && Array.isArray(j.irr) && j.irr.length === 3 ? j.irr.map(x => String(x).trim()) : null;
   if(arr.length > Math.max(n, PER_WORD)) arr.length = Math.max(n, PER_WORD);   // az AI néha többet ír a kértnél: a fölösleg ne menjen tovább
   return { _raw: arr, preview, irr, meaning:String(j.meaning||'').trim(), type, plural: type === 'noun' && j.plural ? String(j.plural).trim() : null,
-    conj: type !== 'noun' && type !== 'expr' && j.conj && typeof j.conj === 'object' ? j.conj : null, items: arr.map((x,i)=>({ id:Date.now()+i, hu:String(x.hu).trim(), de:String(x.de).trim(),
+    conj: type !== 'noun' && type !== 'expr' && j.conj && typeof j.conj === 'object' && !Object.values(j.conj).some(v => badScript(v, TGT)) ? j.conj : null, items: arr.map((x,i)=>({ id:Date.now()+i, hu:String(x.hu).trim(), de:String(x.de).trim(),
     forms:Array.isArray(x.verb)?x.verb.map(String):[], extra:Array.isArray(x.distractors)?x.distractors.map(String).slice(0,4):[], gloss:(x.gloss && typeof x.gloss === 'object') ? x.gloss : null, alt:gAlt(x.de, x.alt, Array.isArray(x.verb) ? x.verb : []), parts:gParts(x), vf:gVf(x), lv:sub, t:Date.now() })) };
 }
 
