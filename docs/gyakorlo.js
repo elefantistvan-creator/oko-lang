@@ -520,11 +520,14 @@ Keep the JSON compact (no spaces, no line breaks).`;
   const minW = LV_MINW(sub), LVn = Math.min(10, Math.floor((sub||0)/10));
   const longOk = x => j.type === 'expr' || LVn < 3 || wCount(x.de) >= minW - 1;   // fix kifejezésnél és kezdő szinten nem szűr
   ND_SKIP = ((wNorm(w).replace(/\([^)]*\)/g, ' ').trim()) || wNorm(w)).split(/[\s\/,;()]+/).filter(t => t.length >= 4).map(t => t.slice(0, 4));
-  const arr0 = dropNear(clean.filter(x => sentHasWord(w, x, j) && longOk(x)));
+  const hasW = clean.filter(x => sentHasWord(w, x, j)), longW = hasW.filter(longOk);
+  const arr0 = dropNear(longW);
+  const ST = { ai:all.length, tiszta:clean.length, szóval:hasW.length, hosszal:longW.length, egyedi:arr0.length };
   // második, olcsó ellenőrzés: egy „anyanyelvi” szem átnézi a mondatokat (helyes-e, így mondaná-e, illik-e oda a szó)
   if(arr0.length > n + 1) arr0.length = n + 1;   // a fölösleg az ellenőrzésre se menjen el (1 tartalék, ha az ellenőrző kidob egyet)
   const meta = { m:j.meaning };
   const arr = await gReview(w, arr0, meta);
+  ST.ellenőrzés = arr.length;
   if(meta.m2) j.meaning = meta.m2;
   j.meaning = [...new Set(String(j.meaning||'').split(/\s*,\s*/).map(x => x.trim()).filter(Boolean))].join(', ');   // „rotund, rotund” → „rotund”   // az ellenőrző kihúzta a rossz mellékjelentést
   // semmi sem maradt: egyszer tiszta lappal újrakér (3 mondat); ha maradt 1–2 jó, azt megtartja, és lent a pótlás egészíti ki (korábban eldobta és újrakérte)
@@ -537,6 +540,7 @@ Keep the JSON compact (no spaces, no line breaks).`;
     try{
       const more = await genWord(w, sub, old.concat(arr.map(x => x.de)), 3, (extra ? extra + '\n' : '') + (needCx ? 'All of these sentences must be complex (main clause + subordinate or second linked clause).' : '') + '\nUse new situations and subjects – not the earlier sentences with another person or small changes.', 1);
       const seen = new Set(arr.map(x => String(x.de).trim().toLowerCase()));
+      if(more && more._st) ST.pótlás = '(' + more._st.replace(/^pótlás: /, '') + ')';
       (more && more._raw || []).forEach(x => { const k = String(x.de).trim().toLowerCase(); if(!seen.has(k) && !arr.some(y => nearDup(x.de, y.de)) && arr.filter(y => start2(y.de) === start2(x.de)).length < 2 && (!needCx || isComplex(x.de))){ seen.add(k); arr.push(x); } });
     }catch(e){}
   }
@@ -545,7 +549,8 @@ Keep the JSON compact (no spaces, no line breaks).`;
   if(j.preview && typeof j.preview === 'object') pvw.forEach(x=>{ const v = j.preview[x]; if(v) preview[x] = String(v).trim(); });
   const irr = type === 'verb' && Array.isArray(j.irr) && j.irr.length === 3 ? j.irr.map(x => String(x).trim()) : null;
   if(arr.length > Math.max(n, PER_WORD)) arr.length = Math.max(n, PER_WORD);   // az AI néha többet ír a kértnél: a fölösleg ne menjen tovább
-  return { _raw: arr, preview, irr, meaning:String(j.meaning||'').trim(), type, plural: type === 'noun' && j.plural ? String(j.plural).trim() : null,
+  ST.végül = arr.length;
+  return { _st: (depth ? 'pótlás: ' : '') + Object.entries(ST).map(([k, v]) => k + ' ' + v).join(' → '), _raw: arr, preview, irr, meaning:String(j.meaning||'').trim(), type, plural: type === 'noun' && j.plural ? String(j.plural).trim() : null,
     conj: type !== 'noun' && type !== 'expr' && j.conj && typeof j.conj === 'object' && !Object.values(j.conj).some(v => badScript(v, TGT)) ? j.conj : null, items: arr.map((x,i)=>({ id:Date.now()+i, hu:String(x.hu).trim(), de:String(x.de).trim(),
     forms:Array.isArray(x.verb)?x.verb.map(String):[], extra:Array.isArray(x.distractors)?x.distractors.map(String).slice(0,4):[], gloss:(x.gloss && typeof x.gloss === 'object') ? x.gloss : null, alt:gAlt(x.de, x.alt, Array.isArray(x.verb) ? x.verb : []), parts:gParts(x), vf:gVf(x), lv:sub, t:Date.now() })) };
 }
@@ -1510,6 +1515,7 @@ async function tpProbe(a, b){
       out += `\n[szint ${p.lv}] ${p.w} = ${r.meaning || '?'}${r.type ? ' (' + r.type + ')' : ''}\n`;
       (r.items || []).forEach((it, k) => { out += `  ${k + 1}. ${TGT.toUpperCase()}: ${it.de}\n     ${LANG.toUpperCase()}: ${it.hu}\n`; });
       if(r.conj && Object.keys(r.conj).length) out += `  ragozás: ${Object.entries(r.conj).map(([k, v]) => k + ' ' + v).join(', ')}\n`;
+      if(r._st) out += `  szűrés: ${r._st}\n`;
     }catch(e){ out += `\n[szint ${p.lv}] ${p.w}: HIBA – ${e && (e.code || e.message) || e}${e && e.st ? ' (' + e.st + ')' : ''}\n`; }
     done++; show(out, false);
   }
