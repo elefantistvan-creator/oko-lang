@@ -423,6 +423,13 @@ function sentHasWord(w, x, j){
   [j && j.conj && typeof j.conj === 'object' ? Object.values(j.conj) : [], Array.isArray(j && j.irr) ? j.irr : []].flat()
     .forEach(f => wNorm(f).split(/\s+/).forEach(t => { if(t.length >= 2 && !W_STOP.has(t)) forms.add(t); }));
   const ge = t => t.startsWith('ge') && t.length > 5 ? t.slice(2) : t;
+  // többszavas kifejezés (2027-01-02): minden szavának meg kell lennie a szó elején (a „porque” nem számít „que”-nak, a „pequeño” sem);
+  // 3+ szavas kifejezésnél egy ragozott/eltérő alak megengedett
+  if(stems.length >= 2){
+    const hit = st => toks.some(t => forms.has(t) && t.startsWith(st.slice(0, 2)) || t.startsWith(st) || (t.length >= 5 && ge(t).startsWith(st.slice(0, 4))));
+    const n = stems.filter(hit).length;
+    return n >= stems.length - (stems.length >= 3 ? 1 : 0);
+  }
   if(toks.some(t => forms.has(t) || stems.some(st => t.includes(st) || (t.length >= 5 && ge(t).startsWith(st.slice(0, 4)))))) return true;
   // német elváló ige befejezett és zu-s alakja (2027-01-01): einziehen → eingezogen, einzuziehen; aufstehen → aufgestanden
   if(TGT === 'de'){ const SEP = ['zurück','zusammen','weiter','vorbei','heraus','herein','hinaus','hinein','herunter','hinunter','mit','weg','fort','nach','vor','los','fest','fern','frei','hin','her','heim','ein','aus','auf','ab','an','bei','zu','um','durch','über','unter','wieder'];
@@ -551,7 +558,7 @@ Then check each ${LANG_NAME} sentence separately: is every word a real, common $
 <pairs>
 ${list}
 </pairs>
-${meta && meta.m ? `\nAlso check the given ${LANG_NAME} meaning of the target word: <meaning>${meta.m}</meaning>. If any part of it is wrong (a sense the ${TGT_NAME} word does not have), give the corrected meaning in "meaning" (keep the correct parts, 1–4 words, same style); also if most sentences use a form the meaning does not cover (e.g. reflexive "sich ernähren" = to eat / feed oneself), add that meaning; and if the word has several senses, the meaning must match the sense these sentences use (e.g. German "Mailbox" on the phone = voicemail, not a letterbox; "Bewusstsein" after an accident = consciousness as being awake); otherwise "meaning":null.` : ''}
+${meta && meta.m ? `\nAlso check the given ${LANG_NAME} meaning of the target word: <meaning>${meta.m}</meaning>. If it is not written in ${LANG_NAME}, or any part of it is wrong (a sense the ${TGT_NAME} word does not have), give the corrected meaning in "meaning" (keep the correct parts, 1–4 words, same style, written in ${LANG_NAME} – never in English or another language); also if most sentences use a form the meaning does not cover (e.g. reflexive "sich ernähren" = to eat / feed oneself), add that meaning; and if the word has several senses, the meaning must match the sense these sentences use (e.g. German "Mailbox" on the phone = voicemail, not a letterbox; "Bewusstsein" after an accident = consciousness as being awake); otherwise "meaning":null.` : ''}
 For every sentence with a reason connector, write in "why" (in English, max 8 words) what the stated reason is and whether it really explains the first part, ending with "ok" or "no" (e.g. "tired → eat healthy: no"); every "no" is rejected.
 Reply ONLY with compact JSON: {"why":{"number":"reason: ok|no"},"bad":[numbers of the rejected pairs],"fix":{"number":"corrected ${LANG_NAME} sentence"}${meta && meta.m ? ',"meaning":null' : ''}} ({"why":{},"bad":[],"fix":{}} if all are fine).`, { modelTier:'default', maxTokens:700 });
     const j = pickJson(r && r.text);
