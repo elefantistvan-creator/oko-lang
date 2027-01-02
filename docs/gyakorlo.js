@@ -524,7 +524,8 @@ Keep the JSON compact (no spaces, no line breaks).`;
   const arr = await gReview(w, arr0, meta);
   if(meta.m2) j.meaning = meta.m2;
   j.meaning = [...new Set(String(j.meaning||'').split(/\s*,\s*/).map(x => x.trim()).filter(Boolean))].join(', ');   // „rotund, rotund” → „rotund”   // az ellenőrző kihúzta a rossz mellékjelentést
-  if(arr.length < 2 && clean.length && !count) return genWord(w, sub, old, 3);
+  // semmi sem maradt: egyszer tiszta lappal újrakér (3 mondat); ha maradt 1–2 jó, azt megtartja, és lent a pótlás egészíti ki (korábban eldobta és újrakérte)
+  if(!arr.length && !count) return genWord(w, sub, old, 3);
   if(!arr.length && clean.length) arr.push(...clean);                // második próbára sem jött jó: ne akadjon el a tanuló
   if(!arr.length) throw { code:'empty' };
   // pótlás: ha a szűrések után 3-nál kevesebb maradt, vagy 7-es szinttől kevés az összetett mondat, egyszer még kér (a meglévőket nem ismétli)
