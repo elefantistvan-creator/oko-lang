@@ -527,7 +527,7 @@ Keep the JSON compact (no spaces, no line breaks).`;
   // semmi sem maradt: egyszer tiszta lappal újrakér (3 mondat); ha maradt 1–2 jó, azt megtartja, és lent a pótlás egészíti ki (korábban eldobta és újrakérte)
   if(!arr.length && !count) return genWord(w, sub, old, 3);
   if(!arr.length && clean.length) arr.push(...clean);                // második próbára sem jött jó: ne akadjon el a tanuló
-  if(!arr.length) throw { code:'empty' };
+  if(!arr.length) throw { code:'empty', st:`AI ${all.length} mondat → tiszta ${clean.length} → szóval+hosszal ${arr0.length} → ellenőrzés után 0` };
   // pótlás: ha a szűrések után 3-nál kevesebb maradt, vagy 7-es szinttől kevés az összetett mondat, egyszer még kér (a meglévőket nem ismétli)
   const needCx = LVn >= 7 && j.type !== 'expr' && arr.filter(x => isComplex(x.de)).length * 2 < arr.length;
   if(!depth && !count && (arr.length < 3 || needCx)){   // csak a fő kérésnél (az ismétlés 2 mondatos frissítése ne kérjen pluszt)
@@ -1507,7 +1507,7 @@ async function tpProbe(a, b){
       out += `\n[szint ${p.lv}] ${p.w} = ${r.meaning || '?'}${r.type ? ' (' + r.type + ')' : ''}\n`;
       (r.items || []).forEach((it, k) => { out += `  ${k + 1}. ${TGT.toUpperCase()}: ${it.de}\n     ${LANG.toUpperCase()}: ${it.hu}\n`; });
       if(r.conj && Object.keys(r.conj).length) out += `  ragozás: ${Object.entries(r.conj).map(([k, v]) => k + ' ' + v).join(', ')}\n`;
-    }catch(e){ out += `\n[szint ${p.lv}] ${p.w}: HIBA – ${e && (e.code || e.message) || e}\n`; }
+    }catch(e){ out += `\n[szint ${p.lv}] ${p.w}: HIBA – ${e && (e.code || e.message) || e}${e && e.st ? ' (' + e.st + ')' : ''}\n`; }
     done++; show(out, false);
   }
   } finally { window.okoProbe = false; }
