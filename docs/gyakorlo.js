@@ -153,7 +153,7 @@ function lvPrompt(sub, n){
   const gram = L === 0
     ? `Grammar of this level: ${LV10()[0]}. All ${n} sentences stay inside it.`
     : `New grammar step of this level: ${newest}. Use it in about ${k} of the ${n} sentences; the other sentences use only grammar the learner already knows: ${prev}. Do NOT use grammar of later steps yet${st.length > open.length ? ' (' + st.slice(open.length).join('; ') + ')' : ''}.`;
-  return `The learner is at level ${L}.${s} of 10 (second number = progress inside the level). ${gram} Every sentence ${minW}–${maxW} words – count them; shorter sentences are rejected.${L >= 7 ? ' At least half of the sentences are complex: a main clause plus a subordinate or second linked clause (vary them: relative clauses with which/who, that-clauses, when/if, although – use because only for a real reason), as a native speaker at this level would talk. The link must be logical ("because" = a real reason, "although" = a real contrast) and both parts must belong together; never force a connector – a natural sentence with a fitting link is the goal.' : ''}`;
+  return `The learner is at level ${L}.${s} of 10 (second number = progress inside the level). ${gram} Every sentence ${minW}–${maxW} words – count them; shorter sentences are rejected. Each sentence has a different structure and starts differently (not the same pattern with other nouns).${L >= 7 ? ' At least half of the sentences are complex: a main clause plus a subordinate or second linked clause (vary them: relative clauses with which/who, that-clauses, when/if, although – use because only for a real reason), as a native speaker at this level would talk. The link must be logical ("because" = a real reason, "although" = a real contrast) and both parts must belong together; never force a connector – a natural sentence with a fitting link is the goal.' : ''}`;
 }
 // csúszó ablak: az utolsó 30 mondat hibaaránya léptet; az ismétlés (másnap+) hibája kétszeres súlyú
 // gyors szintváltás után a szósor az új szinttől épül újra (a megtanult és ismert szavak kimaradnak)
@@ -460,9 +460,13 @@ const isComplex = t => { const x = ' ' + String(t||'').toLowerCase() + ' ';
   const re = new RegExp('[\\s,](' + (SUBCONJ[TGT] || SUBCONJ.en).split('|').filter(c => !/^(und|and|y|e|et|o|ou|oder|or|aber|but|ma|pero|mais|der|die|das|den|dem)$/.test(c)).join('|') + ")[\\s,']", 'i');
   return re.test(x); };
 // majdnem azonos mondat (csak a személy vagy egy-két szó más): a szóhalmazok átfedése alapján
-const wSet = t => new Set(String(t||'').toLowerCase().replace(/[.,!?;:«»"„“”…–-]/g, ' ').split(/\s+/).filter(x => x.length > 2));
-const nearDup = (a, b) => { const A = wSet(a), B = wSet(b); if(!A.size || !B.size) return false; let n = 0; A.forEach(x => { if(B.has(x)) n++; }); return n / Math.min(A.size, B.size) >= 0.7; };
-const dropNear = list => list.filter((x, i) => !list.slice(0, i).some(y => nearDup(x.de, y.de)));
+const ND_STOP = new Set('der die das den dem des ein eine einen einem einer ist sind war hat habe und sehr nicht the and is are was has have not very el la los las del una por con para est les des une est pas qui que lo gli della per non sono anche'.split(' '));
+let ND_SKIP = [];   // a tanult szó töve: minden mondatban benne van, nem számít egyezésnek
+const wSet = t => new Set(String(t||'').toLowerCase().replace(/[.,!?;:«»"„“”…–-]/g, ' ').split(/\s+/).filter(x => x.length > 2 && !ND_STOP.has(x) && !ND_SKIP.some(st => x.startsWith(st))));
+const nearDup = (a, b) => { const A = wSet(a), B = wSet(b); if(!A.size || !B.size) return false; let n = 0; A.forEach(x => { if(B.has(x)) n++; }); return n / Math.min(A.size, B.size) >= 0.6; };
+const start2 = t => String(t||'').toLowerCase().replace(/[.,!?;:«»"„“”…–-]/g, ' ').trim().split(/\s+/).slice(0, 2).join(' ');
+const dropNear = list => list.filter((x, i) => { const prev = list.slice(0, i);
+  return !prev.some(y => nearDup(x.de, y.de)) && prev.filter(y => start2(y.de) === start2(x.de)).length < 2; });   // ugyanazzal a két szóval legfeljebb 2 mondat kezdődhet
 async function genWord(w, sub, old, count, extra, depth){
   const sample = await claudeSample;
   if(!sample) throw { code:'unavailable' };
@@ -499,6 +503,7 @@ Keep the JSON compact (no spaces, no line breaks).`;
   // a mondatban benne kell lennie a tanult szónak (essen → a mondat nem csak „evésről” szólhat, az essen-nek is ott kell lennie)
   const minW = LV_MINW(sub), LVn = Math.min(10, Math.floor((sub||0)/10));
   const longOk = x => j.type === 'expr' || LVn < 3 || wCount(x.de) >= minW - 1;   // fix kifejezésnél és kezdő szinten nem szűr
+  ND_SKIP = wNorm(w).split(/[\s\/,;()]+/).filter(t => t.length >= 4).map(t => t.slice(0, 4));
   const arr0 = dropNear(clean.filter(x => sentHasWord(w, x, j) && longOk(x)));
   // második, olcsó ellenőrzés: egy „anyanyelvi” szem átnézi a mondatokat (helyes-e, így mondaná-e, illik-e oda a szó)
   const meta = { m:j.meaning };
@@ -513,7 +518,7 @@ Keep the JSON compact (no spaces, no line breaks).`;
     try{
       const more = await genWord(w, sub, old.concat(arr.map(x => x.de)), 3, (extra ? extra + '\n' : '') + (needCx ? 'All of these sentences must be complex (main clause + subordinate or second linked clause).' : '') + '\nUse new situations and subjects – not the earlier sentences with another person or small changes.', 1);
       const seen = new Set(arr.map(x => String(x.de).trim().toLowerCase()));
-      (more && more._raw || []).forEach(x => { const k = String(x.de).trim().toLowerCase(); if(!seen.has(k) && !arr.some(y => nearDup(x.de, y.de)) && (!needCx || isComplex(x.de))){ seen.add(k); arr.push(x); } });
+      (more && more._raw || []).forEach(x => { const k = String(x.de).trim().toLowerCase(); if(!seen.has(k) && !arr.some(y => nearDup(x.de, y.de)) && arr.filter(y => start2(y.de) === start2(x.de)).length < 2 && (!needCx || isComplex(x.de))){ seen.add(k); arr.push(x); } });
     }catch(e){}
   }
   const type = ['verb','noun','expr','other'].includes(j.type) ? j.type : null;
@@ -542,11 +547,13 @@ Then check each ${LANG_NAME} sentence separately: does it say exactly the same t
 <pairs>
 ${list}
 </pairs>
-${meta && meta.m ? `\nAlso check the given ${LANG_NAME} meaning of the target word: <meaning>${meta.m}</meaning>. If any part of it is wrong (a sense the ${TGT_NAME} word does not have), give the corrected meaning in "meaning" (keep the correct parts, 1–4 words, same style); otherwise "meaning":null.` : ''}
-Reply ONLY with compact JSON: {"bad":[numbers of the rejected pairs],"fix":{"number":"corrected ${LANG_NAME} sentence"}${meta && meta.m ? ',"meaning":null' : ''}} ({"bad":[],"fix":{}} if all are fine).`, { modelTier:'default', maxTokens:500 });
+${meta && meta.m ? `\nAlso check the given ${LANG_NAME} meaning of the target word: <meaning>${meta.m}</meaning>. If any part of it is wrong (a sense the ${TGT_NAME} word does not have), give the corrected meaning in "meaning" (keep the correct parts, 1–4 words, same style); also if most sentences use a form the meaning does not cover (e.g. reflexive "sich ernähren" = to eat / feed oneself), add that meaning; otherwise "meaning":null.` : ''}
+For every sentence with a reason connector, write in "why" (in English, max 8 words) what the stated reason is and whether it really explains the first part, ending with "ok" or "no" (e.g. "tired → eat healthy: no"); every "no" is rejected.
+Reply ONLY with compact JSON: {"why":{"number":"reason: ok|no"},"bad":[numbers of the rejected pairs],"fix":{"number":"corrected ${LANG_NAME} sentence"}${meta && meta.m ? ',"meaning":null' : ''}} ({"why":{},"bad":[],"fix":{}} if all are fine).`, { modelTier:'default', maxTokens:700 });
     const j = pickJson(r && r.text);
     if(meta && j && typeof j.meaning === 'string' && j.meaning.trim() && j.meaning.trim().length <= 80) meta.m2 = j.meaning.trim();
     if(!j || !Array.isArray(j.bad)) return arr;
+    if(j.why && typeof j.why === 'object') Object.entries(j.why).forEach(([k, v]) => { if(/\bno\W*$/i.test(String(v).trim()) && !j.bad.includes(+k)) j.bad.push(+k); });   // kimondott, de nem valódi ok → kiesik
     if(j.fix && typeof j.fix === 'object') Object.entries(j.fix).forEach(([i, t]) => { const x = arr[+i]; if(x && typeof t === 'string' && t.trim()) x.hu = t.trim(); });   // csak a fordítás volt rossz: javítva megtartjuk
     const bad = new Set(j.bad.map(Number));
     const keep = arr.filter((x,i)=>!bad.has(i));
