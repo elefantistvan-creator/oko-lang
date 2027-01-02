@@ -415,7 +415,7 @@ function sentHasWord(w, x, j){
   const art = new Set((TGT_CFG.art || []).concat(['to', 'sich', 'se', 'a']).map(wNorm));
   // a zárójel csak magyarázat (pl. „back (again)”): nem a tanult szó része, a mondatban nem kell szerepelnie
   const wCore = (wNorm(w).replace(/\([^)]*\)/g, ' ').trim()) || wNorm(w);
-  const lem = wCore.split(/[\s\/,;()]+/).filter(t => t && !art.has(t) && t !== '…');
+  const lem = wCore.replace(/(^|\s)(l|d|un|qu|j|c|n|s|m|t|dell|all|nell|sull|dall)['’]/g, '$1').split(/[\s\/,;()]+/).filter(t => t && !art.has(t) && t !== '…');   // l'intervista → intervista (elidált névelő/elöljáró nem része a szónak)
   if(!lem.length || lem.every(t => t.length < 3)) return true;
   const toks = wNorm(x.de).split(/[^a-z0-9ăâîșțşţ'-]+/i).filter(Boolean).flatMap(t => [t].concat(t.split(/['-]/)));
   const stems = lem.filter(t => t.length >= 3).map(t => t.length > 4 && TGT === 'de' ? t.replace(/(e?n)$/, '') : t.length > 4 ? t.slice(0, Math.max(3, t.length - 2)) : t);
@@ -437,7 +437,7 @@ function sentHasWord(w, x, j){
       const r = l.slice(pf.length), rs = r.replace(/(e?n)$/, '');
       if(toks.some(t => (t.startsWith(pf + 'ge') && t.length >= pf.length + 5 && t[pf.length + 2] === r[0]) || t.startsWith(pf + 'zu' + rs))) return true; } }
   // az AI megnevezi, melyik alakban van benne (pl. genommen): elfogadjuk, ha tényleg ott van, és a kezdőbetűje stimmel
-  const tw = wNorm(x.w || '').split(/\s+/).filter(t => t && !W_STOP.has(t) && !art.has(t));
+  const tw = wNorm(x.w || '').split(/[\s'’]+/).filter(t => t.length >= 3 && !W_STOP.has(t) && !art.has(t));   // „l'” vagy „ho” nem elég bizonyíték
   return tw.length > 0 && tw.every(t => toks.includes(t)) && tw.some(t => stems.some(st => ge(t)[0] === st[0]));
 }
 // nyelvtani elnevezések a tanuló nyelvén (2026-12-22): a bevett iskolai kifejezések, nem kitalált vagy kevert szavak
